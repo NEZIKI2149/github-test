@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-1kTLd3/EHhyvJhuLZy/5jh+HpFxxxwoj97n7oXZu8VA=&#x27; &#x27;sha256-+QmR2UCBfYUbOVCs7qx1+WzztMEO38f9oYzy/JkjQ9U=&#x27; &#x27;sha256-xFgjHtKADf/bv5OtwMvh+xVCftqqkLpVKgCIoSWinpA=&#x27; &#x27;wasm-unsafe-eval&#x27;; script-src-attr &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;self&#x27;">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-1kTLd3/EHhyvJhuLZy/5jh+HpFxxxwoj97n7oXZu8VA=&#x27; &#x27;sha256-+QmR2UCBfYUbOVCs7qx1+WzztMEO38f9oYzy/JkjQ9U=&#x27; &#x27;sha256-LkW3MRPAcDc3X3mWlPBxIz3IzA8V/OPW33/5Cneekco=&#x27; &#x27;wasm-unsafe-eval&#x27;; script-src-attr &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;self&#x27;">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#151b22"><title>スマホC++エディタ | ネジキチートシート</title>
 <style>
@@ -376,7 +376,7 @@ body.desktop-editing.ime-composing .editor-surface #editor{color:#BBBEBF;-webkit
     <textarea id="editor" readonly inputmode="none" wrap="off" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="C++コード。任意の文字位置、行番号、下の画面キーボードで編集"></textarea>
   </div>
 </div>
-<div class="hint"><span id="status">自動保存 · C++23</span><span>Ctrl+A 全選択 · Shift+矢印 範囲選択</span></div>
+<div class="hint"><label hidden id="draft-recovery">別の下書きを開く <select id="draft-choices"></select></label><span id="status">自動保存 · C++23</span><span>Ctrl+A 全選択 · Shift+矢印 範囲選択</span></div>
 <div id="keyboard-dock" role="group" aria-label="画面キーボードと編集操作">
 <div class="kb-navigation" id="kb-navigation" aria-label="キーボード操作">
   <div class="kb-controls">
@@ -2738,9 +2738,14 @@ const UNDO_MERGE_MS=1600;
 let editGroup=null;
 function stopUndoGroup(){editGroup=null;}
 function normalizeNewlines(text){return text.replace(/\r\n?/g,"\n");}
+const draftPrefix=KEY+":draft:";
+let revision="",lastSavedCode=code;
 try{
-  const draft=JSON.parse(localStorage.getItem(KEY));
+  const position=JSON.parse(sessionStorage.getItem(KEY+":position")||"null");
+  const ownDraft=position?.revision&&localStorage.getItem(draftPrefix+position.revision);
+  const draft=JSON.parse(ownDraft||localStorage.getItem(KEY));
   if(draft&&typeof draft.code==="string"){
+    revision=draft.revision||"";
     const raw=draft.code;
     code=normalizeNewlines(raw);
     function offset(value){
@@ -2750,6 +2755,11 @@ try{
     anchor=offset(draft.anchor);
     head=offset(draft.head);
     const pairs=Array.isArray(draft.pairs)?draft.pairs.filter(p=>p&&Number.isInteger(p.start)&&Number.isInteger(p.end)):[];
+    lastSavedCode=code;
+    if(revision&&position?.revision===revision){
+      anchor=Math.min(code.length,Math.max(0,position.anchor));
+      head=Math.min(code.length,Math.max(0,position.head));
+    }
     autoPairs=validAutoPairs(pairs.map(p=>({...p,start:offset(p.start),end:offset(p.end)})));
   }
 }catch(_){}
@@ -2758,7 +2768,46 @@ function validAutoPairs(pairs){
 }
 function snap(){return {code:code,anchor:anchor,head:head,pairs:autoPairs.map(p=>({...p}))};}
 function notice(t){toast.textContent=t;toast.classList.add("show");clearTimeout(timer);timer=setTimeout(function(){toast.classList.remove("show");},2400);}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(snap()));}catch(_){status.textContent="自動保存できません";}}
+const recovery=document.getElementById("draft-recovery"),choices=document.getElementById("draft-choices");
+let recoveryTimer;
+function refreshDraftChoices(){
+  try{
+    const drafts=Object.keys(localStorage).filter(key=>key.startsWith(draftPrefix)&&key!==draftPrefix+revision)
+      .map(key=>JSON.parse(localStorage.getItem(key))).filter(d=>d&&typeof d.code==="string");
+    choices.replaceChildren(new Option("選択してください",""));
+    for(const d of drafts.sort((a,b)=>b.at-a.at)){
+      const preview=d.code.split("\n").find(line=>line.trim()&&!line.startsWith("// Reference:"))||"空の下書き";
+      choices.add(new Option(new Date(d.at).toLocaleString("ja-JP")+"　"+preview.slice(0,42),d.revision));
+    }
+    recovery.hidden=!drafts.length;
+  }catch(_){recovery.hidden=true;}
+}
+function scheduleDraftChoices(){clearTimeout(recoveryTimer);recoveryTimer=setTimeout(refreshDraftChoices,150);}
+window.addEventListener("storage",event=>{if(event.key===KEY)scheduleDraftChoices();});
+choices.addEventListener("change",()=>{
+  if(!choices.value)return;
+  try{
+    const draft=JSON.parse(localStorage.getItem(draftPrefix+choices.value));
+    if(!draft){refreshDraftChoices();return;}
+    stopUndoGroup();record();code=draft.code;revision=draft.revision;lastSavedCode=code;
+    anchor=draft.anchor;head=draft.head;autoPairs=validAutoPairs(draft.pairs);
+    render();refreshDraftChoices();focusForTyping();
+  }catch(_){notice("下書きを開けませんでした");}
+});
+function save(){
+  try{
+    if(code!==lastSavedCode){
+      const next=crypto.randomUUID(),draft=JSON.stringify({...snap(),revision:next,at:Date.now()});
+      // Only retire the revision this edit started from. Concurrent edits create distinct leaves.
+      localStorage.setItem(draftPrefix+next,draft);
+      localStorage.setItem(KEY,draft);
+      if(revision)localStorage.removeItem(draftPrefix+revision);
+      revision=next;lastSavedCode=code;scheduleDraftChoices();
+    }
+    sessionStorage.setItem(KEY+":position",JSON.stringify({revision,anchor,head}));
+  }catch(_){status.textContent="自動保存できません";}
+}
+refreshDraftChoices();
 window.addEventListener("pagehide",save);
 categoryTabs.addEventListener("click",function(){save();});
 function updateCaret(){
@@ -3256,7 +3305,7 @@ async function copy(t,options={}){
   reportCopy("コピー処理中…");
   try{
     if(!await writeClipboardText(t,!!options.fromToolbar))throw Error("clipboard write failed");
-    if(code===oldCode&&anchor===oldAnchor&&head===oldHead&&anchor!==head){
+    if(code===oldCode&&anchor===oldAnchor&&head===oldHead&&anchor!==head&&!options.keepSelection){
       stopUndoGroup();
       anchor=head=Math.max(anchor,head);render();
     }
@@ -3266,11 +3315,12 @@ async function copy(t,options={}){
     return false;
   }
 }
-async function paste(){const s=Math.min(anchor,head),e=Math.max(anchor,head);try{if(!navigator.clipboard||!navigator.clipboard.readText)throw Error();const t=await navigator.clipboard.readText();if(!t){notice("クリップボードにテキストがありません");return;}replace(normalizeNewlines(t),s,e,"paste");notice(s!==e?"選択範囲を置換しました":"貼り付けました");}catch(_){notice("貼り付けできません。Safariの貼り付け許可を確認してください");}}
+function focusForTyping(){if(!editor.readOnly)editor.focus({preventScroll:true});}
+async function paste(){const before=code,a=anchor,h=head;const s=Math.min(anchor,head),e=Math.max(anchor,head);try{if(!navigator.clipboard||!navigator.clipboard.readText)throw Error();const t=await navigator.clipboard.readText();if(before!==code||a!==anchor||h!==head){notice("編集中のため貼り付けを中止しました");return;}if(!t){notice("クリップボードにテキストがありません");return;}replace(normalizeNewlines(t),s,e,"paste");focusForTyping();notice(s!==e?"選択範囲を置換しました":"貼り付けました");}catch(_){notice("貼り付けできません。Safariの貼り付け許可を確認してください");}}
 async function shortcut(k){stopUndoGroup();switch(k){
 case "a":anchor=0;head=code.length;render();notice("すべて選択しました");break;
 case "c":if(anchor!==head)await copy(code.slice(Math.min(anchor,head),Math.max(anchor,head)));else notice("範囲を選択してください");break;
-case "x":if(anchor!==head){const s=Math.min(anchor,head),e=Math.max(anchor,head);if(await copy(code.slice(s,e)))replace("",s,e,"cut");}else notice("範囲を選択してください");break;
+case "x":if(anchor!==head){const s=Math.min(anchor,head),e=Math.max(anchor,head);const before=code,a=anchor,h=head;if(await copy(code.slice(s,e),{keepSelection:true})&&before===code&&a===anchor&&h===head)replace("",s,e,"cut");}else notice("範囲を選択してください");break;
 case "v":await paste();break;
 case "z":history(shift>0);break;
 case "y":history(true);break;
@@ -3500,7 +3550,7 @@ document.getElementById("manual-copy-panel").addEventListener("keydown",function
 document.getElementById("paste").addEventListener("click",paste);
 document.getElementById("undo").addEventListener("click",function(){history(false);});
 document.getElementById("redo").addEventListener("click",function(){history(true);});
-document.getElementById("new").addEventListener("click",function(){if(code!==TEMPLATE&&!confirm("編集中のコードを初期テンプレートで置き換えますか？"))return;stopUndoGroup();record();code=TEMPLATE;autoPairs=[];anchor=head=TEMPLATE.indexOf("\n    \n")+5;shift=0;ctrl=false;render();notice("テンプレートに戻しました");});
+document.getElementById("new").addEventListener("click",function(){if(code!==TEMPLATE&&!confirm("編集中のコードを初期テンプレートで置き換えますか？"))return;stopUndoGroup();record();code=TEMPLATE;autoPairs=[];anchor=head=TEMPLATE.indexOf("\n    \n")+5;shift=0;ctrl=false;render();focusForTyping();notice("テンプレートに戻しました");});
 const desktopEditing=matchMedia('(hover: hover) and (pointer: fine)').matches;
 document.body.classList.toggle('desktop-editing',desktopEditing);
 let screenKeyboardVisible=!desktopEditing;
@@ -3540,9 +3590,16 @@ function scheduleInputFormat(text){
 function syncNativeInput(){
   if(editor.readOnly||editor.value===code)return;
   const value=editor.value,a=editor.selectionStart,b=editor.selectionEnd,direction=editor.selectionDirection;
-  stopUndoGroup();record();code=value;autoPairs=[];
-  anchor=direction==='backward'?b:a;head=direction==='backward'?a:b;
-  render();
+  // Native editing leaves the caret at the end of the replacement. Preserve pairs outside it.
+  let end=b+code.length-value.length;
+  if(end<0||code.slice(end)!==value.slice(b)){
+    end=code.length;
+    while(end>0&&value.length-code.length+end>0&&code[end-1]===value[value.length-code.length+end-1])end--;
+  }
+  const insertedEnd=end+value.length-code.length;
+  let start=0;
+  while(start<Math.min(end,insertedEnd)&&code[start]===value[start])start++;
+  replace(value.slice(start,insertedEnd),start,end,"native",{anchor:direction==="backward"?b:a,head:direction==="backward"?a:b});
 }
 editor.addEventListener('compositionstart',()=>{
   readSelection();composing=true;
@@ -3579,6 +3636,7 @@ editor.addEventListener("keydown",function(e){
   if((e.ctrlKey||e.metaKey)&&e.key==="Backspace"){e.preventDefault();deleteWordLeft();return;}
   if(e.ctrlKey||e.metaKey){
     const k=e.key.toLowerCase();
+    if(!editor.readOnly&&(k==="x"||k==="v"))return;
     if(k==="/"||(e.code==="Slash"&&!e.shiftKey)){e.preventDefault();readSelection();shortcut("/");return;}
     if(["a","c","x","v","z","y"].includes(k)){e.preventDefault();readSelection();shortcut(k==="z"&&e.shiftKey?"y":k);}
   }
