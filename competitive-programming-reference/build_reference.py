@@ -338,7 +338,7 @@ for(int i = 0;i < Q;i++){
     cout << S.at(r)-S.at(l) << endl;
 }
 """, input="4 3\n3 1 4 2\n1 3\n0 4\n2 2\n", expected="5\n10\n0\n")
-add(g, "二次元配列の長方形内の和を求める", "S.at(h2).at(w2)-S.at(h1).at(w2)-S.at(h2).at(w1)+S.at(h1).at(w1)", "前処理 O(HW) / 質問 O(1) / メモリ O(HW)", body="""
+add(g, "二次元配列の長方形内の和を求める", "static_cast<__int128>(S.at(h2).at(w2)) - S.at(h1).at(w2) - S.at(h2).at(w1) + S.at(h1).at(w1)", "前処理 O(HW) / 質問 O(1) / メモリ O(HW)", body="""
 int H, W, Q;
 cin >> H >> W >> Q;
 vector<vector<long long>> S(H+1, vector<long long>(W+1, 0));
@@ -346,13 +346,13 @@ for(int h = 0;h < H;h++){
     for(int w = 0;w < W;w++){
         long long x;
         cin >> x;
-        S.at(h+1).at(w+1) = x + S.at(h).at(w+1) + S.at(h+1).at(w) - S.at(h).at(w);
+        S.at(h+1).at(w+1) = static_cast<__int128>(x) + S.at(h).at(w+1) + S.at(h+1).at(w) - S.at(h).at(w);
     }
 }
 for(int i = 0;i < Q;i++){
     int h1, w1, h2, w2;
     cin >> h1 >> w1 >> h2 >> w2; // 行[h1,h2)、列[w1,w2)
-    long long ans = S.at(h2).at(w2)-S.at(h1).at(w2)-S.at(h2).at(w1)+S.at(h1).at(w1);
+    long long ans = static_cast<__int128>(S.at(h2).at(w2)) - S.at(h1).at(w2) - S.at(h2).at(w1) + S.at(h1).at(w1);
     cout << ans << endl;
 }
 """, input="2 2 1\n1 2\n3 4\n0 1 2 2\n", expected="6\n")

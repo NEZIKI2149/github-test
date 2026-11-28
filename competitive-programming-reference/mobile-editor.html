@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-1kTLd3/EHhyvJhuLZy/5jh+HpFxxxwoj97n7oXZu8VA=&#x27; &#x27;sha256-h6J+NHW7brC599TDJQ51XREsIW0gG4KUgXOvrDHM9B0=&#x27; &#x27;sha256-C1AOYBRffMDJf/TGicOC6suTAydRKAcbx3Y5ZO6MgFA=&#x27; &#x27;wasm-unsafe-eval&#x27;; script-src-attr &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;self&#x27;">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-1kTLd3/EHhyvJhuLZy/5jh+HpFxxxwoj97n7oXZu8VA=&#x27; &#x27;sha256-h6J+NHW7brC599TDJQ51XREsIW0gG4KUgXOvrDHM9B0=&#x27; &#x27;sha256-qQ4nlbQydU225Xl1JQSjweezh0PN7U6eMcU+WbH5LMQ=&#x27; &#x27;wasm-unsafe-eval&#x27;; script-src-attr &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;self&#x27;">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#151b22"><title>スマホC++エディタ | ネジキチートシート</title>
 <style>
@@ -363,6 +363,7 @@ body.desktop-editing.ime-composing .editor-surface #editor{color:#BBBEBF;-webkit
 </header>
 <div id="app" class="fit-keys">
 <div class="toolbar" id="editor-toolbar"><span class="filename">main.cpp</span><button id="toggle-screen-keyboard" type="button" aria-pressed="true">画面キーボードを隠す</button><button id="new" type="button">新規</button><button id="paste" type="button">貼り付け</button><button id="copy" type="button">全文コピー</button></div>
+<p id="save-warning" class="copy-status" role="alert" hidden>変更を保存できていません。移動する前に「全文コピー」でコードを控えてください。</p>
 <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
 <div class="editor-frame" id="editor-frame" aria-label="C++コードの編集領域">
   <div class="line-gutter" id="line-gutter" aria-label="タップするとその行に移動"></div>
@@ -2846,6 +2847,13 @@ choices.addEventListener("change",()=>{
     render();refreshDraftChoices();focusForTyping();
   }catch(_){notice("下書きを開けませんでした");}
 });
+const saveWarning=document.getElementById("save-warning");
+function warnBeforeLeaving(event){
+  save();
+  if(code===lastSavedCode)return;
+  event.preventDefault();
+  event.returnValue=true;
+}
 function save(){
   try{
     if(code!==lastSavedCode||pendingSave){
@@ -2863,6 +2871,12 @@ function save(){
     }
     sessionStorage.setItem(KEY+":position",JSON.stringify({revision,anchor,head}));
   }catch(_){status.textContent="自動保存できません";}
+  const unsaved=code!==lastSavedCode;
+  if(saveWarning.hidden===unsaved){
+    saveWarning.hidden=!unsaved;
+    if(unsaved)window.addEventListener("beforeunload",warnBeforeLeaving);
+    else window.removeEventListener("beforeunload",warnBeforeLeaving);
+  }
 }
 refreshDraftChoices();
 window.addEventListener("pagehide",save);

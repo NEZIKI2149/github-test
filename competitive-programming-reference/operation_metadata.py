@@ -83,8 +83,9 @@ def enrich(groups):
             combined = cost + i['memory']
             if re.search(r'\bN\b', combined):
                 meaning = '文字列の文字数' if g['key'] == 'string' or key == 'sort-4' or key == 'reverse-3' or key == 'acl-extra-2' else '操作前の要素数'
-                if key in {'vector-1','vector-14','vector-15','vector-16','string-1','modint-6'}: meaning = '指定した要素数'
+                if key in {'vector-1','vector-14','vector-15','vector-16','string-1'}: meaning = '指定した要素数'
                 if key == 'vector-14' or key == 'vector-16': meaning += '（変更前の要素数は別）'
+                if key == 'modint-6': meaning = '使う最大の添字（0からNまでのN+1要素）'
                 if key == 'vector-19': meaning = '配列Sの要素数（長さが違う場合は O(1)）'
                 definitions.append('N：'+meaning)
             if 'K' in combined:

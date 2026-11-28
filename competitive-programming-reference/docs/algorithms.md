@@ -778,13 +778,13 @@ int main(){
         for(int w = 0;w < W;w++){
             long long x;
             cin >> x;
-            S.at(h+1).at(w+1) = x + S.at(h).at(w+1) + S.at(h+1).at(w) - S.at(h).at(w);
+            S.at(h+1).at(w+1) = static_cast<__int128>(x) + S.at(h).at(w+1) + S.at(h+1).at(w) - S.at(h).at(w);
         }
     }
     for(int i = 0;i < Q;i++){
         int h1, w1, h2, w2;
         cin >> h1 >> w1 >> h2 >> w2; // 行[h1,h2)、列[w1,w2)
-        long long ans = S.at(h2).at(w2)-S.at(h1).at(w2)-S.at(h2).at(w1)+S.at(h1).at(w1);
+        long long ans = static_cast<__int128>(S.at(h2).at(w2)) - S.at(h1).at(w2) - S.at(h2).at(w1) + S.at(h1).at(w1);
         cout << ans << endl;
     }
     return 0;
