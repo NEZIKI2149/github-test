@@ -2,6 +2,14 @@
   "timezone": "Asia/Tokyo",
   "updates": [
     {
+      "id": "20261129-pc-editor-input",
+      "at": "2026-11-29 03:38",
+      "title": "PC版エディタのカーソルと編集操作を修正",
+      "category": "スマホ用エディタ",
+      "text": "Windows形式の改行を含む貼り付けと下書き復元、やり直し、行番号からの入力、自動補完括弧の削除、行・列表示を修正しました。",
+      "published": true
+    },
+    {
       "id": "20261129-reference-search",
       "at": "2026-11-29 03:32",
       "title": "検索結果とコンテナの表示を改善",

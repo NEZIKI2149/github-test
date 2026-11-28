@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-1kTLd3/EHhyvJhuLZy/5jh+HpFxxxwoj97n7oXZu8VA=&#x27; &#x27;sha256-+QmR2UCBfYUbOVCs7qx1+WzztMEO38f9oYzy/JkjQ9U=&#x27; &#x27;sha256-KBdKephjEbHWovuhJTLPby/cNyz2uahVzGSMtjG5F44=&#x27; &#x27;wasm-unsafe-eval&#x27;; script-src-attr &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;self&#x27;">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-1kTLd3/EHhyvJhuLZy/5jh+HpFxxxwoj97n7oXZu8VA=&#x27; &#x27;sha256-+QmR2UCBfYUbOVCs7qx1+WzztMEO38f9oYzy/JkjQ9U=&#x27; &#x27;sha256-xFgjHtKADf/bv5OtwMvh+xVCftqqkLpVKgCIoSWinpA=&#x27; &#x27;wasm-unsafe-eval&#x27;; script-src-attr &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;self&#x27;">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#151b22"><title>スマホC++エディタ | ネジキチートシート</title>
 <style>
@@ -2737,7 +2737,22 @@ const AUTO_PAIRS={"(":")","[":"]","{":"}","\"":"\"","'":"'"};
 const UNDO_MERGE_MS=1600;
 let editGroup=null;
 function stopUndoGroup(){editGroup=null;}
-try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&typeof v.code==="string"){code=v.code;anchor=Math.min(code.length,Math.max(0,Number(v.anchor)||0));head=Math.min(code.length,Math.max(0,Number(v.head)||0));autoPairs=validAutoPairs(v.pairs);}}catch(_){}
+function normalizeNewlines(text){return text.replace(/\r\n?/g,"\n");}
+try{
+  const draft=JSON.parse(localStorage.getItem(KEY));
+  if(draft&&typeof draft.code==="string"){
+    const raw=draft.code;
+    code=normalizeNewlines(raw);
+    function offset(value){
+      const index=Math.min(raw.length,Math.max(0,Number(value)||0));
+      return raw.length===code.length?index:normalizeNewlines(raw.slice(0,index)).length;
+    }
+    anchor=offset(draft.anchor);
+    head=offset(draft.head);
+    const pairs=Array.isArray(draft.pairs)?draft.pairs.filter(p=>p&&Number.isInteger(p.start)&&Number.isInteger(p.end)):[];
+    autoPairs=validAutoPairs(pairs.map(p=>({...p,start:offset(p.start),end:offset(p.end)})));
+  }
+}catch(_){}
 function validAutoPairs(pairs){
   return Array.isArray(pairs)?pairs.filter(p=>p&&Number.isInteger(p.start)&&Number.isInteger(p.end)&&p.start>=0&&p.start<p.end&&p.end<code.length&&AUTO_PAIRS[p.open]===p.close&&code[p.start]===p.open&&code[p.end]===p.close).map(p=>({...p})):[];
 }
@@ -2803,6 +2818,7 @@ gutter.addEventListener("click",function(e){
   stopUndoGroup();
   anchor=head=position;
   shift=0;ctrl=false;render();
+  if(!editor.readOnly)editor.focus({preventScroll:true});
 });
 function render(){
   editor.value=code;
@@ -2863,11 +2879,14 @@ function spacesToPreviousTabStop(){
   for(const char of prefix)column+=char==="\t"?4-column%4:1;
   return Math.min(spaces[0].length,column%4||4);
 }
+function betweenAutoPair(){
+  return anchor===head&&autoPairs.some(p=>p.start===head-1&&p.end===head&&code[p.start]===p.open&&code[p.end]===p.close);
+}
 function backspace(){
   const s=Math.min(anchor,head),e=Math.max(anchor,head);
   if(s!==e){replace("",s,e,"replace");return;}
   if(!head)return;
-  if(autoPairs.some(p=>p.start===head-1&&p.end===head&&code[p.start]===p.open&&code[p.end]===p.close)){
+  if(betweenAutoPair()){
     replace("",head-1,head+1,"autoPairDelete");return;
   }
   const spaces=spacesToPreviousTabStop();
@@ -2914,7 +2933,8 @@ function readSelection(){
   const a=editor.selectionStart,b=editor.selectionEnd;
   if(typeof a!=="number")return;
   const changed=editor.selectionDirection==="backward"?anchor!==b||head!==a:anchor!==a||head!==b;
-  if(changed)stopUndoGroup();
+  if(!changed)return;
+  stopUndoGroup();
   if(editor.selectionDirection==="backward"){anchor=b;head=a;}else{anchor=a;head=b;}
   drawLines();
   const before=code.slice(0,head);
@@ -2974,6 +2994,7 @@ editor.addEventListener("pointerup",function(e){
 });
 editor.addEventListener("pointercancel",function(){editorPointer=null;});
 editor.addEventListener("select",readSelection);
+editor.addEventListener("selectionchange",()=>{if(!editor.readOnly&&document.activeElement===editor)readSelection();});
 editor.addEventListener("click",function(e){
   if(e.detail===0)setTimeout(readSelection,0); // Keyboard/assistive selection.
 });
@@ -3245,7 +3266,7 @@ async function copy(t,options={}){
     return false;
   }
 }
-async function paste(){const s=Math.min(anchor,head),e=Math.max(anchor,head);try{if(!navigator.clipboard||!navigator.clipboard.readText)throw Error();const t=await navigator.clipboard.readText();if(!t){notice("クリップボードにテキストがありません");return;}replace(t,s,e,"paste");notice(s!==e?"選択範囲を置換しました":"貼り付けました");}catch(_){notice("貼り付けできません。Safariの貼り付け許可を確認してください");}}
+async function paste(){const s=Math.min(anchor,head),e=Math.max(anchor,head);try{if(!navigator.clipboard||!navigator.clipboard.readText)throw Error();const t=await navigator.clipboard.readText();if(!t){notice("クリップボードにテキストがありません");return;}replace(normalizeNewlines(t),s,e,"paste");notice(s!==e?"選択範囲を置換しました":"貼り付けました");}catch(_){notice("貼り付けできません。Safariの貼り付け許可を確認してください");}}
 async function shortcut(k){stopUndoGroup();switch(k){
 case "a":anchor=0;head=code.length;render();notice("すべて選択しました");break;
 case "c":if(anchor!==head)await copy(code.slice(Math.min(anchor,head),Math.max(anchor,head)));else notice("範囲を選択してください");break;
@@ -3540,7 +3561,7 @@ editor.addEventListener('beforeinput',e=>{
   if(e.inputType==='insertText'&&e.data){e.preventDefault();insert(e.data,'type');scheduleInputFormat(e.data);}
   else if(e.inputType==='insertLineBreak'||e.inputType==='insertParagraph'){e.preventDefault();enter();}
   else if(e.inputType==='deleteContentBackward'){
-    if(spacesToPreviousTabStop()){e.preventDefault();backspace();}
+    if(betweenAutoPair()||spacesToPreviousTabStop()){e.preventDefault();backspace();}
   }
 });
 editor.addEventListener("keydown",function(e){
@@ -3559,7 +3580,7 @@ editor.addEventListener("keydown",function(e){
   if(e.ctrlKey||e.metaKey){
     const k=e.key.toLowerCase();
     if(k==="/"||(e.code==="Slash"&&!e.shiftKey)){e.preventDefault();readSelection();shortcut("/");return;}
-    if(["a","c","x","v","z","y"].includes(k)){e.preventDefault();readSelection();shortcut(k);}
+    if(["a","c","x","v","z","y"].includes(k)){e.preventDefault();readSelection();shortcut(k==="z"&&e.shiftKey?"y":k);}
   }
 });
 render();
