@@ -17381,7 +17381,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
       ]
     };
 
-    function initializeQuiz(practice, questions, { allowAnswerNote = false } = {}) {
+    function initializeQuiz(practice, questions, { isSubjectB = false } = {}) {
       const form = practice.querySelector("form");
       const position = practice.querySelector("[data-quiz-position]");
       const legend = form.querySelector("legend");
@@ -17407,7 +17407,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
       let questionIndex = 0;
       let correctCount = 0;
 
-      if (allowAnswerNote && questions.some(question => question.selfCheck?.length)) {
+      if (isSubjectB && questions.some(question => question.selfCheck?.length)) {
         solution.after(next);
       }
 
@@ -17429,7 +17429,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
         noteCount.toggleAttribute("data-over-limit", excess > 0);
       }
 
-      if (allowAnswerNote) {
+      if (isSubjectB) {
         noteCount.id = practice.closest("article").id + "-note-count";
         noteInput.setAttribute("aria-describedby", noteCount.id);
         noteInput.addEventListener("input", updateNoteCount);
@@ -17482,7 +17482,15 @@ WHERE p.点検月 = :対象月</code></pre></div>
           }
         }
         context.hidden = !question.context && contextIds.length === 0;
-        options.replaceChildren(...question.options.map((option, index) => {
+        // Keep the original option index for grading after shuffling.
+        const optionOrder = question.options.map((_, index) => index);
+        if (isSubjectB) {
+          for (let last = optionOrder.length - 1; last > 0; last--) {
+            const randomIndex = Math.floor(Math.random() * (last + 1));
+            [optionOrder[last], optionOrder[randomIndex]] = [optionOrder[randomIndex], optionOrder[last]];
+          }
+        }
+        options.replaceChildren(...optionOrder.map(index => {
           const label = document.createElement("label");
           label.className = "option";
           const input = document.createElement("input");
@@ -17490,11 +17498,11 @@ WHERE p.点検月 = :対象月</code></pre></div>
           input.name = "answer";
           input.value = index;
           input.required = true;
-          label.append(input, option);
+          label.append(input, question.options[index]);
           return label;
         }));
         const hideChoices = question.thinkFirst === true;
-        const showNote = allowAnswerNote && hideChoices;
+        const showNote = isSubjectB && hideChoices;
         answerNote.hidden = !showNote;
         noteInput.value = "";
         if (showNote) updateNoteCount();
@@ -17557,7 +17565,8 @@ WHERE p.点検月 = :対象月</code></pre></div>
           next.hidden = false;
           if (selfCheck.hidden) next.focus({ preventScroll: true });
         } else {
-          score.textContent = correctCount + " / " + questions.length + "問 正解";
+          const count = correctCount + " / " + questions.length + "問";
+          score.textContent = isSubjectB ? "選択肢での正答数　" + count : count + " 正解";
           result.hidden = false;
           if (selfCheck.hidden) score.focus({ preventScroll: true });
         }
@@ -17581,7 +17590,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
       const content = template.content.cloneNode(true);
       content.querySelector(".record").remove();
       practice.append(content);
-      initializeQuiz(practice, questionSets[lesson.id], { allowAnswerNote: true });
+      initializeQuiz(practice, questionSets[lesson.id], { isSubjectB: true });
     }
     const studyRecordsKey = "ap-study-note.checks.v1";
     const recordControls = new Map();
