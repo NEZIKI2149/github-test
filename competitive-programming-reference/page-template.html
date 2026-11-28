@@ -45,7 +45,7 @@ main .section h2{font-weight:700}
 :root[data-theme=poison] body,
 :root[data-theme=poison] body *{font-weight:700!important}
 .search-help{font-size:11px;margin:4px 0 0;color:var(--ink)}
-.toc-group{margin:7px 0}.toc-group>summary{cursor:pointer;padding:8px 4px;color:var(--ink);font-size:12px}.toc-group .side-link{margin-left:10px}
+.toc-group{margin:7px 0}.search-group-title{padding:8px 4px;color:var(--ink);font-size:12px}.toc-group>summary{cursor:pointer;padding:8px 4px;color:var(--ink);font-size:12px}.toc-group .side-link{margin-left:10px}
 .operation-entry .section-note,.operation-entry .operation-cost{color:var(--ink);font-size:12px}.operation-short,.operation-example{background:var(--code);border:1px solid var(--line);border-radius:7px;padding:14px;margin:16px 0}.operation-short .code-actions{justify-content:flex-end;margin-top:8px}.operation-entry .full-code{border:1px solid var(--line);border-radius:7px;margin-top:20px}
 .calc-fields{display:flex;gap:16px;flex-wrap:wrap;margin:20px 0}.calc-fields label{display:flex;flex-direction:column;gap:5px;font-size:12px}.calc-fields input,.calc-fields select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:8px;width:160px}.calc-output{font-size:14px;line-height:2;background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:16px}.operation-cost{margin:14px 0}.symbol-definitions{font-size:12px;margin:5px 0 14px}
 aside{top:155px;height:calc(100vh - 155px)}
@@ -113,7 +113,7 @@ function operation(i, algo, groupNote=''){
         const notes=[groupNote,i.note].filter(Boolean).join(' ');
         return '<article class="algorithm-entry" id="'+i.id+'"><p class="algorithm-purpose"><strong>目的</strong> : '+esc(i.desc)+'</p><p class="algorithm-cost">計算量 '+esc(i.time)+'　 /　 メモリ '+esc(i.memory)+(i.cost_definition?'　（'+esc(i.cost_definition)+'）':'')+'</p>'+(notes?'<p class="section-note">'+esc(notes)+'</p>':'')+fullCode(i)+(i.extras||[]).map(extra=>'<h3 style="font-weight:400;margin-top:32px">階乗の配列を作る</h3>'+operation(extra,true)).join('')+'</article>';
     }
-    return '<article class="operation-entry" id="'+i.id+'-operation"><p class="algorithm-purpose">機能 : '+esc(i.desc)+'</p><div class="operation-short"><pre class="cpp-highlight"><code>'+i.codeHtml+'</code></pre><div class="code-actions"><button type="button" class="copy" data-shortcopy="'+i.id+'">この部分をコピー</button></div></div><p class="operation-cost">計算量 '+esc(i.cost)+'　 /　 追加メモリ '+esc(i.memory)+'</p>'+(i.definitions?'<p class="symbol-definitions">'+esc(i.definitions)+'</p>':'')+(i.note?'<p class="section-note">'+esc(i.note)+'</p>':'')+(i.example?'<pre class="operation-example">'+esc(i.example)+'</pre>':'')+fullCode(i)+'</article>';
+    return '<article class="operation-entry" id="'+i.id+'-operation"><div class="operation-short"><pre class="cpp-highlight"><code>'+i.codeHtml+'</code></pre><div class="code-actions"><button type="button" class="copy" data-shortcopy="'+i.id+'">この部分をコピー</button></div></div><p class="operation-cost">計算量 '+esc(i.cost)+'　 /　 追加メモリ '+esc(i.memory)+'</p>'+(i.definitions?'<p class="symbol-definitions">'+esc(i.definitions)+'</p>':'')+(i.note?'<p class="section-note">'+esc(i.note)+'</p>':'')+(i.example?'<pre class="operation-example">'+esc(i.example)+'</pre>':'')+fullCode(i)+'</article>';
 }
 function section(g, items){
     const algo=g.page==='algo';
@@ -131,7 +131,8 @@ function memoryToolContent(){
     const array=calcState.kind==='vector',map=calcState.kind.endsWith('map');
     const selector='<div class="calc-fields"><label>コンテナ<select data-calc="kind">'+options(memoryKinds,calcState.kind)+'</select></label></div>';
     if(!calcState.kind)return selector;
-    return selector+(array?'<div class="dimension-controls" role="group" aria-label="配列の次元">'+[['1','一次元配列'],['2','二次元配列']].map(([k,t])=>'<button type="button" class="copy" data-dimension="'+k+'" aria-pressed="'+(calcState.dimension===k)+'">'+t+'</button>').join('')+'</div>':'')+'<div class="calc-fields">'+(map?memoryTypeField('keyType','キーの型')+memoryTypeField('valueType','値の型'):memoryTypeField('type','値の型'))+(array&&calcState.dimension==='2'?memoryField('rows','行数')+memoryField('cols','列数'):memoryField('size',map||calcState.kind==='set'||calcState.kind==='unordered_set'?'要素数（異なるキー・値の個数）':'要素数'))+memoryField('count',array?'配列の個数':'コンテナの個数')+'<label>問題のメモリ制限<select data-calc="limit">'+options([256,512,1024,2048].map(v=>[v,v+' MB']),calcState.limit)+'</select></label></div><div class="calc-output" id="memory-result" aria-live="polite"></div><div id="memory-assumptions"></div><p>メモリ制限は問題文を確認して選択してください。</p>';
+    const sizeLabels={map:'要素数（異なるキーの個数）',unordered_map:'要素数（異なるキーの個数）',set:'要素数（異なる値の個数）',unordered_set:'要素数（異なる値の個数）',multiset:'要素数（重複を含む）'};
+    return selector+(array?'<div class="dimension-controls" role="group" aria-label="配列の次元">'+[['1','一次元配列'],['2','二次元配列']].map(([k,t])=>'<button type="button" class="copy" data-dimension="'+k+'" aria-pressed="'+(calcState.dimension===k)+'">'+t+'</button>').join('')+'</div>':'')+'<div class="calc-fields">'+(map?memoryTypeField('keyType','キーの型')+memoryTypeField('valueType','値の型'):memoryTypeField('type','値の型'))+(array&&calcState.dimension==='2'?memoryField('rows','行数')+memoryField('cols','列数'):memoryField('size',sizeLabels[calcState.kind]||'要素数'))+memoryField('count',array?'配列の個数':'コンテナの個数')+'<label>問題のメモリ制限<select data-calc="limit">'+options([256,512,1024,2048].map(v=>[v,v+' MB']),calcState.limit)+'</select></label></div><div class="calc-output" id="memory-result" aria-live="polite"></div><div id="memory-assumptions"></div><p>メモリ制限は問題文を確認して選択してください。</p>';
 }
 function memoryTool(){return '<div id="memory-panel">'+memoryToolContent()+'</div>';}
 const alignBytes=(v,a)=>(v+a-1n)/a*a;
@@ -209,21 +210,22 @@ function render(){
     }
     if(searching||page==='limits')for(const s of DATA.limits)if(!searching||termsMatch(s.title+' '+s.content.replace(/<[^>]*>/g,' ')))rows.push({key:s.key,title:s.title,page:'limits',html:limitSection(s),label:'計算量・メモリ',tool:!!s.tool});
     if(searching||page==='notes')for(const n of DATA.notes||[])if((!searching||n.kind!=='updates')&&(!searching||termsMatch(n.title+' '+n.category+' '+n.text+' '+n.at)))rows.push({key:n.id,title:n.title,page:'notes',html:noteSection(n),label:n.kind==='updates'?'更新履歴':'制作者メモ'});
-    const matchesLevel=r=>r.page!=='algo'||!algorithmLevel||algorithmLevels[r.key]===algorithmLevel;
+    const matchesLevel=r=>searching||r.page!=='algo'||!algorithmLevel||algorithmLevels[r.key]===algorithmLevel;
     const visibleRows=rows.filter(matchesLevel);
     const chosen=visibleRows.find(r=>'#'+r.page+'/'+r.key===selectedTocHref);
     selectedTocHref=chosen?'#'+chosen.page+'/'+chosen.key:'';
     if(openGroup===null)openGroup=chosen?.group||'';
     const tools=rows.filter(r=>r.tool);
     let sideHTML=tools.length?'<div class="toc-tools" aria-label="計算機">'+tools.sort((a,b)=>a.key==='memory-calculator'?-1:b.key==='memory-calculator'?1:0).map(r=>'<a class="side-link" href="#'+r.page+'/'+r.key+'">'+esc(r.title)+'</a>').join('')+'</div>':'',label='',currentGroup='';
+    const groupEnd=searching?'</div>':'</details>';
     for(const r of rows.filter(r=>!r.tool)){
-        if(r.label!==label){if(currentGroup){sideHTML+='</details>';currentGroup='';}sideHTML+='<div class="side-label'+(r.label==='五十音順'?' algorithm-label':'')+'"><span>'+esc(r.label)+'</span>'+(r.label==='五十音順'?'<span class="algorithm-filter"><span>登場目安</span><select class="algorithm-level-select" aria-label="登場目安で絞り込み">'+'<option value="" hidden'+(!algorithmLevel?' selected':'')+'></option>'+['all','B','C','D','E'].map(level=>'<option value="'+level+'"'+(algorithmLevel===level?' selected':'')+'>'+(level==='all'?'全て':level)+'</option>').join('')+'</select></span>':'')+'</div>';label=r.label;}
+        if(r.label!==label){if(currentGroup){sideHTML+=groupEnd;currentGroup='';}sideHTML+='<div class="side-label'+(r.label==='五十音順'?' algorithm-label':'')+'"><span>'+esc(r.label)+'</span>'+(r.label==='五十音順'&&!searching?'<span class="algorithm-filter"><span>登場目安</span><select class="algorithm-level-select" aria-label="登場目安で絞り込み">'+'<option value="" hidden'+(!algorithmLevel?' selected':'')+'></option>'+['all','B','C','D','E'].map(level=>'<option value="'+level+'"'+(algorithmLevel===level?' selected':'')+'>'+(level==='all'?'全て':level)+'</option>').join('')+'</select></span>':'')+'</div>';label=r.label;}
         if(!matchesLevel(r))continue;
-        if((r.group||'')!==currentGroup){if(currentGroup)sideHTML+='</details>';currentGroup=r.group||'';if(currentGroup)sideHTML+='<details class="toc-group" data-group="'+currentGroup+'"'+(openGroup===currentGroup?' open':'')+'><summary>'+esc(r.groupTitle)+'</summary>';}
+        if((r.group||'')!==currentGroup){if(currentGroup)sideHTML+=groupEnd;currentGroup=r.group||'';if(currentGroup)sideHTML+=searching?'<div class="toc-group search-group"><div class="search-group-title">'+esc(r.groupTitle)+'</div>':'<details class="toc-group" data-group="'+currentGroup+'"'+(openGroup===currentGroup?' open':'')+'><summary>'+esc(r.groupTitle)+'</summary>';}
         const level=r.page==='algo'?algorithmLevels[r.key]:'';
         sideHTML+='<a class="side-link'+(level?' algorithm-link':'')+'" href="#'+r.page+'/'+r.key+'">'+(level?'<span class="algorithm-name">'+esc(r.title)+'</span><span class="algorithm-level level-'+level+'" aria-label="'+level+'問題からの目安" title="'+level+'問題からの目安">'+level+'</span>':esc(r.title))+'</a>';
     }
-    if(currentGroup)sideHTML+='</details>';
+    if(currentGroup)sideHTML+=groupEnd;
     $('#sidebar').innerHTML=sideHTML;
     if(home){$('#sidebar').innerHTML='';$('#main').innerHTML='<p>カテゴリを選択するか、検索バーを利用してください。</p>';return;}
     $('#main').innerHTML=(mobileIndexOpen?'<div class="mobile-index" role="navigation" aria-label="目次"><div>'+sideHTML+'</div></div>':'')+(chosen?.html||'<div class="empty">'+(visibleRows.length?'目次から項目を選んでください。':'該当する項目がありません。検索語や選択条件を変更してください。')+'</div>')+sourceNote();
