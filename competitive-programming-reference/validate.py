@@ -126,7 +126,8 @@ with tempfile.TemporaryDirectory(prefix="cpp-reference-") as directory:
         a, b = b, (a+b) % 998244353
 
     data = json.loads((ROOT / "reference-data.json").read_text(encoding="utf-8"))
-    items = [i for g in data["groups"] for i in g["items"]]
+    items = [example for g in data["groups"] for item in g["items"]
+             for example in (item, *item.get("extras", []))]
     # 全コードを別々の名前空間に置き、mainのみrunに改名して一括検証。
     # includeは外に出すが、本文・補助関数・型定義はそのままコンパイルする。
     includes = set()
@@ -143,17 +144,22 @@ with tempfile.TemporaryDirectory(prefix="cpp-reference-") as directory:
         namespaces.append(f"namespace example{index} {{\n{full}\n}}\n")
         if "sync_with_stdio" in full:
             continue  # 入出力バッファ設定の例は構文のみ検証
-        inp = json.dumps(item.get("input", ""))
-        expected = item.get("expected")
-        compare = "" if expected is None else f"if(output.str() != {json.dumps(expected)}){{ cerr << \"Output mismatch: {item['id']}\\n\"; return 1; }}"
-        runs.append(f"""{{
-            istringstream input({inp}); ostringstream output;
-            auto inbuf = cin.rdbuf(input.rdbuf()); auto outbuf = cout.rdbuf(output.rdbuf());
-            cin.clear(); cout.clear();
-            example{index}::run();
-            cin.rdbuf(inbuf); cout.rdbuf(outbuf); cin.clear(); cout.clear();
-            {compare}
-        }}""")
+        cases = [(item.get("input", ""), item.get("expected"))]
+        if re.search(r"cin\s*>>|getline\s*\(cin", full):
+            assert cases[0][0] and cases[0][1] is not None, item["id"]
+        if item["id"] == "answer-search-2":
+            cases.append(("2 9223372036854775807\n9223372036854775807 1\n", "2\n"))
+        for input_text, expected in cases:
+            inp = json.dumps(input_text)
+            compare = "" if expected is None else f"if(output.str() != {json.dumps(expected)}){{ cerr << \"Output mismatch: {item['id']}\\n\"; return 1; }}"
+            runs.append(f"""{{
+                istringstream input({inp}); ostringstream output;
+                auto inbuf = cin.rdbuf(input.rdbuf()); auto outbuf = cout.rdbuf(output.rdbuf());
+                cin.clear(); cout.clear();
+                example{index}::run();
+                cin.rdbuf(inbuf); cout.rdbuf(outbuf); cin.clear(); cout.clear();
+                {compare}
+            }}""")
     bundle = work / "all-examples.cpp"
     bundle.write_text("\n".join(sorted(includes))+"\nusing namespace std;\n"+"\n".join(namespaces)+
                       "\nint main(){\n"+"\n".join(runs)+"\nreturn 0;\n}\n", encoding="utf-8")
@@ -162,5 +168,5 @@ with tempfile.TemporaryDirectory(prefix="cpp-reference-") as directory:
                              str(bundle), "-o", str(binary)], capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
     subprocess.run([str(binary)], check=True, timeout=20)
-    print(f"PASS: {len(programs)} standalone files compiled; {count} randomized/boundary output checks; {len(items)} reference examples compiled; {len(runs)} examples executed")
+    print(f"PASS: {len(programs)} standalone files compiled; {count} randomized/boundary output checks; {len(items)} reference examples compiled; {len(runs)} reference cases executed")
     print(f"ACL revision: {commit}")

@@ -38,12 +38,15 @@ int main(){
 
 ### H行W列を−1で初期化する
 
-計算量：O(HW) / 追加メモリ：O(HW + H)
+計算量：O(HW + H) / 追加メモリ：O(HW + H)
 
 H：行数、W：列数
 
 ```cpp
-vector<vector<int>> A(H, vector<int>(W, -1));
+vector<vector<int>> A(H);
+for(int h = 0;h < H;h++){
+    A.at(h).assign(W, -1);
+}
 ```
 
 ```cpp
@@ -53,7 +56,10 @@ using namespace std;
 
 int main(){
     int H = 3, W = 4;
-    vector<vector<int>> A(H, vector<int>(W, -1));
+    vector<vector<int>> A(H);
+    for(int h = 0;h < H;h++){
+        A.at(h).assign(W, -1);
+    }
     return 0;
 }
 ```
@@ -281,9 +287,8 @@ i = 1、x = 9
 using namespace std;
 
 int main(){
-    vector<int> A = {3, 1, 4, 1, 5};
-    int N = A.size();
-    int i = 2, x = 9, l = 1, r = 4;
+    vector<int> A = {3, 1, 4};
+    int i = 1, x = 9;
     A.insert(A.begin()+i, x);
     return 0;
 }
@@ -313,9 +318,8 @@ i = 1
 using namespace std;
 
 int main(){
-    vector<int> A = {3, 1, 4, 1, 5};
-    int N = A.size();
-    int i = 2, x = 9, l = 1, r = 4;
+    vector<int> A = {3, 1, 4};
+    int i = 1;
     A.erase(A.begin()+i);
     return 0;
 }
@@ -345,9 +349,8 @@ l = 1、r = 3
 using namespace std;
 
 int main(){
-    vector<int> A = {3, 1, 4, 1, 5};
-    int N = A.size();
-    int i = 2, x = 9, l = 1, r = 4;
+    vector<int> A = {3, 1, 4, 2, 5};
+    int l = 1, r = 3;
     A.erase(A.begin()+l, A.begin()+r);
     return 0;
 }
@@ -769,10 +772,7 @@ pos = 1、k = 3
 using namespace std;
 
 int main(){
-    string S = "abcabc";
-    int i = 1, pos = 1, k = 3;
-    char c = 'x';
-    string T = "bc";
+    string S = "abcde"; int pos = 1, k = 3;
     string U = S.substr(pos, k);
     return 0;
 }
@@ -965,10 +965,7 @@ pos = 1、k = 2
 using namespace std;
 
 int main(){
-    string S = "abcabc";
-    int i = 1, pos = 1, k = 3;
-    char c = 'x';
-    string T = "bc";
+    string S = "abcde"; int pos = 1, k = 2;
     S.erase(pos, k);
     return 0;
 }
@@ -1166,6 +1163,7 @@ using namespace std;
 int main(){
     string S;
     getline(cin, S);
+    cout << S << endl;
     return 0;
 }
 ```
@@ -1194,6 +1192,7 @@ int main(){
     string S;
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
     getline(cin, S);
+    cout << S << endl;
     return 0;
 }
 ```
@@ -2743,8 +2742,7 @@ l = 1、r = 4
 using namespace std;
 
 int main(){
-    vector<int> A = {3,1,4,1,5};
-    int l = 1, r = 4;
+    vector<int> A = {3,1,4,2,5}; int l = 1, r = 4;
     reverse(A.begin()+l, A.begin()+r);
     return 0;
 }
@@ -2824,7 +2822,7 @@ k = 2
 using namespace std;
 
 int main(){
-    vector<int> A = {0,1,2,3,4}; int k = 2;
+    vector<int> A = {1,2,3,4,5}; int k = 2;
     rotate(A.begin(), A.begin()+k, A.end());
     return 0;
 }
@@ -2854,7 +2852,7 @@ k = 2
 using namespace std;
 
 int main(){
-    vector<int> A = {0,1,2,3,4}; int k = 2;
+    vector<int> A = {1,2,3,4,5}; int k = 2;
     rotate(A.begin(), A.end()-k, A.end());
     return 0;
 }
@@ -2884,7 +2882,7 @@ l = 1、m = 3、r = 5
 using namespace std;
 
 int main(){
-    vector<int> A = {0,1,2,3,4}; int l = 1, m = 2, r = 4;
+    vector<int> A = {0,1,2,3,4,5}; int l = 1, m = 3, r = 5;
     rotate(A.begin()+l, A.begin()+m, A.begin()+r);
     return 0;
 }
@@ -2989,7 +2987,7 @@ uniqueだけ：[1, 2, 1, ?, ?]（要素数は5のまま）
 using namespace std;
 
 int main(){
-    vector<int> A = {1,1,3,3,1};
+    vector<int> A = {1,1,2,1,1};
     A.erase(unique(A.begin(), A.end()), A.end());
     return 0;
 }
@@ -3019,8 +3017,7 @@ A.erase(unique(A.begin(), A.end()), A.end());
 using namespace std;
 
 int main(){
-    vector<int> A = {3,1,4,1,5};
-    int l = 1, r = 4;
+    vector<int> A = {3,1,3,2,1};
     sort(A.begin(), A.end());
     A.erase(unique(A.begin(), A.end()), A.end());
     return 0;

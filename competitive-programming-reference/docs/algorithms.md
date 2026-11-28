@@ -418,7 +418,7 @@ int main(){
     int r = 0;
     long long sum = 0, ans = 0;
     for(int l = 0;l < N;l++){
-        while(r < N && sum + A.at(r) <= K){
+        while(r < N && A.at(r) <= K - sum){
             sum += A.at(r);
             r++;
         }

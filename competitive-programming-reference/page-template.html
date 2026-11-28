@@ -277,6 +277,11 @@ function jumpFromHash(preserveIndex=false){
     selectedTocHref=target?'#'+page+'/'+target:'';
     render();
     const content=$('main>.section');
+    if(target&&content){
+        const heading=content.querySelector('h2');
+        heading.tabIndex=-1;
+        heading.focus({preventScroll:true});
+    }
     const top=target&&content?window.scrollY+content.getBoundingClientRect().top-$('header').getBoundingClientRect().height-12:0;
     window.scrollTo({top:Math.max(0,top),left:0,behavior:'instant'});
 }

@@ -38,35 +38,26 @@ def add(g, desc, code, cost, setup="", note="", body=None, before="", includes="
 
 g = group("std", "vector", "vector：可変長の配列", "Nは現在の要素数。front・back・pop_backは空の配列に使わない。atは範囲外で例外になる。")
 V = "vector<int> A = {3, 1, 4, 1, 5};\nint N = A.size();\nint i = 2, x = 9, l = 1, r = 4;"
-for desc, code, cost, note in [
-    ("N個の要素を0で初期化する", "vector<int> A(N, 0);", "O(N)", ""),
-    ("H行W列を−1で初期化する", "vector<vector<int>> A(H, vector<int>(W, -1));", "O(HW)", ""),
-    ("添字iの要素を読む", "int x = A.at(i);", "O(1)", "0 ≤ i < N"),
-    ("添字iの要素を変更する", "A.at(i) = x;", "O(1)", "0 ≤ i < N"),
-    ("先頭の要素を読む", "int x = A.front();", "O(1)", "空でないこと"),
-    ("末尾の要素を読む", "int x = A.back();", "O(1)", "空でないこと"),
-    ("要素数を求める", "int N = A.size();", "O(1)", "size()自体は符号なし整数を返す"),
-    ("空か判定する", "bool empty = A.empty();", "O(1)", ""),
-    ("末尾にxを追加する", "A.push_back(x);", "ならし O(1)", ""),
-    ("末尾の1要素を削除する", "A.pop_back();", "O(1)", "値は返さない。空でないこと"),
-    ("添字iの直前にxを挿入する", "A.insert(A.begin()+i, x);", "O(N)", "0 ≤ i ≤ N。後ろの添字がずれる"),
-    ("添字iの1要素を削除する", "A.erase(A.begin()+i);", "O(N)", "後ろの添字がずれる"),
-    ("添字l以上r未満を削除する", "A.erase(A.begin()+l, A.begin()+r);", "O(N)", "0 ≤ l ≤ r ≤ N"),
-    ("要素数をNにする", "A.resize(N, -1);", "O(N + 変更前の要素数)", "増えた要素だけ−1。減らした部分は失われる"),
-    ("N要素ぶんの容量を予約する", "A.reserve(N);", "再確保時 O(現在の要素数)", "要素数は増えない。atで新しい位置を読めるようにはならない"),
-    ("全体をxがN個の配列に置き換える", "A.assign(N, x);", "O(N + 変更前の要素数)", ""),
-    ("全要素を削除する", "A.clear();", "O(N)", "確保済みの容量は通常残る"),
-    ("配列全体をコピーする", "vector<int> B = A;", "O(N)", "Bにも要素ぶんのメモリが必要"),
+for desc, code, cost, setup, note in [
+    ("N個の要素を0で初期化する", "vector<int> A(N, 0);", "O(N)", "int N = 5;", ""),
+    ("H行W列を−1で初期化する", "vector<vector<int>> A(H);\nfor(int h = 0;h < H;h++){\n    A.at(h).assign(W, -1);\n}", "O(HW + H)", "int H = 3, W = 4;", ""),
+    ("添字iの要素を読む", "int x = A.at(i);", "O(1)", "vector<int> A = {3,1,4};\nint i = 1;", "0 ≤ i < N"),
+    ("添字iの要素を変更する", "A.at(i) = x;", "O(1)", V, "0 ≤ i < N"),
+    ("先頭の要素を読む", "int x = A.front();", "O(1)", "vector<int> A = {3,1,4};\nint i = 1;", "空でないこと"),
+    ("末尾の要素を読む", "int x = A.back();", "O(1)", "vector<int> A = {3,1,4};\nint i = 1;", "空でないこと"),
+    ("要素数を求める", "int N = A.size();", "O(1)", "vector<int> A = {3,1,4};", "size()自体は符号なし整数を返す"),
+    ("空か判定する", "bool empty = A.empty();", "O(1)", V, ""),
+    ("末尾にxを追加する", "A.push_back(x);", "ならし O(1)", V, ""),
+    ("末尾の1要素を削除する", "A.pop_back();", "O(1)", V, "値は返さない。空でないこと"),
+    ("添字iの直前にxを挿入する", "A.insert(A.begin()+i, x);", "O(N)", "vector<int> A = {3, 1, 4};\nint i = 1, x = 9;", "0 ≤ i ≤ N。後ろの添字がずれる"),
+    ("添字iの1要素を削除する", "A.erase(A.begin()+i);", "O(N)", "vector<int> A = {3, 1, 4};\nint i = 1;", "後ろの添字がずれる"),
+    ("添字l以上r未満を削除する", "A.erase(A.begin()+l, A.begin()+r);", "O(N)", "vector<int> A = {3, 1, 4, 2, 5};\nint l = 1, r = 3;", "0 ≤ l ≤ r ≤ N"),
+    ("要素数をNにする", "A.resize(N, -1);", "O(N + 変更前の要素数)", V, "増えた要素だけ−1。減らした部分は失われる"),
+    ("N要素ぶんの容量を予約する", "A.reserve(N);", "再確保時 O(現在の要素数)", V, "要素数は増えない。atで新しい位置を読めるようにはならない"),
+    ("全体をxがN個の配列に置き換える", "A.assign(N, x);", "O(N + 変更前の要素数)", V, ""),
+    ("全要素を削除する", "A.clear();", "O(N)", V, "確保済みの容量は通常残る"),
+    ("配列全体をコピーする", "vector<int> B = A;", "O(N)", V, "Bにも要素ぶんのメモリが必要"),
 ]:
-    setup = V
-    if code.startswith("vector<int> A(N"):
-        setup = "int N = 5;"
-    elif code.startswith("vector<vector"):
-        setup = "int H = 3, W = 4;"
-    elif code == "int x = A.at(i);" or code.startswith("int x = A."):
-        setup = "vector<int> A = {3,1,4};\nint i = 1;"
-    elif code == "int N = A.size();":
-        setup = "vector<int> A = {3,1,4};"
     add(g, desc, code, cost, setup, note)
 
 add(g, "2つの配列の要素と並び順が同じか判定する", """if(S == T){
@@ -87,14 +78,14 @@ specs = [
     ("末尾に文字列Tを連結する", "S += T;", "ならし O(Tの長さ)", S, "再確保時は元の文字列のコピーも発生"),
     ("末尾の文字を読む", "char last = S.back();", "O(1)", S, "空でないこと"),
     ("末尾の1文字を削除する", "S.pop_back();", "O(1)", S, "空でないこと"),
-    ("添字posからk文字を取り出す", "string U = S.substr(pos, k);", "O(取り出す文字数)", S, "第2引数は終点ではなく文字数。残りがk未満なら末尾まで"),
+    ("添字posからk文字を取り出す", "string U = S.substr(pos, k);", "O(取り出す文字数)", 'string S = "abcde"; int pos = 1, k = 3;', "第2引数は終点ではなく文字数。残りがk未満なら末尾まで"),
     ("添字posから末尾まで取り出す", "string U = S.substr(pos);", "O(N−pos)", S, "0 ≤ pos ≤ N"),
     ("文字列Tが最初に現れる位置を探す", "size_t p = S.find(T);", "最悪 O(N × Tの長さ)", S, "なければstring::npos。文字1個の検索はO(N)"),
     ("添字pos以降で文字列Tを探す", "size_t p = S.find(T, pos);", "最悪 O(N × Tの長さ)", S, "posから検索開始"),
     ("文字列Tが最後に現れる位置を探す", "size_t p = S.rfind(T);", "最悪 O(N × Tの長さ)", S, "なければstring::npos"),
     ("検索結果が見つかったか判定する", "bool found = p != string::npos;", "O(1)", S+'\nsize_t p = S.find(T);', "見つからない位置をatで読まない"),
     ("添字posの直前にTを挿入する", "S.insert(pos, T);", "O(N + Tの長さ)", S, "0 ≤ pos ≤ N"),
-    ("添字posからk文字を削除する", "S.erase(pos, k);", "O(N)", S, "第2引数は文字数"),
+    ("添字posからk文字を削除する", "S.erase(pos, k);", "O(N)", 'string S = "abcde"; int pos = 1, k = 2;', "第2引数は文字数"),
     ("添字posからk文字をTに置き換える", "S.replace(pos, k, T);", "O(N + Tの長さ)", S, "第2引数は文字数"),
     ("文字列の大小を辞書順で比較する", "bool smaller = S < T;", "O(比較する文字数)", S, "大文字・小文字などは文字コード順"),
     ("文字の数字を整数にする", "int x = c - '0';", "O(1)", "char c = '7';", "cが'0'〜'9'であること"),
@@ -106,7 +97,11 @@ specs = [
     ("整数入力の後に、次の1行を読み取る", "cin.ignore(numeric_limits<streamsize>::max(), '\\n');\ngetline(cin, S);", "O(読み捨てる文字数 + 読む文字数)", "int N;\ncin >> N;\nstring S;", "行末まで捨ててから読む。次の行の先頭空白は保持"),
 ]
 for desc, code, cost, setup, note in specs:
-    add(g, desc, code, cost, setup, note, input="1\nhello world\n")
+    if "getline(cin, S);" in code:
+        sample = "1\nhello world\n" if "cin >> N;" in setup else "hello world\n"
+        add(g, desc, code, cost, note=note, body=setup+"\n"+code+"\ncout << S << endl;", input=sample, expected="hello world\n")
+    else:
+        add(g, desc, code, cost, setup, note, input="1\nhello world\n")
 
 g = group("std", "set", "set / multiset：順序つきの集合", "setは重複なし、multisetは重複あり。添字アクセス不可。Kは同じ値の個数。")
 for desc, code, cost, setup, note in [
@@ -202,12 +197,12 @@ add(g, "元の添字を値の降順・同値なら添字の昇順に並べる", 
 g = group("std", "reverse", "reverse / rotate：反転・回転", "配列も文字列も同じ書き方。区間は添字l以上r未満。")
 for desc, code, cost, setup, note in [
     ("配列全体の並びを反転する", "reverse(A.begin(), A.end());", "O(N)", V, ""),
-    ("添字l以上r未満の並びを反転する", "reverse(A.begin()+l, A.begin()+r);", "O(K)", V, "0 ≤ l ≤ r ≤ N"),
+    ("添字l以上r未満の並びを反転する", "reverse(A.begin()+l, A.begin()+r);", "O(K)", "vector<int> A = {3,1,4,2,5}; int l = 1, r = 4;", "0 ≤ l ≤ r ≤ N"),
     ("文字列全体の並びを反転する", "reverse(S.begin(), S.end());", "O(N)", 'string S = "abcde";', ""),
     ("文字列の添字l以上r未満を反転する", "reverse(S.begin()+l, S.begin()+r);", "O(K)", 'string S = "abcde"; int l = 1, r = 4;', ""),
-    ("配列全体を左にk個ぶん回転する", "rotate(A.begin(), A.begin()+k, A.end());", "O(N)", "vector<int> A = {0,1,2,3,4}; int k = 2;", "0 ≤ k ≤ N。先頭k個を末尾へ移す"),
-    ("配列全体を右にk個ぶん回転する", "rotate(A.begin(), A.end()-k, A.end());", "O(N)", "vector<int> A = {0,1,2,3,4}; int k = 2;", "0 ≤ k ≤ N。末尾k個を先頭へ移す"),
-    ("添字l以上r未満を、添字mが先頭になるよう回転する", "rotate(A.begin()+l, A.begin()+m, A.begin()+r);", "O(K)", "vector<int> A = {0,1,2,3,4}; int l = 1, m = 2, r = 4;", "0 ≤ l ≤ m ≤ r ≤ N"),
+    ("配列全体を左にk個ぶん回転する", "rotate(A.begin(), A.begin()+k, A.end());", "O(N)", "vector<int> A = {1,2,3,4,5}; int k = 2;", "0 ≤ k ≤ N。先頭k個を末尾へ移す"),
+    ("配列全体を右にk個ぶん回転する", "rotate(A.begin(), A.end()-k, A.end());", "O(N)", "vector<int> A = {1,2,3,4,5}; int k = 2;", "0 ≤ k ≤ N。末尾k個を先頭へ移す"),
+    ("添字l以上r未満を、添字mが先頭になるよう回転する", "rotate(A.begin()+l, A.begin()+m, A.begin()+r);", "O(K)", "vector<int> A = {0,1,2,3,4,5}; int l = 1, m = 3, r = 5;", "0 ≤ l ≤ m ≤ r ≤ N"),
 ]:
     add(g, desc, code, cost, setup, note)
 
@@ -216,8 +211,8 @@ for desc, code, cost, setup, note in [
     ("全要素をxにする", "fill(A.begin(), A.end(), x);", "O(N)", V+" int x = 9;", "要素数は変えない"),
     ("添字l以上r未満をxにする", "fill(A.begin()+l, A.begin()+r, x);", "O(K)", V+" int x = 9;", ""),
     ("先頭から0,1,2,…を入れる", "iota(A.begin(), A.end(), 0);", "O(N)", "vector<int> A(5);", "末尾の引数が開始値"),
-    ("隣接する同じ値を1個にまとめる", "A.erase(unique(A.begin(), A.end()), A.end());", "O(N)", "vector<int> A = {1,1,3,3,1};", "離れた同じ値は消えない"),
-    ("配列全体から重複を取り除く", "sort(A.begin(), A.end());\nA.erase(unique(A.begin(), A.end()), A.end());", "O(N log N)", V, "元の順序は失われる"),
+    ("隣接する同じ値を1個にまとめる", "A.erase(unique(A.begin(), A.end()), A.end());", "O(N)", "vector<int> A = {1,1,2,1,1};", "離れた同じ値は消えない"),
+    ("配列全体から重複を取り除く", "sort(A.begin(), A.end());\nA.erase(unique(A.begin(), A.end()), A.end());", "O(N log N)", "vector<int> A = {3,1,3,2,1};", "元の順序は失われる"),
     ("値xの要素を全部削除する", "A.erase(remove(A.begin(), A.end(), x), A.end());", "O(N)", V+" int x = 1;", "残る要素の相対順序は保つ"),
     ("条件を満たす要素を全部削除する", "A.erase(remove_if(A.begin(), A.end(), [](int x){\n    return x < 0;\n}), A.end());", "O(N)", "vector<int> A = {3,-1,4,-2};", "trueを返した要素を削除する"),
     ("値xを全部yに置き換える", "replace(A.begin(), A.end(), x, y);", "O(N)", V+" int x = 1, y = 9;", "要素数は変わらない"),
@@ -468,7 +463,7 @@ for(int i = 0;i < N;i++){
 int r = 0;
 long long sum = 0, ans = 0;
 for(int l = 0;l < N;l++){
-    while(r < N && sum + A.at(r) <= K){
+    while(r < N && A.at(r) <= K - sum){
         sum += A.at(r);
         r++;
     }
@@ -792,15 +787,20 @@ for(int i = 0;i < (int)factors.size();i++){
 
 
 g = group("algo", 'dfs', '深さ優先探索（DFS）')
-add(g, '開始地点から、行ける頂点を順番に調べる', 'dfs', '時間 O(N+M) / メモリ O(N+M)', body='// N M、M本の無向辺（頂点1始まり）、開始頂点。訪問順を出力。\nint N, M;\ncin >> N >> M;\nvector<vector<int>> G(N);\nfor(int i = 0;i < M;i++){\n    int a, b;\n    cin >> a >> b;\n    a--; b--;\n    G.at(a).push_back(b);\n    G.at(b).push_back(a);\n}\nint start;\ncin >> start;\nstart--;\nvector<char> seen(N, false);\nvector<int> st = {start};\nwhile(!st.empty()){\n    int v = st.back();\n    st.pop_back();\n    if(seen.at(v)){continue;}\n    seen.at(v) = true;\n    cout << v+1 << endl;\n    for(int i = (int)G.at(v).size()-1;i >= 0;i--){\n        int to = G.at(v).at(i);\n        if(!seen.at(to)){\n            st.push_back(to);\n        }\n    }\n}\n')
+add(g, '開始地点から、行ける頂点を順番に調べる', 'dfs', '時間 O(N+M) / メモリ O(N+M)', body='// N M、M本の無向辺（頂点1始まり）、開始頂点。訪問順を出力。\nint N, M;\ncin >> N >> M;\nvector<vector<int>> G(N);\nfor(int i = 0;i < M;i++){\n    int a, b;\n    cin >> a >> b;\n    a--; b--;\n    G.at(a).push_back(b);\n    G.at(b).push_back(a);\n}\nint start;\ncin >> start;\nstart--;\nvector<char> seen(N, false);\nvector<int> st = {start};\nwhile(!st.empty()){\n    int v = st.back();\n    st.pop_back();\n    if(seen.at(v)){continue;}\n    seen.at(v) = true;\n    cout << v+1 << endl;\n    for(int i = (int)G.at(v).size()-1;i >= 0;i--){\n        int to = G.at(v).at(i);\n        if(!seen.at(to)){\n            st.push_back(to);\n        }\n    }\n}\n',
+    input="4 2\n1 2\n2 3\n2\n", expected="2\n1\n3\n")
 g = group("algo", 'connected-components', '連結成分分解（無向グラフ）')
-add(g, '道でつながっている頂点ごとにグループ分けする', 'connected-components', '時間 O(N+M) / メモリ O(N+M)', body="// N M、M本の無向辺（頂点1始まり）。成分数と各頂点のグループ番号を出力。\nint N, M;\ncin >> N >> M;\nvector<vector<int>> G(N);\nfor(int i = 0;i < M;i++){\n    int a, b;\n    cin >> a >> b;\n    a--; b--;\n    G.at(a).push_back(b);\n    G.at(b).push_back(a);\n}\nvector<int> component(N, -1);\nint count = 0;\nfor(int s = 0;s < N;s++){\n    if(component.at(s) != -1){continue;}\n    vector<int> st = {s};\n    component.at(s) = count;\n    while(!st.empty()){\n        int v = st.back();\n        st.pop_back();\n        for(int i = 0;i < (int)G.at(v).size();i++){\n            int to = G.at(v).at(i);\n            if(component.at(to) == -1){\n                component.at(to) = count;\n                st.push_back(to);\n            }\n        }\n    }\n    count++;\n}\ncout << count << endl;\nfor(int v = 0;v < N;v++){\n    cout << component.at(v)+1 << (v+1 == N ? '\\n' : ' ');\n}\n")
+add(g, '道でつながっている頂点ごとにグループ分けする', 'connected-components', '時間 O(N+M) / メモリ O(N+M)', body="// N M、M本の無向辺（頂点1始まり）。成分数と各頂点のグループ番号を出力。\nint N, M;\ncin >> N >> M;\nvector<vector<int>> G(N);\nfor(int i = 0;i < M;i++){\n    int a, b;\n    cin >> a >> b;\n    a--; b--;\n    G.at(a).push_back(b);\n    G.at(b).push_back(a);\n}\nvector<int> component(N, -1);\nint count = 0;\nfor(int s = 0;s < N;s++){\n    if(component.at(s) != -1){continue;}\n    vector<int> st = {s};\n    component.at(s) = count;\n    while(!st.empty()){\n        int v = st.back();\n        st.pop_back();\n        for(int i = 0;i < (int)G.at(v).size();i++){\n            int to = G.at(v).at(i);\n            if(component.at(to) == -1){\n                component.at(to) = count;\n                st.push_back(to);\n            }\n        }\n    }\n    count++;\n}\ncout << count << endl;\nfor(int v = 0;v < N;v++){\n    cout << component.at(v)+1 << (v+1 == N ? '\\n' : ' ');\n}\n",
+    input="3 1\n2 3\n", expected="2\n1 2 2\n")
 g = group("algo", 'bipartite', '二部グラフ判定')
-add(g, 'つながっている頂点同士を違う色にして、2色で塗り分けられるか調べる', 'bipartite', '時間 O(N+M) / メモリ O(N+M)', body='// N M、M本の無向辺（頂点1始まり）。塗り分け可能ならYes。\nint N, M;\ncin >> N >> M;\nvector<vector<int>> G(N);\nfor(int i = 0;i < M;i++){\n    int a, b;\n    cin >> a >> b;\n    a--; b--;\n    G.at(a).push_back(b);\n    G.at(b).push_back(a);\n}\nvector<int> color(N, -1);\nbool ok = true;\nfor(int s = 0;s < N;s++){\n    if(color.at(s) != -1){continue;}\n    queue<int> Q;\n    color.at(s) = 0;\n    Q.push(s);\n    while(!Q.empty()){\n        int v = Q.front();\n        Q.pop();\n        for(int i = 0;i < (int)G.at(v).size();i++){\n            int to = G.at(v).at(i);\n            if(color.at(to) == -1){\n                color.at(to) = 1-color.at(v);\n                Q.push(to);\n            }\n            else if(color.at(to) == color.at(v)){\n                ok = false;\n            }\n        }\n    }\n}\ncout << (ok ? "Yes" : "No") << endl;\n')
+add(g, 'つながっている頂点同士を違う色にして、2色で塗り分けられるか調べる', 'bipartite', '時間 O(N+M) / メモリ O(N+M)', body='// N M、M本の無向辺（頂点1始まり）。塗り分け可能ならYes。\nint N, M;\ncin >> N >> M;\nvector<vector<int>> G(N);\nfor(int i = 0;i < M;i++){\n    int a, b;\n    cin >> a >> b;\n    a--; b--;\n    G.at(a).push_back(b);\n    G.at(b).push_back(a);\n}\nvector<int> color(N, -1);\nbool ok = true;\nfor(int s = 0;s < N;s++){\n    if(color.at(s) != -1){continue;}\n    queue<int> Q;\n    color.at(s) = 0;\n    Q.push(s);\n    while(!Q.empty()){\n        int v = Q.front();\n        Q.pop();\n        for(int i = 0;i < (int)G.at(v).size();i++){\n            int to = G.at(v).at(i);\n            if(color.at(to) == -1){\n                color.at(to) = 1-color.at(v);\n                Q.push(to);\n            }\n            else if(color.at(to) == color.at(v)){\n                ok = false;\n            }\n        }\n    }\n}\ncout << (ok ? "Yes" : "No") << endl;\n',
+    input="3 3\n1 2\n2 3\n3 1\n", expected="No\n")
 g = group("algo", 'floyd-warshall', 'ワーシャルフロイド法')
-add(g, 'すべての頂点の組合せについて、最短距離をまとめて求める', 'floyd-warshall', '時間 O(N³+M) / メモリ O(N²)', body="// N M、M本の有向辺 a b cost（頂点1始まり）。距離行列を出力、到達不可は-1。有限の距離はINF未満。\nint N, M;\ncin >> N >> M;\nconst long long INF = 4000000000000000000LL;\nvector<vector<long long>> dist(N, vector<long long>(N, INF));\nfor(int v = 0;v < N;v++){dist.at(v).at(v) = 0;}\nfor(int i = 0;i < M;i++){\n    int a, b;\n    long long cost;\n    cin >> a >> b >> cost;\n    a--; b--;\n    dist.at(a).at(b) = min(dist.at(a).at(b), cost);\n}\nfor(int k = 0;k < N;k++){\n    for(int i = 0;i < N;i++){\n        for(int j = 0;j < N;j++){\n            if(dist.at(i).at(k) == INF || dist.at(k).at(j) == INF){continue;}\n            dist.at(i).at(j) = min(dist.at(i).at(j), dist.at(i).at(k)+dist.at(k).at(j));\n        }\n    }\n}\nfor(int i = 0;i < N;i++){\n    for(int j = 0;j < N;j++){\n        cout << (dist.at(i).at(j) == INF ? -1 : dist.at(i).at(j));\n        cout << (j+1 == N ? '\\n' : ' ');\n    }\n}\n")
+add(g, 'すべての頂点の組合せについて、最短距離をまとめて求める', 'floyd-warshall', '時間 O(N³+M) / メモリ O(N²)', body="// N M、M本の有向辺 a b cost（頂点1始まり）。距離行列を出力、到達不可は-1。有限の距離はINF未満。\nint N, M;\ncin >> N >> M;\nconst long long INF = 4000000000000000000LL;\nvector<vector<long long>> dist(N, vector<long long>(N, INF));\nfor(int v = 0;v < N;v++){dist.at(v).at(v) = 0;}\nfor(int i = 0;i < M;i++){\n    int a, b;\n    long long cost;\n    cin >> a >> b >> cost;\n    a--; b--;\n    dist.at(a).at(b) = min(dist.at(a).at(b), cost);\n}\nfor(int k = 0;k < N;k++){\n    for(int i = 0;i < N;i++){\n        for(int j = 0;j < N;j++){\n            if(dist.at(i).at(k) == INF || dist.at(k).at(j) == INF){continue;}\n            dist.at(i).at(j) = min(dist.at(i).at(j), dist.at(i).at(k)+dist.at(k).at(j));\n        }\n    }\n}\nfor(int i = 0;i < N;i++){\n    for(int j = 0;j < N;j++){\n        cout << (dist.at(i).at(j) == INF ? -1 : dist.at(i).at(j));\n        cout << (j+1 == N ? '\\n' : ' ');\n    }\n}\n",
+    input="2 1\n1 2 4\n", expected="0 4\n-1 0\n")
 g = group("algo", 'run-length', 'ランレングス圧縮')
-add(g, '同じ文字が連続する部分を、文字と個数にまとめる', 'run-length', '時間 O(N) / メモリ O(N)', body='// 空白を含まない文字列S。各連続部分の文字と個数を出力。\nstring S;\ncin >> S;\nvector<pair<char,int>> runs;\nfor(int i = 0;i < (int)S.size();i++){\n    if(runs.empty() || runs.back().first != S.at(i)){\n        runs.push_back({S.at(i), 1});\n    }\n    else{\n        runs.back().second++;\n    }\n}\nfor(int i = 0;i < (int)runs.size();i++){\n    cout << runs.at(i).first << " " << runs.at(i).second << endl;\n}\n')
+add(g, '同じ文字が連続する部分を、文字と個数にまとめる', 'run-length', '時間 O(N) / メモリ O(N)', body='// 空白を含まない文字列S。各連続部分の文字と個数を出力。\nstring S;\ncin >> S;\nvector<pair<char,int>> runs;\nfor(int i = 0;i < (int)S.size();i++){\n    if(runs.empty() || runs.back().first != S.at(i)){\n        runs.push_back({S.at(i), 1});\n    }\n    else{\n        runs.back().second++;\n    }\n}\nfor(int i = 0;i < (int)runs.size();i++){\n    cout << runs.at(i).first << " " << runs.at(i).second << endl;\n}\n',
+    input="aaabbc\n", expected="a 3\nb 2\nc 1\n")
 
 g = group("algo", "factorial", "階乗")
 add(g, "1からNまでの整数をすべて掛けた値を求める", "ans *= i;", "時間 O(N) / メモリ O(1)", body="""
@@ -991,7 +991,7 @@ for(int i = 1;i < N+1;i++){
     cout << A.at(i) << endl;
 }
 """)
-            g["items"][0]["extras"] = [dict(id="factorial-array", title="階乗の配列を作る", desc="int型の配列を、A.at(i)がiの階乗になる初期値で作る", time="O(N)", memory="O(N)", note="⚠︎ この実装はNが1以上12以下のとき限定", full=full, fullHtml=html.escape(full, quote=True))]
+            g["items"][0]["extras"] = [dict(id="factorial-array", input="5\n", expected="1\n2\n6\n24\n120\n", title="階乗の配列を作る", desc="int型の配列を、A.at(i)がiの階乗になる初期値で作る", time="O(N)", memory="O(N)", note="⚠︎ この実装はNが1以上12以下のとき限定", full=full, fullHtml=html.escape(full, quote=True))]
     enrich(groups)
     limits = limits_sections()
     limits.insert(2, dict(key="memory-calculator", title="メモリ計算機", tool="memory", content="<p>コンテナを選択してメモリ容量を計算する。配列（vector）は一次元／二次元を切り替えられる。set・multiset・map・unordered_set・unordered_mapにも対応し、管理領域込みの推定容量を選択式のメモリ制限と比較する。</p>"))
