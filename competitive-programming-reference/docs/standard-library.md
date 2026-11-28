@@ -479,6 +479,37 @@ int main(){
 }
 ```
 
+### 2つの配列の要素と並び順が同じか判定する
+
+計算量：最悪 O(N) / 追加メモリ：O(1)
+
+N：配列Sの要素数（長さが違う場合は O(1)）
+
+```cpp
+if(S == T){
+    cout << "Yes" << endl;
+}else{
+    cout << "No" << endl;
+}
+```
+
+```cpp
+// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
+#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    vector<int> S = {1, 2, 1};
+    vector<int> T = {1, 2, 1};
+    if(S == T){
+        cout << "Yes" << endl;
+    }else{
+        cout << "No" << endl;
+    }
+    return 0;
+}
+```
+
 ## string：文字列
 
 Nは文字列長、Kは対象の文字数。添字は0始まり。末尾の読み取り・削除は空なら使わない。
@@ -2690,7 +2721,7 @@ int main(){
 
 ### 添字l以上r未満の並びを反転する
 
-計算量：OK / 追加メモリ：O(1)
+計算量：O(K) / 追加メモリ：O(1)
 
 K：操作する区間の要素数
 
@@ -2743,7 +2774,7 @@ int main(){
 
 ### 文字列の添字l以上r未満を反転する
 
-計算量：OK / 追加メモリ：O(1)
+計算量：O(K) / 追加メモリ：O(1)
 
 K：操作する区間の要素数
 
@@ -2831,7 +2862,7 @@ int main(){
 
 ### 添字l以上r未満を、添字mが先頭になるよう回転する
 
-計算量：OK / 追加メモリ：O(1)
+計算量：O(K) / 追加メモリ：O(1)
 
 K：操作する区間の要素数
 
@@ -2888,7 +2919,7 @@ int main(){
 
 ### 添字l以上r未満をxにする
 
-計算量：OK / 追加メモリ：O(1)
+計算量：O(K) / 追加メモリ：O(1)
 
 K：操作する区間の要素数
 
@@ -3558,7 +3589,7 @@ int main(){
 
 ### 添字l以上r未満の最大値を求める
 
-計算量：OK / 追加メモリ：O(1)
+計算量：O(K) / 追加メモリ：O(1)
 
 K：操作する区間の要素数
 

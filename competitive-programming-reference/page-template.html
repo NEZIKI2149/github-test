@@ -111,7 +111,7 @@ function fullCode(i){
 function operation(i, algo, groupNote=''){
     if(algo){
         const notes=[groupNote,i.note].filter(Boolean).join(' ');
-        return '<article class="algorithm-entry" id="'+i.id+'"><p class="algorithm-purpose"><strong>目的</strong> : '+esc(i.desc)+'</p><p class="algorithm-cost">計算量 '+esc(i.time)+'　 /　 メモリ '+esc(i.memory)+(i.cost_definition?'　（'+esc(i.cost_definition)+'）':'')+'</p>'+(notes?'<p class="section-note">'+esc(notes)+'</p>':'')+fullCode(i)+(i.extras||[]).map(extra=>'<h3 style="font-weight:400;margin-top:32px">階乗の配列を作る</h3>'+operation(extra,true)).join('')+'</article>';
+        return '<article class="algorithm-entry" id="'+i.id+'"><p class="algorithm-purpose"><strong>目的</strong> : '+esc(i.desc)+'</p><p class="algorithm-cost">計算量 '+esc(i.time)+'　 /　 メモリ '+esc(i.memory)+(i.cost_definition?'　（'+esc(i.cost_definition)+'）':'')+'</p>'+(notes?'<p class="section-note">'+esc(notes)+'</p>':'')+fullCode(i)+(i.extras||[]).map(extra=>'<h3 style="font-weight:400;margin-top:32px">'+esc(extra.title)+'</h3>'+operation(extra,true)).join('')+'</article>';
     }
     return '<article class="operation-entry" id="'+i.id+'-operation"><div class="operation-short"><pre class="cpp-highlight"><code>'+i.codeHtml+'</code></pre><div class="code-actions"><button type="button" class="copy" data-shortcopy="'+i.id+'">この部分をコピー</button></div></div><p class="operation-cost">計算量 '+esc(i.cost)+'　 /　 追加メモリ '+esc(i.memory)+'</p>'+(i.definitions?'<p class="symbol-definitions">'+esc(i.definitions)+'</p>':'')+(i.note?'<p class="section-note">'+esc(i.note)+'</p>':'')+(i.example?'<pre class="operation-example">'+esc(i.example)+'</pre>':'')+fullCode(i)+'</article>';
 }
@@ -185,7 +185,23 @@ function updateTools(){
     const time=$('#time-result');
     if(time){const n=Number(calcState.n),l=Math.log10(n);let fact=n<101?Array.from({length:n},(_,i)=>Math.log10(i+1)).reduce((a,b)=>a+b,0):(n+.5)*Math.log10(n)-n*Math.LOG10E+.5*Math.log10(2*Math.PI)+Math.LOG10E/(12*n);const values=[['N',l],['N log₂ N',l+Math.log10(Math.log2(n))],['N²',2*l],['N³',3*l],['2ᴺ',n*Math.log10(2)],['N × 2ᴺ',l+n*Math.log10(2)],['N!',fact]];time.innerHTML='<div class="count-guide">目安：10⁷回程度まで</div><div class="table-wrap"><table><thead><tr><th>計算式</th><th>計算回数</th></tr></thead><tbody>'+values.map(([name,value])=>'<tr><td>'+name+'</td><td>'+scientificLog(value)+' 回</td></tr>').join('')+'</tbody></table></div>';}
 }
-for(const event of ['input','change'])document.addEventListener(event,e=>{const k=e.target.dataset.calc;if(!k)return;if(event==='input'&&e.target.tagName==='SELECT'||event==='change'&&e.target.tagName==='INPUT')return;calcState[k]=e.target.value;if(k==='kind')refreshMemory();else updateTools();});
+function updateCalcField(field){
+    const key=field.dataset.calc;
+    if(!key)return;
+    if(field.tagName==='INPUT'){
+        const normalized=field.value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
+        if(field.value!==normalized){
+            const {selectionStart,selectionEnd,selectionDirection}=field;
+            field.value=normalized;
+            field.setSelectionRange(selectionStart,selectionEnd,selectionDirection);
+        }
+    }
+    calcState[key]=field.value;
+    if(key==='kind')refreshMemory();else updateTools();
+}
+document.addEventListener('input',e=>{if(!e.isComposing&&e.target.matches('input[data-calc]'))updateCalcField(e.target);});
+document.addEventListener('compositionend',e=>{if(e.target.matches('input[data-calc]'))updateCalcField(e.target);});
+document.addEventListener('change',e=>{if(e.target.matches('select[data-calc]'))updateCalcField(e.target);});
 document.addEventListener('click',e=>{const button=e.target.closest('[data-dimension]');if(button){calcState.dimension=button.dataset.dimension;refreshMemory();}});
 
 let algorithmLevel='';
@@ -203,26 +219,39 @@ function render(){
     const rows=[];
     for(const g of DATA.groups){
         if(!searching&&g.page!==page)continue;
-        const items=g.items.filter(i=>!searching||termsMatch(g.title+' '+(g.keywords||'')+' '+(i.keywords||'')+' '+i.desc+' '+i.code+' '+i.note));
-        if(g.page==='algo'){
-            if(items.length)rows.push({key:g.key,title:g.title,page:g.page,html:section(g,items),label:'五十音順'});
-        }else for(const i of items)rows.push({key:i.id,title:i.desc,page:g.page,group:g.key,groupTitle:g.title,html:librarySection(g,i),label:g.page==='acl'?(searching?'AtCoder Library':''):DATA.groups.findIndex(x=>x.key===g.key)<7?'コンテナ':'操作関数'});
+        const groupText=g.title+' '+(g.keywords||'');
+        for(const i of g.items){
+            const algo=g.page==='algo';
+            const title=algo?g.title:i.desc;
+            const ownText=[title,i.desc,i.code,i.keywords].filter(Boolean).join(' ');
+            const rank=!searching||termsMatch(title)?0:termsMatch(ownText)?1:2;
+            if(!searching||rank<2||termsMatch([groupText,ownText,i.note].join(' '))){
+                if(algo)rows.push({key:g.key,title,page:g.page,html:section(g,[i]),label:searching?'アルゴリズム':'五十音順',rank});
+                else rows.push({key:i.id,title,page:g.page,group:g.key,groupTitle:g.title,html:librarySection(g,i),label:g.page==='acl'?(searching?'AtCoder Library':''):DATA.groups.findIndex(x=>x.key===g.key)<7?'コンテナ':'操作関数',rank});
+            }
+            for(const extra of i.extras||[]){
+                if(searching?!termsMatch([g.title,extra.title,extra.desc].join(' ')):selectedTocHref!=='#'+g.page+'/'+extra.id)continue;
+                rows.push({key:extra.id,title:extra.title,page:g.page,parent:g.key,label:searching?'アルゴリズム':'五十音順',rank:termsMatch(extra.title)?0:1,
+                    html:'<section class="section algo"><h2>'+esc(extra.title)+'</h2>'+operation(extra,true)+'</section>'});
+            }
+        }
     }
-    if(searching||page==='limits')for(const s of DATA.limits)if(!searching||termsMatch(s.title+' '+s.content.replace(/<[^>]*>/g,' ')))rows.push({key:s.key,title:s.title,page:'limits',html:limitSection(s),label:'計算量・メモリ',tool:!!s.tool});
-    if(searching||page==='notes')for(const n of DATA.notes||[])if((!searching||n.kind!=='updates')&&(!searching||termsMatch(n.title+' '+n.category+' '+n.text+' '+n.at)))rows.push({key:n.id,title:n.title,page:'notes',html:noteSection(n),label:n.kind==='updates'?'更新履歴':'制作者メモ'});
-    const matchesLevel=r=>searching||r.page!=='algo'||!algorithmLevel||algorithmLevels[r.key]===algorithmLevel;
+    if(searching||page==='limits')for(const s of DATA.limits)if(!searching||termsMatch(s.title+' '+s.content.replace(/<[^>]*>/g,' ')))rows.push({key:s.key,title:s.title,page:'limits',html:limitSection(s),label:'計算量・メモリ',tool:!!s.tool,rank:termsMatch(s.title)?0:2});
+    if(searching||page==='notes')for(const n of DATA.notes||[])if((!searching||n.kind!=='updates')&&(!searching||termsMatch(n.title+' '+n.category+' '+n.text+' '+n.at)))rows.push({key:n.id,title:n.title,page:'notes',html:noteSection(n),label:n.kind==='updates'?'更新履歴':'制作者メモ',rank:termsMatch(n.title)?0:2});
+    if(searching)rows.sort((a,b)=>a.rank-b.rank);
+    const matchesLevel=r=>searching||r.page!=='algo'||!algorithmLevel||algorithmLevels[r.parent||r.key]===algorithmLevel;
     const visibleRows=rows.filter(matchesLevel);
     const chosen=visibleRows.find(r=>'#'+r.page+'/'+r.key===selectedTocHref);
     selectedTocHref=chosen?'#'+chosen.page+'/'+chosen.key:'';
     if(openGroup===null)openGroup=chosen?.group||'';
-    const tools=rows.filter(r=>r.tool);
+    const tools=searching?[]:rows.filter(r=>r.tool);
     let sideHTML=tools.length?'<div class="toc-tools" aria-label="計算機">'+tools.sort((a,b)=>a.key==='memory-calculator'?-1:b.key==='memory-calculator'?1:0).map(r=>'<a class="side-link" href="#'+r.page+'/'+r.key+'">'+esc(r.title)+'</a>').join('')+'</div>':'',label='',currentGroup='';
     const groupEnd=searching?'</div>':'</details>';
-    for(const r of rows.filter(r=>!r.tool)){
+    for(const r of rows.filter(r=>searching||!r.tool)){
         if(r.label!==label){if(currentGroup){sideHTML+=groupEnd;currentGroup='';}sideHTML+='<div class="side-label'+(r.label==='五十音順'?' algorithm-label':'')+'"><span>'+esc(r.label)+'</span>'+(r.label==='五十音順'&&!searching?'<span class="algorithm-filter"><span>登場目安</span><select class="algorithm-level-select" aria-label="登場目安で絞り込み">'+'<option value="" hidden'+(!algorithmLevel?' selected':'')+'></option>'+['all','B','C','D','E'].map(level=>'<option value="'+level+'"'+(algorithmLevel===level?' selected':'')+'>'+(level==='all'?'全て':level)+'</option>').join('')+'</select></span>':'')+'</div>';label=r.label;}
         if(!matchesLevel(r))continue;
         if((r.group||'')!==currentGroup){if(currentGroup)sideHTML+=groupEnd;currentGroup=r.group||'';if(currentGroup)sideHTML+=searching?'<div class="toc-group search-group"><div class="search-group-title">'+esc(r.groupTitle)+'</div>':'<details class="toc-group" data-group="'+currentGroup+'"'+(openGroup===currentGroup?' open':'')+'><summary>'+esc(r.groupTitle)+'</summary>';}
-        const level=r.page==='algo'?algorithmLevels[r.key]:'';
+        const level=r.page==='algo'?algorithmLevels[r.parent||r.key]:'';
         sideHTML+='<a class="side-link'+(level?' algorithm-link':'')+'" href="#'+r.page+'/'+r.key+'">'+(level?'<span class="algorithm-name">'+esc(r.title)+'</span><span class="algorithm-level level-'+level+'" aria-label="'+level+'問題からの目安" title="'+level+'問題からの目安">'+level+'</span>':esc(r.title))+'</a>';
     }
     if(currentGroup)sideHTML+=groupEnd;
@@ -239,8 +268,9 @@ function jumpFromHash(preserveIndex=false){
     catch{decoded='';}
     const [p,key]=decoded.split('/');
     page=DATA.pages[p]?p:'';
-    const g=DATA.groups.find(g=>g.page===page&&(g.key===key||g.items.some(i=>i.id===key)));
+    const g=DATA.groups.find(g=>g.page===page&&(g.key===key||g.items.some(i=>i.id===key||i.extras?.some(extra=>extra.id===key))));
     const target=g&&g.page!=='algo'?(g.key===key?undefined:key):key;
+    if(preserveIndex!==true&&g?.page==='algo'&&algorithmLevel&&algorithmLevels[g.key]!==algorithmLevel)algorithmLevel='';
     if(preserveIndex!==true){openGroup=g&&g.page!=='algo'?g.key:isMobile()&&!target?'':null;}
     mobileIndexOpen=true;
     selectedTocHref=target?'#'+page+'/'+target:'';
@@ -276,7 +306,7 @@ document.addEventListener('change',e=>{
 });
 $('#search').addEventListener('input',()=>{clearTocHighlight();render();});
 $('#clear').addEventListener('click',()=>{clearTocHighlight();$('#search').value='';query='';render();$('#search').focus();});
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{clearTocHighlight();page=b.dataset.page;openGroup=isMobile()?'':null;mobileIndexOpen=true;$('#search').value='';query='';history.replaceState(null,'','#'+page);render();window.scrollTo(0,0);}));
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{clearTocHighlight();page=b.dataset.page;openGroup=isMobile()?'':null;mobileIndexOpen=true;$('#search').value='';query='';if(location.hash!=='#'+page)history.pushState(null,'','#'+page);render();window.scrollTo(0,0);}));
 document.addEventListener('keydown',e=>{const editing=['INPUT','TEXTAREA'].includes(document.activeElement.tagName)||document.activeElement.isContentEditable;if(e.key==='/'&&!editing){e.preventDefault();$('#search').focus();}if(e.key==='Escape'&&document.activeElement===$('#search')){$('#search').value='';query='';render();$('#search').blur();}});
 document.addEventListener('click',async e=>{const copy=e.target.closest('[data-copy],[data-shortcopy]');if(copy){const short=!!copy.dataset.shortcopy;const item=entries.get(copy.dataset.shortcopy||copy.dataset.copy);const code=short?item.code:item.full;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(code);}else{const ta=document.createElement('textarea');ta.value=code;ta.style.position='fixed';ta.style.left='-9999px';document.body.append(ta);ta.select();const success=document.execCommand('copy');ta.remove();if(!success)throw Error('copy');}notify(short?'短いコードをコピーしました':'全体コードをコピーしました');}catch{notify('コピーできませんでした。.cppを保存するか、コードを選択してください');}}
 const dl=e.target.closest('[data-download]');if(dl){const item=entries.get(dl.dataset.download);const url=URL.createObjectURL(new Blob([item.full],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=item.id+'.cpp';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}});
@@ -302,7 +332,7 @@ try{
 applyTheme(initialTheme);
 const initialSearch=new URLSearchParams(location.search).get('q');
 if(initialSearch){$('#search').value=initialSearch;}
-window.addEventListener('hashchange',jumpFromHash);render();jumpFromHash();
+window.addEventListener('hashchange',()=>{$('#search').value='';jumpFromHash();});render();jumpFromHash();
 </script>
 </body>
 </html>

@@ -133,7 +133,7 @@ int main(){
 
 計算量：O(N+M)　メモリ：O(N+M)
 
-⚠︎ 有向グラフ限定。グループ番号に意味はなく、実行ごとに順序が変わることがある。
+同じグループ番号の頂点どうしは、有向辺をたどって互いに行き来できる。
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -224,6 +224,7 @@ using namespace std;
 
 int main(){
     int H, W, sh, sw, gh, gw;
+    // 開始座標 (sh, sw) と目標座標 (gh, gw) はどちらも0始まり
     cin >> H >> W >> sh >> sw >> gh >> gw;
     vector<string> S(H);
     for(int h = 0;h < H;h++){

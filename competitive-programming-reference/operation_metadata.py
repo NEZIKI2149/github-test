@@ -51,13 +51,20 @@ EXAMPLES = {
     "bounds-2": "A = [1, 3, 3, 7]、x = 3\n結果：3（7の添字）",
 }
 ALIASES = {
-    "reverse": "リバース 逆順 逆転 反転 部分リバース 部分反転",
+    "reverse": "リバース 逆順 逆転 反転",
     "erase": "消す 削除 消去", "count": "個数 数える カウント", "sort": "ソート 並べ替え 並び替え",
     "push": "追加 入れる", "pop": "削除 取り出す", "substr": "部分文字列 切り出す 取り出す",
     "find": "探す 検索 存在", "unique": "重複 ダブり 消す", "lower_bound": "二分探索 ロウワーバウンド",
     "upper_bound": "二分探索 アッパーバウンド", "accumulate": "合計 和 足す", "swap": "交換 入れ替え",
     "rotate": "回転 ローテート ずらす", "fill": "埋める 初期化", "pow": "べき乗 累乗 冪乗",
 }
+
+OPERATION_ALIASES = {
+    "reverse-2": "部分リバース 部分反転 区間反転",
+    "reverse-4": "部分リバース 部分反転 区間反転",
+    "vector-19": "配列が同じ 配列比較 ベクター比較 一致判定 等しい",
+}
+
 
 def enrich(groups):
     for g in groups:
@@ -69,8 +76,6 @@ def enrich(groups):
             if g['key'] == 'queue' and any(x in code for x in ['.push(', '.push_front(', '.push_back(']):
                 i['memory'] = '通常 O(1) / 管理領域の拡張時 O(N)'
             cost = i['cost']
-            if 'r−l' in cost:
-                cost = cost.replace('(r−l)', 'K').replace('r−l', 'K').replace('logK', 'log K')
             if key == 'string-10': cost = 'O(K)'
             if key in {'map-10','map-11'}: cost = 'O(1)'
             i['cost'] = cost
@@ -80,6 +85,7 @@ def enrich(groups):
                 meaning = '文字列の文字数' if g['key'] == 'string' or key == 'sort-4' or key == 'reverse-3' or key == 'acl-extra-2' else '操作前の要素数'
                 if key in {'vector-1','vector-14','vector-15','vector-16','string-1','modint-6'}: meaning = '指定した要素数'
                 if key == 'vector-14' or key == 'vector-16': meaning += '（変更前の要素数は別）'
+                if key == 'vector-19': meaning = '配列Sの要素数（長さが違う場合は O(1)）'
                 definitions.append('N：'+meaning)
             if 'K' in combined:
                 definitions.append('K：'+('キーの種類数' if g['key']=='map' else '同じ値の個数' if g['key']=='set' else '取り出す文字数' if key=='string-10' else '操作する区間の要素数'))
@@ -101,7 +107,7 @@ def enrich(groups):
             if 'ならし' in cost: note += ' 「ならし」は、操作を何度も繰り返したときの1回あたりの目安。'
             i['note'] = ('⚠︎ '+note.strip().rstrip('。！!')) if note.strip() else ''
             i['example'] = EXAMPLES.get(key, '')
-            words = [g.get('keywords','')]
+            words = [OPERATION_ALIASES.get(key, '')]
             for api, aliases in ALIASES.items():
                 if api in code: words.append(aliases)
             i['keywords'] = ' '.join(words)

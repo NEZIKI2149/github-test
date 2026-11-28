@@ -21,6 +21,10 @@ keys = [g["key"] for g in data["groups"]] + [s["key"] for s in data["limits"]]
 assert len(keys) == len(set(keys))
 assert not (set(keys) & {"search", "main", "source", "sidebar", "theme", "clear", "toast", "reference-data"})
 items = [i for g in data["groups"] for i in g["items"]]
+by_id = {i["id"]: i for i in items}
+for key in ("reverse-2", "reverse-4", "reverse-7", "fill-2", "aggregate-8"):
+    assert by_id[key]["cost"] == "O(K)", key
+assert by_id["sort-3"]["cost"] == "O(K log K)"
 from html.parser import HTMLParser
 
 class CodeText(HTMLParser):

@@ -69,6 +69,12 @@ for desc, code, cost, note in [
         setup = "vector<int> A = {3,1,4};"
     add(g, desc, code, cost, setup, note)
 
+add(g, "2つの配列の要素と並び順が同じか判定する", """if(S == T){
+    cout << "Yes" << endl;
+}else{
+    cout << "No" << endl;
+}""", "最悪 O(N)", "vector<int> S = {1, 2, 1};\nvector<int> T = {1, 2, 1};", expected="Yes\n")
+
 g = group("std", "string", "string：文字列", "Nは文字列長、Kは対象の文字数。添字は0始まり。末尾の読み取り・削除は空なら使わない。")
 S = 'string S = "abcabc";\nint i = 1, pos = 1, k = 3;\nchar c = \'x\';\nstring T = "bc";'
 specs = [
@@ -187,7 +193,7 @@ g = group("std", "sort", "sort / stable_sort：並べ替え", "Nは並べ替え�
 V = "vector<int> A = {3,1,4,1,5};\nint l = 1, r = 4;"
 add(g, "配列全体を昇順にする", "sort(A.begin(), A.end());", "O(N log N)", V)
 add(g, "配列全体を降順にする", "sort(A.begin(), A.end(), greater<int>());", "O(N log N)", V)
-add(g, "添字l以上r未満を昇順にする", "sort(A.begin()+l, A.begin()+r);", "O((r−l) log(r−l))", V, "0 ≤ l ≤ r ≤ N")
+add(g, "添字l以上r未満を昇順にする", "sort(A.begin()+l, A.begin()+r);", "O(K log K)", V, "0 ≤ l ≤ r ≤ N")
 add(g, "文字列を文字コード順に並べる", "sort(S.begin(), S.end());", "O(N log N)", 'string S = "cabca";')
 add(g, "pairをfirst優先の昇順にする", "sort(A.begin(), A.end());", "O(N log N)", "vector<pair<int,int>> A = {{2,8},{1,9},{2,3}};")
 add(g, "同じ値の元の順序を保って並べる", "stable_sort(A.begin(), A.end(), [](pair<int,int> a, pair<int,int> b){\n    return a.first < b.first;\n});", "通常 O(N log N) / 補助メモリ不足時 O(N log² N)", "vector<pair<int,int>> A = {{2,8},{1,9},{2,3}};", "同じfirst同士の順序を保つ")
@@ -196,19 +202,19 @@ add(g, "元の添字を値の降順・同値なら添字の昇順に並べる", 
 g = group("std", "reverse", "reverse / rotate：反転・回転", "配列も文字列も同じ書き方。区間は添字l以上r未満。")
 for desc, code, cost, setup, note in [
     ("配列全体の並びを反転する", "reverse(A.begin(), A.end());", "O(N)", V, ""),
-    ("添字l以上r未満の並びを反転する", "reverse(A.begin()+l, A.begin()+r);", "O(r−l)", V, "0 ≤ l ≤ r ≤ N"),
+    ("添字l以上r未満の並びを反転する", "reverse(A.begin()+l, A.begin()+r);", "O(K)", V, "0 ≤ l ≤ r ≤ N"),
     ("文字列全体の並びを反転する", "reverse(S.begin(), S.end());", "O(N)", 'string S = "abcde";', ""),
-    ("文字列の添字l以上r未満を反転する", "reverse(S.begin()+l, S.begin()+r);", "O(r−l)", 'string S = "abcde"; int l = 1, r = 4;', ""),
+    ("文字列の添字l以上r未満を反転する", "reverse(S.begin()+l, S.begin()+r);", "O(K)", 'string S = "abcde"; int l = 1, r = 4;', ""),
     ("配列全体を左にk個ぶん回転する", "rotate(A.begin(), A.begin()+k, A.end());", "O(N)", "vector<int> A = {0,1,2,3,4}; int k = 2;", "0 ≤ k ≤ N。先頭k個を末尾へ移す"),
     ("配列全体を右にk個ぶん回転する", "rotate(A.begin(), A.end()-k, A.end());", "O(N)", "vector<int> A = {0,1,2,3,4}; int k = 2;", "0 ≤ k ≤ N。末尾k個を先頭へ移す"),
-    ("添字l以上r未満を、添字mが先頭になるよう回転する", "rotate(A.begin()+l, A.begin()+m, A.begin()+r);", "O(r−l)", "vector<int> A = {0,1,2,3,4}; int l = 1, m = 2, r = 4;", "0 ≤ l ≤ m ≤ r ≤ N"),
+    ("添字l以上r未満を、添字mが先頭になるよう回転する", "rotate(A.begin()+l, A.begin()+m, A.begin()+r);", "O(K)", "vector<int> A = {0,1,2,3,4}; int l = 1, m = 2, r = 4;", "0 ≤ l ≤ m ≤ r ≤ N"),
 ]:
     add(g, desc, code, cost, setup, note)
 
 g = group("std", "fill", "fill / iota / unique / remove：一括操作・削除", "uniqueとremoveは新しい終端を返す。要素数を減らすにはeraseも必要。")
 for desc, code, cost, setup, note in [
     ("全要素をxにする", "fill(A.begin(), A.end(), x);", "O(N)", V+" int x = 9;", "要素数は変えない"),
-    ("添字l以上r未満をxにする", "fill(A.begin()+l, A.begin()+r, x);", "O(r−l)", V+" int x = 9;", ""),
+    ("添字l以上r未満をxにする", "fill(A.begin()+l, A.begin()+r, x);", "O(K)", V+" int x = 9;", ""),
     ("先頭から0,1,2,…を入れる", "iota(A.begin(), A.end(), 0);", "O(N)", "vector<int> A(5);", "末尾の引数が開始値"),
     ("隣接する同じ値を1個にまとめる", "A.erase(unique(A.begin(), A.end()), A.end());", "O(N)", "vector<int> A = {1,1,3,3,1};", "離れた同じ値は消えない"),
     ("配列全体から重複を取り除く", "sort(A.begin(), A.end());\nA.erase(unique(A.begin(), A.end()), A.end());", "O(N log N)", V, "元の順序は失われる"),
@@ -247,7 +253,7 @@ for desc, code, cost, setup, note in [
     ("配列の最小値を求める", "int ans = *min_element(A.begin(), A.end());", "O(N)", V, "空でないこと"),
     ("配列の最大値を求める", "int ans = *max_element(A.begin(), A.end());", "O(N)", V, "空でないこと"),
     ("最小値が最初に現れる添字を求める", "int p = min_element(A.begin(), A.end()) - A.begin();", "O(N)", V, ""),
-    ("添字l以上r未満の最大値を求める", "int ans = *max_element(A.begin()+l, A.begin()+r);", "O(r−l)", V+" int l = 0, r = 2;", "l < r"),
+    ("添字l以上r未満の最大値を求める", "int ans = *max_element(A.begin()+l, A.begin()+r);", "O(K)", V+" int l = 0, r = 2;", "l < r"),
     ("配列の合計をlong longで求める", "long long sum = accumulate(A.begin(), A.end(), 0LL);", "O(N)", V, "0ではなく0LLを使う"),
     ("値xの個数を数える", "int cnt = count(A.begin(), A.end(), x);", "O(N)", V, "ソート不要"),
     ("条件を満たす要素数を求める", "int cnt = count_if(A.begin(), A.end(), [](int x){\n    return x % 2 == 0;\n});", "O(N)", V, ""),
@@ -486,6 +492,7 @@ for desc, name, cost, note, inp, exp in [
     g["items"][-1].update(full=(ROOT / f"examples/{name}.cpp").read_text(encoding="utf-8"), input=inp, expected=exp)
 add(g, "壁のある盤面で、上下左右移動の最短距離を求める", "queue<pair<int,int>> Q;", "時間 O(HW) / メモリ O(HW)", note="入力はH W、開始h w、目標h w、盤面。座標0始まり、#は壁。", body="""
 int H, W, sh, sw, gh, gw;
+// 開始座標 (sh, sw) と目標座標 (gh, gw) はどちらも0始まり
 cin >> H >> W >> sh >> sw >> gh >> gw;
 vector<string> S(H);
 for(int h = 0;h < H;h++){
@@ -586,7 +593,7 @@ for(int q = 0;q < Q;q++){
 }
 """, input="4 3\n2 3 4 2\n1 0\n1 3\n4 10\n", expected="1\n4\n2\n")
 
-add(g, "有向グラフを、互いに行き来できる頂点ごとに分ける", "component.at(v)", "時間 O(N+M) / メモリ O(N+M)", note="⚠︎ 有向グラフ限定。グループ番号に意味はなく、実行ごとに順序が変わることがある。", body="""
+add(g, "有向グラフを、互いに行き来できる頂点ごとに分ける", "component.at(v)", "時間 O(N+M) / メモリ O(N+M)", note="同じグループ番号の頂点どうしは、有向辺をたどって互いに行き来できる。", body="""
 int N, M;
 cin >> N >> M;
 vector<vector<int>> G(N), revG(N);
@@ -902,7 +909,7 @@ ALGORITHM_NOTES = {
     "graph-3": "",
     "graph-4": "",
     "graph-5": "⚠︎ 移動回数Kは0以上10¹⁸以下。各頂点の移動先が1つに決まるとき限定",
-    "graph-6": "⚠︎ 有向グラフ限定。グループ番号に意味はなく、実行ごとに順序が変わることがある。",
+    "graph-6": "同じグループ番号の頂点どうしは、有向辺をたどって互いに行き来できる。",
     "dp-1": "⚠︎ 余りは998244353で計算する。AtCoder Libraryが必要。",
     "dp-2": "⚠︎ 同じ値を続けて選ぶことはできない",
     "dp-3": "⚠︎ 同じ値を続けて選ぶことはできない。tailの中身は、実際に選べる並びとは限らない。",
@@ -986,7 +993,7 @@ for(int i = 1;i < N+1;i++){
     cout << A.at(i) << endl;
 }
 """)
-            g["items"][0]["extras"] = [dict(id="factorial-array", desc="int型の配列を、A.at(i)がiの階乗になる初期値で作る", time="O(N)", memory="O(N)", note="⚠︎ この実装はNが1以上12以下のとき限定", full=full, fullHtml=html.escape(full, quote=True))]
+            g["items"][0]["extras"] = [dict(id="factorial-array", title="階乗の配列を作る", desc="int型の配列を、A.at(i)がiの階乗になる初期値で作る", time="O(N)", memory="O(N)", note="⚠︎ この実装はNが1以上12以下のとき限定", full=full, fullHtml=html.escape(full, quote=True))]
     enrich(groups)
     limits = limits_sections()
     limits.insert(2, dict(key="memory-calculator", title="メモリ計算機", tool="memory", content="<p>コンテナを選択してメモリ容量を計算する。配列（vector）は一次元／二次元を切り替えられる。set・multiset・map・unordered_set・unordered_mapにも対応し、管理領域込みの推定容量を選択式のメモリ制限と比較する。</p>"))
@@ -1039,7 +1046,7 @@ for(int i = 1;i < N+1;i++){
                             if note: lines += [note, ""]
                         lines += ["```cpp", item["full"].rstrip(), "```", ""]
                         for extra in item.get("extras", []):
-                            lines += ["### 階乗の配列を作る", "", "目的 : "+extra["desc"], "", "計算量 O(N) / メモリ O(N)", "", extra["note"], "", "```cpp", extra["full"].rstrip(), "```", ""]
+                            lines += ["### "+extra["title"], "", "目的 : "+extra["desc"], "", "計算量 "+extra["time"]+" / メモリ "+extra["memory"], "", extra["note"], "", "```cpp", extra["full"].rstrip(), "```", ""]
                         continue
                     lines += ["### "+desc, "", "計算量："+item["cost"]+" / 追加メモリ："+item["memory"], "", item["definitions"], ""]
                     if page != "algo": lines += ["```cpp", item["code"], "```", ""]
