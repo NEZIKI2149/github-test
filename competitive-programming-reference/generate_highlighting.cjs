@@ -94,10 +94,27 @@ async function main() {
         `const grammars=${JSON.stringify(Object.fromEntries(grammars))};\n` +
         `const registry=new vscodeTextmate.Registry({theme:${JSON.stringify(theme)},onigLib:Promise.resolve({createOnigScanner:p=>new vscodeOniguruma.OnigScanner(p),createOnigString:s=>new vscodeOniguruma.OnigString(s)}),loadGrammar:async s=>grammars[s]||null});\n` +
         `const grammar=await registry.loadGrammar('source.cpp'),colors=registry.getColorMap();\n` +
-        `return source=>{const tokens=[];let state=vscodeTextmate.INITIAL;const lines=source.split('\\n');\n` +
-        `for(let n=0;n<lines.length;n++){const line=lines[n],result=grammar.tokenizeLine2(line,state);state=result.ruleStack;\n` +
-        `for(let i=0;i<result.tokens.length;i+=2){const start=result.tokens[i],end=Math.min(line.length,result.tokens[i+2]??line.length),m=result.tokens[i+1];if(start<end)tokens.push({value:line.slice(start,end),color:colors[(m>>>15)&511],font:(m>>>11)&15});}\n` +
-        `if(n<lines.length-1)tokens.push({value:'\\n'});}return tokens;};})();\n`;
+        String.raw`function tokenizeLine(line,state=vscodeTextmate.INITIAL){
+  const result=grammar.tokenizeLine2(line,state),tokens=[];
+  for(let i=0;i<result.tokens.length;i+=2){
+    const start=result.tokens[i],end=Math.min(line.length,result.tokens[i+2]??line.length),m=result.tokens[i+1];
+    if(start<end)tokens.push({value:line.slice(start,end),color:colors[(m>>>15)&511],font:(m>>>11)&15});
+  }
+  return {tokens,state:result.ruleStack};
+}
+function tokenize(source){
+  const tokens=[];let state;
+  for(const [index,line] of source.split('\n').entries()){
+    if(index)tokens.push({value:'\n'});
+    const result=tokenizeLine(line,state);state=result.state;
+    for(const token of result.tokens)tokens.push(token);
+  }
+  return tokens;
+}
+tokenize.line=tokenizeLine;
+return tokenize;
+})();
+`;
     if (/<\/script/i.test(runtime)) throw new Error('Unexpected script close in bundled runtime');
     const mobile = path.join(__dirname, 'mobile-editor.html');
     let editor = fs.readFileSync(mobile, 'utf8').replace(/\r\n/g, '\n').replace(/<script id="vscode-cpp-engine">[\s\S]*?<\/script>\n/, '');
