@@ -4,7 +4,7 @@
 
 | ファイル | 処理 | 入力の要点 |
 |---|---|---|
-| [binary_search.cpp](binary_search.cpp) | x² ≥ K の最小整数x | Kのみ。1 ≤ K ≤ 10¹⁸ |
+| [binary_search.cpp](binary_search.cpp) | x² ≥ K の最小の非負整数x | Kのみ。1 ≤ K ≤ 10¹⁸ |
 | [bfs.cpp](bfs.cpp) | 無向グラフの最短距離 | N M、M本の辺。頂点1始まり |
 | [dijkstra.cpp](dijkstra.cpp) | 非負重みの有向グラフの最短距離 | N M、M本の a b cost。頂点1始まり |
 | [acl_dsu.cpp](acl_dsu.cpp) | グループ結合・連結判定 | N Q、Q個の t a b。頂点0始まり |

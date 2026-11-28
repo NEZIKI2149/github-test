@@ -4,7 +4,7 @@ const pw=require(process.env.PLAYWRIGHT_PATH||'playwright');
  const engine=process.env.PADS_BROWSER||'chromium';
  const browser=await pw[engine].launch({headless:true,...(engine==='chromium'&&process.env.BROWSER_CHANNEL?{channel:process.env.BROWSER_CHANNEL}:{})});
  try{
-  const page=await browser.newPage({viewport:{width:390,height:850}}),errors=[];
+  const page=await browser.newPage({viewport:{width:390,height:850},hasTouch:true}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   let source=fs.readFileSync(path.join(__dirname,'mobile-editor.html'),'utf8').replace(/\r\n/g,'\n');
   source=source.replace('\nrender();\n})();',`\nwindow.__padTest={reset:(s,a,h=a)=>{stopPad();stopRepeat();code=s;anchor=a;head=h;shift=0;ctrl=false;undo.length=redo.length=0;render();},state:()=>({code,anchor,head,active:!!activePad,pointer:activePad?{x:activePad.pointerX,y:activePad.pointerY,target:positionFromEditorPoint(activePad.pointerX,activePad.pointerY)}:null})};\nrender();\n})();`);

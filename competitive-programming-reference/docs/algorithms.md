@@ -17,10 +17,26 @@
 #include <bits/stdc++.h>
 using namespace std;
 
+// 128ビット整数を10進数で出力するための変換
+string decimal(__int128 value){
+    bool negative = value < 0;
+    string digits;
+    do{
+        int digit = static_cast<int>(value % 10);
+        digits.push_back('0' + abs(digit));
+        value /= 10;
+    }while(value != 0);
+    if(negative){
+        digits.push_back('-');
+    }
+    reverse(digits.begin(), digits.end());
+    return digits;
+}
+
 int main(){
     int N, Q;
     cin >> N >> Q;
-    vector<long long> D(N+1, 0);
+    vector<__int128> D(N+1, 0);
     for(int i = 0;i < Q;i++){
         int l, r;
         long long x;
@@ -32,7 +48,7 @@ int main(){
         if(i > 0){
             D.at(i) += D.at(i-1);
         }
-        cout << D.at(i) << endl;
+        cout << decimal(D.at(i)) << endl;
     }
     return 0;
 }
@@ -259,7 +275,7 @@ int main(){
 
 ## 答えに対する二分探索
 
-**目的** : x² ≥ Kとなる最小整数xを二分探索で求める
+**目的** : 0以上の整数のうち、2乗するとK以上になる最小の数を求める
 
 計算量：O(log K)　メモリ：O(1)
 
@@ -550,8 +566,24 @@ int main(){
 #include <bits/stdc++.h>
 using namespace std;
 
+// 128ビット整数を10進数で出力するための変換
+string decimal(__int128 value){
+    bool negative = value < 0;
+    string digits;
+    do{
+        int digit = static_cast<int>(value % 10);
+        digits.push_back('0' + abs(digit));
+        value /= 10;
+    }while(value != 0);
+    if(negative){
+        digits.push_back('-');
+    }
+    reverse(digits.begin(), digits.end());
+    return digits;
+}
+
 // 入力: N M、続いてM本の有向辺 a b cost (頂点は1始まり)
-// N >= 1、cost >= 0、有限の最短距離はINF未満、距離+costはlong long内
+// N >= 1、cost >= 0（各辺のコストはlong long）
 // 出力: 頂点1から各頂点への最短距離。到達不可は-1
 int main(){
     int N, M;
@@ -566,14 +598,13 @@ int main(){
         // 無向グラフなら次の行も有効にする
         // G.at(b).push_back({a, cost});
     }
-    const long long INF = (1LL << 60);
-    vector<long long> dist(N, INF);
-    priority_queue<pair<long long, int>, vector<pair<long long, int>>,
-                   greater<pair<long long, int>>> Q;
+    vector<__int128> dist(N, -1); // -1は未到達
+    priority_queue<pair<__int128, int>, vector<pair<__int128, int>>,
+                   greater<pair<__int128, int>>> Q;
     dist.at(0) = 0;
     Q.push({0, 0});
     while(!Q.empty()){
-        long long d = Q.top().first;
+        __int128 d = Q.top().first;
         int v = Q.top().second;
         Q.pop();
         if(d != dist.at(v)){
@@ -582,19 +613,14 @@ int main(){
         for(int i = 0;i < (int)G.at(v).size();i++){
             int to = G.at(v).at(i).first;
             long long cost = G.at(v).at(i).second;
-            if(dist.at(to) > d+cost){
+            if(dist.at(to) == -1 || dist.at(to) > d+cost){
                 dist.at(to) = d+cost;
                 Q.push({dist.at(to), to});
             }
         }
     }
     for(int i = 0;i < N;i++){
-        if(dist.at(i) == INF){
-            cout << -1 << endl;
-        }
-        else{
-            cout << dist.at(i) << endl;
-        }
+        cout << decimal(dist.at(i)) << endl;
     }
 }
 ```
@@ -603,7 +629,7 @@ int main(){
 
 **目的** : 各頂点から決まった回数だけ移動した先を求める
 
-計算量：前処理 O(N log K) / 質問 O(Q log K)　メモリ：O(N log K)
+計算量：O(61 × (N+Q))　メモリ：O(61N)
 
 ⚠︎ 移動回数Kは0以上10¹⁸以下。各頂点の移動先が1つに決まるとき限定
 
@@ -912,7 +938,7 @@ int main(){
     }
     long long ans = 0;
     for(long long bit = 0;bit < (1LL << N);bit++){
-        long long sum = 0;
+        __int128 sum = 0;
         for(int i = 0;i < N;i++){
             if((bit >> i) & 1LL){
                 sum += A.at(i);
@@ -1157,31 +1183,51 @@ int main(){
 #include <bits/stdc++.h>
 using namespace std;
 
+// 128ビット整数を10進数で出力するための変換
+string decimal(__int128 value){
+    bool negative = value < 0;
+    string digits;
+    do{
+        int digit = static_cast<int>(value % 10);
+        digits.push_back('0' + abs(digit));
+        value /= 10;
+    }while(value != 0);
+    if(negative){
+        digits.push_back('-');
+    }
+    reverse(digits.begin(), digits.end());
+    return digits;
+}
+
 int main(){
-    // N M、M本の有向辺 a b cost（頂点1始まり）。距離行列を出力、到達不可は-1。有限の距離はINF未満。
+    // N M、M本の有向辺 a b cost（頂点1始まり）。距離行列を出力、到達不可は-1。
     int N, M;
     cin >> N >> M;
-    const long long INF = 4000000000000000000LL;
-    vector<vector<long long>> dist(N, vector<long long>(N, INF));
+    vector<vector<__int128>> dist(N, vector<__int128>(N, -1));
     for(int v = 0;v < N;v++){dist.at(v).at(v) = 0;}
     for(int i = 0;i < M;i++){
         int a, b;
         long long cost;
         cin >> a >> b >> cost;
         a--; b--;
-        dist.at(a).at(b) = min(dist.at(a).at(b), cost);
+        if(dist.at(a).at(b) == -1 || cost < dist.at(a).at(b)){
+            dist.at(a).at(b) = cost;
+        }
     }
     for(int k = 0;k < N;k++){
         for(int i = 0;i < N;i++){
             for(int j = 0;j < N;j++){
-                if(dist.at(i).at(k) == INF || dist.at(k).at(j) == INF){continue;}
-                dist.at(i).at(j) = min(dist.at(i).at(j), dist.at(i).at(k)+dist.at(k).at(j));
+                if(dist.at(i).at(k) == -1 || dist.at(k).at(j) == -1){continue;}
+                __int128 candidate = dist.at(i).at(k) + dist.at(k).at(j);
+                if(dist.at(i).at(j) == -1 || candidate < dist.at(i).at(j)){
+                    dist.at(i).at(j) = candidate;
+                }
             }
         }
     }
     for(int i = 0;i < N;i++){
         for(int j = 0;j < N;j++){
-            cout << (dist.at(i).at(j) == INF ? -1 : dist.at(i).at(j));
+            cout << decimal(dist.at(i).at(j));
             cout << (j+1 == N ? '\n' : ' ');
         }
     }

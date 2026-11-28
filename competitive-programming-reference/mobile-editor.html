@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-1kTLd3/EHhyvJhuLZy/5jh+HpFxxxwoj97n7oXZu8VA=&#x27; &#x27;sha256-h6J+NHW7brC599TDJQ51XREsIW0gG4KUgXOvrDHM9B0=&#x27; &#x27;sha256-qQ4nlbQydU225Xl1JQSjweezh0PN7U6eMcU+WbH5LMQ=&#x27; &#x27;wasm-unsafe-eval&#x27;; script-src-attr &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;self&#x27;">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-1kTLd3/EHhyvJhuLZy/5jh+HpFxxxwoj97n7oXZu8VA=&#x27; &#x27;sha256-h6J+NHW7brC599TDJQ51XREsIW0gG4KUgXOvrDHM9B0=&#x27; &#x27;sha256-twJm4pR0NKl/f7XlN43OKPyk9m+apkv+VY7jw4+gQ9w=&#x27; &#x27;wasm-unsafe-eval&#x27;; script-src-attr &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;self&#x27;">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#151b22"><title>スマホC++エディタ | ネジキチートシート</title>
 <style>
@@ -346,6 +346,11 @@ body.screen-keyboard-hidden #editor{caret-color:var(--accent)}body.screen-keyboa
 body.desktop-editing .selection-layer{display:none!important}body.desktop-editing .editor-surface #editor::selection{background:Highlight;color:HighlightText;-webkit-text-fill-color:HighlightText}
 body.desktop-editing.ime-composing .editor-surface #editor{color:#BBBEBF;-webkit-text-fill-color:#BBBEBF;caret-color:var(--accent)}body.desktop-editing.ime-composing .syntax-layer,body.desktop-editing.ime-composing .edit-caret{visibility:hidden!important}
 
+#dock-hide{display:none}
+@media (orientation:landscape) and (max-height:500px){
+  body:not(.screen-keyboard-hidden) .reference-header{position:static}
+  #dock-hide{display:inline-block}
+}
 </style></head>
 <body>
 <header class="reference-header" id="site-head" aria-label="サイトのヘッダー">
@@ -387,6 +392,7 @@ body.desktop-editing.ime-composing .editor-surface #editor{color:#BBBEBF;-webkit
     <button class="nav-history" id="redo" type="button" aria-label="やり直す" title="やり直す">↷</button>
     <button class="key special nav-arrow" id="nav-arrow-left" data-op="arrow" data-direction="left" type="button" aria-label="カーソルを左へ移動">←</button>
     <button class="key special nav-arrow" id="nav-arrow-right" data-op="arrow" data-direction="right" type="button" aria-label="カーソルを右へ移動">→</button>
+    <button id="dock-hide" type="button" aria-label="画面キーボードを隠す">隠す</button>
     <button id="fit-keys" type="button" aria-pressed="true">拡大表示</button>
   </div>
 </div>
@@ -2628,8 +2634,16 @@ document.getElementById("site-theme-poison").addEventListener("click",function()
 const categoryTabs=document.getElementById("category-tabs");
 const categoryScrollKey='neziki-category-scroll-v1';
 function saveCategoryScroll(){try{sessionStorage.setItem(categoryScrollKey,String(categoryTabs.scrollLeft));}catch(_){}}
+function revealActiveCategory(){
+    const active=categoryTabs.querySelector('.active');
+    if(!active)return;
+    const tab=active.getBoundingClientRect(),bar=categoryTabs.getBoundingClientRect();
+    if(tab.left<bar.left)categoryTabs.scrollLeft+=tab.left-bar.left;
+    else if(tab.right>bar.right)categoryTabs.scrollLeft+=tab.right-bar.right;
+}
 function restoreCategoryScroll(){
     try{const saved=sessionStorage.getItem(categoryScrollKey),left=Number(saved);if(saved!==null&&Number.isFinite(left))categoryTabs.scrollLeft=Math.max(0,left);}catch(_){}
+    revealActiveCategory();
 }
 restoreCategoryScroll();
 categoryTabs.addEventListener('scroll',saveCategoryScroll,{passive:true});
@@ -3147,7 +3161,23 @@ editor.addEventListener("selectionchange",()=>{if(!editor.readOnly&&document.act
 editor.addEventListener("click",function(e){
   if(e.detail===0)setTimeout(readSelection,0); // Keyboard/assistive selection.
 });
-function vertical(p,d){const start=code.lastIndexOf("\n",p-1)+1,col=p-start;if(d==="up"){if(!start)return 0;const end=start-1,prev=code.lastIndexOf("\n",end-1)+1;return Math.min(prev+col,end);}const end=code.indexOf("\n",p);if(end<0)return code.length;const next=end+1,last=code.indexOf("\n",next);return Math.min(next+col,last<0?code.length:last);}
+function vertical(p,d){
+  const start=lineStartAt(p);
+  const column=Array.from(code.slice(start,p)).length;
+  let nextStart,nextEnd;
+  if(d==="up"){
+    if(start===0)return 0;
+    nextEnd=start-1;nextStart=lineStartAt(nextEnd);
+  }else{
+    const end=code.indexOf("\n",p);
+    if(end===-1)return code.length;
+    nextStart=end+1;nextEnd=code.indexOf("\n",nextStart);
+    if(nextEnd===-1)nextEnd=code.length;
+  }
+  let target=nextStart;
+  for(let i=0;i<column&&target<nextEnd;i++)target=horizontal(target,'right');
+  return target;
+}
 function horizontal(p,d){
   if(d==='left'){if(p<=0)return 0;let n=p-1;if(n>0&&/[\uDC00-\uDFFF]/.test(code[n])&&/[\uD800-\uDBFF]/.test(code[n-1]))n--;return n;}
   if(p>=code.length)return code.length;let n=p+1;if(n<code.length&&/[\uD800-\uDBFF]/.test(code[p])&&/[\uDC00-\uDFFF]/.test(code[n]))n++;return n;
@@ -3495,7 +3525,7 @@ function revealPadCaret(){
   if(caret.right>box.right-12)editor.scrollLeft+=caret.right-box.right+12;
   else if(caret.left<box.left+12)editor.scrollLeft=Math.max(0,editor.scrollLeft+caret.left-box.left-12);
   updateCaret();caret=editCaret.getBoundingClientRect();
-  const top=document.querySelector('.reference-header').getBoundingClientRect().bottom+8;
+  const top=Math.max(0,document.querySelector('.reference-header').getBoundingClientRect().bottom)+8;
   const bottom=document.getElementById('keyboard-dock').getBoundingClientRect().top-8;
   if(bottom<=top)return;
   if(caret.bottom>bottom)window.scrollBy(0,caret.bottom-bottom);
@@ -3666,6 +3696,14 @@ const desktopEditing=matchMedia('(hover: hover) and (pointer: fine)').matches;
 document.body.classList.toggle('desktop-editing',desktopEditing);
 let screenKeyboardVisible=!desktopEditing;
 const keyboardToggle=document.getElementById('toggle-screen-keyboard');
+const shortLandscape=matchMedia('(orientation:landscape) and (max-height:500px)');
+function revealLandscapeEditor(){
+  if(shortLandscape.matches&&screenKeyboardVisible){
+    requestAnimationFrame(()=>document.getElementById('editor-toolbar').scrollIntoView({block:'start',behavior:'instant'}));
+  }
+}
+document.getElementById('dock-hide').addEventListener('click',()=>keyboardToggle.click());
+shortLandscape.addEventListener('change',revealLandscapeEditor);
 function applyKeyboardVisibility(){
   document.body.classList.toggle('screen-keyboard-hidden',!screenKeyboardVisible);
   document.body.classList.toggle('desktop-editing',desktopEditing||!screenKeyboardVisible);
@@ -3674,7 +3712,7 @@ function applyKeyboardVisibility(){
   editor.readOnly=screenKeyboardVisible;
   editor.inputMode=screenKeyboardVisible?'none':'text';
   editor.setAttribute('aria-label','C++コード');
-  syncKeyboardPadding();updateCaret();
+  syncKeyboardPadding();updateCaret();revealLandscapeEditor();
 }
 keyboardToggle.addEventListener('click',()=>{screenKeyboardVisible=!screenKeyboardVisible;applyKeyboardVisibility();if(!screenKeyboardVisible)focusForTyping();});
 applyKeyboardVisibility();

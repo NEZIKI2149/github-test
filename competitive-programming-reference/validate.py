@@ -132,6 +132,15 @@ with tempfile.TemporaryDirectory(prefix="cpp-reference-") as directory:
     # includeは外に出すが、本文・補助関数・型定義はそのままコンパイルする。
     includes = set()
     namespaces, runs = [], []
+    edge_cases = {
+        "answer-search-2": [("2 9223372036854775807\n9223372036854775807 1\n", "2\n")],
+        "enumeration-1": [("2 -9223372036854775808\n9223372036854775807 1\n", "0\n")],
+        "prefix-3": [("2 2\n0 1 -5000000000000000000\n1 2 5000000000000000000\n",
+                      "-5000000000000000000\n5000000000000000000\n")],
+        "graph-2": [("4 2\n1 2 9223372036854775807\n2 3 1\n", "0\n9223372036854775807\n9223372036854775808\n-1\n")],
+        "floyd-warshall-1": [("3 2\n1 2 9223372036854775807\n2 3 1\n",
+                             "0 9223372036854775807 9223372036854775808\n-1 0 1\n-1 -1 0\n")],
+    }
     for index, item in enumerate(items):
         full = item["full"]
         assert "int main()" in full and "#include" in full, item["id"]
@@ -147,8 +156,7 @@ with tempfile.TemporaryDirectory(prefix="cpp-reference-") as directory:
         cases = [(item.get("input", ""), item.get("expected"))]
         if re.search(r"cin\s*>>|getline\s*\(cin", full):
             assert cases[0][0] and cases[0][1] is not None, item["id"]
-        if item["id"] == "answer-search-2":
-            cases.append(("2 9223372036854775807\n9223372036854775807 1\n", "2\n"))
+        cases.extend(edge_cases.get(item["id"], []))
         for input_text, expected in cases:
             inp = json.dumps(input_text)
             compare = "" if expected is None else f"if(output.str() != {json.dumps(expected)}){{ cerr << \"Output mismatch: {item['id']}\\n\"; return 1; }}"
@@ -164,7 +172,8 @@ with tempfile.TemporaryDirectory(prefix="cpp-reference-") as directory:
     bundle.write_text("\n".join(sorted(includes))+"\nusing namespace std;\n"+"\n".join(namespaces)+
                       "\nint main(){\n"+"\n".join(runs)+"\nreturn 0;\n}\n", encoding="utf-8")
     binary = work / "all-examples"
-    result = subprocess.run(["g++", "-std=gnu++23", "-O1", "-Werror=return-type", "-I", str(work),
+    result = subprocess.run(["g++", "-std=gnu++23", "-O1", "-Werror=return-type", "-fsanitize=signed-integer-overflow",
+                             "-fno-sanitize-recover=signed-integer-overflow", "-I", str(work),
                              str(bundle), "-o", str(binary)], capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
     subprocess.run([str(binary)], check=True, timeout=20)

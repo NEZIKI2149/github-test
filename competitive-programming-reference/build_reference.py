@@ -17,6 +17,25 @@ GROUPS = []
 HIDDEN_GROUPS = {"dsu", "fenwick", "segtree"}
 
 
+WIDE_DECIMAL = """// 128ビット整数を10進数で出力するための変換
+string decimal(__int128 value){
+    bool negative = value < 0;
+    string digits;
+    do{
+        int digit = static_cast<int>(value % 10);
+        digits.push_back('0' + abs(digit));
+        value /= 10;
+    }while(value != 0);
+    if(negative){
+        digits.push_back('-');
+    }
+    reverse(digits.begin(), digits.end());
+    return digits;
+}
+
+"""
+
+
 def group(page, key, title, note=""):
     g = dict(page=page, key=key, title=title, note=note, items=[])
     GROUPS.append(g)
@@ -359,7 +378,7 @@ for(int i = 0;i < Q;i++){
 add(g, "区間への加算をすべて行った後、各要素の値を求める", "D.at(l) += x; D.at(r) -= x;", "更新合計 O(Q) / 復元 O(N) / メモリ O(N)", body="""
 int N, Q;
 cin >> N >> Q;
-vector<long long> D(N+1, 0);
+vector<__int128> D(N+1, 0);
 for(int i = 0;i < Q;i++){
     int l, r;
     long long x;
@@ -371,9 +390,9 @@ for(int i = 0;i < N;i++){
     if(i > 0){
         D.at(i) += D.at(i-1);
     }
-    cout << D.at(i) << endl;
+    cout << decimal(D.at(i)) << endl;
 }
-""", input="5 1\n1 4 3\n", expected="0\n3\n3\n3\n0\n")
+""", before=WIDE_DECIMAL, input="5 1\n1 4 3\n", expected="0\n3\n3\n3\n0\n")
 
 g = group("algo", "enumeration", "全探索・座標圧縮・数え上げ")
 add(g, "各要素を選ぶ・選ばない全組合せで、和がKになる数を数える", "if((bit >> i) & 1LL)", "時間 O(N × 2ᴺ) / メモリ O(N)", note="空集合も含む。Nは典型的には20前後。", body="""
@@ -386,7 +405,7 @@ for(int i = 0;i < N;i++){
 }
 long long ans = 0;
 for(long long bit = 0;bit < (1LL << N);bit++){
-    long long sum = 0;
+    __int128 sum = 0;
     for(int i = 0;i < N;i++){
         if((bit >> i) & 1LL){
             sum += A.at(i);
@@ -450,7 +469,7 @@ cout << ans << endl;
 
 g = group("algo", "answer-search", "答えの二分探索・しゃくとり法")
 binary = (ROOT / "examples/binary_search.cpp").read_text(encoding="utf-8")
-add(g, "x² ≥ Kとなる最小整数xを二分探索で求める", "while(ok-ng > 1)", "時間 O(log K) / メモリ O(1)", note="1 ≤ K ≤ 10¹⁸。一般の問題では判定と初期ok/ngを両方変更する。", body="")
+add(g, "0以上の整数のうち、2乗するとK以上になる最小の数を求める", "while(ok-ng > 1)", "時間 O(log K) / メモリ O(1)", note="1 ≤ K ≤ 10¹⁸。一般の問題では判定と初期ok/ngを両方変更する。", body="")
 g["items"][-1].update(full=binary, input="20\n", expected="5\n")
 add(g, "非負配列で、区間和がK以下の空でない連続部分列を数える", "ans += r-l;", "時間 O(N) / メモリ O(N)", note="Aの全要素 ≥ 0、K ≥ 0。", body="""
 int N;
@@ -558,7 +577,7 @@ else{
 }
 """, input="3 2\n1 2\n2 3\n", expected="1\n2\n3\n")
 
-add(g, "各頂点から決まった回数だけ移動した先を求める", "jump.at(bit).at(v)", "前処理 O(N log K) / 質問 O(Q log K) / メモリ O(N log K)", note="⚠︎ 移動回数Kは0以上10¹⁸以下。各頂点の移動先が1つに決まるとき限定", body="""
+add(g, "各頂点から決まった回数だけ移動した先を求める", "jump.at(bit).at(v)", "時間 O(61 × (N+Q)) / メモリ O(61N)", note="⚠︎ 移動回数Kは0以上10¹⁸以下。各頂点の移動先が1つに決まるとき限定", body="""
 int N, Q;
 cin >> N >> Q;
 vector<int> next(N);
@@ -796,7 +815,39 @@ g = group("algo", 'bipartite', '二部グラフ判定')
 add(g, 'つながっている頂点同士を違う色にして、2色で塗り分けられるか調べる', 'bipartite', '時間 O(N+M) / メモリ O(N+M)', body='// N M、M本の無向辺（頂点1始まり）。塗り分け可能ならYes。\nint N, M;\ncin >> N >> M;\nvector<vector<int>> G(N);\nfor(int i = 0;i < M;i++){\n    int a, b;\n    cin >> a >> b;\n    a--; b--;\n    G.at(a).push_back(b);\n    G.at(b).push_back(a);\n}\nvector<int> color(N, -1);\nbool ok = true;\nfor(int s = 0;s < N;s++){\n    if(color.at(s) != -1){continue;}\n    queue<int> Q;\n    color.at(s) = 0;\n    Q.push(s);\n    while(!Q.empty()){\n        int v = Q.front();\n        Q.pop();\n        for(int i = 0;i < (int)G.at(v).size();i++){\n            int to = G.at(v).at(i);\n            if(color.at(to) == -1){\n                color.at(to) = 1-color.at(v);\n                Q.push(to);\n            }\n            else if(color.at(to) == color.at(v)){\n                ok = false;\n            }\n        }\n    }\n}\ncout << (ok ? "Yes" : "No") << endl;\n',
     input="3 3\n1 2\n2 3\n3 1\n", expected="No\n")
 g = group("algo", 'floyd-warshall', 'ワーシャルフロイド法')
-add(g, 'すべての頂点の組合せについて、最短距離をまとめて求める', 'floyd-warshall', '時間 O(N³+M) / メモリ O(N²)', body="// N M、M本の有向辺 a b cost（頂点1始まり）。距離行列を出力、到達不可は-1。有限の距離はINF未満。\nint N, M;\ncin >> N >> M;\nconst long long INF = 4000000000000000000LL;\nvector<vector<long long>> dist(N, vector<long long>(N, INF));\nfor(int v = 0;v < N;v++){dist.at(v).at(v) = 0;}\nfor(int i = 0;i < M;i++){\n    int a, b;\n    long long cost;\n    cin >> a >> b >> cost;\n    a--; b--;\n    dist.at(a).at(b) = min(dist.at(a).at(b), cost);\n}\nfor(int k = 0;k < N;k++){\n    for(int i = 0;i < N;i++){\n        for(int j = 0;j < N;j++){\n            if(dist.at(i).at(k) == INF || dist.at(k).at(j) == INF){continue;}\n            dist.at(i).at(j) = min(dist.at(i).at(j), dist.at(i).at(k)+dist.at(k).at(j));\n        }\n    }\n}\nfor(int i = 0;i < N;i++){\n    for(int j = 0;j < N;j++){\n        cout << (dist.at(i).at(j) == INF ? -1 : dist.at(i).at(j));\n        cout << (j+1 == N ? '\\n' : ' ');\n    }\n}\n",
+add(g, 'すべての頂点の組合せについて、最短距離をまとめて求める', 'floyd-warshall', '時間 O(N³+M) / メモリ O(N²)', before=WIDE_DECIMAL, body=r"""
+// N M、M本の有向辺 a b cost（頂点1始まり）。距離行列を出力、到達不可は-1。
+int N, M;
+cin >> N >> M;
+vector<vector<__int128>> dist(N, vector<__int128>(N, -1));
+for(int v = 0;v < N;v++){dist.at(v).at(v) = 0;}
+for(int i = 0;i < M;i++){
+    int a, b;
+    long long cost;
+    cin >> a >> b >> cost;
+    a--; b--;
+    if(dist.at(a).at(b) == -1 || cost < dist.at(a).at(b)){
+        dist.at(a).at(b) = cost;
+    }
+}
+for(int k = 0;k < N;k++){
+    for(int i = 0;i < N;i++){
+        for(int j = 0;j < N;j++){
+            if(dist.at(i).at(k) == -1 || dist.at(k).at(j) == -1){continue;}
+            __int128 candidate = dist.at(i).at(k) + dist.at(k).at(j);
+            if(dist.at(i).at(j) == -1 || candidate < dist.at(i).at(j)){
+                dist.at(i).at(j) = candidate;
+            }
+        }
+    }
+}
+for(int i = 0;i < N;i++){
+    for(int j = 0;j < N;j++){
+        cout << decimal(dist.at(i).at(j));
+        cout << (j+1 == N ? '\n' : ' ');
+    }
+}
+""",
     input="2 1\n1 2 4\n", expected="0 4\n-1 0\n")
 g = group("algo", 'run-length', 'ランレングス圧縮')
 add(g, '同じ文字が連続する部分を、文字と個数にまとめる', 'run-length', '時間 O(N) / メモリ O(N)', body='// 空白を含まない文字列S。各連続部分の文字と個数を出力。\nstring S;\ncin >> S;\nvector<pair<char,int>> runs;\nfor(int i = 0;i < (int)S.size();i++){\n    if(runs.empty() || runs.back().first != S.at(i)){\n        runs.push_back({S.at(i), 1});\n    }\n    else{\n        runs.back().second++;\n    }\n}\nfor(int i = 0;i < (int)runs.size();i++){\n    cout << runs.at(i).first << " " << runs.at(i).second << endl;\n}\n',
