@@ -2,6 +2,14 @@
   "timezone": "Asia/Tokyo",
   "updates": [
     {
+      "id": "20261129-editor-caret-history",
+      "at": "2026-11-29 03:52",
+      "title": "下書きごとのUndoとカーソルの追従を修正",
+      "category": "スマホ用エディタ",
+      "text": "下書きごとにUndo・Redoを分けました。PC入力でカーソルが画面外に出ると縦横にスクロールし、範囲選択なしのTabは次の4桁区切りまで進みます。",
+      "published": true
+    },
+    {
       "id": "20261129-editor-drafts",
       "at": "2026-11-29 03:45",
       "title": "複数タブの下書きとPCの編集操作を修正",

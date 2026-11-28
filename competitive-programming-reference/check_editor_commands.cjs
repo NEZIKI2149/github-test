@@ -34,7 +34,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   await reset('a\nb',3,0);await call('tab',false);await expect('    a\n    b');assert((await state()).anchor>(await state()).head);await call('history',false);await expect('a\nb');
   await reset('a\nb',0,2);await page.locator('#editor').dispatchEvent('keydown',{key:'Tab',code:'Tab'});await expect('    a\nb');
   await page.locator('#editor').dispatchEvent('keydown',{key:'Tab',code:'Tab',shiftKey:true});await expect('a\nb');
-  await reset('a',1);await call('tab',false);await expect('a    ');
+  await reset('a',1);await call('tab',false);await expect('a   ');
   await reset('\tfoo\n  bar\nplain',0,16);await call('tab',true);await expect('foo\nbar\nplain');
   await reset('a\r\nb\r\n',0,6);await call('tab',false);await expect('    a\r\n    b\r\n');
   await reset('');await call('type','(');await call('select',0,2);await call('tab',false);await call('select',5);await call('backspace');await expect('    ');
