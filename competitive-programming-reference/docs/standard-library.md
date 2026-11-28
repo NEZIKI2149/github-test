@@ -2291,7 +2291,7 @@ int main(){
 
 ### 値xを追加する
 
-計算量：O(log N) / 追加メモリ：再確保時 O(N)
+計算量：ならし O(log N) / 再確保時 O(N) / 追加メモリ：再確保時 O(N)
 
 N：操作前の要素数
 
@@ -2299,7 +2299,7 @@ N：操作前の要素数
 Q.push(x);
 ```
 
-⚠︎ 容量が足りなくなると、メモリの確保し直しが発生する
+⚠︎ 容量が足りなくなると、メモリの確保し直しが発生する。 「ならし」は、操作を何度も繰り返したときの1回あたりの目安
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference

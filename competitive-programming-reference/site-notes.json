@@ -2,6 +2,14 @@
   "timezone": "Asia/Tokyo",
   "updates": [
     {
+      "id": "20261129-reference-memory-navigation",
+      "at": "2026-11-29 06:13",
+      "title": "メモリ制限の判定と検索後のリンクを修正",
+      "category": "サイト全体",
+      "text": "問題文のメモリ制限をMiBで選び、使用量と上限をMBで比較します。13桁以上の入力はそのまま表示して訂正を案内します。検索後の再読み込み、部分リバースの検索結果、priority_queueの追加時の計算量、オフラインでのページ移動も修正しました。",
+      "published": true
+    },
+    {
       "id": "20261129-reference-search-navigation",
       "at": "2026-11-29 05:24",
       "title": "配列の一致判定を追加し、検索とカテゴリ移動を改善",

@@ -1517,8 +1517,8 @@
           "id": "priority-queue-3",
           "desc": "値xを追加する",
           "code": "Q.push(x);",
-          "cost": "O(log N)",
-          "note": "⚠︎ 容量が足りなくなると、メモリの確保し直しが発生する",
+          "cost": "ならし O(log N) / 再確保時 O(N)",
+          "note": "⚠︎ 容量が足りなくなると、メモリの確保し直しが発生する。 「ならし」は、操作を何度も繰り返したときの1回あたりの目安",
           "full": "// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference\n#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    priority_queue<int> Q; int x = 3;\n    Q.push(x);\n    return 0;\n}\n",
           "input": "",
           "expected": null,
@@ -1905,8 +1905,7 @@
           "codeHtml": "<span style=\"color:#D2A8FF\">rotate</span><span style=\"color:#BBBEBF\">(</span><span style=\"color:#C9D1D9\">A</span><span style=\"color:#BBBEBF\">.</span><span style=\"color:#D2A8FF\">begin</span><span style=\"color:#BBBEBF\">()</span><span style=\"color:#D4D4D4\">+</span><span style=\"color:#C9D1D9\">l</span><span style=\"color:#BBBEBF\">, </span><span style=\"color:#C9D1D9\">A</span><span style=\"color:#BBBEBF\">.</span><span style=\"color:#D2A8FF\">begin</span><span style=\"color:#BBBEBF\">()</span><span style=\"color:#D4D4D4\">+</span><span style=\"color:#C9D1D9\">m</span><span style=\"color:#BBBEBF\">, </span><span style=\"color:#C9D1D9\">A</span><span style=\"color:#BBBEBF\">.</span><span style=\"color:#D2A8FF\">begin</span><span style=\"color:#BBBEBF\">()</span><span style=\"color:#D4D4D4\">+</span><span style=\"color:#C9D1D9\">r</span><span style=\"color:#BBBEBF\">);</span>",
           "fullHtml": "<span style=\"color:#8B949E\">// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference</span>\n<span style=\"color:#C586C0\">#include</span><span style=\"color:#569CD6\"> </span><span style=\"color:#A5D6FF\">&lt;bits/stdc++.h&gt;</span>\n<span style=\"color:#C586C0\">using</span><span style=\"color:#BBBEBF\"> </span><span style=\"color:#FF7B72\">namespace</span><span style=\"color:#BBBEBF\"> </span><span style=\"color:#4EC9B0\">std</span><span style=\"color:#BBBEBF\">;</span>\n\n<span style=\"color:#FF7B72\">int</span><span style=\"color:#BBBEBF\"> </span><span style=\"color:#D2A8FF\">main</span><span style=\"color:#BBBEBF\">(){</span>\n<span style=\"color:#BBBEBF\">    </span><span style=\"color:#4EC9B0\">vector</span><span style=\"color:#BBBEBF\">&lt;</span><span style=\"color:#FF7B72\">int</span><span style=\"color:#BBBEBF\">&gt; </span><span style=\"color:#C9D1D9\">A</span><span style=\"color:#BBBEBF\"> </span><span style=\"color:#D4D4D4\">=</span><span style=\"color:#BBBEBF\"> </span><span style=\"color:#C9D1D9\">{</span><span style=\"color:#B5CEA8\">0</span><span style=\"color:#C9D1D9\">,</span><span style=\"color:#B5CEA8\">1</span><span style=\"color:#C9D1D9\">,</span><span style=\"color:#B5CEA8\">2</span><span style=\"color:#C9D1D9\">,</span><span style=\"color:#B5CEA8\">3</span><span style=\"color:#C9D1D9\">,</span><span style=\"color:#B5CEA8\">4</span><span style=\"color:#C9D1D9\">}</span><span style=\"color:#BBBEBF\">; </span><span style=\"color:#FF7B72\">int</span><span style=\"color:#BBBEBF\"> </span><span style=\"color:#C9D1D9\">l</span><span style=\"color:#BBBEBF\"> </span><span style=\"color:#D4D4D4\">=</span><span style=\"color:#BBBEBF\"> </span><span style=\"color:#B5CEA8\">1</span><span style=\"color:#BBBEBF\">, </span><span style=\"color:#C9D1D9\">m</span><span style=\"color:#BBBEBF\"> </span><span style=\"color:#D4D4D4\">=</span><span style=\"color:#BBBEBF\"> </span><span style=\"color:#B5CEA8\">2</span><span style=\"color:#BBBEBF\">, </span><span style=\"color:#C9D1D9\">r</span><span style=\"color:#BBBEBF\"> </span><span style=\"color:#D4D4D4\">=</span><span style=\"color:#BBBEBF\"> </span><span style=\"color:#B5CEA8\">4</span><span style=\"color:#BBBEBF\">;</span>\n<span style=\"color:#BBBEBF\">    </span><span style=\"color:#D2A8FF\">rotate</span><span style=\"color:#BBBEBF\">(</span><span style=\"color:#C9D1D9\">A</span><span style=\"color:#BBBEBF\">.</span><span style=\"color:#D2A8FF\">begin</span><span style=\"color:#BBBEBF\">()</span><span style=\"color:#D4D4D4\">+</span><span style=\"color:#C9D1D9\">l</span><span style=\"color:#BBBEBF\">, </span><span style=\"color:#C9D1D9\">A</span><span style=\"color:#BBBEBF\">.</span><span style=\"color:#D2A8FF\">begin</span><span style=\"color:#BBBEBF\">()</span><span style=\"color:#D4D4D4\">+</span><span style=\"color:#C9D1D9\">m</span><span style=\"color:#BBBEBF\">, </span><span style=\"color:#C9D1D9\">A</span><span style=\"color:#BBBEBF\">.</span><span style=\"color:#D2A8FF\">begin</span><span style=\"color:#BBBEBF\">()</span><span style=\"color:#D4D4D4\">+</span><span style=\"color:#C9D1D9\">r</span><span style=\"color:#BBBEBF\">);</span>\n<span style=\"color:#BBBEBF\">    </span><span style=\"color:#C586C0\">return</span><span style=\"color:#BBBEBF\"> </span><span style=\"color:#B5CEA8\">0</span><span style=\"color:#BBBEBF\">;</span>\n<span style=\"color:#BBBEBF\">}</span>\n"
         }
-      ],
-      "keywords": "リバース 逆順 逆転 部分反転 部分リバース 回転"
+      ]
     },
     {
       "page": "std",
@@ -3546,6 +3545,15 @@
     }
   ],
   "notes": [
+    {
+      "id": "20261129-reference-memory-navigation",
+      "at": "2026-11-29 06:13",
+      "title": "メモリ制限の判定と検索後のリンクを修正",
+      "category": "サイト全体",
+      "text": "問題文のメモリ制限をMiBで選び、使用量と上限をMBで比較します。13桁以上の入力はそのまま表示して訂正を案内します。検索後の再読み込み、部分リバースの検索結果、priority_queueの追加時の計算量、オフラインでのページ移動も修正しました。",
+      "published": true,
+      "kind": "updates"
+    },
     {
       "id": "20261129-reference-search-navigation",
       "at": "2026-11-29 05:24",

@@ -67,7 +67,7 @@ pre.cpp-highlight{background:#121314;color:#BBBEBF;padding:14px;border-radius:5p
 </head>
 <body>
 <header>
-<div class="topbar"><a class="brand" href="./" style="color:inherit;text-decoration:none">ネジキチートシート</a><div class="search-wrap"><input id="search" type="search" autocomplete="off" spellcheck="false" aria-label="全カテゴリから検索" placeholder="ダイクストラ法…"><button type="button" class="clear" id="clear" aria-label="検索を消す">Esc</button><p class="search-help">関数名でも、日本語でも検索できます。例：reverse／逆順</p></div><a class="source-link" id="source" href="https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference" target="_blank" rel="noopener">GitHub ↗</a><div class="theme-controls"><button type="button" class="theme" id="theme" aria-label="配色を切り替える">明 / 暗</button><button type="button" class="theme" id="poison" aria-label="毒の配色を切り替える" aria-pressed="false">毒</button></div></div>
+<div class="topbar"><a class="brand" href="index.html" style="color:inherit;text-decoration:none">ネジキチートシート</a><div class="search-wrap"><input id="search" type="search" autocomplete="off" spellcheck="false" aria-label="全カテゴリから検索" placeholder="ダイクストラ法…"><button type="button" class="clear" id="clear" aria-label="検索を消す">Esc</button><p class="search-help">関数名でも、日本語でも検索できます。例：reverse／逆順</p></div><a class="source-link" id="source" href="https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference" target="_blank" rel="noopener">GitHub ↗</a><div class="theme-controls"><button type="button" class="theme" id="theme" aria-label="配色を切り替える">明 / 暗</button><button type="button" class="theme" id="poison" aria-label="毒の配色を切り替える" aria-pressed="false">毒</button></div></div>
 <nav class="tabs" aria-label="カテゴリ"><button class="tab" data-page="std" type="button">標準ライブラリ</button><button class="tab" data-page="acl" type="button">AtCoder Library</button><button class="tab" data-page="algo" type="button">アルゴリズム</button><button class="tab" data-page="limits" type="button">計算量・メモリ</button><a class="mobile-editor-link" href="mobile-editor.html">スマホ用エディタ</a><button class="tab" data-page="notes" type="button">更新履歴・メモ</button></nav>
 </header>
 <div class="layout"><aside id="sidebar" aria-label="目次"></aside><main id="main"></main></div>
@@ -125,14 +125,14 @@ const calcState={kind:'',dimension:'1',type:'int',keyType:'int',valueType:'int',
 const memoryTypes={char:{label:'char',bytes:1n,align:1n},int:{label:'int',bytes:4n,align:4n},longlong:{label:'long long',bytes:8n,align:8n},double:{label:'double',bytes:8n,align:8n}};
 const memoryKinds=[['','選択してください'],['vector','vector'],['set','set'],['multiset','multiset'],['map','map'],['unordered_set','unordered_set'],['unordered_map','unordered_map']];
 function options(values,current){return values.map(([v,t])=>'<option value="'+v+'"'+(String(v)===current?' selected':'')+'>'+t+'</option>').join('');}
-function memoryField(key,label){return '<label>'+label+'<span class="memory-input-row"><input data-calc="'+key+'" type="text" inputmode="text" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="12" value="'+esc(calcState[key])+'"><span class="memory-scale" data-scale="'+key+'"></span></span></label>';}
+function memoryField(key,label){return '<label>'+label+'<span class="memory-input-row"><input data-calc="'+key+'" type="text" inputmode="text" autocomplete="off" autocorrect="off" spellcheck="false" value="'+esc(calcState[key])+'"><span class="memory-scale" data-scale="'+key+'"></span></span></label>';}
 function memoryTypeField(key,label){return '<label>'+label+'<select data-calc="'+key+'">'+options(Object.entries(memoryTypes).map(([k,t])=>[k,t.label]),calcState[key])+'</select></label>';}
 function memoryToolContent(){
     const array=calcState.kind==='vector',map=calcState.kind.endsWith('map');
     const selector='<div class="calc-fields"><label>コンテナ<select data-calc="kind">'+options(memoryKinds,calcState.kind)+'</select></label></div>';
     if(!calcState.kind)return selector;
     const sizeLabels={map:'要素数（異なるキーの個数）',unordered_map:'要素数（異なるキーの個数）',set:'要素数（異なる値の個数）',unordered_set:'要素数（異なる値の個数）',multiset:'要素数（重複を含む）'};
-    return selector+(array?'<div class="dimension-controls" role="group" aria-label="配列の次元">'+[['1','一次元配列'],['2','二次元配列']].map(([k,t])=>'<button type="button" class="copy" data-dimension="'+k+'" aria-pressed="'+(calcState.dimension===k)+'">'+t+'</button>').join('')+'</div>':'')+'<div class="calc-fields">'+(map?memoryTypeField('keyType','キーの型')+memoryTypeField('valueType','値の型'):memoryTypeField('type','値の型'))+(array&&calcState.dimension==='2'?memoryField('rows','行数')+memoryField('cols','列数'):memoryField('size',sizeLabels[calcState.kind]||'要素数'))+memoryField('count',array?'配列の個数':'コンテナの個数')+'<label>問題のメモリ制限<select data-calc="limit">'+options([256,512,1024,2048].map(v=>[v,v+' MB']),calcState.limit)+'</select></label></div><div class="calc-output" id="memory-result" aria-live="polite"></div><div id="memory-assumptions"></div><p>メモリ制限は問題文を確認して選択してください。</p>';
+    return selector+(array?'<div class="dimension-controls" role="group" aria-label="配列の次元">'+[['1','一次元配列'],['2','二次元配列']].map(([k,t])=>'<button type="button" class="copy" data-dimension="'+k+'" aria-pressed="'+(calcState.dimension===k)+'">'+t+'</button>').join('')+'</div>':'')+'<div class="calc-fields">'+(map?memoryTypeField('keyType','キーの型')+memoryTypeField('valueType','値の型'):memoryTypeField('type','値の型'))+(array&&calcState.dimension==='2'?memoryField('rows','行数')+memoryField('cols','列数'):memoryField('size',sizeLabels[calcState.kind]||'要素数'))+memoryField('count',array?'配列の個数':'コンテナの個数')+'<label>問題のメモリ制限<select data-calc="limit">'+options([256,512,1024,2048].map(v=>[v,v+' MiB']),calcState.limit)+'</select></label></div><div class="calc-output" id="memory-result" aria-live="polite"></div><div id="memory-assumptions"></div><p>問題文の制限を選択してください。結果はMBに換算して表示します。</p>';
 }
 function memoryTool(){return '<div id="memory-panel">'+memoryToolContent()+'</div>';}
 const alignBytes=(v,a)=>(v+a-1n)/a*a;
@@ -141,6 +141,7 @@ function memoryEstimate(state){
     if(!state.kind||!memoryKinds.some(([kind])=>kind===state.kind))return {unselected:true};
     const array=state.kind==='vector',map=state.kind.endsWith('map'),two=array&&state.dimension==='2';
     const keys=two?['rows','cols','count']:['size','count'];
+    if(keys.some(k=>state[k].length>12))return {error:'要素数・行数・列数・個数は12桁以内で入力してください。'};
     if(keys.some(k=>!/^\d{1,12}$/.test(state[k])||BigInt(state[k])<1n))return {error:'要素数・行数・列数・個数には、1以上の整数を入力してください。'};
     const copies=BigInt(state.count),rows=two?BigInt(state.rows):1n,n=two?rows*BigInt(state.cols):BigInt(state.size);
     let value=memoryTypes[state.type].bytes;
@@ -166,14 +167,14 @@ function memoryEstimate(state){
 function memoryNumber(value){return value.toLocaleString('ja-JP',value<10?{useGrouping:false,minimumSignificantDigits:2,maximumSignificantDigits:2}:{useGrouping:false,minimumFractionDigits:1,maximumFractionDigits:1});}
 function memoryBytes(n){return memoryNumber(Number(n)/1e6)+' MB';}
 function updateMemory(){
-    document.querySelectorAll('[data-scale]').forEach(el=>{const raw=String(calcState[el.dataset.scale]);if(!/^\d+$/.test(raw)||Number(raw)<=0){el.textContent='';return;}const parts=Number(raw).toExponential(1).split('e');const exponent=Number(parts[1]);const digits=Math.round(Number(parts[0])*10);const exact=exponent>=1?BigInt(raw)===BigInt(digits)*10n**BigInt(exponent-1):BigInt(raw)*10n**BigInt(1-exponent)===BigInt(digits);el.textContent=(exact?'＝':'≒')+parts[0]+'×10'+superscript(exponent);});
+    document.querySelectorAll('[data-scale]').forEach(el=>{const raw=String(calcState[el.dataset.scale]);if(!/^\d{1,12}$/.test(raw)||Number(raw)<=0){el.textContent='';return;}const parts=Number(raw).toExponential(1).split('e');const exponent=Number(parts[1]);const digits=Math.round(Number(parts[0])*10);const exact=exponent>=1?BigInt(raw)===BigInt(digits)*10n**BigInt(exponent-1):BigInt(raw)*10n**BigInt(1-exponent)===BigInt(digits);el.textContent=(exact?'＝':'≒')+parts[0]+'×10'+superscript(exponent);});
     const result=$('#memory-result');if(!result)return;
     const estimate=memoryEstimate(calcState),help=$('#memory-assumptions');
     if(estimate.unselected){result.textContent='';if(help)help.textContent='';return;}
     if(estimate.error){result.textContent=estimate.error;if(help)help.textContent='';return;}
-    const {payload,low,high,estimated,assumption}=estimate,limit=BigInt(calcState.limit)*1000000n;
+    const {payload,low,high,estimated,assumption}=estimate,limit=BigInt(calcState.limit)*1024n*1024n;
     const percent=n=>memoryNumber(Number(n)/Number(limit)*100);
-    result.innerHTML='使用メモリ量 : '+memoryBytes(high)+' / '+calcState.limit+' MB<br>制限に対する割合 : 約'+percent(high)+'％';
+    result.innerHTML='使用メモリ量 : '+memoryBytes(high)+' / '+memoryBytes(limit)+'<br>制限に対する割合 : 約'+percent(high)+'％';
     if(help)help.innerHTML=(high>limit?'<p>推定使用メモリ量がメモリ制限を超えています。</p>':'')+'<p>'+esc(assumption)+'</p>'+(estimated?'<p>64 bit Linux・GCC系の一般的な実装での概算。使用メモリ量と割合には、大きい方の推定値を使っています。実測値や絶対的な上限ではありません。確保処理の管理分や配置の隙間も考慮しているが、ほかの変数・再確保中の一時領域などは別に必要。</p><details><summary>見積もりの前提</summary><p>参照やノードの管理情報、mapのキーと値の間の隙間、メモリ確保の最小単位や管理分を考慮したモデルです。確保処理の違いを見込み、大きい方の推定値を採用しています。</p><p><a href="https://gcc.gnu.org/onlinedocs/gcc-15.2.0/libstdc%2B%2B/api/a00413_source.html" target="_blank" rel="noopener">GCCの木構造の実装</a> · <a href="https://gcc.gnu.org/onlinedocs/gcc-15.2.0/libstdc%2B%2B/api/a18194_source.html" target="_blank" rel="noopener">ハッシュ表の実装</a> · <a href="https://github.com/bminor/glibc/blob/master/malloc/malloc.c" target="_blank" rel="noopener">メモリ確保処理の実装</a></p></details>':'');
 }
 function refreshMemory(){const panel=$('#memory-panel');if(panel)panel.innerHTML=memoryToolContent();updateMemory();}
@@ -279,6 +280,18 @@ function jumpFromHash(preserveIndex=false){
     const top=target&&content?window.scrollY+content.getBoundingClientRect().top-$('header').getBoundingClientRect().height-12:0;
     window.scrollTo({top:Math.max(0,top),left:0,behavior:'instant'});
 }
+function setReferenceLocation(hash,replace=false){
+    const url=new URL(location.href);
+    url.searchParams.delete('q');
+    url.hash=hash;
+    if(url.href===location.href)return true;
+    if(url.protocol==='file:'&&url.search!==location.search){
+        if(replace)location.replace(url.href);else location.assign(url.href);
+        return false;
+    }
+    if(replace)history.replaceState(null,'',url);else history.pushState(null,'',url);
+    return true;
+}
 document.addEventListener('click',e=>{
     if(e.target.closest('.back-to-index')){
         const scope=isMobile()?$('.mobile-index'):$('#sidebar');
@@ -294,7 +307,7 @@ document.addEventListener('click',e=>{
     if(!link||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey){return;}
     e.preventDefault();
     selectedTocHref=link.getAttribute('href');
-    if(location.hash!==selectedTocHref){history.pushState(null,'',selectedTocHref);}
+    if(!setReferenceLocation(selectedTocHref))return;
     jumpFromHash(true);syncTocHighlight();
 });
 document.addEventListener('change',e=>{
@@ -305,9 +318,14 @@ document.addEventListener('change',e=>{
     render();$('#sidebar').scrollTop=scroll;
 });
 $('#search').addEventListener('input',()=>{clearTocHighlight();render();});
-$('#clear').addEventListener('click',()=>{clearTocHighlight();$('#search').value='';query='';render();$('#search').focus();});
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{clearTocHighlight();page=b.dataset.page;openGroup=isMobile()?'':null;mobileIndexOpen=true;$('#search').value='';query='';if(location.hash!=='#'+page)history.pushState(null,'','#'+page);render();window.scrollTo(0,0);}));
-document.addEventListener('keydown',e=>{const editing=['INPUT','TEXTAREA'].includes(document.activeElement.tagName)||document.activeElement.isContentEditable;if(e.key==='/'&&!editing){e.preventDefault();$('#search').focus();}if(e.key==='Escape'&&document.activeElement===$('#search')){$('#search').value='';query='';render();$('#search').blur();}});
+function clearSearch(){
+    clearTocHighlight();
+    $('#search').value='';
+    if(setReferenceLocation(page?'#'+page:'',true))render();
+}
+$('#clear').addEventListener('click',()=>{clearSearch();$('#search').focus();});
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{clearTocHighlight();page=b.dataset.page;openGroup=isMobile()?'':null;mobileIndexOpen=true;$('#search').value='';query='';if(!setReferenceLocation('#'+page))return;render();window.scrollTo(0,0);}));
+document.addEventListener('keydown',e=>{const editing=['INPUT','TEXTAREA'].includes(document.activeElement.tagName)||document.activeElement.isContentEditable;if(e.key==='/'&&!editing){e.preventDefault();$('#search').focus();}if(e.key==='Escape'&&document.activeElement===$('#search')){clearSearch();$('#search').blur();}});
 document.addEventListener('click',async e=>{const copy=e.target.closest('[data-copy],[data-shortcopy]');if(copy){const short=!!copy.dataset.shortcopy;const item=entries.get(copy.dataset.shortcopy||copy.dataset.copy);const code=short?item.code:item.full;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(code);}else{const ta=document.createElement('textarea');ta.value=code;ta.style.position='fixed';ta.style.left='-9999px';document.body.append(ta);ta.select();const success=document.execCommand('copy');ta.remove();if(!success)throw Error('copy');}notify(short?'短いコードをコピーしました':'全体コードをコピーしました');}catch{notify('コピーできませんでした。.cppを保存するか、コードを選択してください');}}
 const dl=e.target.closest('[data-download]');if(dl){const item=entries.get(dl.dataset.download);const url=URL.createObjectURL(new Blob([item.full],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=item.id+'.cpp';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}});
 let lastStandardTheme='dark';
@@ -330,9 +348,12 @@ try{
     if(['light','dark','poison'].includes(stored)){initialTheme=stored;}
 }catch{}
 applyTheme(initialTheme);
-const initialSearch=new URLSearchParams(location.search).get('q');
-if(initialSearch){$('#search').value=initialSearch;}
-window.addEventListener('hashchange',()=>{$('#search').value='';jumpFromHash();});render();jumpFromHash();
+function restoreLocation(){
+    $('#search').value=location.hash?'':new URLSearchParams(location.search).get('q')||'';
+    jumpFromHash();
+}
+window.addEventListener('popstate',restoreLocation);
+restoreLocation();
 </script>
 </body>
 </html>

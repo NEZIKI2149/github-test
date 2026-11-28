@@ -172,7 +172,7 @@ g = group("std", "priority-queue", "priority_queue：最大値・最小値を先
 for desc, code, cost, setup, note in [
     ("最大値を先に取り出す容器を作る", "priority_queue<int> Q;", "O(1)", "", ""),
     ("最小値を先に取り出す容器を作る", "priority_queue<int, vector<int>, greater<int>> Q;", "O(1)", "", "long longなら3か所のintをlong longにする"),
-    ("値xを追加する", "Q.push(x);", "O(log N)", "priority_queue<int> Q; int x = 3;", ""),
+    ("値xを追加する", "Q.push(x);", "ならし O(log N) / 再確保時 O(N)", "priority_queue<int> Q; int x = 3;", ""),
     ("次に取り出す値を読む", "int ans = Q.top();", "O(1)", "priority_queue<int> Q; Q.push(3);", "空でないこと"),
     ("次の要素を削除する", "Q.pop();", "O(log N)", "priority_queue<int> Q; Q.push(3);", "値は返さない"),
     ("距離・頂点の組を距離の小さい順に取り出す", "priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<pair<long long, int>>> Q;", "構築 O(1)", "", "pairはfirst、同値ならsecondで比較する"),
@@ -973,9 +973,7 @@ def generate():
         for item in g["items"]:
             if "// Reference:" not in item["full"]:
                 item["full"] = "// Reference: " + PUBLIC + "\n" + item["full"]
-        if g["key"] == "reverse":
-            g["keywords"] = "リバース 逆順 逆転 部分反転 部分リバース 回転"
-        elif g["key"] == "doubling":
+        if g["key"] == "doubling":
             g["keywords"] = "doubling 2乗前計算 関数合成 K回移動"
         elif g["key"] == "scc":
             g["keywords"] = "強連結成分 strongly connected components Kosaraju"
