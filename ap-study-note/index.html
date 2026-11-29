@@ -4371,14 +4371,13 @@ endwhile</code></pre>
         </template>
         <template id="queue-ring-trace">
           <div class="table-wrap"><table>
-          <caption>各操作の後の位置と未読順</caption>
-          <thead><tr><th scope="col">操作</th><th scope="col">read</th><th scope="col">write</th><th scope="col">count</th><th scope="col">未読順</th></tr></thead>
+          <caption>添字0から見た配列と、readからcount件たどった未読順</caption>
+          <thead><tr><th scope="col">操作</th><th scope="col">配列（0→3）</th><th scope="col">(read, write, count)</th><th scope="col">未読順</th></tr></thead>
           <tbody>
-            <tr><th scope="row">初期状態</th><td>3</td><td>1</td><td>2</td><td>A→B</td></tr>
-            <tr><th scope="row">Aを取出し</th><td>0</td><td>1</td><td>1</td><td>B</td></tr>
-            <tr><th scope="row">Cを追加</th><td>0</td><td>2</td><td>2</td><td>B→C</td></tr>
-            <tr><th scope="row">Dを追加</th><td>0</td><td>3</td><td>3</td><td>B→C→D</td></tr>
-            <tr><th scope="row">Eを追加</th><td>0</td><td>0</td><td>4</td><td>B→C→D→E</td></tr>
+            <tr><th scope="row">初期状態</th><td>P,Q,R,S</td><td>(1,3,2)</td><td>Q→R</td></tr>
+            <tr><th scope="row">Tを追加</th><td>P,Q,R,T</td><td>(1,0,3)</td><td>Q→R→T</td></tr>
+            <tr><th scope="row">Qを取出し</th><td>P,Q,R,T</td><td>(2,0,2)</td><td>R→T</td></tr>
+            <tr><th scope="row">Uを追加</th><td>U,Q,R,T</td><td>(2,1,3)</td><td>R→T→U</td></tr>
           </tbody>
         </table></div>
         </template>
@@ -17205,22 +17204,22 @@ WHERE p.点検月 = :対象月</code></pre></div>
         {
           context: "逆ポーランド表記の式 18 6 − 2 1 ＋ ÷ を計算します。除算は実数として扱います。",
           prompt: "最後にスタックに残る値はどれですか。",
-          options: ["−4", "1/4", "4", "6"],
+          options: ["−4", "1/4", "4", "−1/4"],
           answer: 2,
-          explanation: "−では18−6＝12、＋では2＋1＝3を積みます。÷では先に取り出す3が右、後に取り出す12が左なので、12÷3＝4です。",
+          explanation: "−では18−6＝12、＋では2＋1＝3を積みます。÷で先に取り出す3が右なので、12÷3＝4です。−4なら減算、1/4なら除算、−1/4なら両方で左右を逆にした計算に当たります。",
           solutionId: "stack-postfix-evaluation"
         },
         {
-          context: "容量4のリングバッファで、read=3、write=1、count=2。添字3にA、添字0にBがあります。1件取り出し、C、D、Eを順に追加します。操作が成功した添字は一つ進め、3の次は0に戻します。",
-          prompt: "最初に取り出す値、最終状態、先頭からの未読順の組はどれですか。",
+          context: "容量4のリングバッファで、添字0〜3の内容は順に P,Q,R,S です。read=1 は次の読取り位置、write=3 は次の書込み位置、count=2 は未読件数です。位置は3の次で0に戻ります。取り出してもセルの値は消しません。",
+          prompt: "Tを追加し、1件取り出してからUを追加します。最後の (read, write) と、次に取り出す順に並べた未読データは？",
           options: [
-            "B。read=0、write=0、count=4。A→C→D→E",
-            "A。read=0、write=4、count=4。B→C→D→E",
-            "A。read=0、write=0、count=0。未読なし",
-            "A。read=0、write=0、count=4。B→C→D→E"
+            "(3,2) ／ R→T→U",
+            "(2,1) ／ U→R→T",
+            "(3,2) ／ U→R→T",
+            "(2,1) ／ R→T→U"
           ],
           answer: 3,
-          explanation: "先頭のAを取り出すとreadが0に戻ります。C、D、Eは添字1、2、3に入り、writeも0に戻ります。未読が4件あるので満杯です。",
+          explanation: "Tを添字3に書き、Qを添字1から読み、Uを添字0に書きます。次に読むのは添字2、次に書くのは添字1。未読3件は添字2→3→0の R→T→U です。添字1に残ったQは読取り済みです。",
           solutionId: "queue-ring-trace"
         },
         {
