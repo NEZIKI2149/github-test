@@ -264,6 +264,8 @@
         <a href="#binary">1-1　ビットと桁の重み</a>
         <a href="#radix">1-2　2進数・10進数・16進数の変換</a>
         <a href="#signed-integers">1-3　符号付き整数とオーバーフロー</a>
+        <a href="#fraction-errors">1-4　小数の表現と計算誤差</a>
+        <a href="#bit-operations">1-5　ビット操作とシフト</a>
       </details>
       <details><summary>第2章　アルゴリズムとプログラミング</summary>
         <a href="#stack-and-queue">2-3　スタックとキュー</a>
@@ -3791,8 +3793,108 @@ return (bestStart, bestLength)</code></pre></div>
           <p>先に5ビットへ符号拡張すると <code>11000</code>（−8）。反転して1を足すと <code>01000</code>（＋8）になります。4ビットで計算してから広げると、保存された−8がそのまま拡張されます。</p>
         </details>
         <div data-practice></div>
-        <div class="lesson-links"><a href="#radix">1-2　2進数・10進数・16進数の変換</a></div>
+        <div class="lesson-links"><a href="#radix">1-2　2進数・10進数・16進数の変換</a><a href="#fraction-errors">1-4　小数の表現と計算誤差</a></div>
         <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000f3yi-att/2009h21a_ap_am_qs.pdf#page=3">IPA 平成21年度秋期・応用情報・午前 問1</a></footer>
+      </article>
+      <article id="fraction-errors" data-lesson>
+        <p class="context">第1章　2進数と情報の表現</p>
+        <h1 tabindex="-1">1-4　小数の表現と計算誤差</h1>
+        <p class="lead"><strong>小数の計算では、どの値を保存できるかを先に調べます。</strong> 計算途中で丸める場合は、その次の計算に丸めた値を渡します。</p>
+        <h2>2進小数が有限になるかは、約分した分母で分かる</h2>
+        <p>小数点以下を <var>k</var> ビットで書ける値は、整数を 2<sup><var>k</var></sup> で割った形にできます。分数を約分すると、分母に残る素因数は2だけです。逆に、約分後の分母が 2<sup><var>k</var></sup> なら、<a href="#radix">残りを2倍する変換</a>は高々 <var>k</var> 回で終わります。分母が1の整数もこの条件に含まれます。</p>
+        <ul>
+          <li>6/24＝1/4＝0.01<sub>2</sub>。約分後の分母は2の2乗です。</li>
+          <li>0.375＝3/8＝0.011<sub>2</sub>。残りを2倍する手順は3回で終わります。</li>
+          <li>3/10の分母には5が残ります。2を何回掛けても5を消せないので、有限桁には収まりません。</li>
+        </ul>
+        <h2>固定小数点では、隣り合う値の間隔が一定</h2>
+        <p>符号なし6ビットのうち、下位3ビットを小数部とします。全ビットを整数として読んで8で割ると、表す値が求まります。<code>010101</code> は 21/8＝2.625、次の <code>010110</code> は 22/8＝2.750 で、間隔は1/8です。</p>
+        <div class="panel">
+          <h3>例題　2.72を保存する</h3>
+          <p class="reading">2.625 <span aria-hidden="true">───</span> 2.72 <span aria-hidden="true">─</span> 2.750</p>
+          <p>2.625と2.750の間にあり、それぞれとの差は0.095と0.030です。最も近い値を選ぶ<strong>最近接丸め</strong>では2.750です。2進表現の小数部を3ビットまで残して切り捨てる場合は、小さい側の2.625になります。</p>
+        </div>
+        <h2>浮動小数点では、指数で間隔が変わる</h2>
+        <p>このページでは、0以外の値を <strong>符号 × 仮数 × 2<sup><var>E</var></sup></strong> として扱います。符号は＋1か−1、仮数は <code>1.b₁b₂b₃</code> の形の2進数です。先頭の1も数えるので有効桁は4ビットです。指数 <var>E</var> は整数で、例題で使う指数はすべて表現でき、0も正確に保存できるとします。</p>
+        <div class="table-wrap"><table>
+          <caption>正の数で指数が同じなら、仮数が一つ進むと値が 2<sup><var>E</var></sup>/8 増える</caption>
+          <thead><tr><th scope="col">指数 <var>E</var></th><th scope="col">仮数 1.011<sub>2</sub></th><th scope="col">次の仮数 1.100<sub>2</sub></th><th scope="col">間隔</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">2</th><td>5.5</td><td>6</td><td>0.5</td></tr>
+            <tr><th scope="row">3</th><td>11</td><td>12</td><td>1</td></tr>
+          </tbody>
+        </table></div>
+        <p>例えば 1.011<sub>2</sub> × 2<sup>2</sup> は (1＋1/4＋1/8) × 4＝5.5。指数が1増えると、この区間の値と刻み幅はともに2倍になります。</p>
+        <h2>どの段階で精度が落ちたかを見分ける</h2>
+        <dl>
+          <dt><strong>丸め誤差</strong></dt>
+          <dd>値を保存できる桁数に丸めたときの差。固定小数点で2.72を2.750に丸めた例では0.030の差が生じます。保存する精度が高いほど、一般に近い値を選べます。</dd>
+          <dt><strong>打切り誤差</strong></dt>
+          <dd>無限に続く計算を途中で止めたときの差。1＋1/2＋1/4＋… は2に近づきますが、3項で止めると1.75で、差は0.25。項数や近似方法を変えると差が変わります。</dd>
+          <dt><strong>情報落ち</strong></dt>
+          <dd>大きさの違う数を加減算したとき、小さい側の寄与が保存結果から消える現象。上の浮動小数点形式で8の次は9です。8＋1/4＝8.25を最近接に丸めると8に戻ります。小さな項を先にまとめる、途中の計算精度を上げるなどで防げる場合があります。</dd>
+          <dt><strong>桁落ち</strong></dt>
+          <dd>近い値を引いたときに上位の桁が相殺され、差に対して入力の誤差が目立つ現象。4.037−4.024＝0.013ですが、入力を小数第2位まで丸めると4.04−4.02＝0.02です。入力の精度を確保するか、同じ結果を求められる式に変形できるかを考えます。</dd>
+        </dl>
+        <div data-practice></div>
+        <div class="lesson-links"><a href="#signed-integers">1-3　符号付き整数とオーバーフロー</a><a href="#bit-operations">1-5　ビット操作とシフト</a></div>
+        <footer class="sources">
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ug65p90000001dzu-att/2014h26h_ap_am_qs.pdf#page=4">IPA 平成26年度春期・応用情報・午前 問1</a>
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_am_qs.pdf#page=3">IPA 令和4年度春期・応用情報・午前 問1</a>
+        </footer>
+      </article>
+      <article id="bit-operations" data-lesson>
+        <p class="context">第1章　2進数と情報の表現</p>
+        <h1 tabindex="-1">1-5　ビット操作とシフト</h1>
+        <p class="lead"><strong>変更する桁と残す桁を先に決めると、AND・OR・XORに渡すビット列を作れます。</strong> 桁ごとの操作を指定するビット列をマスクと呼びます。</p>
+        <h2>マスクの0と1が、元の1桁に何をするか</h2>
+        <div class="table-wrap"><table>
+          <caption>元のビットとマスクを1桁ずつ組み合わせる</caption>
+          <thead><tr><th scope="col">操作</th><th scope="col">マスクが0</th><th scope="col">マスクが1</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">AND</th><td>0にする</td><td>保持する</td></tr>
+            <tr><th scope="row">OR</th><td>保持する</td><td>1にする</td></tr>
+            <tr><th scope="row">XOR</th><td>保持する</td><td>反転する</td></tr>
+          </tbody>
+        </table></div>
+        <p>以下では、右端を b0 と数えます。8ビットの b5 と b2 を選ぶマスクは 2<sup>5</sup>＋2<sup>2</sup>＝36＝<code>0x24</code>（0xは16進表記）。<code>0xA1</code> とORすると <code>0xA5</code>、XORすると <code>0x85</code> です。元から1だった b5 は、ORでは1のまま、XORでは0になります。</p>
+        <h2>指定部分を取り出して、右端に寄せる</h2>
+        <p><code>0xD6</code> から b5〜b3 の3桁を数値として読みます。残す桁に1を置いた <code>0x38</code> とのANDで他の桁を0にし、右へ3ビット動かして b3 を右端に持ってきます。</p>
+        <div class="table-wrap"><table>
+          <caption>b5〜b3が表す値を取り出す</caption>
+          <thead><tr><th scope="col">段階</th><th scope="col">b7〜b6</th><th scope="col">b5〜b3</th><th scope="col">b2〜b0</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">元の列</th><td><code>11</code></td><td><code>010</code></td><td><code>110</code></td></tr>
+            <tr><th scope="row">マスク</th><td><code>00</code></td><td><code>111</code></td><td><code>000</code></td></tr>
+            <tr><th scope="row">AND後</th><td><code>00</code></td><td><code>010</code></td><td><code>000</code></td></tr>
+            <tr><th scope="row">右へ3ビット</th><td><code>00</code></td><td><code>000</code></td><td><code>010</code></td></tr>
+          </tbody>
+        </table></div>
+        <p>AND直後は <code>0x10</code>（16）。右へ動かすと、欄が表す値の2になります。</p>
+        <h2>シフトで空いた桁に何を入れるか</h2>
+        <p>8ビットの <code>11110011</code> を右へ2ビット動かすと、元の右端の <code>11</code> が幅の外へ出ます。<strong>論理右シフト</strong>では左端を0で埋め、<strong>算術右シフト</strong>では元の符号ビットで埋めます。</p>
+        <ul>
+          <li>論理右では <code>00111100</code> になり、符号なしで60です。</li>
+          <li>算術右では <code>11111100</code> になり、2の補数で−4です。元の−13を4で割った−3.25を、負の無限大側へ丸めた値に当たります。</li>
+        </ul>
+        <p>8ビットの <code>0x93</code> を左に1ビット<strong>論理シフト</strong>すると、左から出た1を捨て、右に0を補って <code>0x26</code> になります。出た1を右端へ戻す<strong>左回転</strong>なら <code>0x27</code> です。</p>
+        <p>下位 <var>k</var> ビットだけを残すと、符号なしの整数を 2<sup><var>k</var></sup> で割った余りが得られます。例えば下位4ビットを残す <code>0x0F</code> とのANDでは、15の次の16は0になり、17は1になります。</p>
+        <h2>書き換えるときは、元の欄を消してから値を入れる</h2>
+        <div class="panel">
+          <h3>例題　8ビットの <code>0xBA</code> の b4〜b2 を値1にする</h3>
+          <ol>
+            <li>欄を示すマスクは <code>0x1C</code>。8ビット内で反転した <code>0xE3</code> とANDすると、元の <code>0xBA</code> から欄の中だけが消え、<code>0xA2</code> が残ります。</li>
+            <li>値1を左へ2ビット動かして <code>0x04</code> にし、残った <code>0xA2</code> とORすると <code>0xA6</code> になります。</li>
+            <li><code>0xA6</code> と <code>0x1C</code> のANDを右へ2ビット動かすと1です。欄の外は <code>0xE3</code> で取り出し、更新の前後で一致することを確かめます。</li>
+          </ol>
+          <p>元の欄を消さずに新しい値をORすると <code>0xBE</code> になり、欄にあった1が残ります。</p>
+        </div>
+        <div data-practice></div>
+        <div class="lesson-links"><a href="#fraction-errors">1-4　小数の表現と計算誤差</a><a href="#signed-integers">1-3　符号付き整数とオーバーフロー</a></div>
+        <footer class="sources">
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000g6fw-att/2016h28a_ap_am_qs.pdf">IPA 平成28年度秋期・応用情報・午前 問1</a>
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf">IPA 令和5年度春期・応用情報・午前 問1</a>
+        </footer>
       </article>
       <article id="stack-and-queue" data-lesson>
         <p class="context">第2章　アルゴリズムとプログラミング</p>
@@ -7797,6 +7899,12 @@ WHERE p.点検月 = :対象月</code></pre></div>
         <tr><th scope="row">翌朝受渡し率</th><td>翌朝に実際に受け渡した48件</td><td>前日15時までに受けた翌朝希望の依頼100件</td><td>48％</td></tr>
       </tbody>
     </table></div>
+  </template>
+  <template id="fraction-errors-addition">
+    <ul>
+      <li>A＝((32＋1.5)＋1.5)＋1</li>
+      <li>B＝32＋((1.5＋1.5)＋1)</li>
+    </ul>
   </template>
   <template id="practice-template">
     <h2>確認問題</h2>
@@ -17469,6 +17577,97 @@ WHERE p.点検月 = :対象月</code></pre></div>
           options: ["Aは−12、Bは20", "Aは20、Bは20", "Aは−12、Bは−12", "Aは20、Bは−12"],
           answer: 3,
           explanation: "入力は13と7で、和は20です。Aでは6ビットで計算するので010100（20）が収まります。Bでは5ビットに残る10100を2の補数で読むと20−32＝−12です。符号拡張は保存列の左端の1を複製するため、110100でも−12のままです。もともと−12を5ビットで保存した場合も10100になります。この5桁だけを見ても、元の答えが20だったか−12だったかは区別できません。"
+        }
+      ],
+      "fraction-errors": [
+        {
+          prompt: "2進小数で有限桁になる分数はどれですか。",
+          options: ["7/20", "9/24", "5/12", "3/14"],
+          answer: 1,
+          explanation: "9/24は約分すると3/8です。分母が2の3乗なので、0.011₂と有限桁で表せます。7/20、5/12、3/14はすでに既約で、分母にはそれぞれ5、3、7が残ります。分母が偶数でも、2以外の素因数が残ると有限になりません。"
+        },
+        {
+          context: "符号なしの固定小数点数を6ビットで表し、下位3ビットを小数部とします。",
+          prompt: "2.35を最も近い表現値に丸めると、保存するビット列はどれですか。",
+          options: ["010010", "010100", "001001", "010011"],
+          answer: 3,
+          explanation: "2.35を挟む値は18/8＝2.25と19/8＝2.375です。距離は0.10と0.025なので、19を表す010011を保存します。010010は切り捨てた列、010100は上側の隣からさらに一つ進んだ列です。001001は小数部を2ビットとした場合の列です。"
+        },
+        {
+          context: "2進浮動小数点数を、符号 × 仮数 × 2ᴱ で表します。符号欄は1で負を表し、指数Eの欄は3ビットの2の補数で110、仮数の小数部の欄は101です。仮数は小数点の左に1を補って読みます。",
+          prompt: "このビット列が表す値はいくつですか。",
+          options: ["−13/32", "＋13/32", "−5/32", "−104"],
+          answer: 0,
+          explanation: "指数欄110は −4＋2＝−2 です。仮数は1.101₂＝1＋1/2＋1/8＝13/8。負の符号を付け、2⁻²を掛けると−13/32です。＋13/32は符号欄の見落とし、−5/32は仮数の先頭の1の見落とし、−104は指数を符号なしの6と読んだ値です。"
+        },
+        {
+          context: "無限級数の先頭4項だけを足します。ここでは和を正確に計算できるとします。その後、和を小数第2位までに丸めて保存します。",
+          prompt: "最初の段階、次の段階で、それぞれ生じ得る誤差はどれですか。",
+          options: ["丸め誤差、打切り誤差", "打切り誤差、打切り誤差", "打切り誤差、丸め誤差", "丸め誤差、丸め誤差"],
+          answer: 2,
+          explanation: "5項目以降を省くことで、無限に足した場合の値との差が生じ得ます。これが打切り誤差です。その後、小数第2位までで表せる値に近づけた差が丸め誤差です。前者は項数、後者は保存精度を変えると調整できます。"
+        },
+        {
+          context: "正の大きな x について、√(x＋1)−√x を計算します。二つの平方根はそれぞれ近似値です。",
+          prompt: "元の式と数学的に等しく、近い値の引き算による桁落ちを避けられる式はどれですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "近い近似値同士を引く操作を避けられる式を考えてください。",
+          options: ["1 / (√(x＋1)−√x)", "1 / (√(x＋1)＋√x)", "x / (√(x＋1)＋√x)", "1 / (2√x)"],
+          answer: 1,
+          explanation: "元の差に二つの平方根の和を掛けると、(x＋1)−x＝1 です。これをその和で割ると 1 / (√(x＋1)＋√x) になり、近い近似値同士の引き算を避けられます。分母を 2√x にした式は大きな x での近似です。"
+        },
+        {
+          context: "先頭の1を含めて有効4ビットの2進浮動小数点数を使います。32、1.5、1.5、1はいずれも正確に表せます。括弧の内側から計算し、加算のたびに最も近い表現値へ丸めます。",
+          contextId: "fraction-errors-addition",
+          prompt: "AとBが最後に表す値はそれぞれいくつですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "32の次に大きい表現値を求め、加算のたびに何が保存されるかを考えてください。",
+          options: ["Aは36、Bは36", "Aは32、Bは32", "Aは36、Bは32", "Aは32、Bは36"],
+          answer: 3,
+          explanation: "32＝1.000₂×2⁵、次は1.001₂×2⁵＝36です。Aは33.5→32、再び33.5→32、最後は33→32と丸めます。Bは括弧内の3と4がどちらも正確に表せ、最後の32＋4＝36もそのまま保存できます。この例では、小さい項の寄与がAで情報落ちし、Bでは残りました。数学上の和は36です。"
+        }
+      ],
+      "bit-operations": [
+        {
+          prompt: "任意の8ビット列で、b6とb1だけを0にし、他の桁を保持する操作はどれですか。右端はb0、0xは16進表記です。",
+          options: ["0x42とAND", "0x42とXOR", "0xBDとAND", "0xBDとOR"],
+          answer: 2,
+          explanation: "b6とb1の重みの和は0x42（01000010）です。その2桁を0にし、残りを1にした0xBD（10111101）でANDします。対象が元から0でも1でも結果は0です。0x42とのANDは逆に対象だけを残し、XORは元の0を1にしてしまいます。0xBDとのORは対象外を1にします。"
+        },
+        {
+          prompt: "8ビットの0x6Dで、右端をb0としてb4〜b2だけを反転し、それ以外を0にした保存列はどれですか。",
+          options: ["0x10", "0x71", "0x0C", "0xF3"],
+          answer: 0,
+          explanation: "対象のマスクは0x1C（00011100）。0x6DとXORして0x71、同じマスクでANDして0x10です。対象内ではXORで反転し、ANDでその結果を保持します。対象外では最後のANDで必ず0になります。この手順は元の8ビットがどんな値でも使えます。先に0x0Cを取り出してから対象の3桁だけをXORで反転しても同じです。0xF3は抽出後に8桁すべてを反転した結果です。"
+        },
+        {
+          prompt: "12ビットの0xAC6から、右端をb0としてb8〜b5の4ビットを取り出します。取り出した4桁が表す値を10進数で答えてください。",
+          thinkFirst: true,
+          thinkFirstPrompt: "対象の4桁に1を置いたマスクを作り、何ビット右へ移すかを決めてください。",
+          options: ["192", "12", "3", "6"],
+          answer: 3,
+          explanation: "マスクは0x1E0で、ANDした直後は0x0C0（192）です。b5だった桁を右端に置くには論理右に5ビット動かすので、値は6です。先に5ビット右へ動かし、0x00FでANDしても同じです。12は4ビット、3は6ビット移動した値です。"
+        },
+        {
+          prompt: "8ビットの2の補数11010101を2ビット右に動かします。論理右・算術右の保存列を、この順に示した組はどれですか。",
+          options: ["11110101、00110101", "00110101、11110101", "00110101、00110101", "11110101、11110101"],
+          answer: 1,
+          explanation: "どちらも元の右端の01を捨てます。論理右は空いた左の2桁を00で、算術右は元の符号ビットを複製して11で埋めます。元は−43で、算術右の結果は−11。−43÷4＝−10.75を負の無限大側へ丸めた値で、0に近い側へ丸めた−10とは異なります。"
+        },
+        {
+          context: "0〜63の番号 n を1進め、63の次は0にします。まず t＝n＋1 を64も表せる幅で計算します。",
+          prompt: "どの番号 n から始めても、次の番号を正しく求める式はどれですか。",
+          options: ["t AND 0x3F", "t AND 0x40", "t OR 0x3F", "t XOR 0x40"],
+          answer: 0,
+          explanation: "0x3FとのANDは下位6ビットを残します。nが0〜62なら t は1〜63なので、そのまま残ります。n＝63なら t＝64（1000000₂）で下位6ビットが0です。t XOR 0x40も t＝64 では0になりますが、t＝1では65になるので条件を満たしません。"
+        },
+        {
+          prompt: "12ビットの0xD9Bで、右端をb0としてb7〜b4だけを値6に書き換えます。元の欄を0にするANDマスクと、更新後の保存列の組はどれですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "欄の外を残すマスクを作り、元の欄を消してから6を所定の位置に入れてください。",
+          options: ["マスク 0x0F0、保存列 0xD6B", "マスク 0xF0F、保存列 0xDFB", "マスク 0xF0F、保存列 0xD6B", "マスク 0x0F0、保存列 0xDFB"],
+          answer: 2,
+          explanation: "欄のマスク0x0F0を12ビット内で反転した0xF0FでANDすると0xD0B。値6を4ビット左へ移した0x060をORすると0xD6Bです。再抽出すると6で、欄の外のDとBは元のままです。0x0F0でANDすると逆に欄の外が消えます。0xDFBは古い欄を消さずに0x060をORした結果です。"
         }
       ],
       radix: [
