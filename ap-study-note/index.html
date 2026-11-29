@@ -263,6 +263,7 @@
         <summary>第1章　2進数と情報の表現</summary>
         <a href="#binary">1-1　ビットと桁の重み</a>
         <a href="#radix">1-2　2進数・10進数・16進数の変換</a>
+        <a href="#signed-integers">1-3　符号付き整数とオーバーフロー</a>
       </details>
       <details><summary>第2章　アルゴリズムとプログラミング</summary>
         <a href="#stack-and-queue">2-3　スタックとキュー</a>
@@ -3716,8 +3717,82 @@ return (bestStart, bestLength)</code></pre></div>
           <p>基数が26なら整数を26で割り、余りを逆順に読みます。A＝0、B＝1、…、Z＝25と指定された場合、94 ÷ 26 の商は3、余りは16です。3と16はDとQに対応するので、94<sub>10</sub> は DQ になります。</p>
         </details>
         <div data-practice></div>
-        <div class="lesson-links"><a href="#binary">1-1　ビットと桁の重み</a></div>
+        <div class="lesson-links"><a href="#binary">1-1　ビットと桁の重み</a><a href="#signed-integers">1-3　符号付き整数とオーバーフロー</a></div>
         <footer class="sources"><a href="https://www.ipa.go.jp/shiken/syllabus/gaiyou.html">IPA 試験要綱・シラバス</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/2016h28.html">IPA 平成28年度春期・応用情報・午前 問2</a></footer>
+      </article>
+      <article id="signed-integers" data-lesson>
+        <p class="context">第1章　2進数と情報の表現</p>
+        <h1 tabindex="-1">1-3　符号付き整数とオーバーフロー</h1>
+        <p class="lead"><strong>同じ4ビットの <code>1101</code> は、符号なしなら13、2の補数なら−3です。</strong> ビット幅と読み方を確認してから、計算結果がその幅に収まるかを判断します。</p>
+        <h2>最上位ビットの重みで値が変わる</h2>
+        <p>この単元では、符号付き整数に<strong>2の補数表現</strong>を使います。一番左の桁を符号ビットと呼び、4ビットならその重みは −8 です。残りの3桁には、符号なしと同じ 4、2、1 の重みがあります。</p>
+        <div class="table-wrap"><table>
+          <caption><code>1101</code> の二つの読み方</caption>
+          <thead><tr><th scope="col">読み方</th><th scope="col">左からの重み</th><th scope="col">値</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">符号なし</th><td>8、4、2、1</td><td>8＋4＋1＝13</td></tr>
+            <tr><th scope="row">2の補数</th><td>−8、4、2、1</td><td>−8＋4＋1＝−3</td></tr>
+          </tbody>
+        </table></div>
+        <p>4ビットで最上位が1なら、重みが 8 から −8 に変わるので、値は16小さくなります。<code>1101</code> なら 13−16＝−3 です。一般に <var>n</var> ビットの列を符号なしで読んだ値を <var>u</var> とすると、<strong>最上位が0なら <var>u</var>、1なら <var>u</var>−2<sup><var>n</var></sup></strong> が2の補数表現での値です。</p>
+        <div class="table-wrap"><table>
+          <caption>ビット幅と整数の範囲</caption>
+          <thead><tr><th scope="col">読み方</th><th scope="col">4ビット</th><th scope="col"><var>n</var> ビット</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">符号なし</th><td>0〜15</td><td>0〜2<sup><var>n</var></sup>−1</td></tr>
+            <tr><th scope="row">2の補数</th><td>−8〜7</td><td>−2<sup><var>n</var>−1</sup>〜2<sup><var>n</var>−1</sup>−1</td></tr>
+          </tbody>
+        </table></div>
+        <p>4ビットの2の補数では、<code>1000</code> は最上位の重みだけが残るので−8、<code>0111</code> は 4＋2＋1＝7、<code>1111</code> は −8＋4＋2＋1＝−1 です。</p>
+        <h2>引く数の符号を反転して足す</h2>
+        <p>このページでは、計算のたびに指定幅の下位ビットだけを保存する装置を考えます。5を4ビットで表すと <code>0101</code>。全ビットを反転した <code>1010</code> を足すと <code>1111</code> になり、さらに1を足すと <code>1 0000</code>。保存されるのは <code>0000</code> です。このため、<strong>全ビットを反転して1を足す</strong>と、元の値を打ち消すビット列が得られます。5では <code>1011</code> で、2の補数として読むと−5です。</p>
+        <div class="panel">
+          <h3>例題　3−5を4ビットの加算で求める</h3>
+          <ol>
+            <li>5の <code>0101</code> を反転し、1を足して <code>1011</code> にする。</li>
+            <li>3の <code>0011</code> に <code>1011</code> を足して <code>1110</code> を得る。</li>
+            <li>保存したビット列 <code>1110</code> は、2の補数として読むと 14−16＝−2。数学上の差 3−5 と一致する。</li>
+          </ol>
+        </div>
+        <h2>計算結果が範囲内かを判定する</h2>
+        <p><strong>オーバーフロー</strong>は、数学上の結果が表現できる範囲を外れることです。4ビットでは、同じビット列を足しても、符号なしと2の補数で範囲が違います。結果の下位4ビットを求め、二つの読み方で範囲を比べてください。</p>
+        <details>
+          <summary><code>0111 ＋ 0001</code> の答えと根拠</summary>
+          <p>右端の 1＋1 で0を書き、左へ1を繰り上げます。次の2桁も同じように繰り上がり、保存列は <code>1000</code> です。数学上の和は、どちらの読み方でも 7＋1＝8 です。</p>
+          <ul>
+            <li><strong>符号なし</strong>の範囲は0〜15で、8は収まります。</li>
+            <li><strong>2の補数</strong>の上限は7です。8は収まらず、保存列を読むと−8になります。</li>
+          </ul>
+        </details>
+        <details>
+          <summary><code>1111 ＋ 0001</code> の答えと根拠</summary>
+          <p>ビットを右から足すと、4桁とも0になり、幅の外へ1が繰り上がります。装置が保存するのは下位4桁の <code>0000</code> です。</p>
+          <ul>
+            <li><strong>符号なし</strong>の和は 15＋1＝16。上限の15を超えます。</li>
+            <li><strong>2の補数</strong>の和は −1＋1＝0。−8〜7に収まり、保存列も0を表します。</li>
+          </ul>
+        </details>
+        <p>保存列で検算するとき、符号なしの加算では幅の外へ桁上がりしたかを見ます。2の補数の加算では<strong>入力の符号ビットが同じで、保存結果の符号ビットがそれと異なるか</strong>を見ます。2の補数の減算では、元の二数の符号ビットが異なり、保存結果の符号ビットが引かれる数と異なるときに範囲を超えています。</p>
+        <h2>値を保ったまま幅を広げる</h2>
+        <p>2の補数では、左側に最上位のビットと同じ値を繰り返し補います。これを<strong>符号拡張</strong>と呼びます。符号なしでは左側に0を補います。</p>
+        <div class="table-wrap"><table>
+          <caption>4ビットから8ビットに広げる</caption>
+          <thead><tr><th scope="col">元の列</th><th scope="col">読み方と値</th><th scope="col">拡張後</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>1101</code></th><td>2の補数で−3</td><td><code>11111101</code></td></tr>
+            <tr><th scope="row"><code>1101</code></th><td>符号なしで13</td><td><code>00001101</code></td></tr>
+            <tr><th scope="row"><code>0101</code></th><td>どちらも5</td><td><code>00000101</code></td></tr>
+          </tbody>
+        </table></div>
+        <p><code>11111101</code> は符号なしで253です。2の補数では 253−256＝−3 なので、元の値が保たれています。</p>
+        <details>
+          <summary>例題　4ビットの最小値−8の符号を反転する</summary>
+          <p><code>1000</code> の反転は <code>0111</code> で、1を足すと <code>1000</code> に戻ります。数学上の答えは＋8ですが、4ビットの上限7を超えています。</p>
+          <p>先に5ビットへ符号拡張すると <code>11000</code>（−8）。反転して1を足すと <code>01000</code>（＋8）になります。4ビットで計算してから広げると、保存された−8がそのまま拡張されます。</p>
+        </details>
+        <div data-practice></div>
+        <div class="lesson-links"><a href="#radix">1-2　2進数・10進数・16進数の変換</a></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000f3yi-att/2009h21a_ap_am_qs.pdf#page=3">IPA 平成21年度秋期・応用情報・午前 問1</a></footer>
       </article>
       <article id="stack-and-queue" data-lesson>
         <p class="context">第2章　アルゴリズムとプログラミング</p>
@@ -17350,6 +17425,50 @@ WHERE p.点検月 = :対象月</code></pre></div>
           options: ["x＋3q−3r", "x−4q＋4r", "x−3q＋3r", "4r＋q"],
           answer: 2,
           explanation: "4で割った商 q は左端、2で割った余り r は右端のビットです。両端の重み付きの値 4q＋r を x から引くと、真ん中のビットの分だけが残ります。そこに入替え後の両端 4r＋q を足すと、x−(4q＋r)＋(4r＋q)＝x−3q＋3r です。例えば x＝6（110₂）なら q＝1、r＝0 で、入替え後は3（011₂）になります。"
+        }
+      ],
+      "signed-integers": [
+        {
+          prompt: "5ビットの2の補数 10110 を10進数で表すと？",
+          options: ["−6", "−10", "−9", "22"],
+          answer: 1,
+          explanation: "最上位を−16として読むと、−16＋4＋2＝−10です。符号なしの22から32を引いても同じです。−6は左端を符号記号として残りを6と読んだ値、−9は全ビットを反転しただけの値を絶対値とした結果です。"
+        },
+        {
+          prompt: "5ビットの2の補数で6−9を加算器で計算します。6のビット列に加える5桁はどれですか。",
+          options: ["10110", "01001", "11001", "10111"],
+          answer: 3,
+          explanation: "9は01001です。反転した10110に1を足すと10111（−9）になります。6の00110を足すと11101（−3）です。01001は＋9、11001は9の左端だけを1にした列です。"
+        },
+        {
+          context: "5ビットで 10110＋10011 を計算し、下位5ビットを保存します。同じビット列を符号なしと2の補数で読み、それぞれの和を考えます。",
+          prompt: "数学上の和が表現範囲を超えるのはどちらですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "二つの読み方で、入力の値・保存列・範囲を比べてから選択肢を開いてください。",
+          options: ["どちらも範囲を超える", "符号なしだけ範囲を超える", "2の補数だけ範囲を超える", "どちらも範囲内"],
+          answer: 0,
+          explanation: "符号なしでは22＋19＝41で、上限31を超えます。2の補数では−10＋(−13)＝−23で、下限−16を下回ります。保存列はどちらも01001です。符号なしでは桁上がり、2の補数では負の二数を足して保存列が正になったことからも判定できます。"
+        },
+        {
+          prompt: "8ビットの2の補数 B6₁₆ を、値を保って12ビットへ広げます。結果の16進表記はどれですか。",
+          options: ["B60₁₆", "0B6₁₆", "FB6₁₆", "BB6₁₆"],
+          answer: 2,
+          explanation: "Bは1011なので元の符号ビットは1。左に1111を補うため、追加される16進の桁はFです。182−256＝−74と4022−4096＝−74で検算できます。0B6はゼロ拡張、B60は右に0を追加、BB6は上位4ビットのまとまりを複製した列です。"
+        },
+        {
+          prompt: "5ビットの2の補数で 10001−00011 を計算し、下位5ビットを保存します。保存列と、数学上の差が範囲を超えるかを答えてください。",
+          options: ["10100、範囲内", "01110、範囲を超える", "10100、範囲を超える", "01110、範囲内"],
+          answer: 1,
+          explanation: "10001は−15、00011は3なので、数学上の差は−18です。下限の−16を下回ります。−3の11101を10001に足すと1 01110になり、下位5ビットは01110です。10100は、引く数を正のまま足すと出る列です。"
+        },
+        {
+          context: "5ビットの2の補数 01101 と 00111 を加算します。装置Aは各入力を6ビットへ符号拡張してから加算し、下位6ビットを保存します。装置Bは5ビットで加算して下位5ビットを保存し、その列を6ビットへ符号拡張します。",
+          prompt: "AとBが最後に表す10進値はそれぞれいくつですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "入力の値を読み、A・Bそれぞれの途中の列とビット幅を手元で確かめてから選択肢を開いてください。",
+          options: ["Aは−12、Bは20", "Aは20、Bは20", "Aは−12、Bは−12", "Aは20、Bは−12"],
+          answer: 3,
+          explanation: "入力は13と7で、和は20です。Aでは6ビットで計算するので010100（20）が収まります。Bでは5ビットに残る10100を2の補数で読むと20−32＝−12です。符号拡張は保存列の左端の1を複製するため、110100でも−12のままです。もともと−12を5ビットで保存した場合も10100になります。この5桁だけを見ても、元の答えが20だったか−12だったかは区別できません。"
         }
       ],
       radix: [
