@@ -72,6 +72,16 @@
     .context, .note { color: var(--muted); font-size: .9rem; }
     .lead { background: var(--wash); border-left: 4px solid var(--accent); padding: .8rem 1rem; margin: 0 0 1rem; }
     .table-wrap { overflow-x: auto; }
+    .logic-wave {
+      display: grid; grid-template-columns: 3rem repeat(4, minmax(0, 1fr));
+      align-items: center; row-gap: .5rem; max-width: 28rem; margin-block: .7rem 1rem;
+    }
+    .logic-wave > span { text-align: center; }
+    .wave-step { height: .8rem; color: var(--accent); }
+    .wave-0 { border-bottom: 2px solid currentColor; }
+    .wave-1 { border-top: 2px solid currentColor; }
+    .wave-edge { border-left: 2px solid currentColor; }
+    #logic-circuits mark { background: var(--wash); color: var(--ink); font-weight: 700; }
     table { width: 100%; border-collapse: collapse; margin: .6rem 0; font-variant-numeric: tabular-nums; }
     th, td { border-bottom: 1px solid var(--line); padding: .5rem .65rem; text-align: left; }
     thead th, .weights th { background: var(--wash); }
@@ -260,12 +270,14 @@
       <h2>目次</h2>
       <a href="#intro">トップ</a>
       <details open>
-        <summary>第1章　2進数と情報の表現</summary>
+        <summary>第1章　数・論理・データ表現</summary>
         <a href="#binary">1-1　ビットと桁の重み</a>
         <a href="#radix">1-2　2進数・10進数・16進数の変換</a>
         <a href="#signed-integers">1-3　符号付き整数とオーバーフロー</a>
         <a href="#fraction-errors">1-4　小数の表現と計算誤差</a>
         <a href="#bit-operations">1-5　ビット操作とシフト</a>
+        <a href="#logic-circuits">1-6　論理式・真理値表・論理回路</a>
+        <a href="#character-encoding">1-7　文字コードとデータ量</a>
       </details>
       <details><summary>第2章　アルゴリズムとプログラミング</summary>
         <a href="#stack-and-queue">2-3　スタックとキュー</a>
@@ -336,7 +348,7 @@
       <details><summary>第13章　確率・統計・AI</summary>
         <a href="#classification">13-12　判定結果の表から分類性能を読む</a>
       </details>
-      <p id="progress" class="note" aria-live="polite">学習済み 0 / 16単元</p>
+      <p id="progress" class="note" aria-live="polite">学習済み 0 / 52単元</p>
       <div class="controls">
         <button type="button" id="study-png-open">進捗をPNG画像にする</button>
         <button type="button" id="study-transfer-open">学習記録の引き継ぎ</button>
@@ -3637,7 +3649,7 @@ return (bestStart, bestLength)</code></pre></div>
         <p>目次から読みたい単元を選んでください。各ページの最後に確認問題があります。</p>
       </article>
       <article id="binary" data-lesson>
-        <p class="context">第1章　2進数と情報の表現</p>
+        <p class="context">第1章　数・論理・データ表現</p>
         <h1 tabindex="-1">1-1　ビットと桁の重み</h1>
         <p class="lead"><strong>2進数の1桁をビットと呼びます。1個のビットを0から1に変えると、その桁の重みだけ値が増えます。</strong></p>
         <h2>1ビットを変えると、いくつ増える？</h2>
@@ -3668,7 +3680,7 @@ return (bestStart, bestLength)</code></pre></div>
         </footer>
       </article>
       <article id="radix" data-lesson>
-        <p class="context">第1章　2進数と情報の表現</p>
+        <p class="context">第1章　数・論理・データ表現</p>
         <h1 tabindex="-1">1-2　2進数・10進数・16進数の変換</h1>
         <p class="lead"><strong>表記が変わっても、桁ごとの重みを足した値は同じです。小数を含む2進数と16進数は、小数点を起点に4ビットずつまとめて変換できます。</strong></p>
         <h2>2で割ると右端のビットが分かる</h2>
@@ -3723,7 +3735,7 @@ return (bestStart, bestLength)</code></pre></div>
         <footer class="sources"><a href="https://www.ipa.go.jp/shiken/syllabus/gaiyou.html">IPA 試験要綱・シラバス</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/2016h28.html">IPA 平成28年度春期・応用情報・午前 問2</a></footer>
       </article>
       <article id="signed-integers" data-lesson>
-        <p class="context">第1章　2進数と情報の表現</p>
+        <p class="context">第1章　数・論理・データ表現</p>
         <h1 tabindex="-1">1-3　符号付き整数とオーバーフロー</h1>
         <p class="lead"><strong>同じ4ビットの <code>1101</code> は、符号なしなら13、2の補数なら−3です。</strong> ビット幅と読み方を確認してから、計算結果がその幅に収まるかを判断します。</p>
         <h2>最上位ビットの重みで値が変わる</h2>
@@ -3797,7 +3809,7 @@ return (bestStart, bestLength)</code></pre></div>
         <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000f3yi-att/2009h21a_ap_am_qs.pdf#page=3">IPA 平成21年度秋期・応用情報・午前 問1</a></footer>
       </article>
       <article id="fraction-errors" data-lesson>
-        <p class="context">第1章　2進数と情報の表現</p>
+        <p class="context">第1章　数・論理・データ表現</p>
         <h1 tabindex="-1">1-4　小数の表現と計算誤差</h1>
         <p class="lead"><strong>小数の計算では、どの値を保存できるかを先に調べます。</strong> 計算途中で丸める場合は、その次の計算に丸めた値を渡します。</p>
         <h2>2進小数が有限になるかは、約分した分母で分かる</h2>
@@ -3844,7 +3856,7 @@ return (bestStart, bestLength)</code></pre></div>
         </footer>
       </article>
       <article id="bit-operations" data-lesson>
-        <p class="context">第1章　2進数と情報の表現</p>
+        <p class="context">第1章　数・論理・データ表現</p>
         <h1 tabindex="-1">1-5　ビット操作とシフト</h1>
         <p class="lead"><strong>変更する桁と残す桁を先に決めると、AND・OR・XORに渡すビット列を作れます。</strong> 桁ごとの操作を指定するビット列をマスクと呼びます。</p>
         <h2>マスクの0と1が、元の1桁に何をするか</h2>
@@ -3890,10 +3902,180 @@ return (bestStart, bestLength)</code></pre></div>
           <p>元の欄を消さずに新しい値をORすると <code>0xBE</code> になり、欄にあった1が残ります。</p>
         </div>
         <div data-practice></div>
-        <div class="lesson-links"><a href="#fraction-errors">1-4　小数の表現と計算誤差</a><a href="#signed-integers">1-3　符号付き整数とオーバーフロー</a></div>
+        <div class="lesson-links"><a href="#fraction-errors">1-4　小数の表現と計算誤差</a><a href="#signed-integers">1-3　符号付き整数とオーバーフロー</a><a href="#logic-circuits">1-6　論理式・真理値表・論理回路</a></div>
         <footer class="sources">
           <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000g6fw-att/2016h28a_ap_am_qs.pdf">IPA 平成28年度秋期・応用情報・午前 問1</a>
           <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf">IPA 令和5年度春期・応用情報・午前 問1</a>
+        </footer>
+      </article>
+      <article id="logic-circuits" data-lesson>
+        <p class="context">第1章　数・論理・データ表現</p>
+        <h1 tabindex="-1">1-6　論理式・真理値表・論理回路</h1>
+        <p class="lead"><strong>条件を式・回路・真理値表で読み替えます。同じ入力のときに同じ出力になるかを確かめると、表し方が違っても同じ条件か判断できます。</strong></p>
+        <h2>文章の条件を0と1で表す</h2>
+        <p>全利用者のうち、会員の集合をA、予約済みの集合をBとします。「会員かつ未予約」はAと「Bの補集合」の共通部分 <strong>A ∩ (Bの補集合)</strong> です。一人について所属を1、非所属を0とすると、条件は <code>A ∧ ¬B</code>。予約済みの会員も、未予約の非会員も通りません。<code>¬(A ∧ B)</code> だと未予約の非会員まで通ります。</p>
+        <h2>ゲートを入力側から1段ずつ読む</h2>
+        <p>AND（∧）は両方が1、OR（∨）は少なくとも一方が1、XOR（⊕）は片方だけが1なら出力が1です。NOT（¬）は0と1を入れ替えます。ゲートの出力につく小さな丸は否定を表し、ANDの出力を反転するとNAND、ORの出力を反転するとNORです。枝分かれした線には同じ信号が流れます。</p>
+        <div class="table-wrap"><table>
+          <caption>A・Bの全組合せ</caption>
+          <thead><tr><th scope="col">A</th><th scope="col">B</th><th scope="col">AND</th><th scope="col">OR</th><th scope="col">XOR</th><th scope="col">NAND</th><th scope="col">NOR</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">0</th><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+            <tr><th scope="row">0</th><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+            <tr><th scope="row">1</th><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+            <tr><th scope="row">1</th><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+          </tbody>
+        </table></div>
+        <p>波形では高い線が1、低い線が0です。共通の時間軸を左から右へたどり、線が切り替わる境目を避けて各区間の中央でA・B・Yを縦に読みます。下の例では区間3だけAとBが両方1なので、ANDの出力Yもその区間だけ1です。</p>
+        <div class="logic-wave" role="img" aria-label="左から区間1〜4。Aは0、1、1、0。Bは0、0、1、1。Yは0、0、1、0。">
+          <span>区間</span><span>1</span><span>2</span><span>3</span><span>4</span>
+          <span>A</span><span class="wave-step wave-0"></span><span class="wave-step wave-1 wave-edge"></span><span class="wave-step wave-1"></span><span class="wave-step wave-0 wave-edge"></span>
+          <span>B</span><span class="wave-step wave-0"></span><span class="wave-step wave-0"></span><span class="wave-step wave-1 wave-edge"></span><span class="wave-step wave-1"></span>
+          <span>Y</span><span class="wave-step wave-0"></span><span class="wave-step wave-0"></span><span class="wave-step wave-1 wave-edge"></span><span class="wave-step wave-0 wave-edge"></span>
+        </div>
+        <h2>否定がどこまで掛かるかを見る</h2>
+        <ul>
+          <li>「両方そろう場合を除く」は <code>¬(A ∧ B) ＝ ¬A ∨ ¬B</code>。少なくとも一方が0なら出力は1です。</li>
+          <li>「どちらもない」は <code>¬(A ∨ B) ＝ ¬A ∧ ¬B</code>。両方が0のときだけ出力は1です。</li>
+        </ul>
+        <p>この読み替えを<strong>ド・モルガンの法則</strong>と呼びます。A＝1、B＝0を試すと、前者は1、後者は0です。式が違うことは反例一つで示せます。同じことは真理値表の全行の一致か、式の等価な変形で確かめます。</p>
+        <h2>カルノー図で隣り合う1をまとめる</h2>
+        <p>4変数の真理値表を4×4に並べます。行AB・列CDの順はどちらも <strong>00 → 01 → 11 → 10</strong>。隣り合うラベルでは変わるビットが一つです。左右の端の00と10もCだけが違い、上下の端も同様につながります。</p>
+        <div class="table-wrap"><table>
+          <caption>行AB・列CD。左右の端にある二つの1</caption>
+          <thead><tr><th scope="col">AB＼CD</th><th scope="col">00</th><th scope="col">01</th><th scope="col">11</th><th scope="col">10</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">00</th><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+            <tr><th scope="row">01</th><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+            <tr><th scope="row">11</th><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+            <tr><th scope="row">10</th><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+          </tbody>
+        </table></div>
+        <p>AB＝01の行で左右の端をまとめると、A＝0、B＝1、D＝0が共通です。Cは0でも1でもよいので、残る項は <code>¬A ∧ B ∧ ¬D</code> です。</p>
+        <ol>
+          <li>1のマスだけを、各辺が1・2・4マスの長方形で覆います。端をまたいでもよく、対角の2マスだけはつなげません。グループ同士の重複は可能です。</li>
+          <li>各グループで常に1の変数はそのまま、常に0なら否定してANDで結びます。グループ内で両方の値を取る変数は省きます。</li>
+          <li>各項をORで結びます。元の図の1を全て覆い、0のマスでは式が1にならないことを確かめます。</li>
+        </ol>
+        <template id="logic-wave-question">
+          <p>高い線は1、低い線は0。各区間の中央で同時刻の値を読みます。</p><div class="logic-wave" role="img" aria-label="左から区間1〜4。Aは0、1、1、0。Bは0、0、1、1。Yは0、1、0、1。">
+          <span>区間</span><span>1</span><span>2</span><span>3</span><span>4</span>
+          <span>A</span><span class="wave-step wave-0"></span><span class="wave-step wave-1 wave-edge"></span><span class="wave-step wave-1"></span><span class="wave-step wave-0 wave-edge"></span>
+          <span>B</span><span class="wave-step wave-0"></span><span class="wave-step wave-0"></span><span class="wave-step wave-1 wave-edge"></span><span class="wave-step wave-1"></span>
+          <span>Y</span><span class="wave-step wave-0"></span><span class="wave-step wave-1 wave-edge"></span><span class="wave-step wave-0 wave-edge"></span><span class="wave-step wave-1 wave-edge"></span>
+        </div>
+        </template>
+        <template id="logic-wave-solution">
+          <div class="table-wrap"><table>
+          <caption>波形から作った真理値表</caption>
+          <thead><tr><th scope="col">A</th><th scope="col">B</th><th scope="col">Y</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">0</th><td>0</td><td>0</td></tr>
+            <tr><th scope="row">0</th><td>1</td><td>1</td></tr>
+            <tr><th scope="row">1</th><td>0</td><td>1</td></tr>
+            <tr><th scope="row">1</th><td>1</td><td>0</td></tr>
+          </tbody>
+        </table></div>
+        </template>
+        <template id="logic-two-gates">
+          <pre aria-label="AとBをANDに入力してTを求め、TとCをNORに入力してYを求める">A ─┐
+   AND ─ T ─┐
+B ─┘        NOR ─ Y
+C ──────────┘</pre>
+        </template>
+        <template id="logic-eight-cells">
+          <div class="table-wrap"><table>
+          <caption>カルノー図</caption>
+          <thead><tr><th scope="col">AB＼CD</th><th scope="col">00</th><th scope="col">01</th><th scope="col">11</th><th scope="col">10</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">00</th><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+            <tr><th scope="row">01</th><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+            <tr><th scope="row">11</th><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+            <tr><th scope="row">10</th><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+          </tbody>
+        </table></div>
+        </template>
+        <template id="logic-wrap-question">
+          <div class="table-wrap"><table>
+          <caption>カルノー図</caption>
+          <thead><tr><th scope="col">AB＼CD</th><th scope="col">00</th><th scope="col">01</th><th scope="col">11</th><th scope="col">10</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">00</th><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+            <tr><th scope="row">01</th><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+            <tr><th scope="row">11</th><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+            <tr><th scope="row">10</th><td>1</td><td>0</td><td>1</td><td>1</td></tr>
+          </tbody>
+        </table></div>
+        </template>
+        <template id="logic-wrap-solution">
+          <div class="table-wrap"><table>
+          <caption>四隅と右下の二つのグループ</caption>
+          <thead><tr><th scope="col">AB＼CD</th><th scope="col">00</th><th scope="col">01</th><th scope="col">11</th><th scope="col">10</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">00</th><td><mark>1（四隅）</mark></td><td>0</td><td>0</td><td><mark>1（四隅）</mark></td></tr>
+            <tr><th scope="row">01</th><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+            <tr><th scope="row">11</th><td>0</td><td>0</td><td><mark>1（右下）</mark></td><td><mark>1（右下）</mark></td></tr>
+            <tr><th scope="row">10</th><td><mark>1（四隅）</mark></td><td>0</td><td><mark>1（右下）</mark></td><td><mark>1（四隅・右下）</mark></td></tr>
+          </tbody>
+        </table></div>
+        </template>
+        <div data-practice></div>
+        <div class="lesson-links"><a href="#bit-operations">1-5　ビット操作とシフト</a><a href="#character-encoding">1-7　文字コードとデータ量</a></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf">IPA 令和7年度秋期・応用情報・午前 問1・22</a></footer>
+      </article>
+      <article id="character-encoding" data-lesson>
+        <p class="context">第1章　数・論理・データ表現</p>
+        <h1 tabindex="-1">1-7　文字コードとデータ量</h1>
+        <p class="lead"><strong>文字列の保存サイズは、割り当てられた番号を一つずつバイト数に直して足します。改行は行ごとに、ファイル先頭の印は指定があれば一度だけ数えます。</strong></p>
+        <h2>文字・番号・保存するバイト列を分ける</h2>
+        <p>ASCIIは7ビットで128通りを表します。半角のAは65（16進で41）です。Unicodeで文字などに割り当てる番号を<strong>コードポイント</strong>と呼び、Aの番号は <code>U+0041</code> です。</p>
+        <p>同じAをUTF-8で保存すると <code>41</code>、UTF-16LEでは <code>41 00</code> です。UTF-16LEのLEはリトルエンディアンを表し、16ビットの符号単位 <code>0041</code> の下位バイトを先に置きます。全角のＡは <code>U+FF21</code> なので、UTF-8では3バイトです。表示幅から保存サイズを決める必要はありません。</p>
+        <h2>コードポイントの範囲でバイト数を引く</h2>
+        <div class="table-wrap"><table>
+          <caption>コードポイント1個当たりのバイト数</caption>
+          <thead><tr><th scope="col">番号（16進）</th><th scope="col">UTF-8</th><th scope="col">UTF-16</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">U+0000〜007F</th><td>1</td><td>2</td></tr>
+            <tr><th scope="row">U+0080〜07FF</th><td>2</td><td>2</td></tr>
+            <tr><th scope="row">U+0800〜FFFF（D800〜DFFFを除く）</th><td>3</td><td>2</td></tr>
+            <tr><th scope="row">U+10000〜10FFFF</th><td>4</td><td>4</td></tr>
+          </tbody>
+        </table></div>
+        <p>U+D800〜DFFFはサロゲート用に予約されており、単独では符号化しません。UTF-16ではU+10000以上のコードポイントを二つの16ビット符号単位で表します。この組を<strong>サロゲートペア</strong>と呼び、合計で4バイトです。</p>
+        <div class="table-wrap"><table>
+          <caption>「Aあ🚀」の本文のバイト数</caption>
+          <thead><tr><th scope="col">文字</th><th scope="col">番号</th><th scope="col">UTF-8</th><th scope="col">UTF-16</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">A</th><td>U+0041</td><td>1</td><td>2</td></tr>
+            <tr><th scope="row">あ</th><td>U+3042</td><td>3</td><td>2</td></tr>
+            <tr><th scope="row">🚀</th><td>U+1F680</td><td>4</td><td>4</td></tr>
+            <tr><th scope="row">合計</th><td>―</td><td>8</td><td>8</td></tr>
+          </tbody>
+        </table></div>
+        <p>「Aあ🚀」は両方式で8バイトですが、もう一つAを付けるとUTF-8は9バイト、UTF-16は10バイトになります。各文字の内訳を出しておくと、文字を追加したときも計算できます。</p>
+        <h2>見た目が同じでも、指定された番号を数える</h2>
+        <p>éは <code>U+00E9</code> 単独でも、e（<code>U+0065</code>）と結合アクセント（<code>U+0301</code>）を並べても表せます。そのままUTF-8で保存すると、前者は2バイト、後者は1＋2＝3バイトです。</p>
+        <h2>改行とファイル先頭の印を加える</h2>
+        <p>BOM（バイト順マーク）はファイル先頭に置く印です。付ける指定ならUTF-8は3バイト、UTF-16は2バイトです。改行のLF（<code>U+000A</code>）は1コードポイント、CRLF（<code>U+000D</code> と <code>U+000A</code>）は2コードポイントです。UTF-8ならそれぞれ1・2バイト、UTF-16なら2・4バイトになります。</p>
+        <p>たとえばUTF-8のBOMを付け、「A＋LF」を3行保存すると、最後の行にもLFがある条件では <strong>3＋3×(1＋1)＝9バイト</strong>です。終端文字は設問で指定された場合に数えます。</p>
+        <p>URLで使うパーセントエンコードでは、対象の各バイトを <code>%</code> と16進数字2桁で表します。たとえばUTF-8の <code>C2 A5</code> を両方とも変換すると <code>%C2%A5</code> になり、ASCIIで6バイトです。そのまま残す文字があるときは、その分を別に足します。</p>
+        <template id="encoding-byte-reference">
+          <details><summary>バイト数の早見表</summary><div class="table-wrap"><table>
+          <caption>コードポイント1個当たりのバイト数</caption>
+          <thead><tr><th scope="col">番号（16進）</th><th scope="col">UTF-8</th><th scope="col">UTF-16</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">U+0000〜007F</th><td>1</td><td>2</td></tr>
+            <tr><th scope="row">U+0080〜07FF</th><td>2</td><td>2</td></tr>
+            <tr><th scope="row">U+0800〜FFFF（D800〜DFFFを除く）</th><td>3</td><td>2</td></tr>
+            <tr><th scope="row">U+10000〜10FFFF</th><td>4</td><td>4</td></tr>
+          </tbody>
+        </table></div></details>
+        </template>
+        <div data-practice></div>
+        <div class="lesson-links"><a href="#radix">1-2　2進数・10進数・16進数の変換</a><a href="#logic-circuits">1-6　論理式・真理値表・論理回路</a></div>
+        <footer class="sources">
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ug65p90000002e6g-att/2013h25h_ap_am_qs.pdf#page=17">IPA 平成25年度春期・応用情報・午前 問35</a>
+          <a href="https://www.unicode.org/faq/utf_bom.html">Unicode Consortium UTFとBOM</a>
         </footer>
       </article>
       <article id="stack-and-queue" data-lesson>
@@ -17670,6 +17852,101 @@ WHERE p.点検月 = :対象月</code></pre></div>
           explanation: "欄のマスク0x0F0を12ビット内で反転した0xF0FでANDすると0xD0B。値6を4ビット左へ移した0x060をORすると0xD6Bです。再抽出すると6で、欄の外のDとBは元のままです。0x0F0でANDすると逆に欄の外が消えます。0xDFBは古い欄を消さずに0x060をORした結果です。"
         }
       ],
+      "logic-circuits": [
+        {
+          prompt: "Aは会員、Bは招待あり、Cは停止中を表します。会員または招待客を通し、停止中は誰も通さない条件はどれですか。並べた文字はAND、＋はOR、¬は否定です。",
+          options: ["A＋B¬C", "(A＋B)¬C", "AB¬C", "(A⊕B)¬C"],
+          answer: 1,
+          explanation: "会員か招待のどちらかで通る資格を得ます。その両方に停止条件を適用します。A＋B¬Cは会員を停止中も通し、AB¬Cは両資格を要求し、XORは両資格を持つ人を除きます。"
+        },
+        {
+          prompt: "波形のYを出すゲートはどれですか。",
+          contextId: "logic-wave-question",
+          solutionId: "logic-wave-solution",
+          options: ["OR", "NAND", "NOR", "XOR"],
+          answer: 3,
+          explanation: "区間1〜4のABは00、10、11、01です。区間2と4だけYが1なので、片方だけが1のXORです。ORは区間3、NANDは区間1、NORは区間2で波形と食い違います。"
+        },
+        {
+          prompt: "A・B・Cを000から111まで2進数の昇順に並べると、回路図のYを順に読んだ出力列はどれですか。",
+          contextId: "logic-two-gates",
+          thinkFirst: true,
+          thinkFirstPrompt: "各行で中間信号Tを求めてから、Yを順に並べてください。",
+          options: ["10101000", "01010111", "10000000", "00000010"],
+          answer: 0,
+          explanation: "中間信号TはAとBのAND。YはTとCが両方0の場合だけ1です。C＝1の4行と、C＝0でもAB＝11の行は0です。01010111は最後の否定を落とした列で、10000000は初段をORで計算した列です。"
+        },
+        {
+          prompt: "仕様は「AとBの少なくとも一方が0なら警報」。実装は「AとBが両方0なら警報」です。仕様だけが警報を出すすべての入力ABの組はどれですか。",
+          options: ["00のみ", "11のみ", "01と10", "00と11"],
+          answer: 2,
+          explanation: "仕様のNANDと実装のNORを4行で比べます。00では両方が1、11では両方が0です。01と10では仕様が1、実装が0です。"
+        },
+        {
+          prompt: "カルノー図で1が入った8マスを一つにまとめると、どの項になりますか。⊕はXOR、¬は否定です。",
+          contextId: "logic-eight-cells",
+          options: ["A", "B", "¬B", "A⊕B"],
+          answer: 1,
+          explanation: "行のラベルは上から00、01、11、10です。1が並ぶAB＝01と11ではBが常に1で、A・C・Dはどれも0と1を取るので省けます。"
+        },
+        {
+          prompt: "カルノー図と同じマスで1になる式はどれですか。並べた文字はAND、＋はOR、¬は直後の変数の否定です。",
+          contextId: "logic-wrap-question",
+          solutionId: "logic-wrap-solution",
+          thinkFirst: true,
+          thinkFirstPrompt: "すべての1を覆うグループを決め、変わらない変数から式を組み立ててください。",
+          options: ["¬A¬C＋BD", "¬B¬D＋A¬C", "¬B¬D＋BC", "¬B¬D＋AC"],
+          answer: 3,
+          explanation: "四隅ではB＝0、D＝0が共通。右下の4マスではA＝1、C＝1が共通です。右下隅は両方に入るので、計7マスを覆います。¬A¬C＋BDはAB＝00・CD＝01で余分に1になり、A¬Cを含む式はAB＝11・CD＝11を、BCを含む式はAB＝10・CD＝11を覆えません。"
+        }
+      ],
+      "character-encoding": [
+        {
+          prompt: "A（U+0041）の本文だけを保存します（BOM・改行・終端文字なし）。UTF-8とUTF-16LEの16進バイト列の組を、この順に選んでください。",
+          options: ["41 ／ 00 41", "41 ／ 41 00", "00 41 ／ 41 00", "41 ／ 41"],
+          answer: 1,
+          explanation: "UTF-8ではASCIIと同じ1バイトの41です。UTF-16LEの符号単位は0041で、下位バイト41を先に置きます。00 41は上位バイトが先です。"
+        },
+        {
+          prompt: "U+007F、U+0080、U+07FF、U+0800をこの順にUTF-8で符号化します。各コードポイントの長さの組はどれですか。",
+          contextId: "encoding-byte-reference",
+          options: ["1・2・2・3バイト", "1・1・2・3バイト", "1・2・3・3バイト", "2・2・2・2バイト"],
+          answer: 0,
+          explanation: "007Fまでは1バイト、0080から07FFまでは2バイトです。0800で3バイトの範囲に入ります。"
+        },
+        {
+          prompt: "「AB水🙂」（U+0041、U+0042、U+6C34、U+1F642）の本文のみを保存します。UTF-8とUTF-16のサイズの組はどれですか。",
+          contextId: "encoding-byte-reference",
+          thinkFirst: true,
+          thinkFirstPrompt: "各コードポイントのバイト数を方式ごとに足してください。",
+          options: ["9 ／ 8バイト", "8 ／ 10バイト", "9 ／ 10バイト", "8 ／ 8バイト"],
+          answer: 2,
+          explanation: "UTF-8は1＋1＋3＋4＝9バイト。UTF-16は2＋2＋2＋4＝10バイトです。水はUTF-8で3バイト、🙂はUTF-16でもサロゲートペアで4バイトです。"
+        },
+        {
+          prompt: "「Å」（U+00C5）と「A＋結合リング」（U+0041、U+030A）を示された番号列のままUTF-8で保存します。それぞれの本文サイズは何バイトですか。",
+          contextId: "encoding-byte-reference",
+          options: ["2 ／ 2バイト", "1 ／ 2バイト", "3 ／ 3バイト", "2 ／ 3バイト"],
+          answer: 3,
+          explanation: "U+00C5は2バイトです。後者はAが1バイト、結合リングが2バイトなので合計3バイトです。"
+        },
+        {
+          prompt: "URLの部品「A雪」をUTF-8で符号化します。ASCII英字はそのまま残し、それ以外は1バイトごとに%HHのASCII 3バイトにします。雪（U+96EA）のUTF-8はE9 9B AAです。変換後は何バイトですか。",
+          options: ["4バイト", "7バイト", "10バイト", "12バイト"],
+          answer: 2,
+          explanation: "A%E9%9B%AAなので1＋3×3＝10バイトです。4は最初のUTF-8の長さ、7は三つの%を落とした長さ、12はAまで%HHにした長さです。"
+        },
+        {
+          prompt: "60バイトの領域にUTF-16のBOMを1回書き、各行の本文は「Q空🙂」で、最終行を含む全行の末尾にCRLFを書きます。完全に収まる最大行数と残り容量はどれですか。",
+          context: "Q＝U+0051、空＝U+7A7A、🙂＝U+1F642、CR＝U+000D、LF＝U+000A。",
+          contextId: "encoding-byte-reference",
+          thinkFirst: true,
+          thinkFirstPrompt: "1行分の本文と改行の長さを求め、BOMを引いた容量の範囲で何行入るか計算してください。",
+          options: ["4行・10バイト", "5行・0バイト", "5行・8バイト", "4行・4バイト"],
+          answer: 0,
+          explanation: "本文は2＋2＋4＝8バイト、CRLFは2＋2＝4バイトなので1行12バイト。BOMを引いた58バイトに4行入り、残りは10バイトです。5行にはBOMを含め62バイト必要です。"
+        }
+      ],
       radix: [
         {
           prompt: "37₁₀ を2進数で表すと？",
@@ -17695,6 +17972,14 @@ WHERE p.点検月 = :対象月</code></pre></div>
           prompt: "73₈ を2進数で表すと？ 8＝2³を手掛かりに考えてください。",
           options: ["111011₂", "111001₂", "110111₂", "1001001₂"], answer: 0,
           explanation: "8進数1桁は2進数3桁に対応します。7は111、3は011なので、111011です。"
+        },
+        {
+          prompt: "A＝0、B＝1、…、Z＝25を数字に使います。10進数の260を26進数2桁で表したものはどれですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "26で割った商と余りを求め、26の位と1の位に当てはめてください。",
+          options: ["AK", "KA", "JA", "KB"],
+          answer: 1,
+          explanation: "260＝26×10＋0です。26の位は10に対応するK、1の位は余りの0に対応するAなのでKAです。AKは桁が逆で、値は10です。"
         }
       ]
     };
