@@ -82,6 +82,30 @@
     .wave-1 { border-top: 2px solid currentColor; }
     .wave-edge { border-left: 2px solid currentColor; }
     #logic-circuits mark { background: var(--wash); color: var(--ink); font-weight: 700; }
+    .sample-plot { position: relative; height: 8rem; max-width: 26rem; border-left: 1px solid var(--muted); border-bottom: 1px solid var(--muted); }
+    .sample-plot {
+      background: repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px 25%);
+    }
+    .sample-plot::before {
+      content: ""; position: absolute; inset: 0; background: var(--accent);
+      clip-path: polygon(0 74%, 12% 64%, 25% 36%, 36% 17%, 50% 13%, 61% 21%, 75% 42%, 87% 62%, 100% 72%, 100% 74%, 87% 64%, 75% 44%, 61% 23%, 50% 15%, 36% 19%, 25% 38%, 12% 66%, 0 76%);
+    }
+    .sample-guide { position: absolute; left: var(--sample-time); top: 0; bottom: 0; border-left: 1px dashed var(--muted); }
+    .sample-point {
+      position: absolute; top: var(--sample-amplitude); left: 0; width: .65rem; height: .65rem;
+      border-radius: 50%; background: var(--accent); border: 1px solid var(--paper); transform: translate(-50%, -50%);
+    }
+    .image-models { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1rem; }
+    .image-models figure { margin: 0; }
+    .image-sign, .image-pixels { width: min(100%, 8rem); aspect-ratio: 1; margin-bottom: .45rem; }
+    .image-sign { display: grid; place-items: center; border: 3px solid var(--accent); border-radius: 50%; }
+    .image-sign::before {
+      content: ""; width: 69%; height: 49%; background: var(--accent);
+      clip-path: polygon(0 35%, 60% 35%, 60% 0, 100% 50%, 60% 100%, 60% 65%, 0 65%);
+    }
+    .image-pixels { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); outline: 1px solid var(--line); }
+    .image-pixels span { border: 1px solid var(--line); }
+    .image-pixels .filled-pixel { background: var(--accent); }
     table { width: 100%; border-collapse: collapse; margin: .6rem 0; font-variant-numeric: tabular-nums; }
     th, td { border-bottom: 1px solid var(--line); padding: .5rem .65rem; text-align: left; }
     thead th, .weights th { background: var(--wash); }
@@ -278,6 +302,8 @@
         <a href="#bit-operations">1-5　ビット操作とシフト</a>
         <a href="#logic-circuits">1-6　論理式・真理値表・論理回路</a>
         <a href="#character-encoding">1-7　文字コードとデータ量</a>
+        <a href="#media-data-size">1-8　画像・音声・動画のデータ量</a>
+        <a href="#image-representation">1-9　画像表現と圧縮方式の選択</a>
       </details>
       <details><summary>第2章　アルゴリズムとプログラミング</summary>
         <a href="#stack-and-queue">2-3　スタックとキュー</a>
@@ -348,7 +374,7 @@
       <details><summary>第13章　確率・統計・AI</summary>
         <a href="#classification">13-12　判定結果の表から分類性能を読む</a>
       </details>
-      <p id="progress" class="note" aria-live="polite">学習済み 0 / 52単元</p>
+      <p id="progress" class="note" aria-live="polite">学習済み 0 / 54単元</p>
       <div class="controls">
         <button type="button" id="study-png-open">進捗をPNG画像にする</button>
         <button type="button" id="study-transfer-open">学習記録の引き継ぎ</button>
@@ -4072,10 +4098,143 @@ C ──────────┘</pre>
         </table></div></details>
         </template>
         <div data-practice></div>
-        <div class="lesson-links"><a href="#radix">1-2　2進数・10進数・16進数の変換</a><a href="#logic-circuits">1-6　論理式・真理値表・論理回路</a></div>
+        <div class="lesson-links"><a href="#radix">1-2　2進数・10進数・16進数の変換</a><a href="#logic-circuits">1-6　論理式・真理値表・論理回路</a><a href="#media-data-size">1-8　画像・音声・動画のデータ量</a></div>
         <footer class="sources">
           <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ug65p90000002e6g-att/2013h25h_ap_am_qs.pdf#page=17">IPA 平成25年度春期・応用情報・午前 問35</a>
           <a href="https://www.unicode.org/faq/utf_bom.html">Unicode Consortium UTFとBOM</a>
+        </footer>
+      </article>
+      <article id="media-data-size" data-lesson>
+        <p class="context">第1章　数・論理・データ表現</p>
+        <h1 tabindex="-1">1-8　画像・音声・動画のデータ量</h1>
+        <p class="lead"><strong>画像は1画素、音声は1標本、動画は1フレームの量から数えます。</strong> 毎秒のデータ量を出せば、容量から保存できる時間を逆算できます。</p>
+
+        <h2>画像は1画素から1枚分を数える</h2>
+        <p>320×200画素の画像で、赤・緑・青（RGB）に各8ビットを使うと、合わせて1画素24ビットです。この条件を24ビットカラーとも呼びます。以下は画素以外の付加情報を除いた計算です。</p>
+        <div class="table-wrap"><table>
+          <caption>320×200画素の非圧縮画像</caption>
+          <thead><tr><th scope="col">範囲</th><th scope="col">計算</th><th scope="col">容量</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1画素</th><td>8 bit × 3色成分</td><td>3 B</td></tr>
+            <tr><th scope="row">1行</th><td>3 B × 320画素</td><td>960 B</td></tr>
+            <tr><th scope="row">1枚</th><td>960 B × 200行</td><td>192,000 B</td></tr>
+          </tbody>
+        </table></div>
+        <p>色の値を直接保存せず、色表（パレット）への番号を保存する方法もあります。16色なら番号は0〜15。2⁴＝16なので、番号を隙間なく詰めれば、2画素分で1 Bです。色表そのものの容量は別に数えます。</p>
+
+        <h2>音を測る間隔と、値の細かさを分ける</h2>
+        <p><strong>標本化</strong>は一定の間隔で波形の高さを測る操作です。標本化周波数は1秒・1チャネル当たりの測定回数です。<strong>量子化</strong>では各測定値を決められた段階の値に丸めます。例えば2ビットなら4段階、16ビットなら65,536段階です。</p>
+        <div class="panel">
+          <h3>一定の間隔で測った高さを段階に当てはめる</h3>
+          <p class="note">縦方向は振幅。横方向は時間 →。破線は測定時刻、丸は測定値です。</p>
+          <div class="sample-plot" role="img" aria-label="3回の測定は等間隔。1回目と2回目は上から2番目の目盛に丸められ、3回目は上から3番目の目盛に丸められる。">
+            <span class="sample-guide" style="--sample-time:25%; --sample-amplitude:37%"><span class="sample-point"></span></span>
+            <span class="sample-guide" style="--sample-time:50%; --sample-amplitude:14%"><span class="sample-point"></span></span>
+            <span class="sample-guide" style="--sample-time:75%; --sample-amplitude:43%"><span class="sample-point"></span></span>
+          </div>
+          <p>この図では、破線の位置が等間隔です。各丸の高さを最も近い横の目盛に丸めると、1回目と2回目は同じ段階、3回目は一つ下の段階になります。</p>
+        </div>
+        <p>標本化定理を使う設問では、試験の理想条件として最高周波数の2倍以上を目安にします。音の最高周波数が8 kHzなら、標本化周波数を<strong>16 kHz以上</strong>とします。周期は周波数の逆数なので、許される最大周期は <strong>1 ÷ 16,000 秒＝62.5 µs</strong> です。より高い周波数で標本化すれば、測定間隔は短くなります。</p>
+
+        <h2>ステレオの録音を1秒分から積み上げる</h2>
+        <p>非圧縮PCMは各標本を一定のビット数で記録します。24 kHz・16ビット・ステレオなら、1標本は2 B、標本は毎秒24,000個ずつ、左右2チャネルです。</p>
+        <ol>
+          <li>1秒分は 2 B × 24,000 × 2 ＝ 96,000 B。</li>
+          <li>10秒の非圧縮データは 96,000 B/s × 10秒 ＝ 960,000 B。</li>
+          <li>元の25％に圧縮すると 960,000 B × 0.25 ＝ 240,000 B。「25％減」の指定なら元の75％が残ります。</li>
+        </ol>
+
+        <h2>動画は毎秒のフレーム数か、与えられたビットレートを使う</h2>
+        <p>非圧縮の映像なら、1フレームのビット数に、1秒のフレーム数（fps）を掛けて bit/s を求めます。例えば上の320×200画素・24ビットの画像を毎秒25枚送ると、映像は <strong>320 × 200 × 24 × 25 ＝ 38.4 Mbit/s</strong> です。</p>
+        <p>圧縮後のビットレートが与えられる場合、その値がすでに1秒分を表します。映像が2.4 Mbit/s、音声が0.16 Mbit/sなら、30秒では <strong>(2.4 ＋ 0.16) × 30 ÷ 8 ＝ 9.6 MB</strong> です。</p>
+
+        <h2>空き容量を毎秒の保存量で割る</h2>
+        <p>先頭の管理領域を1回だけ確保するなら、<strong>空き容量から管理領域を引き、残りを毎秒の保存バイト数で割ります。</strong> 完全な秒数を問われたら端数を切り捨てます。例えば、空き1 MBのうち40,000 Bを管理領域に使い、毎秒24,000 Bを書き込むなら、(1,000,000 − 40,000) ÷ 24,000 ＝ 40秒です。40,000 ＋ 24,000 × 40 ＝ 1,000,000 Bと足し戻すと検算できます。</p>
+        <p class="note">このページでは1 B＝8 bit、1 kB＝1,000 B、1 MB＝1,000,000 B、1 Mbit/s＝1,000,000 bit/sです。ヘッダ、画素行の詰め物、音声など、数える範囲は設問の条件に従います。</p>
+        <div data-practice></div>
+        <div class="lesson-links"><a href="#character-encoding">1-7　文字コードとデータ量</a><a href="#image-representation">1-9　画像表現と圧縮方式の選択</a></div>
+        <footer class="sources">
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf">IPA 令和7年度秋期・応用情報・午前 問25</a>
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000g6fw-att/2016h28a_ap_am_qs.pdf">IPA 平成28年度秋期・応用情報・午前 問22</a>
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf">IPA 令和6年度秋期・応用情報・午前 問26</a>
+        </footer>
+      </article>
+      <article id="image-representation" data-lesson>
+        <p class="context">第1章　数・論理・データ表現</p>
+        <h1 tabindex="-1">1-9　画像表現と圧縮方式の選択</h1>
+        <p class="lead"><strong>画像の形式は、編集や復元のときに何を取り出せる必要があるかで選びます。</strong> 部品を動かす、全画素を照合する、画質と容量の条件を満たす、という用途で考えます。</p>
+
+        <h2>図形を保存する原稿と、画素を保存する原稿</h2>
+        <div class="image-models">
+          <figure>
+            <div class="image-sign" role="img" aria-label="滑らかな円と右向き矢印で描いた標識"></div>
+            <figcaption><strong>ベクター</strong>。円の中心と半径、矢印の輪郭の座標や塗りを保存します。</figcaption>
+          </figure>
+          <figure>
+            <div class="image-pixels" role="img" aria-label="9×9格子で表した円と右向き矢印の標識">
+              <span></span><span></span><span></span><span class="filled-pixel"></span><span class="filled-pixel"></span><span class="filled-pixel"></span><span></span><span></span><span></span>
+              <span></span><span></span><span class="filled-pixel"></span><span></span><span></span><span></span><span class="filled-pixel"></span><span></span><span></span>
+              <span></span><span class="filled-pixel"></span><span></span><span></span><span></span><span></span><span></span><span class="filled-pixel"></span><span></span>
+              <span class="filled-pixel"></span><span></span><span></span><span></span><span></span><span class="filled-pixel"></span><span></span><span></span><span class="filled-pixel"></span>
+              <span class="filled-pixel"></span><span></span><span class="filled-pixel"></span><span class="filled-pixel"></span><span class="filled-pixel"></span><span class="filled-pixel"></span><span class="filled-pixel"></span><span></span><span class="filled-pixel"></span>
+              <span class="filled-pixel"></span><span></span><span></span><span></span><span></span><span class="filled-pixel"></span><span></span><span></span><span class="filled-pixel"></span>
+              <span></span><span class="filled-pixel"></span><span></span><span></span><span></span><span></span><span></span><span class="filled-pixel"></span><span></span>
+              <span></span><span></span><span class="filled-pixel"></span><span></span><span></span><span></span><span class="filled-pixel"></span><span></span><span></span>
+              <span></span><span></span><span></span><span class="filled-pixel"></span><span class="filled-pixel"></span><span class="filled-pixel"></span><span></span><span></span><span></span>
+            </div>
+            <figcaption><strong>ラスター</strong>。9×9の格子に並ぶ画素の色を保存します。</figcaption>
+          </figure>
+        </div>
+        <p>矢印だけを右に動かすなら、図形の原稿では矢印の座標を変えます。幅を4倍にする場合も、新しい寸法で円と矢印を描けます。画素の原稿を大きくするときは、周囲の画素から色を補間できます。元の写真に記録されていない文字の細部や、元の図形を定義する座標は、画素を増やしても復元できません。</p>
+
+        <h2>可逆圧縮で戻せるのは圧縮処理の入力</h2>
+        <p><strong>可逆圧縮</strong>では圧縮に渡したデータを完全に復元できます。<strong>非可逆圧縮</strong>では、一部の情報を落とすため、復元後のデータが元と一致する保証はありません。</p>
+        <ul>
+          <li>元画像と同じ寸法・色・ビット深度のままPNGに保存すると、復号後に元の画素値を照合できます。</li>
+          <li>先に色数を4色へ減らしてからPNGにすると、復号して一致するのは減色後の画素値です。減色前に区別できた色まで確かめたい場合は、全色の画素を残します。</li>
+        </ul>
+        <p>元原稿の図形や編集用のレイヤーは、それぞれ保存されている必要があります。レイヤーを統合した1枚のPNGを復号すると、その1枚の画素が得られます。</p>
+
+        <h2>依頼の条件から形式と検査方法を決める</h2>
+        <div class="table-wrap"><table>
+          <caption>用途・保存方法・合格条件</caption>
+          <thead><tr><th scope="col">用途</th><th scope="col">保存方法</th><th scope="col">確認すること</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">編集用のロゴ</th><td>図形要素を残すSVG</td><td>部品だけを選択し、指定寸法で描ける</td></tr>
+            <tr><th scope="row">画素照合用の画面図</th><td>無加工で可逆保存するPNG</td><td>復号後の全画素値が一致する</td></tr>
+            <tr><th scope="row">配布用の写真</th><td>劣化を許容できる場合は非可逆JPEGも候補</td><td>指定の画質とファイルサイズの上限を満たす</td></tr>
+          </tbody>
+        </table></div>
+        <p>SVGは座標や塗りなどをXMLで記述でき、PNGやJPEGも中に入れられます。写真の上に経路線を描いたSVGでは、経路線が独立した図形か、写真と一体の画素かで編集できる範囲が変わります。</p>
+        <p>配布用ファイルの容量は画像の内容や保存設定ごとに測ります。元ファイルのバイト列そのものを提出する条件では、ヘッダなども含めた一致が必要なので、そのファイルを保持します。</p>
+        <template id="image-photo-choices">
+          <div class="table-wrap"><table>
+          <caption>同じ写真から作った3候補の測定結果</caption>
+          <thead><tr><th scope="col">候補</th><th scope="col">容量</th><th scope="col">目視試験</th><th scope="col">元画素</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">PNG</th><td>1,200 kB</td><td>合格</td><td>一致</td></tr>
+            <tr><th scope="row">高画質JPEG</th><td>190 kB</td><td>合格</td><td>差あり</td></tr>
+            <tr><th scope="row">低画質JPEG</th><td>85 kB</td><td>不合格</td><td>差あり</td></tr>
+          </tbody>
+        </table></div>
+        </template>
+        <template id="image-photo-solution">
+          <div class="table-wrap"><table>
+          <caption>用途ごとの条件を確認する</caption>
+          <thead><tr><th scope="col">候補</th><th scope="col">200 kB以下</th><th scope="col">目視試験</th><th scope="col">元画素</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">PNG</th><td>超過</td><td>合格</td><td>一致</td></tr>
+            <tr><th scope="row">高画質JPEG</th><td>範囲内</td><td>合格</td><td>差あり</td></tr>
+            <tr><th scope="row">低画質JPEG</th><td>範囲内</td><td>不合格</td><td>差あり</td></tr>
+          </tbody>
+        </table></div>
+        </template>
+        <div data-practice></div>
+        <div class="lesson-links"><a href="#media-data-size">1-8　画像・音声・動画のデータ量</a><a href="#intro">トップに戻る</a></div>
+        <footer class="sources">
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf">IPA 令和7年度春期・応用情報・午前 問23</a>
+          <a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf">IPA 応用情報技術者試験シラバス</a>
+          <a href="https://www.w3.org/TR/SVG2/embedded.html">W3C SVGの埋め込み要素</a>
         </footer>
       </article>
       <article id="stack-and-queue" data-lesson>
@@ -17945,6 +18104,93 @@ WHERE p.点検月 = :対象月</code></pre></div>
           options: ["4行・10バイト", "5行・0バイト", "5行・8バイト", "4行・4バイト"],
           answer: 0,
           explanation: "本文は2＋2＋4＝8バイト、CRLFは2＋2＝4バイトなので1行12バイト。BOMを引いた58バイトに4行入り、残りは10バイトです。5行にはBOMを含め62バイト必要です。"
+        }
+      ],
+      "media-data-size": [
+        {
+          prompt: "0〜12.5 kHzの音声を標本化します。最高周波数の2倍以上の標本化周波数が必要とすると、標本化周期の最大値は何µsですか。",
+          options: ["80 µs", "20 µs", "40 µs", "0.04 µs"],
+          answer: 2,
+          explanation: "下限は25,000 Hzです。最も間隔を空けられるのは下限で測るときなので、1÷25,000秒＝0.04 ms＝40 µsです。80 µsは元の音の最高周波数の逆数です。"
+        },
+        {
+          prompt: "640×400画素の16色画像で、画素ごとに色表の番号を、最小の固定ビット数で隙間なく詰めます。色表とヘッダを除いた画素部は何kBですか。1 kB＝1,000 Bとします。",
+          options: ["128 kB", "256 kB", "512 kB", "1,024 kB"],
+          answer: 0,
+          explanation: "2⁴＝16なので1画素4ビット。640×400×4＝1,024,000 bitを8で割って128,000 Bです。番号を丸ごと1 Bずつ使う場合は256 kBになり、16ビットずつ使う場合は512 kBになります。"
+        },
+        {
+          prompt: "32 kHz、16ビット、ステレオのPCMを15秒録音し、データを元の3/8に圧縮します。ヘッダを除いた保存量は何kBですか。1 kB＝1,000 Bとします。",
+          options: ["1,200 kB", "1,920 kB", "360 kB", "720 kB"],
+          answer: 3,
+          explanation: "毎秒・片側32,000標本で、1標本2 Bです。両側を15秒分足すと32,000×2×2×15＝1,920,000 B。その3/8が720 kBです。3/8だけ減らす場合は5/8が残り、1,200 kBです。"
+        },
+        {
+          prompt: "640×360画素、RGB各8ビット、25 fpsの映像を非圧縮で送ります。音声や付加情報を除く映像のビットレートは何Mbit/sですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "1フレームのビット数を出し、1秒分を式にしてください。",
+          options: ["46.08 Mbit/s", "138.24 Mbit/s", "17.28 Mbit/s", "5.5296 Mbit/s"],
+          answer: 1,
+          explanation: "1枚は640×360×24＝5,529,600 bitです。5,529,600 bit/枚 × 25枚/秒＝138,240,000 bit/sで、138.24 Mbit/sです。8で割った17.28の単位はMB/sです。"
+        },
+        {
+          prompt: "30 fpsの動画の圧縮後のレートは映像3.6 Mbit/s、音声0.4 Mbit/sです。2分間をこの一定レートで保存すると、ヘッダを除いた容量は何MBですか。",
+          options: ["480 MB", "54 MB", "60 MB", "1,800 MB"],
+          answer: 2,
+          explanation: "映像と音声の合計は4 Mbit/s。120秒分は480 Mbitで、8で割ると60 MBです。映像のみなら54 MBです。映像のレートはすでに毎秒の量なので、30 fpsをさらに掛ける必要はありません。"
+        },
+        {
+          prompt: "空き10 MBの領域の先頭に0.16 MBを管理用に確保します。24 kHz・16ビット・2チャネルのPCMを元の1/4の一定レートで保存すると、完全な1秒単位で最長何分何秒記録できますか。1 MB＝1,000,000 Bとします。",
+          thinkFirst: true,
+          thinkFirstPrompt: "管理領域を引いた残りと圧縮後の1秒分を、同じ単位で求めてください。",
+          options: ["6分56秒", "6分50秒", "13分40秒", "1分42秒"],
+          answer: 1,
+          explanation: "圧縮後は24,000×2 B×2×1/4＝24,000 B/s。9,840,000 B ÷ (24,000 B/秒)＝410秒、つまり6分50秒です。411秒には管理領域込みで10,024,000 Bが必要です。"
+        }
+      ],
+      "image-representation": [
+        {
+          prompt: "円の中心座標・半径・塗りをXMLの要素として記述し、Webページで描画できる画像形式はどれですか。",
+          options: ["PNG", "SVG", "JPEG", "GIF"],
+          answer: 1,
+          explanation: "SVGは円を図形として表し、中心・半径・塗りを属性で指定できます。PNG・JPEG・GIFもWebで表示できますが、画素を保存する画像形式です。"
+        },
+        {
+          prompt: "ロゴの部品を個別に編集でき、大判にするときに部品の輪郭を新しい寸法で描き直せる形式が必要です。どの方法で納品しますか。",
+          options: ["元のPNGを1枚埋め込んだSVG", "PNGの画素数を縦横4倍に補間した画像", "元のPNGを可逆圧縮したデータ", "各部品の輪郭を別々のパスとして残したSVG"],
+          answer: 3,
+          explanation: "パスは図形の輪郭を表す線です。各部品を別々に選び、座標を変えて描き直せます。PNGを埋め込む方法では、中身の保存単位は画素のままです。補間や可逆圧縮で各部品の輪郭の情報が新しく得られることはありません。"
+        },
+        {
+          prompt: "画面検査で元画像のすべてのRGB画素を照合します。任意の元画像について、同じ位置のRGB値が全画素で一致すると保証できる保存手順はどれですか。",
+          options: ["寸法とすべての色を保ってPNG保存", "一部の色をまとめた後、同寸法でPNG保存", "同寸法で通常の非可逆JPEGとして保存", "縦横の寸法を半分に縮小してPNG保存"],
+          answer: 0,
+          explanation: "全画素をそのままPNGの入力にすれば、復号後の画素値が一致します。減色したPNGでは減色後、縮小したPNGでは縮小後の画素が復元されます。非可逆JPEGは元のRGB値の完全な一致を保証しません。"
+        },
+        {
+          prompt: "配布版は200 kB以下で、指定表示サイズの目視試験に合格することが条件です。保存版は元の全画素に一致する必要があります。配布版と保存版をこの順に選んでください。",
+          contextId: "image-photo-choices",
+          solutionId: "image-photo-solution",
+          thinkFirst: true,
+          thinkFirstPrompt: "配布用の二つの条件と、保存用の条件をそれぞれ表と照合してください。",
+          options: ["PNG ／ PNG", "高画質JPEG ／ 高画質JPEG", "高画質JPEG ／ PNG", "低画質JPEG ／ PNG"],
+          answer: 2,
+          explanation: "配布版のPNGは上限超過で、低画質JPEGは目視条件を満たしません。190 kBで合格した高画質JPEGが条件を満たします。保存版は容量や目視結果にかかわらず、元画素に一致するPNGです。"
+        },
+        {
+          prompt: "写真を非可逆JPEGにした際、元画像から一部の画素値が変わりました。そのJPEGを復号し、得られたRGB画素を加工せず同じビット深度でPNGに保存しました。このPNGを復号することで完全に再現できるものはどれですか。",
+          options: ["撮影時の元画像の画素値", "今回JPEGから復号した画素値", "被写体ごとに分けた編集レイヤー", "JPEGファイル全体のバイト列"],
+          answer: 1,
+          explanation: "PNGに渡したのはJPEGを復号した画素です。可逆保存で再現できるのはその画素値です。元のJPEGファイルの各バイトも、JPEGを作るときに失われた細部も、このPNGには保存されていません。"
+        },
+        {
+          prompt: "操作① 経路線だけを移動する。操作② 写真を拡大し、撮影時に記録されなかった文字の細部を復元する。操作の可否を示した説明はどれですか。",
+          context: "地図のSVG原稿には写真が1枚埋め込まれています。写真の上の経路線は独立した図形、地名は独立した文字要素です。",
+          thinkFirst: true,
+          thinkFirstPrompt: "写真と経路線で、それぞれ何が保存されているかを考えてください。",
+          options: ["①②とも可能。経路線は独立した図形で、写真も拡大すれば細部が戻る。", "①②とも不可能。経路線は写真の画素の一部で、写真には文字の細部がない。", "①は不可能、②は可能。経路線は画像に固定され、拡大すれば写真の細部が戻る。", "①は可能、②は不可能。経路線は独立した図形で、写真の記録内容は変わらない。"],
+          answer: 3,
+          explanation: "経路線は写真と別の図形要素なので、座標だけを変えられます。写真は画素画像です。拡大時の補間では表示に使う画素は増えますが、撮影時に取得できなかった細部は復元できません。"
         }
       ],
       radix: [
