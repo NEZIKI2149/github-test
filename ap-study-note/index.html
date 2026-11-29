@@ -306,6 +306,8 @@
         <a href="#image-representation">1-9　画像表現と圧縮方式の選択</a>
       </details>
       <details><summary>第2章　アルゴリズムとプログラミング</summary>
+        <a href="#pseudocode-trace">2-1　擬似コードの読み方とトレース</a>
+        <a href="#arrays-and-lists">2-2　配列と連結リスト</a>
         <a href="#stack-and-queue">2-3　スタックとキュー</a>
       </details>
       <details><summary>第3章　ハードウェアとOS</summary>
@@ -4236,6 +4238,53 @@ C ──────────┘</pre>
           <a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf">IPA 応用情報技術者試験シラバス</a>
           <a href="https://www.w3.org/TR/SVG2/embedded.html">W3C SVGの埋め込み要素</a>
         </footer>
+      </article>
+      <article id="pseudocode-trace" data-lesson>
+        <p class="context">第2章　アルゴリズムとプログラミング</p>
+        <h1 tabindex="-1">2-1　擬似コードの読み方とトレース</h1>
+        <p class="lead"><strong>1行実行したら、その行で変わった値だけを書き換えます。</strong> このように手順に沿って値を追うことをトレースといいます。</p>
+        <h2>矢印の右を読み、左に書く</h2>
+        <p><code>x ← x + 1</code> は、現在の x に1を足し、その結果を x に入れる命令です。次の行からは新しい x を使います。式 <code>x = 1</code> は、この例では「x は1と等しいか」という判定です。</p>
+        <h2>ひとつ左の要素と比べる</h2>
+        <p>配列 A の位置を示す番号（添字）は0から3です。2番目の要素から順に左隣と比べ、小さければ左隣の値を写します。次の行で読む値を予想してから進めてみましょう。</p>
+        <div class="panel">
+          <pre><code>A ← [3, 1, 4, 2]
+i ← 1
+while i &lt; 4
+    if A[i] &lt; A[i−1]
+        A[i] ← A[i−1]
+    endif
+    i ← i + 1
+endwhile</code></pre>
+          <div aria-live="polite" aria-atomic="true"><p><strong id="trace-line">初期化</strong></p><p id="trace-state">i = 1　A = [3, 1, 4, 2]</p></div>
+          <div class="controls"><button type="button" id="trace-back" disabled>前の手順</button><button type="button" id="trace-next">次の手順</button></div>
+        </div>
+        <details><summary>同じ処理に [5, 1, 2] を渡すと？</summary><p>条件を i &lt; 3 とします。i=1 で [5,5,2]。i=2 で左を読むと、そこには今書いた5があるので、結果は [5,5,5] です。最初の配列を見続けると、最後の書換えを見落とします。</p></details>
+        <h2>終了を決める判定まで追う</h2>
+        <p>初期化 → 条件判定 → 真なら本体 → i を更新 → 再び条件判定。偽なら本体に入らず終了します。主例で最後に処理する添字は3、終了時の i は4です。長さ1で条件を i &lt; 1 とした場合、初期値 i=1 で既に偽なので、本体は0回です。</p>
+        <div data-practice></div>
+        <div class="lesson-links"><a href="#arrays-and-lists">2-2　配列と連結リスト</a></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/2024r06.html">IPA 令和6年度春期・応用情報・午前 問5</a></footer>
+      </article>
+      <article id="arrays-and-lists" data-lesson>
+        <p class="context">第2章　アルゴリズムとプログラミング</p>
+        <h1 tabindex="-1">2-2　配列と連結リスト</h1>
+        <p class="lead"><strong>3番目の値を読むには、配列なら添字を指定し、単方向リストなら先頭から2回進みます。</strong> 同じ A、B、C の並びでも、次の値の場所の決め方が違います。</p>
+        <h2>番地の表から並びを復元する</h2>
+        <p>0始まりの配列なら、C は添字2にあります。リストの各要素（ノード）は値と、次のノードの番地 next を持ちます。先頭の番地 head は8、末尾の番地 tail は6です。</p>
+        <div class="table-wrap"><table><caption>単方向リストを番地順に表示</caption><thead><tr><th>番地</th><th>値</th><th>next</th></tr></thead><tbody><tr><th scope="row">3</th><td>B</td><td>6</td></tr><tr><th scope="row">6</th><td>C</td><td>null（次なし）</td></tr><tr><th scope="row">8</th><td>A</td><td>3</td></tr></tbody></table></div>
+        <p>head からたどる順は <strong>8 → 3 → 6</strong>。それぞれの番地の値を読むと A → B → C になります。</p>
+        <h2>B の直後に X を入れる</h2>
+        <p>配列に空きがあれば、C を右へ1枠移してから、空いた枠に X を書けます。移す要素が複数あるときは末尾側から順に移し、まだ必要な値を守ります。</p>
+        <p>リストでは B の番地 p=3 が分かっているとします。新しい X の番地は5です。</p>
+        <ol><li><code>next[5] ← next[p]</code>。B が覚えている C の番地6を X に写します。まだ head からの順は A → B → C です。</li><li><code>next[p] ← 5</code>。B から X へつなぎます。head からは 8 → 3 → 5 → 6、つまり A → B → X → C とたどれます。</li></ol>
+        <details><summary>2行を逆に実行すると？</summary><p>先に next[p] に5を書くと、次の行で読み出す next[p] も5です。X の next が自分の番地5になり、head からは C に届きません。先に元の番地6を別変数へ控えれば、それを後から X に書くこともできます。</p></details>
+        <p>X を外すには、B の next に X の next（6）を写します。この付替えは1回です。ただし「値が B のノード」を指定された場合は、その前に head から B を探す手間が加わります。</p>
+        <h2>末尾を知っていると、どの操作が速くなるか</h2>
+        <ul><li><strong>先頭削除</strong>　head を元の先頭の next へ進めます。最後の1件なら head と tail の両方を null にします。</li><li><strong>末尾追加</strong>　新ノードの next を null にし、旧末尾の next と tail に新ノードの番地を書きます。空なら head と tail の両方に新ノードを設定します。</li><li><strong>末尾削除</strong>　2件以上なら、旧末尾の直前を head から探します。そのノードの next を null にして tail にします。単方向の next では末尾から一つ前へ戻れません。</li></ul>
+        <div data-practice></div>
+        <div class="lesson-links"><a href="#pseudocode-trace">2-1　擬似コードの読み方とトレース</a><a href="#stack-and-queue">2-3　スタックとキュー</a></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_am_qs.pdf">IPA 令和4年度春期・応用情報・午前 問5</a></footer>
       </article>
       <article id="stack-and-queue" data-lesson>
         <p class="context">第2章　アルゴリズムとプログラミング</p>
@@ -8712,6 +8761,33 @@ WHERE p.点検月 = :対象月</code></pre></div>
         profitGraph.fill();
       }
     }
+
+    const traceSteps = [
+      ["初期化", 1, "3, 1, 4, 2"],
+      ["while　1 < 4 は真。反復に入る", 1, "3, 1, 4, 2"],
+      ["if　1 < 3 は真。左隣を写す行へ", 1, "3, 1, 4, 2"],
+      ["A[1] ← A[0]　添字1に3を書く", 1, "3, 3, 4, 2"],
+      ["i ← i + 1　次の添字は2", 2, "3, 3, 4, 2"],
+      ["while　2 < 4 は真。反復に入る", 2, "3, 3, 4, 2"],
+      ["if　4 < 3 は偽。書換えを飛ばす", 2, "3, 3, 4, 2"],
+      ["i ← i + 1　次の添字は3", 3, "3, 3, 4, 2"],
+      ["while　3 < 4 は真。反復に入る", 3, "3, 3, 4, 2"],
+      ["if　2 < 4 は真。左隣を写す行へ", 3, "3, 3, 4, 2"],
+      ["A[3] ← A[2]　添字3に4を書く", 3, "3, 3, 4, 4"],
+      ["i ← i + 1　次の添字は4", 4, "3, 3, 4, 4"],
+      ["while　4 < 4 は偽。A[4] を読まずに終了", 4, "3, 3, 4, 4"]
+    ];
+    let traceStep = 0;
+    function showTraceStep(index) {
+      traceStep = index;
+      const [line, i, values] = traceSteps[index];
+      byId("trace-line").textContent = line;
+      byId("trace-state").textContent = "i = " + i + "　A = [" + values + "]";
+      byId("trace-back").disabled = index === 0;
+      byId("trace-next").disabled = index === traceSteps.length - 1;
+    }
+    byId("trace-back").addEventListener("click", () => showTraceStep(traceStep - 1));
+    byId("trace-next").addEventListener("click", () => showTraceStep(traceStep + 1));
 
     const structureExample = byId("stack-queue-example");
     const structureBack = structureExample.querySelector("[data-structure-back]");
@@ -16690,6 +16766,84 @@ WHERE p.点検月 = :対象月</code></pre></div>
           answer: 0,
           explanation: "計測区間は利用者の操作開始から表示までです。合意した集計方法は平均ではなく、2秒以内に完了した操作の割合です。",
           solutionId: "sla-response"
+        }
+      ],
+      "pseudocode-trace": [
+        {
+          prompt: "x=2、y=5 から x←x+y、y←x−y の順に実行します。最後の (x, y) は？",
+          options: ["(7, −3)", "(7, 2)", "(2, −3)", "(7, 5)"],
+          answer: 1,
+          explanation: "最初の代入で x=7。2行目の右辺は更新後の 7−5 なので y=2 です。−3 は変更前の x を使った値です。"
+        },
+        {
+          prompt: "1始まりの A=[7,2,9,8,6]。i=2 から i≤5 の間、A[i] を出力し、i を2増やします。最後の出力と終了時の i は？",
+          options: ["出力6、i=6", "出力8、i=4", "出力4、i=6", "出力8、i=6"],
+          answer: 3,
+          explanation: "添字2で値2、添字4で値8を出力します。i を6へ進めると条件が偽になり、何も出力しません。最後に読んだ位置は4、そこで読んだ値は8、終了時の i は6です。"
+        },
+        {
+          prompt: "0始まりの A=[2,1,3,1]。i=1,2,3 の順に A[i]←A[i]+A[i−1] とすると、最後の A は？",
+          options: ["[2,3,6,7]", "[2,3,4,4]", "[2,1,4,5]", "[2,3,6,1]"],
+          answer: 0,
+          explanation: "まず A[1]=3。次は 3+3=6、最後は 1+6=7。元の配列だけを使うと、i=2で左隣を1と読み違えます。"
+        },
+        {
+          prompt: "s=0。値 v を 3,2,4 の順に読み、その時点の s が偶数なら s←s+v、奇数なら s←s−v とします。最後の s は？",
+          options: ["3", "9", "−3", "1"],
+          answer: 2,
+          explanation: "0は偶数なので3を加えます。3は奇数なので2を引き、1も奇数なので4を引きます。判定するのは毎回 s です。"
+        },
+        {
+          prompt: "長さ n（0以上）の0始まりの配列。i=0から、判定が真なら終了し、偽なら A[i] を処理して i を1増やし、判定へ戻ります。全要素を1回ずつ読む終了条件は？",
+          options: ["i > n", "i ≥ n", "i < n", "i ≤ n"],
+          answer: 1,
+          explanation: "n=3なら添字0,1,2を処理し、3で終了します。i>n では A[3] も読んでしまいます。n=0 なら最初の判定で終了します。"
+        },
+        {
+          prompt: "正整数 M について1から M までの和を求めます。s=0、i=0 から、条件が真の間「i を1増やす → s に i を足す」を繰り返します。継続条件は？",
+          options: ["i ≤ M", "i < M−1", "i > M", "i < M"],
+          answer: 3,
+          explanation: "M=1なら i=0 で入り、1を足して終了します。一般にも最後に入るときは i=M−1、増やして足す値は M。i≤M では M+1 まで足します。"
+        }
+      ],
+      "arrays-and-lists": [
+        {
+          prompt: "head=4。番地1,2,3,4 の値は順に甲,乙,丙,丁、next は順に null,1,4,2 です。先頭から到達する値の順は？",
+          options: ["丁→丙→甲", "甲→乙→丙→丁", "丁→乙→甲", "丙→丁→乙→甲"],
+          answer: 2,
+          explanation: "番地4の次は2、次は1で、そこで next が null です。番地3から4へは進めても、4から3には進めません。"
+        },
+        {
+          prompt: "容量6の0始まりの配列に [A,B,C,D] が入っています。順序を保って添字1へ X を入れます。既存要素を1枠ずつ右へ移す順と個数は？",
+          options: ["D→C→B の3個", "B→C→D の3個", "D→C の2個", "D→C→B→A の4個"],
+          answer: 0,
+          explanation: "Dを空き枠4へ移し、Cを3へ、Bを2へ移します。先にBを動かすとCを上書きします。Xを書く操作は既存要素の移動に数えません。"
+        },
+        {
+          prompt: "P→Q→R の Q の直後に未接続の N を入れます。Q と N の参照が使え、退避変数はありません。順に実行する2行は？",
+          options: ["Q.next←N、N.next←Q.next", "N.next←Q、Q.next←N", "Q.next←N.next、N.next←Q", "N.next←Q.next、Q.next←N"],
+          answer: 3,
+          explanation: "Qが覚えているRを先にNのnextへ写し、それからQをNにつなぎます。この2行を逆にするとN.nextはN自身になります。"
+        },
+        {
+          prompt: "5件の単方向リストで末尾を削除します。p=head から末尾の直前まで p←p.next で進みます。移動の実行回数と、その後の更新は？",
+          options: ["4回、p.next←null、tail←p", "3回、p.next←null、tail←p", "3回、tail.next←null、tail←p", "4回、p.next←null、head←p"],
+          answer: 1,
+          explanation: "先頭から3回進むと4件目です。そのnextを切り、4件目を新しい末尾にします。次を調べるだけの判定は p の移動に含めません。"
+        },
+        {
+          context: "空でない単方向リストの先頭を削除します。まず head←head.next を実行し、続いて、ある条件が真なら tail←null とします。空のリストでは head と tail はともに null です。",
+          prompt: "A だけのリストでも A→B のリストでも、削除後に正しい末尾を保つ条件は？",
+          options: ["更新後の head = tail", "更新前の head = null", "更新後の head = null", "更新前の tail = null"],
+          answer: 2,
+          explanation: "A だけなら、head を進めると null になり、tail も空にします。A→B なら更新後の head は B。tail は既に B を指すので保持します。「更新後の head = tail」で判定すると、B が残っているのに末尾を消してしまいます。"
+        },
+        {
+          context: "重複のない n 件の単方向リストで、p の直後に X を挿入します。場所が決まったら X.next←p.next、p.next←X の2行を実行します。索引も末尾への参照もありません。",
+          prompt: "① p が渡される場合と、②値だけが渡され、先頭から一致するまで各ノードの値を比較する場合で、（最悪の値比較回数、next への代入回数）は？　指定の値は必ず存在します。",
+          options: ["①(0,2)　②(n,2)", "①(0,2)　②(n−1,2)", "①(1,1)　②(n,1)", "①(0,2)　②(0,2)"],
+          answer: 0,
+          explanation: "①は位置が既知なので値比較は0回。②で対象が末尾なら最後の一致も含めて n 回比較します。見つけた後はどちらも新ノードのnext、直前ノードのnextの2か所に書きます。"
         }
       ],
       "stack-and-queue": [
