@@ -309,6 +309,8 @@
         <a href="#pseudocode-trace">2-1　擬似コードの読み方とトレース</a>
         <a href="#arrays-and-lists">2-2　配列と連結リスト</a>
         <a href="#stack-and-queue">2-3　スタックとキュー</a>
+        <a href="#recursive-calls">2-4　関数の呼出しと再帰</a>
+        <a href="#trees-and-heaps">2-5　木構造とヒープ</a>
       </details>
       <details><summary>第3章　ハードウェアとOS</summary>
         <a href="#cpu-scheduling">3-6　プロセスとCPUスケジューリング</a>
@@ -4410,6 +4412,69 @@ endwhile</code></pre>
           <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ug65p90000002e6g-att/2013h25h_ap_pm_cmnt.pdf">IPA 平成25年度春期・午後 問2 採点講評</a>
           <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_pm_ans.pdf">IPA 令和4年度春期・午後 問7 解答例</a>
         </footer>
+        <div class="lesson-links"><a href="#recursive-calls">2-4　関数の呼出しと再帰</a></div>
+      </article>
+      <article id="recursive-calls" data-lesson>
+        <p class="context">第2章　アルゴリズムとプログラミング</p>
+        <h1 tabindex="-1">2-4　関数の呼出しと再帰</h1>
+        <p class="lead"><strong>関数が値を返したら、その値を待っていた行から再開します。</strong> 自分自身を呼ぶ関数でも、呼出し元の変数はその場に残ります。</p>
+        <h2>何を渡し、どこで受け取るか</h2>
+        <p>x=3 のとき、<code>y ← twice(x+1)</code> を実行します。twice(t) が 2×t を返すなら、渡す値（引数）は4、返ってくる値（戻り値）は8です。戻ったところで y に8を入れます。t はこの呼出しの中で使う局所変数です。</p>
+        <h2>F(3) の呼出しを一手ずつ追う</h2>
+        <p>F が再び F を呼ぶのが再帰です。各回に専用の n、a、b があります。「出力」は値を画面に追加して次の行へ進み、「返す」はその回を終えて呼出し元へ値を渡します。</p>
+        <div class="panel">
+          <pre><code>F(n)
+① n &lt; 2 なら n+1 を返す
+② a ← F(n−1)
+③ n を出力
+④ b ← F(n−2)
+⑤ a + 2×b を返す</code></pre>
+          <div aria-live="polite" aria-atomic="true"><p><strong id="call-line"></strong></p><p id="call-vars"></p><p id="call-caller"></p><p id="call-output"></p></div>
+          <div class="controls"><button type="button" id="call-back" disabled>前の手順</button><button type="button" id="call-next">次の手順</button></div>
+        </div>
+        <details><summary>呼んだ順・返った値・出力を照合する</summary><p>呼び始めた n は 3,2,1,0,1。返った値は 2,1,4,2,8。一方、③を通ったのは F(2) と F(3) だけなので、画面には 2,3 と出ます。F(2) の a は2でも、外側の F(3) の a は、F(2) の戻り値4です。</p></details>
+        <p>中断した行と局所変数は<strong>呼出しスタック</strong>に保存されます。内側の呼出しが終わると、2-3のスタックと同様、最後に中断した呼出しから再開します。</p>
+        <h2>どちらの枝でも停止するか</h2>
+        <p>入力は0以上の整数です。0と1なら①で終了します。2以上なら、②の n−1 も④の n−2 も元より小さい非負整数です。どちらをたどっても、最後には0か1に届きます。</p>
+        <div data-practice></div>
+        <div class="lesson-links"><a href="#stack-and-queue">2-3　スタックとキュー</a><a href="#trees-and-heaps">2-5　木構造とヒープ</a></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf">IPA 令和6年度春期・午前 問6</a></footer>
+      </article>
+      <article id="trees-and-heaps" data-lesson>
+        <p class="context">第2章　アルゴリズムとプログラミング</p>
+        <h1 tabindex="-1">2-5　木構造とヒープ</h1>
+        <p class="lead"><strong>木を巡回するときは、どの子を先に呼ぶかと、自分をいつ出力するかを読みます。</strong></p>
+        <h2>出力の行を一つ動かすと、順番が変わる</h2>
+        <pre aria-label="Aの左にB、右にC。Bの右にD">       A
+     ／ ＼
+    B     C
+     ＼
+       D</pre>
+        <p>頂点 A が根、左の子は B、右の子は C です。B は右の子 D だけを持ちます。子のない C と D を葉と呼びます。空の子を呼んだときはすぐに戻ります。</p>
+        <div class="table-wrap"><table><caption>左の子、右の子の順に呼ぶ場合</caption><thead><tr><th>自分を出力する位置</th><th>出力順</th></tr></thead><tbody><tr><th scope="row">両方の前（先行順）</th><td>A,B,D,C</td></tr><tr><th scope="row">左右の間（中間順）</th><td>B,D,A,C</td></tr><tr><th scope="row">両方の後（後行順）</th><td>D,B,C,A</td></tr></tbody></table></div>
+        <p>中間順で B に入ると、まず空の左の子を呼びます。戻る先は B の「自分を出力する」行です。そこで B を出力してから D に進みます。</p>
+        <h2>8、4、12、6 の順に入れた木へ、2を追加する</h2>
+        <p><strong>二分探索木</strong>では、ある節点の左部分木の値はすべてその節点より小さく、右部分木ではすべて大きくなります。ここでは重複のない値を空の木から挿入し、木の回転は行いません。</p>
+        <pre aria-label="二分探索木に2を挿入した後">       8
+     ／ ＼
+    4     12
+  ／ ＼
+ 2     6</pre>
+        <p>2 は8より小さいので左の4へ進み、4よりも小さいのでその左の空きに入ります。根は8のままです。6は4の右にあっても、8の左部分木に属するので8より小さい必要があります。</p>
+        <p><strong>最小ヒープ</strong>は、上の段から埋め、最下段は左詰めにし、どの親もその子以下にします。配列には根から段ごとに左から並べます。同じ4個を順に入れた状態は [4,6,12,8] です。</p>
+        <p>配列の位置を1番から数えると、i 番目の節点の子は左が 2i 番目、右が 2i+1 番目です。例えば2番目の値6の子は4番目と5番目。5番目に追加した値は、まず6と比べます。</p>
+        <ol><li>2を末尾に追加 → [4,6,12,8,2]。新しい位置は6の右の子です。</li><li>2は親6より小さいので交換 → [4,2,12,8,6]。</li><li>2は親4よりも小さいので交換 → [2,4,12,8,6]。</li></ol>
+        <pre aria-label="最小ヒープに2を挿入した後">       2
+     ／ ＼
+    4     12
+  ／ ＼
+ 8     6</pre>
+        <p>段順は 2,4,12,8,6。2は根に上がりました。兄弟の8と6が降順でも、親4は両方以下なので条件を満たします。</p>
+        <h2>優先度付きキューから仕事を取り出す</h2>
+        <p>値の小さい仕事を優先するなら、最小ヒープの根2を取り出します。末尾の6を根に移して [6,4,12,8]。左右の子のうち小さい4と交換すると [4,6,12,8] になり、次の仕事は4です。大きい値を優先する最大ヒープでは、親が両方の子以上になるよう比較の向きを逆にします。</p>
+        <div data-practice></div>
+        <div class="lesson-links"><a href="#recursive-calls">2-4　関数の呼出しと再帰</a></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf">IPA 令和6年度春期・午前 問6</a><a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf">IPA 応用情報技術者試験シラバス</a></footer>
       </article>
       <article id="cpu-scheduling" data-lesson>
         <p class="context">第3章　ハードウェアとOS</p>
@@ -8761,6 +8826,46 @@ WHERE p.点検月 = :対象月</code></pre></div>
         profitGraph.fill();
       }
     }
+
+    const callSteps = [];
+    const callOutput = [];
+    function traceCall(n, resume) {
+      let a, b;
+      function record(line) {
+        callSteps.push({ line, n, a, b, resume, output: callOutput.join(", ") || "なし" });
+      }
+      if (n < 2) {
+        record("① F(" + n + ") に入り、" + (n + 1) + " を返す");
+        return n + 1;
+      }
+      record("① F(" + n + ") に入る。n < 2 は偽");
+      record("② F(" + (n - 1) + ") を呼び、a への代入を待つ");
+      a = traceCall(n - 1, "F(" + n + ") の②、a への代入");
+      record("②に戻り、a に " + a + " を代入");
+      callOutput.push(n);
+      record("③ " + n + " を出力");
+      record("④ F(" + (n - 2) + ") を呼び、b への代入を待つ");
+      b = traceCall(n - 2, "F(" + n + ") の④、b への代入");
+      record("④に戻り、b に " + b + " を代入");
+      const result = a + 2 * b;
+      record("⑤ " + a + " + 2×" + b + " = " + result + " を返す");
+      return result;
+    }
+    traceCall(3, "最初の呼出し元");
+    let callStep = 0;
+    function showCallStep(index) {
+      callStep = index;
+      const step = callSteps[index];
+      byId("call-line").textContent = step.line;
+      byId("call-vars").textContent = "n = " + step.n + "　a = " + (step.a ?? "未代入") + "　b = " + (step.b ?? "未代入");
+      byId("call-caller").textContent = "この回の戻り先　" + step.resume;
+      byId("call-output").textContent = "出力済み　" + step.output;
+      byId("call-back").disabled = index === 0;
+      byId("call-next").disabled = index === callSteps.length - 1;
+    }
+    byId("call-back").addEventListener("click", () => showCallStep(callStep - 1));
+    byId("call-next").addEventListener("click", () => showCallStep(callStep + 1));
+    showCallStep(0);
 
     const traceSteps = [
       ["初期化", 1, "3, 1, 4, 2"],
@@ -16844,6 +16949,82 @@ WHERE p.点検月 = :対象月</code></pre></div>
           options: ["①(0,2)　②(n,2)", "①(0,2)　②(n−1,2)", "①(1,1)　②(n,1)", "①(0,2)　②(0,2)"],
           answer: 0,
           explanation: "①は位置が既知なので値比較は0回。②で対象が末尾なら最後の一致も含めて n 回比較します。見つけた後はどちらも新ノードのnext、直前ノードのnextの2か所に書きます。"
+        }
+      ],
+      "recursive-calls": [
+        {
+          prompt: "x=4。g(t) は t←t+1 の後に 2×t を返します。値渡しで y←g(x) を実行した後の (x,y) は？",
+          options: ["(5,10)", "(4,10)", "(4,8)", "(5,8)"],
+          answer: 1,
+          explanation: "g が1を加えるのはコピーの t です。t=5 から10を返し、x は4を保ちます。"
+        },
+        {
+          prompt: "S(0)=1。n>0 なら k←2×n、r←S(n−1) を実行し、k+r を返します。S(2) が S(1) の戻り値を r に入れた直後の (k,r) は？",
+          options: ["(2,1)", "(2,3)", "(4,1)", "(4,3)"],
+          answer: 3,
+          explanation: "S(1) は2+1=3を返します。S(2) が保存していた k=4 と、今受け取った r=3 がそろいます。"
+        },
+        {
+          prompt: "D(0) はそのまま戻ります。n>0 なら n を出力し、D(n−1) を呼び、その後 10+n を出力します。D(2) の出力順は？",
+          options: ["2,1,11,12", "2,1,12,11", "2,12,1,11", "1,2,11,12"],
+          answer: 0,
+          explanation: "最初に2、次に1を出力。D(0) が戻る先は D(1) なので11、そこから D(2) に戻り12です。"
+        },
+        {
+          prompt: "H(n) は n≤1 なら1を返します。他は a←H(n−2)、b←H(n−1) の順に実行して a+b を返します。H(3) を含め、呼び始めた順の引数は？",
+          options: ["3,2,1,0,1", "3,1,2,1,0", "3,1,2,0,1", "3,2,0,1,1"],
+          answer: 2,
+          explanation: "H(3) はまず H(1) を呼び、その後 H(2) に入ります。H(2) でも n−2 を先に呼ぶので H(0)、H(1) の順です。"
+        },
+        {
+          prompt: "R(n) は n=0 なら終了し、他は R(n−2) を呼びます。負になっても計算は続きます。非負の初期値のうち現行で停止するものと、全て停止させる新しい終了条件の組は？",
+          options: ["偶数のみ ／ n=1", "奇数のみ ／ n≤1", "奇数のみ ／ n=1", "偶数のみ ／ n≤1"],
+          answer: 3,
+          explanation: "4→2→0 は止まり、3→1→−1 は0を通らず減り続けます。n≤1 なら偶数は0、奇数は1で止まります。"
+        },
+        {
+          prompt: "T(n) は n≤1 なら n+2 を返します。他は u←T(n−2)、n を出力、v←T(n−1) の順に実行し、2×u+v を返します。T(3) の出力順と戻り値は？",
+          options: ["2,3 ／ 13", "3,2 ／ 13", "3,2 ／ 19", "2,3 ／ 19"],
+          answer: 1,
+          explanation: "T(3) は T(1) から u=3 を受けて3を出力します。次に T(2) は T(0) から2を受けて2を出力し、T(1) から3を受けて 2×2+3=7 を返します。外側は 2×3+7=13。19は両方の回で係数を v に掛けた値です。"
+        }
+      ],
+      "trees-and-heaps": [
+        {
+          prompt: "根 K の左は P、右は F。P の右は H、F の左は M。他は空です。「左を呼ぶ→自分を出力→右を呼ぶ」で根から巡回した出力順は？",
+          options: ["K,P,H,F,M", "H,P,M,F,K", "P,H,K,M,F", "F,M,K,H,P"],
+          answer: 2,
+          explanation: "P の左は空なので、まず P、続いて右の H を出力します。K に戻って K を出し、右部分木では F の左の M を F より先に出します。二分探索木なら左・自分・右でキーが昇順に並びます。この木では P が K の左にあるので、その大小条件は成り立ちません。"
+        },
+        {
+          prompt: "根 R の左は L、右は T。L の右は N、T の左は S。他は空です。「右を呼ぶ→左を呼ぶ→自分を出力」で空なら直ちに戻ります。根からの出力順は？",
+          options: ["S,T,N,L,R", "N,L,S,T,R", "R,T,S,L,N", "T,S,L,N,R"],
+          answer: 0,
+          explanation: "最初に入る T は、右が空でもまだ出力しません。左の S を終えて S,T。R の左部分木は N,L、最後が R です。"
+        },
+        {
+          prompt: "空の二分探索木へ 20,9,30,14 を順に挿入しました。回転はありません。12を挿入するときの比較順と位置は？",
+          options: ["20→9→14 ／ 14の右", "20→30 ／ 30の左", "20→9 ／ 9の左", "20→9→14 ／ 14の左"],
+          answer: 3,
+          explanation: "12<20 で左、12>9 で右、12<14 で左です。9の左が空でも、12はそこへは進めません。"
+        },
+        {
+          prompt: "根20の左の子が9、その9の右の子が24。他は空です。24だけを書き換えて、重複のない正しい二分探索木にできる値は？",
+          options: ["7", "14", "9", "23"],
+          answer: 1,
+          explanation: "9の右なので9より大きく、20の左部分木なので20より小さい値が必要です。23は親9との比較だけは通ります。"
+        },
+        {
+          prompt: "段順・左から並べた最小ヒープ [3,7,5,12,9,8] の末尾へ2を追加し、親より小さい間交換します。最終配列は？",
+          options: ["[2,3,5,7,8,9,12]", "[3,7,2,12,9,8,5]", "[2,7,3,12,9,8,5]", "[2,3,5,12,9,8,7]"],
+          answer: 2,
+          explanation: "7番目に追加した2は5の右の子です。親5、次に根3と交換します。7や12はこの経路にありません。"
+        },
+        {
+          prompt: "値の小さい仕事が優先です。段順・左からの最小ヒープ [2,6,4,10,8,7,9] から根を取り出し、末尾を根に移して小さい子と必要なだけ交換します。残る配列と、次の仕事の値は？",
+          options: ["[4,6,9,10,8,7] ／ 4", "[6,8,4,10,9,7] ／ 6", "[4,6,7,8,9,10] ／ 4", "[4,6,7,10,8,9] ／ 4"],
+          answer: 3,
+          explanation: "根に移した9を左右の6,4のうち4と交換します。9の下にはまだ7があるので、もう一度交換します。次の仕事は新しい根4です。"
         }
       ],
       "stack-and-queue": [
