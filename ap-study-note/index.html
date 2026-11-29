@@ -4384,15 +4384,17 @@ endwhile</code></pre>
         </template>
         <template id="stack-operator-trace">
           <div class="table-wrap"><table>
-          <caption>同じ優先順位の演算子を先に出力する</caption>
+          <caption>＋を積む前に、頂上から × と − を順に出す</caption>
           <thead><tr><th scope="col">読んだ要素</th><th scope="col">演算子スタック（底→頂上）</th><th scope="col">出力</th></tr></thead>
           <tbody>
             <tr><th scope="row">A</th><td>空</td><td>A</td></tr>
-            <tr><th scope="row">最初の −</th><td>[−]</td><td>A</td></tr>
+            <tr><th scope="row">−</th><td>[−]</td><td>A</td></tr>
             <tr><th scope="row">B</th><td>[−]</td><td>A B</td></tr>
-            <tr><th scope="row">次の −</th><td>[−]（今読んだ方）</td><td>A B −</td></tr>
-            <tr><th scope="row">C</th><td>[−]</td><td>A B − C</td></tr>
-            <tr><th scope="row">入力終了</th><td>空</td><td>A B − C −</td></tr>
+            <tr><th scope="row">×</th><td>[−, ×]</td><td>A B</td></tr>
+            <tr><th scope="row">C</th><td>[−, ×]</td><td>A B C</td></tr>
+            <tr><th scope="row">＋</th><td>[＋]</td><td>A B C × −</td></tr>
+            <tr><th scope="row">D</th><td>[＋]</td><td>A B C × − D</td></tr>
+            <tr><th scope="row">入力終了</th><td>空</td><td>A B C × − D ＋</td></tr>
           </tbody>
         </table></div>
         </template>
@@ -17197,7 +17199,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
           prompt: "(A − B) ÷ (C ＋ D) の逆ポーランド表記はどれですか。",
           options: ["A B − C ÷ D ＋", "A B − C D ＋ ÷", "A B C D ＋ ÷ −", "C D ＋ A B − ÷"],
           answer: 1,
-          explanation: "割る数は右の和、割られる数は左の差です。最後の選択肢ではこの順序が逆になっています。",
+          explanation: "最後の ÷ は、左の差 A−B を右の和 C＋D で割ります。C D ＋ A B − ÷ と並べると、分子と分母が逆になります。",
           solutionId: "stack-postfix-conversion"
         },
         {
@@ -17223,31 +17225,43 @@ WHERE p.点検月 = :対象月</code></pre></div>
         },
         {
           context: "括弧のない加減乗除を扱います。すべて左結合で、同じ優先順位の演算は左から計算します。変換処理は、値ならそのまま出力します。演算子なら「スタックが空でなく、(a) が成立する間、頂上から取り出して出力する。その後、今回の演算子を積む」とします。入力の末尾では、残った演算子を頂上から出力します。",
-          prompt: "(a) に入る条件と、A − B − C を変換した結果を答えてください。",
+          prompt: "(a) に入る条件と、A − B × C ＋ D を変換した結果を答えてください。",
           thinkFirst: true,
           options: [
-            "頂上の優先順位が今回以上。A B − C −",
-            "頂上の優先順位が今回より高い。A B C − −",
-            "頂上の優先順位が今回より低い。A B C − −",
-            "頂上の優先順位が今回以上。A B C − −"
+            "頂上の優先順位が今回以上。A B C × − D ＋",
+            "頂上の優先順位が今回より高い。A B C × D ＋ −",
+            "頂上の優先順位が今回より高い。A B C × − D ＋",
+            "頂上の優先順位が今回以上。A B C × D ＋ −"
           ],
           answer: 0,
-          explanation: "2個目の − を読んだ時点で最初の − を出力します。優先順位が同じ場合も取り出すことで、(A−B)−C の順を保てます。",
+          explanation: "＋を読むと、スタックの頂上は ×、その下は − です。まず優先順位が高い × を出し、次に ＋ と同順位の − も出します。− を残すと A−((B×C)＋D) に変わります。",
           solutionId: "stack-operator-trace"
         },
         {
-          context: "容量4のリングバッファでは、read（読取り位置）とwrite（次の書込み位置）が空でも満杯でも一致し得ます。countは未読件数です。未読を上書きせず、空きができたら再び書き込めるようにします。",
-          prompt: "書込みを拒否する条件と、拒否時の動作を答えてください。",
+          context: "容量4のキューは count で未読件数を管理します。read=write=0、未読は先頭から B,C,D,E。未読の上書きは禁止です。F の追加を試し、1件取り出し、もう一度 F を追加します。成功時だけ該当する位置を1枠進めます。",
+          prompt: "空のときにも使える書込み拒否条件と、3操作後の (read, write, count) の組は？",
           thinkFirst: true,
           options: [
-            "read == write なら拒否し、位置と件数はそのまま。",
-            "count == 4 でも書き込み、未読の先頭を上書きする。",
-            "count == 4 なら拒否し、位置と件数はそのまま。",
-            "count == 4 なら拒否するが、writeを一つ進める。"
+            "read == write なら拒否 ／ (1,1,4)",
+            "read == write なら拒否 ／ (1,2,4)",
+            "count == 4 なら拒否 ／ (1,1,4)",
+            "count == 4 なら拒否 ／ (1,2,4)"
           ],
           answer: 2,
-          explanation: "未読が容量と同じ4件なら空きがありません。書かなかったときは位置も件数も更新しません。満杯のB→C→D→EからBを読み取れば、空いた位置にFを書けます。",
+          explanation: "初回は満杯なので F を追加できず (0,0,4) のまま。B を取り出して (1,0,3)、空いた添字0に F を書いて (1,1,4) です。read == write は空でも成立するので、これだけで拒否すると空のキューに1件目を入れられません。",
           solutionId: "queue-full-trace"
+        },
+        {
+          context: "空のスタックと空のキューに同じ操作をします。順に K、L を追加し、1件取り出し、M を追加してから続けて2件取り出します。",
+          prompt: "3回の取出しで出てくる順は、それぞれどれですか。",
+          options: [
+            "スタック L→K→M ／ キュー K→L→M",
+            "スタック L→M→K ／ キュー K→M→L",
+            "スタック L→K→M ／ キュー K→M→L",
+            "スタック L→M→K ／ キュー K→L→M"
+          ],
+          answer: 3,
+          explanation: "1回目にスタックから L、キューから K が出ます。M を追加すると、スタックでは残った K の上に M が乗り、キューでは残った L の後ろに M が並びます。2回目に出るのは M と L です。"
         }
       ],
       "cpu-scheduling": [
