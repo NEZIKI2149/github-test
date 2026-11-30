@@ -417,6 +417,9 @@
         <a href="#language-processors">A-2-12　プログラム言語と処理系</a>
       </details>
       <details><summary>A-3　ハードウェアとOS</summary>
+        <a href="#cpu-instructions">A-3-1　CPUと命令の実行</a>
+        <a href="#cpu-performance">A-3-2　CPUの処理時間と高速化</a>
+        <a href="#memory-cache">A-3-3　主記憶とキャッシュ</a>
         <a href="#cpu-scheduling">A-3-6　プロセスとCPUスケジューリング</a>
       </details>
       <details><summary>A-4　データベース</summary>
@@ -4776,6 +4779,142 @@ endwhile</code></pre>
         <div class="lesson-links"><a href="#formal-languages">A-2-11　形式言語とオートマトン</a></div>
         <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf">IPA 令和6年度秋期・午前 問20</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf">IPA 令和5年度秋期・午前 問18</a></footer>
       </article>
+      <article id="cpu-instructions" data-lesson>
+        <p class="context">A-3　ハードウェアとOS</p>
+        <h1 tabindex="-1">A-3-1　CPUと命令の実行</h1>
+        <p class="lead"><strong>40、43、17のうち、どれがレジスタに入りますか。</strong> 命令に書かれた数から、実際に読む番地と、そこから取り出す値を追います。</p>
+        <h2>命令を取る番地と、データを読む番地</h2>
+        <p>主記憶の a 番地の中身を <code>M[a]</code> と書きます。CPUの内部で値を保持する場所がレジスタです。プログラムカウンタ（PC）は次の命令の番地、命令レジスタは取り出した命令を保持します。ここでは一つの番地に1語入り、命令長は1語、数は十進です。</p>
+        <p>20番地の命令は <code>R ← M[40+X]</code>。Xは番地の計算に使う指標レジスタ、Rはデータを受け取る汎用レジスタです。</p>
+        <div class="panel" id="instruction-walk"><h3>20番地のロード命令を実行する</h3>
+          <div aria-live="polite" aria-atomic="true"><p data-walk-line></p><p data-walk-count></p></div>
+          <div class="controls"><button type="button" data-walk-back>前の手順</button><button type="button" data-walk-next>次の手順</button></div>
+        </div>
+        <h2>アドレス部が同じ40でも、読出し経路は変わる</h2>
+        <p>X=3、M[40]=43、M[43]=17 とします。回数は命令を取り出した後のデータ読出しだけを数えます。</p>
+        <div class="table-wrap"><table>
+          <caption>指定方式ごとのデータ読出し</caption>
+          <thead><tr><th scope="col">指定方式</th><th scope="col">読む番地（順）</th><th scope="col">Rの値</th><th scope="col">回数</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">即値</th><td>なし。命令内の40を使う</td><td>40</td><td>0</td></tr>
+            <tr><th scope="row">直接</th><td>40</td><td>43</td><td>1</td></tr>
+            <tr><th scope="row">メモリ間接</th><td>40 → 43</td><td>17</td><td>2</td></tr>
+            <tr><th scope="row">指標</th><td>40+3 → 43番地だけ</td><td>17</td><td>1</td></tr>
+          </tbody>
+        </table></div>
+        <p>指標指定では、40とXを足した43が<strong>実効アドレス</strong>（実際にデータを読む番地）です。ベース指定では基底レジスタに変位を加えます。相対分岐では指定された基準PCに符号付き変位を加えます。例えば取出し後のPCが21、変位が−4語なら、この機械の分岐先は17番地です。</p>
+        <h2>ある命令の書込みは、次の命令から見える</h2>
+        <p>M[8]=3 をロードすると R=3。Rに1を足すとRだけが4になり、8番地はまだ3です。ストア命令 <code>M[8] ← R</code> で初めて8番地が4になり、次のロードは4を読みます。領域が重なるコピーでは、書込み先が「これから読む番地」に重ならない向きを選びます。</p>
+        <p>たとえば、11〜13番地の3語を10〜12番地へ移すとき、13→12から始めると、次に読むはずの12番地を上書きします。10番地側から始めれば、11→10、12→11、13→12の順に元の3語を読めます。転送元と転送先を並べて、最初の書込みがどこに当たるかを確かめましょう。</p>
+        <h2>レジスタの1ビットはいつ変わるか</h2>
+        <p>立上りで動くDフリップフロップは、クロック（CLK）が0から1になる直前の入力Dを出力Qに取り込み、次の立上りまで保持します。初期Q=0、遅延は無視します。時刻3でDだけが0に変わったとき、Qはどうなるでしょうか。</p>
+        <svg role="img" aria-label="時刻2と6でクロックが立ち上がる。Qは2から6まで1。下の表に各変化の値を示す。" viewBox="0 0 226 120" width="226" style="max-width:100%;height:auto;font-size:13px">
+          <g fill="currentColor"><text x="2" y="18">時刻</text><text x="48" y="18" text-anchor="middle">0</text><text x="72" y="18" text-anchor="middle">1</text><text x="96" y="18" text-anchor="middle">2</text><text x="120" y="18" text-anchor="middle">3</text><text x="144" y="18" text-anchor="middle">4</text><text x="168" y="18" text-anchor="middle">5</text><text x="192" y="18" text-anchor="middle">6</text></g>
+          <g stroke="currentColor" stroke-dasharray="2 3" opacity=".5"><path d="M96 23V114"/><path d="M192 23V114"/></g>
+          <text x="4" y="53" fill="currentColor">CLK</text><path d="M48 53 H96 V40 H144 V53 H192 V40 H216" stroke="currentColor" stroke-width="2" fill="none"/>
+          <text x="4" y="83" fill="currentColor">D</text><path d="M48 83 H72 V70 H120 V83 H216" stroke="currentColor" stroke-width="2" fill="none"/>
+          <text x="4" y="113" fill="currentColor">Q</text><path d="M48 113 H96 V100 H192 V113 H216" stroke="currentColor" stroke-width="2" fill="none"/>
+        </svg>
+        <div class="table-wrap"><table>
+          <caption>信号が変わった直後の値</caption>
+          <thead><tr><th scope="col">時刻</th><th scope="col">CLK</th><th scope="col">D</th><th scope="col">Q</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">0</th><td>0</td><td>0</td><td>0</td></tr>
+            <tr><th scope="row">1</th><td>0</td><td>1</td><td>0</td></tr>
+            <tr><th scope="row">2</th><td>↑ 1</td><td>1</td><td>1</td></tr>
+            <tr><th scope="row">3</th><td>1</td><td>0</td><td>1</td></tr>
+            <tr><th scope="row">4</th><td>↓ 0</td><td>0</td><td>1</td></tr>
+            <tr><th scope="row">6</th><td>↑ 1</td><td>0</td><td>0</td></tr>
+          </tbody>
+        </table></div>
+        <p>時刻3でもQは1です。時刻4の立下りでも保持し、時刻6の立上りでDの0を取り込みます。</p>
+        <template id="register-wave-solution">
+        <svg role="img" aria-label="立上りの時刻3でQが0、時刻9で1になる。立下りの時刻6では0を保つ。" viewBox="0 0 298 120" width="298" style="max-width:100%;height:auto;font-size:13px">
+          <g fill="currentColor"><text x="2" y="18">時刻</text><text x="48" y="18" text-anchor="middle">0</text><text x="72" y="18" text-anchor="middle">1</text><text x="96" y="18" text-anchor="middle">2</text><text x="120" y="18" text-anchor="middle">3</text><text x="144" y="18" text-anchor="middle">4</text><text x="168" y="18" text-anchor="middle">5</text><text x="192" y="18" text-anchor="middle">6</text><text x="216" y="18" text-anchor="middle">7</text><text x="240" y="18" text-anchor="middle">8</text><text x="264" y="18" text-anchor="middle">9</text></g>
+          <g stroke="currentColor" stroke-dasharray="2 3" opacity=".5"><path d="M120 23V114"/><path d="M264 23V114"/></g>
+          <text x="4" y="53" fill="currentColor">CLK</text><path d="M48 53 H120 V40 H192 V53 H264 V40 H288" stroke="currentColor" stroke-width="2" fill="none"/>
+          <text x="4" y="83" fill="currentColor">D</text><path d="M48 83 H144 V70 H288" stroke="currentColor" stroke-width="2" fill="none"/>
+          <text x="4" y="113" fill="currentColor">Q</text><path d="M48 100 H120 V113 H264 V100 H288" stroke="currentColor" stroke-width="2" fill="none"/>
+        </svg>
+        </template>
+        <div data-practice></div>
+        <div class="lesson-links"><a href="#cpu-performance">A-3-2　CPUの処理時間と高速化</a></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=9">IPA 令和6年度春期・午前 問8</a></footer>
+      </article>
+      <article id="cpu-performance" data-lesson>
+        <p class="context">A-3　ハードウェアとOS</p>
+        <h1 tabindex="-1">A-3-2　CPUの処理時間と高速化</h1>
+        <p class="lead"><strong>2 GHzのCPUが100万命令を実行すると、何秒かかるでしょうか。</strong> 周波数から分かるのは1クロックの長さです。実行時間には、各命令が何クロック使うかも効きます。</p>
+        <h2>命令数からクロック数へ、クロック数から秒へ</h2>
+        <p>2 GHzは毎秒20億クロックなので、周期はその逆数の0.5 ns（ナノ秒）。実行した命令の75%が1クロック、25%が5クロックなら、1命令当たりの平均クロック数（CPI）は 0.75×1＋0.25×5＝2 です。命令の種類ごとに、実際に実行した回数で重み付けします。</p>
+        <p>100万命令 × 2クロック/命令 ＝ 200万クロック。これに0.5 ns/クロックを掛けると100万 ns、つまり <strong>1 ms</strong>（ミリ秒）です。実測したCPIに待ち時間が含まれていれば、この値から計算した時間にも既に含まれます。</p>
+        <h2>最初の完了は8 ns、次の完了はその2 ns後</h2>
+        <p>パイプラインは命令の処理を段に分け、先の命令が次の段へ進むと、空いた段で別の命令を処理します。ここでは取出し・解読・実行・書戻しの4段で各段2 ns。時刻0は空で、待ちなく1クロックに1命令を投入します。</p>
+        <div class="table-wrap"><table>
+          <caption>各区間で命令が使う段（時刻はns）</caption>
+          <thead><tr><th scope="col">命令</th><th scope="col">0–2</th><th scope="col">2–4</th><th scope="col">4–6</th><th scope="col">6–8</th><th scope="col">8–10</th><th scope="col">10–12</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">I1</th><td>取</td><td>解</td><td>実</td><td>書</td><td>—</td><td>—</td></tr>
+            <tr><th scope="row">I2</th><td>—</td><td>取</td><td>解</td><td>実</td><td>書</td><td>—</td></tr>
+            <tr><th scope="row">I3</th><td>—</td><td>—</td><td>取</td><td>解</td><td>実</td><td>書</td></tr>
+          </tbody>
+        </table></div>
+        <p>「書」の区間の右端が完了時刻です。I1は 0 → 8 ns、続く完了は 8 → 10 → 12 ns。重ねずに処理すると3命令で24 nsですが、重ねると12 nsです。空の k 段へ n 命令を毎クロック投入できるとき、全体は k＋n−1 クロックになります。</p>
+        <div class="panel" id="pipeline-walk"><h3>I3の投入が1クロック遅れたら</h3>
+          <div aria-live="polite" aria-atomic="true"><p data-walk-line></p><p data-walk-count></p></div>
+          <div class="controls"><button type="button" data-walk-back>前の手順</button><button type="button" data-walk-next>次の区間</button></div>
+        </div>
+        <h2>分岐で捨てる仕事と、同時に進められる仕事</h2>
+        <p>分岐条件を調べている間に、CPUが「次は経路B」と見積もるのが<strong>分岐予測</strong>です。条件が確定する前に、経路Bにある加算まで始めるのが<strong>投機実行</strong>です。予測が外れればその加算結果を捨てます。費やしたクロックは経過時間に含まれますが、捨てた命令は完了命令数に入りません。</p>
+        <p>独立した加算と乗算に別々の実行器を使えるなら、同時に開始できます。加算の結果を乗算が使う場合は、その値ができるまで待ちます。<strong>VLIW</strong>ではコンパイラが並列に実行する演算を一つの長い命令にまとめ、<strong>スーパースカラ</strong>ではCPUが複数の命令を同時に発行します。</p>
+        <div data-practice></div>
+        <div class="lesson-links"><a href="#cpu-instructions">A-3-1　CPUと命令の実行</a><a href="#memory-cache">A-3-3　主記憶とキャッシュ</a></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=7">IPA 令和7年度春期・午前 問8</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf#page=8">IPA 令和5年度秋期・午前 問9</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=7">IPA 令和7年度秋期・午前 問8</a></footer>
+      </article>
+      <article id="memory-cache" data-lesson>
+        <p class="context">A-3　ハードウェアとOS</p>
+        <h1 tabindex="-1">A-3-3　主記憶とキャッシュ</h1>
+        <p class="lead"><strong>1番地を初めて読んだ直後、まだ読んでいない2番地でもヒットすることがあります。</strong> キャッシュは、近くのデータをブロック単位でまとめて取り込むからです。</p>
+        <h2>近くの語を読む、同じ語をもう一度読む</h2>
+        <p>CPUに近いキャッシュには典型的に高速なSRAMを、大容量の主記憶には定期的なリフレッシュ（記憶内容を保つための再書込み）が必要なDRAMを使います。いずれも通常は電源を切ると値を失います。</p>
+        <p>空のキャッシュで、0〜3番地を1ブロックとして 1 → 2 → 1 番地を読みます。最初はデータが見つからず<strong>ミス</strong>し、0〜3番地を取り込みます。2番地は既にあり<strong>ヒット</strong>。近くの語が続けて使われるのが空間的局所性です。最後の1番地は同じ語の再利用で、時間的局所性の例です。</p>
+        <h2>「追加40 ns」と「合計40 ns」で平均はどう変わるか</h2>
+        <p>ヒットは4 ns、ヒット率は75%。4回のうち3回相当がヒット、1回相当がミスです。各経路の<strong>入口から完了まで</strong>の時間をそろえてから重み付けします。</p>
+        <div class="table-wrap"><table>
+          <caption>ミス時の条件だけを変えた2通り</caption>
+          <thead><tr><th scope="col">条件</th><th scope="col">ミスの経路</th><th scope="col">平均（ns）</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">確認後に追加40 ns</th><td>確認4 → 追加40、計44 ns</td><td>(3×4＋44)/4＝14</td></tr>
+            <tr><th scope="row">確認込みで計40 ns</th><td>確認から完了まで40 ns</td><td>(3×4＋40)/4＝13</td></tr>
+          </tbody>
+        </table></div>
+        <p>ヒット率を h とすると、平均＝h×ヒット総時間＋(1−h)×ミス総時間。h=1ならヒットの時間、h=0ならミスの時間に戻ります。実測平均がどちらに近いかを見ると、逆算した割合も検算できます。</p>
+        <p>逆に、確認4 ns、ミス時の追加が40 ns、実測平均が20 nsだったらどうでしょう。毎回かかる4 nsを引くと、ミスによる上乗せは平均16 nsです。1回のミスで40 ns増えるので、ミス率は16÷40＝40%、ヒット率は60%と求まります。</p>
+        <h2>空の2枠で、A・B・A・Cを順に読む</h2>
+        <p>どちらの枠にも格納できます。LRUは最後に参照してから最も時間がたったブロックを外します。FIFOは最初に入れたものを外します。3手目にAをもう一度読むと、どちらの順序が変わるでしょうか。</p>
+        <div class="panel" id="replacement-walk"><h3>左が次の置換候補。空きがあれば先に使う</h3>
+          <div aria-live="polite" aria-atomic="true"><p data-walk-line></p><p data-walk-count></p></div>
+          <div class="controls"><button type="button" data-walk-back>前の手順</button><button type="button" data-walk-next>次の参照</button></div>
+        </div>
+        <p>履歴表から選ぶときは、LRUは最終参照時刻が最古、FIFOはロード時刻が最古、LIFOはロード時刻が最新、LFUは参照回数が最少の行を選びます。</p>
+        <h2>追い出すとき、主記憶にも書くか</h2>
+        <p>キャッシュと主記憶の両方に7があり、CPUが同じ語に9を書くとします。書込みバッファはありません。ライトスルーではその書込みで両方が9になります。ライトバックではキャッシュだけを9にして、未反映を示す印（ダーティビット）を付けます。そのブロックの置換時に9を書き戻します。読んだだけのブロックには書戻しが要りません。</p>
+        <template id="cache-history-input">
+        <div class="table-wrap"><table>
+          <caption>同じ組にある4ブロックの履歴</caption>
+          <thead><tr><th scope="col">枠</th><th scope="col">ロード時刻</th><th scope="col">最終参照時刻</th><th scope="col">参照回数</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">A</th><td>1</td><td>12</td><td>5</td></tr>
+            <tr><th scope="row">B</th><td>2</td><td>7</td><td>3</td></tr>
+            <tr><th scope="row">C</th><td>3</td><td>10</td><td>2</td></tr>
+            <tr><th scope="row">D</th><td>4</td><td>11</td><td>4</td></tr>
+          </tbody>
+        </table></div>
+        </template>
+        <div data-practice></div>
+        <div class="lesson-links"><a href="#cpu-performance">A-3-2　CPUの処理時間と高速化</a><a href="#cpu-scheduling">A-3-6　プロセスとCPUスケジューリング</a></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=10">IPA 令和6年度春期・午前 問10</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=12">IPA 令和7年度秋期・午前 問19</a></footer>
+      </article>
       <article id="cpu-scheduling" data-lesson>
         <p class="context">A-3　ハードウェアとOS</p>
         <h1 tabindex="-1">A-3-6　プロセスとCPUスケジューリング</h1>
@@ -4916,6 +5055,7 @@ endwhile</code></pre>
         </figure>
           <p>時刻0ではBの残りは5、Aが到着する時刻4で残り3、時刻8で残り1。締切りの時刻9にはまだ1ミリ秒分残っています。</p>
         </template>
+        <div class="lesson-links"><a href="#memory-cache">A-3-3　主記憶とキャッシュ</a></div>
         <footer class="sources">
           <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf">IPA 令和7年度春期・午前 問14</a>
           <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf">IPA 令和7年度秋期・午前 問15</a>
@@ -9461,6 +9601,30 @@ WHERE p.点検月 = :対象月</code></pre></div>
       ["リンカが外部関数の定義をライブラリから取り込み、呼出し先を解決します。", "入力　目的モジュールと静的ライブラリ ／ 出力　実行ファイル"],
       ["ローダが実行ファイルを読み、コードとデータをメモリに配置します。", "入力　実行ファイル ／ 結果　メモリへの配置"],
       ["対象CPUが開始位置から機械語命令を取り出し、実行します。", "入力　メモリ上の命令 ／ 結果　プログラムの実行開始"]
+    ]);
+
+    initializeWalk(byId("instruction-walk"), [
+      ["開始。20番地に命令「R ← M[40+X]」があります。", "PC=20、X=3、R=0、M[43]=17"],
+      ["取出し。20番地の命令を命令レジスタへ。命令長1語なのでPCを1進めます。", "PC=21、命令レジスタにロード命令、R=0"],
+      ["解読。ロード命令の宛先はR、データの指定方式は指標指定です。", "アドレス部40、X=3、R=0"],
+      ["番地を計算。アドレス部とXを足し、次に読む番地を求めます。", "実効アドレス=40+3=43、R=0"],
+      ["実行。43番地を読み、その中身17をRへ写します。", "PC=21、R=17、M[43]=17"]
+    ]);
+    initializeWalk(byId("pipeline-walk"), [
+      ["時刻0に開始。I1を取り出します。", "0–2 ns ／ I1 取出し"],
+      ["I1が解読へ進み、空いた取出し段にI2が入ります。", "2–4 ns ／ I1 解読、I2 取出し"],
+      ["ここでI3の投入だけが1クロック遅れます。先の2命令は進みます。", "4–6 ns ／ I1 実行、I2 解読、取出しは空き"],
+      ["I3を投入。I1はこの区間の右端で完了します。", "6–8 ns ／ I1 書戻し、I2 実行、I3 取出し"],
+      ["I2が完了します。I3とI2の間には1段分の空きがあります。", "8–10 ns ／ I2 書戻し、I3 解読"],
+      ["待ちがなければこの区間にI3を書き戻せました。", "10–12 ns ／ I3 実行"],
+      ["I3が書戻しを終えます。投入の遅れ2 nsが最後の完了にも現れます。", "12–14 ns ／ I3 書戻し、全命令完了は14 ns"]
+    ]);
+    initializeWalk(byId("replacement-walk"), [
+      ["開始。各方式とも2枠が空いています。", "LRU 空 ／ FIFO 空"],
+      ["1手目 A。どちらもミス。空き枠に入れます。", "LRU A ／ FIFO A"],
+      ["2手目 B。どちらもミス。残りの空き枠に入れます。", "LRU A,B ／ FIFO A,B"],
+      ["3手目 A。ヒット。LRUの最終参照順だけが変わります。", "LRU B,A ／ FIFO A,B"],
+      ["4手目 C。ミス。LRUはB、FIFOはAを追い出します。", "LRU A,C ／ FIFO B,C"]
     ]);
 
     const callSteps = [];
@@ -17998,6 +18162,134 @@ WHERE p.点検月 = :対象月</code></pre></div>
           ],
           answer: 3,
           explanation: "1回目にスタックから L、キューから K が出ます。M を追加すると、スタックでは残った K の上に M が乗り、キューでは残った L の後ろに M が並びます。2回目に出るのは M と L です。"
+        }
+      ],
+      "cpu-instructions": [
+        {
+          prompt: "1語1番地の機械で、PC=30から長さ2語の命令「Rに即値7をロード」を実行します。7番地の内容は50です。次に命令を取る番地と、実行後のRは？",
+          options: ["31番地 ／ 7", "32番地 ／ 50", "32番地 ／ 7", "31番地 ／ 50"],
+          answer: 2,
+          explanation: "命令は30・31番地を占め、次は32番地です。即値7は命令内にあり、7番地を読み出す処理はありません。"
+        },
+        {
+          prompt: "M[a]はa番地の内容です。M[12]=35、M[35]=9 のとき、メモリ間接指定の R ← M[M[12]] を実行します。命令取出しを除き、読んだ番地の順と実行後のRは？",
+          options: ["12→35 ／ R=9", "12のみ ／ R=35", "12→35 ／ R=35", "35のみ ／ R=9"],
+          answer: 0,
+          explanation: "内側のM[12]を先に読むと35。これが次の読出し番地です。外側のM[35]で9を得て、初めてRに書き込みます。"
+        },
+        {
+          prompt: "指標レジスタX=2、基底レジスタB=40、変位はどちらも5。M[7]=12、M[45]=30です。指標指定（X＋変位）とベース指定（B＋変位）で独立にロードした値を順に選んでください。",
+          options: ["7 ／ 45", "12 ／ 45", "7 ／ 30", "12 ／ 30"],
+          answer: 3,
+          explanation: "計算で求まるのは指標指定が2+5=7番地、ベース指定が40+5=45番地。ロードするのは各番地の中身なので、順に12と30です。"
+        },
+        {
+          prompt: "1番地は1バイトです。100番地から4バイトの分岐命令を取り出します。分岐成立時は取出し直後のPCに変位−12バイトを加え、不成立時はそのPCから続行します。次の命令の番地を成立時・不成立時の順で選んでください。",
+          options: ["88 ／ 104", "92 ／ 104", "96 ／ 100", "92 ／ 100"],
+          answer: 1,
+          explanation: "取出し直後のPCは104。成立時だけ104−12=92となります。88は取出し前の100を基準にした値、96は分岐先92に命令長を二重に加えた値です。"
+        },
+        {
+          prompt: "立上りでDを取り込むフリップフロップで初期Q=1。立上りは時刻3と9、立下りは6だけです。入力Dは初め0、時刻4で1となり以後一定です。遅延を無視したとき、時刻5、6の直後、9の直後のQは？",
+          options: ["1 ／ 1 ／ 1", "0 ／ 1 ／ 1", "0 ／ 0 ／ 1", "1 ／ 0 ／ 1"],
+          answer: 2,
+          explanation: "時刻3で0を取り込みます。時刻4でDが1になってもQは0を保ち、立下りの6でもそのまま。9の立上りで初めてQが1になります。",
+          solutionId: "register-wave-solution"
+        },
+        {
+          prompt: "50〜53番地の初期値は順にA,B,C,D。元の50〜52番地の3語を51〜53番地へコピーします。各手順で1語読み、すぐ書き、両番地をともに1増やすか、ともに1減らします。元の値を保てる最初の転送と、その逆向きに進めた場合に最初に失う未読値は？",
+          options: ["50→51 ／ B", "52→53 ／ C", "50→51 ／ C", "52→53 ／ B"],
+          answer: 3,
+          explanation: "高い方から52→53、51→52、50→51と移せば、C、B、Aを上書き前に読めます。低い方から始めると最初の50→51で未読のBがAになり、次の読出しでBを回収できません。"
+        },
+        {
+          prompt: "1番地は1バイト、1語は2バイトです。120番地からの連続4語を、116番地からの領域へコピーします。毎回1語を読んですぐ書き、両方の番地を同じ幅だけ進めます。元の値を保てる開始番地（転送元→転送先）と、1回ごとの番地の増減は？",
+          options: ["126→122 ／ −2", "120→116 ／ ＋1", "120→116 ／ ＋2", "126→122 ／ −1"],
+          answer: 2,
+          explanation: "転送元の語の先頭は120・122・124・126、転送先は116・118・120・122です。低い方から2バイトずつ進めると、120や122に書く頃には元の値を読み終えています。126→122で始めると、まだ読んでいない122番地の語が最初に失われます。"
+        }
+      ],
+      "cpu-performance": [
+        {
+          prompt: "500 MHzのCPUで200万命令を実行しました。実行命令の60%は1クロック、40%は4クロックで完了し、他の待ちはありません。平均CPIと総CPU時間は？",
+          options: ["2.5 ／ 10 ms", "2.2 ／ 8.8 ms", "2.2 ／ 2.2 ms", "2.5 ／ 2.5 ms"],
+          answer: 1,
+          explanation: "平均は0.6×1+0.4×4=2.2。総クロック数は200万×2.2=440万。周期は1/(500×10⁶)秒=2 nsなので、総時間は880万 ns=8.8 msです。"
+        },
+        {
+          prompt: "Aは2 GHz・平均CPI 3、Bは1 GHz・平均CPI 2です。同じ命令列を同じ回数実行すると、AのCPU時間はBの何倍ですか。",
+          options: ["0.5倍", "4/3倍", "1.5倍", "0.75倍"],
+          answer: 3,
+          explanation: "Aは1命令当たり3×0.5=1.5 ns、Bは2×1=2 ns。同じ命令数なので時間の比はA/B=1.5/2=0.75。4/3は比を逆にした値です。"
+        },
+        {
+          prompt: "空の5段パイプラインへ時刻0から8命令を毎クロック1個ずつ投入します。全命令が各段を1クロックで通り、待ちはありません。周期3 nsのとき、最初の命令と最後の命令の完了時刻は？",
+          options: ["15 ns ／ 36 ns", "3 ns ／ 24 ns", "15 ns ／ 24 ns", "3 ns ／ 36 ns"],
+          answer: 0,
+          explanation: "最初の命令は5段を通り、5×3=15 nsで完了。その後は7命令が3 ns間隔で完了するため、最後は15+7×3=36 nsです。"
+        },
+        {
+          prompt: "6命令がそれぞれ所要1、3、2、2 nsの4処理を通ります。甲は各処理が終わればすぐ次へ進む直列方式で、命令同士を重ねません。乙は最も遅い段に周期を合わせ、空の状態から毎周期1命令を投入する同期4段パイプラインです。追加の遅延・待ちがないとき、全完了時間は甲・乙の順にいくらですか。",
+          options: ["72 ns ／ 27 ns", "48 ns ／ 18 ns", "48 ns ／ 27 ns", "72 ns ／ 18 ns"],
+          answer: 2,
+          explanation: "甲は1命令で1+3+2+2=8 ns、6命令で48 ns。乙の周期は最長の3 nsで、最初に4周期、残りに5周期使うので9×3=27 nsです。"
+        },
+        {
+          prompt: "100命令を完了するプログラムで、分岐予測が全て当たれば立上げを含めて合計104クロックです。分岐20回のうち5回だけ予測が外れ、失敗1回につき3クロック余分に使いました。総クロック数と、完了命令当たりの実効CPIは？",
+          options: ["164 ／ 1.64", "119 ／ 1.19", "119 ／ 5.95", "164 ／ 8.20"],
+          answer: 1,
+          explanation: "追加分は外れた5回×3=15クロック。総数は104+15=119です。CPIの分母は分岐回数20ではなく、完了した全100命令なので119/100=1.19です。"
+        },
+        {
+          prompt: "実行器は同種のものが2台。Pは a←b+c、Qは d←e+f、Rは g←a+d。入力b,c,e,fは準備済みで、Rは今回のPとQの結果を使います。各演算は1クロック、結果は次のクロックから使用可。コンパイラが同時に行う演算を一つの長い命令に詰めるとき、最短の実行順と方式名は？",
+          options: ["P・R → Q ／ VLIW", "P・Q → R ／ スーパースカラ", "P・R → Q ／ スーパースカラ", "P・Q → R ／ VLIW"],
+          answer: 3,
+          explanation: "独立なPとQを1クロック目に同時実行すると、その両方の結果を使うRを2クロック目に実行できます。並列に行う演算をコンパイラが一つの命令にまとめる方式はVLIWです。"
+        },
+        {
+          prompt: "CPUは条件判定中に、①直近の履歴から次は経路Bと見積もり、②経路Bの乗算を開始しました。条件が確定した結果、正しい経路はAでした。②の方式名と、その乗算結果の扱いは？",
+          options: ["投機実行 ／ 捨てる", "分岐予測 ／ 捨てる", "投機実行 ／ 確定する", "分岐予測 ／ 確定する"],
+          answer: 0,
+          explanation: "①が分岐予測です。②では進む経路が確定する前に命令の演算まで進めているので投機実行です。今回は経路Aが選ばれたため、Bの乗算結果をプログラムの結果に反映しません。"
+        }
+      ],
+      "memory-cache": [
+        {
+          prompt: "1ブロックは4語で開始番地は4の倍数です。キャッシュは初め空で2ブロックを同時に保持できます。6→7→8→6番地を読むとき、ヒットするのは何手目ですか。また7番地でのヒットを説明する局所性は？",
+          options: ["2・3手目 ／ 時間的", "2・4手目 ／ 空間的", "2・4手目 ／ 時間的", "2・3手目 ／ 空間的"],
+          answer: 1,
+          explanation: "6で4〜7番地が入るため隣の7はヒットします。8は8〜11番地の別ブロックでミス。最後の6は最初のブロックが残っていてヒットします。"
+        },
+        {
+          prompt: "甲と乙はともにヒット率80%、ヒット時の総時間6 nsです。甲は毎回6 nsかけて確認し、ミスなら続けて追加50 ns。乙は確認を含むミス時の総時間が50 nsです。甲と乙の平均アクセス時間は？",
+          options: ["14.8 ns ／ 16 ns", "16 ns ／ 16 ns", "14.8 ns ／ 14.8 ns", "16 ns ／ 14.8 ns"],
+          answer: 3,
+          explanation: "甲のミス経路は確認6→追加50で計56 ns、平均は0.8×6+0.2×56=16 ns。乙のミス経路は入口から完了まで50 nsなので、平均は0.8×6+0.2×50=14.8 nsです。"
+        },
+        {
+          prompt: "読出しでは毎回キャッシュを5 nsかけて調べます。見つからない場合だけ、その後で主記憶からの読出しに60 nsかかります。平均アクセス時間が17 nsのとき、ヒット率はいくらですか。",
+          options: ["20%", "75%", "80%", "25%"],
+          answer: 2,
+          explanation: "ヒットは5 ns、ミスは5＋60＝65 ns。平均のうち毎回の5 nsを引いた12 nsがミスによる上乗せです。ミス率は12/60＝20%、求めるヒット率は80%。0.8×5＋0.2×65＝17 nsで検算できます。"
+        },
+        {
+          prompt: "同じ組の4枠が全て埋まっています。時刻は数値が大きいほど新しく、新しいブロックはこの4枠のどこにでも置けます。次のミスでBを追い出す方式は？",
+          options: ["LRU", "LFU", "FIFO", "LIFO"],
+          answer: 0,
+          explanation: "Bの最終参照時刻7が最も古いのでLRUです。ロード時刻で選ぶFIFOならA、LIFOならD。参照回数が最少のものを選ぶLFUならCです。",
+          contextId: "cache-history-input"
+        },
+        {
+          prompt: "空の2枠のどちらにもブロックを置けます。K,L,K,M,K を順に読み、満杯のときだけ置換します。FIFOと、ヒット時も最終参照を更新するLRUについて、ミス回数を順に選んでください。",
+          options: ["3回 ／ 3回", "4回 ／ 4回", "3回 ／ 4回", "4回 ／ 3回"],
+          answer: 3,
+          explanation: "最初のKとLはミス、次のKはヒット。4手目のMでFIFOは先に入ったK、LRUはより長く使っていないLを外します。5手目のKはFIFOだけでミスです。"
+        },
+        {
+          prompt: "キャッシュは1枠。Aの値は主記憶にもキャッシュにも3です。Aに8、次いで9を書き（どちらもヒット）、その後Bの読出しでAを追い出します。書込みバッファや他のアクセスはありません。主記憶のAへの書込み回数は、ライトスルー・ライトバックの順にいくつですか。",
+          options: ["2回 ／ 2回", "2回 ／ 1回", "1回 ／ 2回", "1回 ／ 1回"],
+          answer: 1,
+          explanation: "ライトスルーでは主記憶のAは3→8→9、置換時も9で、書込みは2回。ライトバックでは2回のヒット中も主記憶は3のまま。置換時に最終値9を1回だけ書き戻します。"
         }
       ],
       "cpu-scheduling": [
