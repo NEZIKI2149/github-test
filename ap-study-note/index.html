@@ -322,6 +322,10 @@
     [data-theme="dark"] canvas { background: #edf4fb; color: #202d39; }
     .theme-controls { display: flex; gap: .3rem; margin-left: auto; }
     #subject-picker { display: inline-flex; flex: none; }
+    .disk-time { display: flex; gap: 2px; margin: .45rem 0 .85rem; align-items: stretch; }
+    .disk-time span { flex: var(--duration) 1 0; min-width: 0; border-block-start: .35rem solid var(--accent); font-size: .85rem; }
+    .disk-time .transfer { border-block-start-style: double; }
+    .disk-position { display: block; width: min(100%, 17rem); height: auto; color: var(--ink); }
     #subject-picker button { white-space: nowrap; font-size: .875rem; min-width: 2.75rem; touch-action: manipulation; }
     #subject-picker button:active { box-shadow: inset 0 0 0 2px currentColor; }
     #subject-picker button:first-child { border-radius: .45rem 0 0 .45rem; }
@@ -420,6 +424,8 @@
         <a href="#cpu-instructions">A-3-1　CPUと命令の実行</a>
         <a href="#cpu-performance">A-3-2　CPUの処理時間と高速化</a>
         <a href="#memory-cache">A-3-3　主記憶とキャッシュ</a>
+        <a href="#storage-access">A-3-4　補助記憶装置とアクセス時間</a>
+        <a href="#bus-io">A-3-5　バス・入出力と割込み</a>
         <a href="#cpu-scheduling">A-3-6　プロセスとCPUスケジューリング</a>
       </details>
       <details><summary>A-4　データベース</summary>
@@ -4912,8 +4918,82 @@ endwhile</code></pre>
         </table></div>
         </template>
         <div data-practice></div>
-        <div class="lesson-links"><a href="#cpu-performance">A-3-2　CPUの処理時間と高速化</a><a href="#cpu-scheduling">A-3-6　プロセスとCPUスケジューリング</a></div>
+        <div class="lesson-links"><a href="#cpu-performance">A-3-2　CPUの処理時間と高速化</a><a href="#storage-access">A-3-4　補助記憶装置とアクセス時間</a></div>
         <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=10">IPA 令和6年度春期・午前 問10</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=12">IPA 令和7年度秋期・午前 問19</a></footer>
+      </article>
+      <article id="storage-access" data-lesson>
+        <p class="context">A-3　ハードウェアとOS</p>
+        <h1 tabindex="-1">A-3-4　補助記憶装置とアクセス時間</h1>
+        <p class="lead"><strong>ヘッドが目的のトラックに着いたとき、もう読み始められるでしょうか。</strong> HDDでは、読みたいデータの先頭がヘッドの下に回ってくるまで待ちます。</p>
+        <h2>読み始めるのは平均9 ms後、読み終えるのは11 ms後</h2>
+        <p>磁気ディスク（HDD）は円盤上の輪状のトラックに記録します。毎分6,000回転（6,000 rpm）、平均シーク4 ms、転送速度80 MB/sの装置で160 kBを読みます。回転位置はランダムで、待ち行列やキャッシュ、追加の制御時間はありません。ここでは1 kB＝1,000 B、1 MB＝1,000,000 Bです。</p>
+        <div class="disk-time" role="group" aria-label="要求から読了までの平均時間">
+          <span style="--duration:4">0–4 ms<br>ヘッド移動</span><span style="--duration:5">4–9 ms<br>回転待ち</span><span class="transfer" style="--duration:2">9–11 ms<br>転送</span>
+        </div>
+        <ol>
+          <li><strong>シーク</strong>で目的のトラックまでヘッドを動かします。平均4 msです。</li>
+          <li>1回転は60秒÷6,000＝0.010秒＝10 ms。到着時の角度が一様なら、待ちはほぼ0回転から1回転までに分布し、平均は半回転の5 msです。</li>
+          <li>転送には160,000 B÷80,000,000 B/s＝0.002秒＝2 ms。先頭が来るまでの4＋5に、データを読み切る2を足します。</li>
+        </ol>
+        <h2>現在位置が分かれば、回る角度を使う</h2>
+        <svg class="disk-position" role="img" aria-label="円盤は時計回り。先頭セクタは9時、固定ヘッドは12時の位置。先頭がヘッドに届くまで90度。" viewBox="0 0 260 134">
+          <circle cx="80" cy="72" r="48" fill="none" stroke="currentColor"/>
+          <path d="M32 72 A48 48 0 0 1 68 25" fill="none" stroke="var(--accent)" stroke-width="3"/>
+          <path d="m60 23 10 1-6 8" fill="none" stroke="var(--accent)" stroke-width="2"/>
+          <circle cx="32" cy="72" r="5" fill="currentColor"/><path d="m76 14 4 8 4-8z" fill="currentColor"/>
+          <g fill="currentColor" font-size="13"><text x="91" y="19">固定ヘッド</text><text x="3" y="93">先頭</text><text x="51" y="76">時計回り</text><text x="143" y="69">残り90度</text><text x="143" y="90">＝ ¼ 回転</text></g>
+        </svg>
+        <p>目的のトラックに着いた時点で、図の先頭セクタはあと90度でヘッドの下に来ます。待ち時間は10×90/360＝2.5 ms。先頭が既に真下なら待ちは0です。1回転で読める量が分かる場合、同じトラックを一定速度で読む転送時間は「1回転の時間×読む量÷1トラックの量」で求められます。</p>
+        <h2>同じ160 kBでも、位置決めは何回か</h2>
+        <p>先ほどの装置で80 kBずつ2個読みます。位置決め（シーク＋回転待ち）は1回平均9 ms、80 kBの転送は1 ms。同じトラックに続けて置かれたデータは一括で読み、離れた2か所では要求のたびに位置決めして順に読みます。</p>
+        <div class="table-wrap"><table><caption>要求開始からの平均時刻（ms）</caption><thead><tr><th>配置</th><th>最初の80 kBまで</th><th>次の80 kBまで</th></tr></thead><tbody>
+          <tr><th scope="row">連続</th><td>0 → 9 位置決め → 10 転送終了</td><td>10 → 11 転送終了</td></tr>
+          <tr><th scope="row">離れた2か所</th><td>0 → 9 位置決め → 10 転送終了</td><td>10 → 19 再び位置決め → 20 転送終了</td></tr>
+        </tbody></table></div>
+        <h2>SSDは何を待つのか</h2>
+        <p>NANDフラッシュを使うSSDには回転媒体もヘッドもありません。電子的な読出し・制御・転送には時間がかかります。装置を比較するときは、要求ごとの固定時間と、指定量を転送する時間の両方を求めます。</p>
+        <p>フラッシュの物理ブロックには消去回数の限度があります。同じ論理番地を何度更新しても、装置が実際の書込み先を分散させれば、特定のブロックだけが先に消耗するのを抑えられます。これが<strong>ウェアレベリング</strong>です。ECCは読出し時のビット誤りを訂正し、TRIMはOSが不要になった論理領域を装置に通知します。</p>
+        <template id="disk-read-comparison"><div class="table-wrap"><table><caption>同じ64 kBを読み切るまで</caption><thead><tr><th>内訳</th><th>甲：2か所に2個ずつ</th><th>乙：離れた4か所</th></tr></thead><tbody>
+          <tr><th scope="row">位置決め</th><td>2回 × 8 ms</td><td>4回 × 8 ms</td></tr>
+          <tr><th scope="row">転送</th><td>64 kB、2 ms</td><td>計64 kB、2 ms</td></tr>
+        </tbody></table></div></template>
+        <template id="disk-turn-solution"><svg class="disk-position" role="img" aria-label="先頭は3時、ヘッドは12時。時計回りに3時から6時、9時、12時へと270度回る。" viewBox="0 0 260 134">
+          <circle cx="80" cy="72" r="48" fill="none" stroke="currentColor"/><path d="M128 72 A48 48 0 1 1 80 24" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="m72 19 8 5-8 5" fill="none" stroke="var(--accent)" stroke-width="2"/>
+          <circle cx="128" cy="72" r="5" fill="currentColor"/><g fill="currentColor" font-size="13"><text x="62" y="17">ヘッド</text><text x="140" y="76">先頭</text><text x="53" y="76">270度</text></g>
+        </svg></template>
+        <div data-practice></div>
+        <div class="lesson-links"><a href="#memory-cache">A-3-3　主記憶とキャッシュ</a><a href="#bus-io">A-3-5　バス・入出力と割込み</a></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000apad-att/2021r03a_ap_am_qs.pdf">IPA 令和3年度秋期・午前 問11</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf#page=8">IPA 令和5年度秋期・午前 問10</a></footer>
+      </article>
+      <article id="bus-io" data-lesson>
+        <p class="context">A-3　ハードウェアとOS</p>
+        <h1 tabindex="-1">A-3-5　バス・入出力と割込み</h1>
+        <p class="lead"><strong>「割込みが来た」だけで、データを誰が運んだか分かるでしょうか。</strong> CPUが知らせを受けた場面と、受信データが主記憶に届いた場面を追ってみましょう。</p>
+        <h2>1回に何バイト、1秒に何回か</h2>
+        <p>バスはCPU、主記憶、装置の間で信号をやり取りする通り道です。CPUが主記憶を1回読む例では、番地と内容が次の向きに流れます。</p>
+        <div class="panel"><p>CPU → <strong>アドレスバス</strong> → 主記憶：読む番地を指定</p><p>CPU ← <strong>データバス</strong> ← 主記憶：その番地の内容を返す</p></div>
+        <p>16ビットのデータバスは1転送で2 Bを運びます。50 MHzで毎クロック1転送なら最大2 B×5,000万回/秒＝100 MB/s。全周期の80%を実データに使えると実効80 MB/sです。1周期に2転送する仕様なら、1秒当たりの転送回数も2倍になります。</p>
+        <p>USBなどのシリアル接続ではリンク速度をビット毎秒で表すことがあります。400 Mbit/sは8で割ると50 MB/s。これが信号上の速度なら、制御などに使う分だけ実データの速度は下がります。直列につないだ区間が並行して転送するとき、定常的に流せる量は最も遅い区間で決まります。</p>
+        <h2>装置の準備を誰が知らせるか</h2>
+        <p>CPUが装置の状態レジスタを繰り返し読んで「入力準備完了」を見つけるのが<strong>ポーリング</strong>です。装置が準備できた時点でCPUへ信号を送り、CPUが対応する処理に移るのが<strong>入出力割込み</strong>です。</p>
+        <p>どちらの例でも、その後の処理が「CPUが装置のデータレジスタを読み、主記憶へ書く」なら、各語を運ぶのはCPUです。装置からの準備完了通知だけでは、まだ主記憶へ届いていません。</p>
+        <h2>DMAで1ブロックを受信する</h2>
+        <p>DMA（直接記憶アクセス）では、CPUが転送条件を設定すると、DMAコントローラがデータを運びます。転送の両端は機器の仕様で決まり、主記憶内の領域間コピーに対応するものもあります。ここでは装置から主記憶へ受信し、1ブロックの転送完了を割込みで知らせる例を追います。</p>
+        <div class="panel" id="dma-receive-walk"><h3>設定から受信データを使うまで</h3><div aria-live="polite" aria-atomic="true"><p data-walk-line></p><p data-walk-count></p></div>
+          <div class="controls"><button type="button" data-walk-back>前の手順</button><button type="button" data-walk-next>次の手順</button></div>
+        </div>
+        <p>完了フラグをCPUが定期的に調べる構成にもできます。通知方法が変わっても、装置から主記憶へデータを運ぶのはDMAです。CPUはその間に別の命令を進められますが、DMAと同じバスを使おうとしたときは待つ場合があります。</p>
+        <h2>45 µsのうち、CPUを使うのは何 µsか</h2>
+        <div class="table-wrap"><table><caption>1ブロック受信の時系列（µsは100万分の1秒）</caption>
+          <thead><tr><th>区間</th><th>この要求での動作</th><th>CPUが使う時間</th></tr></thead><tbody>
+          <tr><th scope="row">0–3 µs</th><td>CPUがDMAを設定</td><td>3 µs</td></tr>
+          <tr><th scope="row">3–43 µs</th><td>DMAが実データを転送</td><td>0 µs</td></tr>
+          <tr><th scope="row">43–45 µs</th><td>CPUが完了割込みを処理</td><td>2 µs</td></tr>
+        </tbody></table></div>
+        <p>三段階は順に進み、割込み受付の遅れは0とします。要求開始から処理終了までは3＋40＋2＝45 µs。CPUがこの要求に使うのは設定と完了処理の3＋2＝5 µsです。入出力を待っていたタスクがその後いつCPUを使えるかは、次のA-3-6で扱います。</p>
+        <div data-practice></div>
+        <div class="lesson-links"><a href="#storage-access">A-3-4　補助記憶装置とアクセス時間</a><a href="#cpu-scheduling">A-3-6　プロセスとCPUスケジューリング</a></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=7">IPA 令和7年度春期・午前 問9</a><a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf#page=21">IPA 応用情報シラバス「バス」「入出力デバイス」</a></footer>
       </article>
       <article id="cpu-scheduling" data-lesson>
         <p class="context">A-3　ハードウェアとOS</p>
@@ -5055,7 +5135,7 @@ endwhile</code></pre>
         </figure>
           <p>時刻0ではBの残りは5、Aが到着する時刻4で残り3、時刻8で残り1。締切りの時刻9にはまだ1ミリ秒分残っています。</p>
         </template>
-        <div class="lesson-links"><a href="#memory-cache">A-3-3　主記憶とキャッシュ</a></div>
+        <div class="lesson-links"><a href="#bus-io">A-3-5　バス・入出力と割込み</a></div>
         <footer class="sources">
           <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf">IPA 令和7年度春期・午前 問14</a>
           <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf">IPA 令和7年度秋期・午前 問15</a>
@@ -9618,6 +9698,12 @@ WHERE p.点検月 = :対象月</code></pre></div>
       ["I2が完了します。I3とI2の間には1段分の空きがあります。", "8–10 ns ／ I2 書戻し、I3 解読"],
       ["待ちがなければこの区間にI3を書き戻せました。", "10–12 ns ／ I3 実行"],
       ["I3が書戻しを終えます。投入の遅れ2 nsが最後の完了にも現れます。", "12–14 ns ／ I3 書戻し、全命令完了は14 ns"]
+    ]);
+    initializeWalk(byId("dma-receive-walk"), [
+      ["① 設定　CPU → DMAコントローラ", "ドライバが宛先番地・転送長・入力方向を指定し、開始を指示します。"],
+      ["② 実データ　装置の受信バッファ → 主記憶", "DMAコントローラがバスを使い、指定領域に書き込みます。CPUが1語ずつコピーする処理はありません。"],
+      ["③ 完了通知　DMAコントローラ → CPU", "ブロック全体を転送したので、完了状態を記録し、割込みを要求します。"],
+      ["④ 確認　CPU → 状態レジスタ、主記憶", "CPUが正常完了を確認します。主記憶の指定領域には、受信したブロックがそろっています。"]
     ]);
     initializeWalk(byId("replacement-walk"), [
       ["開始。各方式とも2枠が空いています。", "LRU 空 ／ FIFO 空"],
@@ -18290,6 +18376,90 @@ WHERE p.点検月 = :対象月</code></pre></div>
           options: ["2回 ／ 2回", "2回 ／ 1回", "1回 ／ 2回", "1回 ／ 1回"],
           answer: 1,
           explanation: "ライトスルーでは主記憶のAは3→8→9、置換時も9で、書込みは2回。ライトバックでは2回のヒット中も主記憶は3のまま。置換時に最終値9を1回だけ書き戻します。"
+        }
+      ],
+      "storage-access": [
+        {
+          prompt: "7,500 rpmのHDDで120 kBを1回読みます。仕様表の平均シーク時間6 msには、コントローラの処理1 msが含まれます。転送速度は60 MB/s、シーク後の回転位置は一様で、他の待ちはありません。1 kB＝1,000 B、1 MB＝1,000,000 Bとして、読了までの平均時間は？",
+          options: ["10 ms", "16 ms", "12 ms", "13 ms"],
+          answer: 2,
+          explanation: "1回転は60,000÷7,500＝8 msなので平均回転待ちは4 ms。転送は120,000÷60,000,000秒＝2 ms。読了は6＋4＋2＝12 msです。13 msは制御の1 msを二度数えた値、10 msは読出し開始までの時間です。"
+        },
+        {
+          prompt: "5,000 rpmのHDDで、対象トラックは1回転で600 kBを一定速度で読めます。ヘッドはそのトラック上にあり、データの先頭がちょうど真下に来ました。ここから連続50 kBを読み終える時間は？　追加の処理時間はありません。",
+          options: ["1 ms", "6 ms", "7 ms", "12 ms"],
+          answer: 0,
+          explanation: "1回転は60,000÷5,000＝12 ms。対象は1トラックの50/600なので転送は12×50/600＝1 ms。先頭が既に来ているため、平均半回転の6 msを足すと待ちを余分に数えます。"
+        },
+        {
+          prompt: "16 kBのブロックを番号順に4個読みます。甲では1・2が連続し、離れた別トラックに3・4が連続します。乙では4個が全て別トラックです。初回と別トラックへの移動にはシーク5 msと平均回転待ち3 msがかかり、連続部分はそのまま読めます。32 MB/s（十進単位）、他の待ちは0のとき、甲・乙の平均読了時間は？",
+          options: ["10 ms ／ 34 ms", "18 ms ／ 18 ms", "34 ms ／ 34 ms", "18 ms ／ 34 ms"],
+          answer: 3,
+          explanation: "甲で位置決めするのは1と3の直前。2と4は直前のブロックに続けて読めます。乙は1〜4の全てで位置決めします。全64 kBの転送はどちらも2 msなので、甲は2×8＋2＝18 ms、乙は4×8＋2＝34 msです。",
+          solutionId: "disk-read-comparison"
+        },
+        {
+          prompt: "6,000 rpmで時計回りに回る円盤を上から見ます。ヘッドは目的のトラックの12時の位置にあり、データの先頭は今、同じトラックの3時の位置にあります。先頭がヘッドに届いてから転送に0.5 msかかります。今から読み終えるまで何msですか。他の待ちはありません。",
+          options: ["3 ms", "8 ms", "5.5 ms", "7.5 ms"],
+          answer: 1,
+          explanation: "1回転10 msのうち270/360を待つので7.5 ms。そこから読み始め、0.5 ms後に終わります。図の先頭から回転方向にたどると、逆向きの短い90度の弧を使えないことが分かります。",
+          solutionId: "disk-turn-solution"
+        },
+        {
+          prompt: "NAND型SSDで、OSからは同じ論理番地への更新が続いています。装置は実際の書込み先を変更できます。消耗の偏りを抑えるために参照する記録と、使う技術名の組は？",
+          options: ["論理番地ごとの読出し回数 ／ ウェアレベリング", "物理ブロックごとの消去回数 ／ ウェアレベリング", "物理ブロックごとの消去回数 ／ TRIM", "論理番地ごとの読出し回数 ／ TRIM"],
+          answer: 1,
+          explanation: "消去回数の上限があるのは物理ブロックです。ウェアレベリングはその消耗状況を基に書換え先を分散します。論理番地ごとの読出し回数からは各ブロックの消去回数は分かりません。TRIMは不要になった論理領域をOSが通知する仕組みです。"
+        },
+        {
+          prompt: "読了時間を「要求ごとの固定時間＋データ量÷転送速度」とします。HDDは9 ms、200 MB/s。SSDは1 ms、100 MB/s。0.4 MBを1回読む場合と4 MBを1回読む場合で、先に読み終わる装置を順に選んでください。",
+          options: ["HDD ／ HDD", "SSD ／ SSD", "SSD ／ HDD", "HDD ／ SSD"],
+          answer: 2,
+          explanation: "0.4 MBではHDDが9＋2＝11 ms、SSDが1＋4＝5 ms。4 MBではHDDが9＋20＝29 ms、SSDが1＋40＝41 msです。この条件では要求が大きくなると転送速度の差が固定時間の差を上回ります。"
+        }
+      ],
+      "bus-io": [
+        {
+          prompt: "データバスは32ビット幅、50 MHzで動き、データを送る周期には1周期2転送を行います。実際にデータ転送に使える周期は全体の75%です。全周期を使った理論最大速度と、実効速度の組は？　MB/sは十進単位です。",
+          options: ["200 ／ 150 MB/s", "400 ／ 400 MB/s", "3,200 ／ 2,400 MB/s", "400 ／ 300 MB/s"],
+          answer: 3,
+          explanation: "1転送は32÷8＝4 B。4 B×毎秒5,000万周期×2転送/周期＝400 MB/sで、その75%は300 MB/s。3,200はバイトへ換算する前のMbit/sでの値です。"
+        },
+        {
+          prompt: "装置から主記憶へ連続入力します。実データの上限は外部リンクが320 Mbit/s、内部バスが160 MB/s。両区間は並行して転送でき、起動・排出時間は無視します。十進単位で、定常転送速度と80,000 B分の所要時間は？",
+          options: ["40 MB/s ／ 2 ms", "160 MB/s ／ 0.5 ms", "200 MB/s ／ 0.4 ms", "32 MB/s ／ 2.5 ms"],
+          answer: 0,
+          explanation: "外部は320÷8＝40 MB/s。内部がより速くても流れ続ける量は外部の40 MB/sに制限され、80,000÷40,000,000秒＝2 msです。2.5 msは、外部と内部の時間を直列に足した値です。"
+        },
+        {
+          prompt: "CPUが別のプログラムを実行中に、受信装置からの信号で制御が受信処理へ移りました。そこで実行された命令は「装置のデータレジスタから1語ロード」「その値を主記憶にストア」です。実データを運んだ主体と、入力準備を知った方式は？",
+          options: ["CPU ／ ポーリング", "DMA ／ 割込み", "CPU ／ 割込み", "DMA ／ ポーリング"],
+          answer: 2,
+          explanation: "装置からの割込みが知らせるのは入力準備完了です。その後の読出しと書込みはCPUが命令を実行して行います。割込みを使うことだけではDMA転送とは判定できません。"
+        },
+        {
+          prompt: "CPUが宛先と長さを設定して別の仕事に戻ると、コントローラが装置から主記憶にデータを運び、時刻11 msで完了フラグを立てて保持しました。割込みは使わず、CPUは0、4、8、12… msにだけフラグを調べます。転送主体と、完了から検知までの遅れは？",
+          options: ["CPU ／ 1 ms", "DMA ／ 1 ms", "DMA ／ 4 ms", "CPU ／ 4 ms"],
+          answer: 1,
+          explanation: "実データを運んだのはDMAコントローラです。CPUのポーリングは8 msでは未完了、12 msで初めて完了を検知します。確認の間隔は4 msですが、今回の検知の遅れは12−11＝1 msです。"
+        },
+        {
+          prompt: "主記憶の送信バッファから装置へ4,096 BをDMA出力します。開始指示を受理した後、DMAはバッファを順次読み、全量転送後に正常完了を通知します。設定する主記憶番地の用途と、CPUがこのバッファを安全に書き換えられる時点は？",
+          options: ["転送先 ／ 正常完了の確認後", "転送元 ／ 開始指示の直後", "転送先 ／ 開始指示の直後", "転送元 ／ 正常完了の確認後"],
+          answer: 3,
+          explanation: "出力の向きは主記憶の送信バッファ → 装置なので、主記憶番地は転送元です。開始直後はDMAが未読の部分を残している可能性があります。正常完了を確認すれば、次の送信データに書き換えられます。"
+        },
+        {
+          prompt: "2,048 Bを受信します。甲はCPUが32 Bごとに0.5 µs使ってコピーします。乙はCPUがDMAを4 µsで設定し、DMAが40 µsで転送し、CPUが完了割込みを2 µsで処理します。他の入出力処理はありません。この受信のためCPUが使う時間を甲・乙の順に選んでください。",
+          options: ["32 µs ／ 46 µs", "32 µs ／ 0 µs", "32 µs ／ 6 µs", "64 µs ／ 6 µs"],
+          answer: 2,
+          explanation: "甲は2,048÷32＝64回のコピーに64×0.5＝32 µs。乙でCPUが担当するのは設定と完了処理なので4＋2＝6 µsです。46 µsはDMA転送を含めて3段階を順に終えるまでの時間です。"
+        },
+        {
+          prompt: "甲ではCPUが主記憶上の領域P・Qの先頭番地と長さをコントローラに設定し、別の計算に戻ります。その間にコントローラはPを読み、Qへ書きます。乙ではタイマーからの通知を受けるたび、CPUが命令を実行してPの1語をQへ写します。DMAで実データをコピーしているのはどれですか。",
+          options: ["甲だけ", "乙だけ", "甲と乙の両方", "どちらも該当しない"],
+          answer: 0,
+          explanation: "甲は、主記憶の2領域を転送元・転送先としてコントローラが読み書きするDMAです。乙ではタイマーが処理のきっかけを作っても、各語をコピーするのはCPUです。転送の始まり方と、実際に値を運ぶ主体を区別します。"
         }
       ],
       "cpu-scheduling": [
