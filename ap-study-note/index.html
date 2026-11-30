@@ -427,6 +427,8 @@
         <a href="#storage-access">A-3-4　補助記憶装置とアクセス時間</a>
         <a href="#bus-io">A-3-5　バス・入出力と割込み</a>
         <a href="#cpu-scheduling">A-3-6　プロセスとCPUスケジューリング</a>
+        <a href="#task-exclusion">A-3-7　並行処理と排他制御</a>
+        <a href="#virtual-memory">A-3-8　メモリ割当てと仮想記憶</a>
       </details>
       <details><summary>A-4　データベース</summary>
         <a href="#sql-aggregation">A-4-6　グループ化と集計</a>
@@ -5139,12 +5141,104 @@ endwhile</code></pre>
         </figure>
           <p>時刻0ではBの残りは5、Aが到着する時刻4で残り3、時刻8で残り1。締切りの時刻9にはまだ1ミリ秒分残っています。</p>
         </template>
-        <div class="lesson-links"><a href="#bus-io">A-3-5　バス・入出力と割込み</a></div>
+        <div class="lesson-links"><a href="#bus-io">A-3-5　バス・入出力と割込み</a><a href="#task-exclusion">A-3-7　並行処理と排他制御</a></div>
         <footer class="sources">
           <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf">IPA 令和7年度春期・午前 問14</a>
           <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf">IPA 令和7年度秋期・午前 問15</a>
           <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf">IPA 令和5年度秋期・午前 問17</a>
         </footer>
+      </article>
+      <article id="task-exclusion" data-lesson>
+        <p class="context">A-3　ハードウェアとOS</p>
+        <h1 tabindex="-1">A-3-7　並行処理と排他制御</h1>
+        <p class="lead"><strong>残数5から二人が2個と1個を取ったのに、最後の表示が「残り4個」になるのはなぜでしょうか。</strong></p>
+        <h2>どちらが、いつの残数を持っているか</h2>
+        <p>AとBが使う残数は共通ですが、計算に使う手元の値は別々です。各タスクは「共有値を読む → 手元で引く → 共有値に書く」と動きます。CPUが一つでも、この三手の途中で相手に切り替わります。次の操作で変わる列を予想してください。</p>
+        <div class="panel" id="balance-trace" data-trace-walk>
+          <div class="table-wrap"><table><caption>次の操作をする直前の残数（― は未読）</caption><thead><tr><th scope="col">次の操作</th><th scope="col">Aの手元</th><th scope="col">Bの手元</th><th scope="col">共有値</th></tr></thead><tbody>
+          <tr><th scope="row">Aが読む</th><td>―</td><td>―</td><td>5</td></tr>
+          <tr><th scope="row">Bが読む</th><td>5</td><td>―</td><td>5</td></tr>
+          <tr><th scope="row">Aが2を引く</th><td>5</td><td>5</td><td>5</td></tr>
+          <tr><th scope="row">Bが1を引く</th><td>3</td><td>5</td><td>5</td></tr>
+          <tr><th scope="row">Aが書く</th><td>3</td><td>4</td><td>5</td></tr>
+          <tr><th scope="row">Bが書く</th><td>3</td><td>4</td><td>3</td></tr>
+          <tr><th scope="row">終了</th><td>3</td><td>4</td><td>4</td></tr>
+        </tbody></table></div>
+          <div class="controls"><button type="button" data-walk-back>前の手順</button><button type="button" data-walk-next>次の手順</button></div><p data-trace-status aria-live="polite" aria-atomic="true"></p>
+        </div>
+        <p>Bが共有値を書き換える時点で、その手元には最初の5から求めた4が残っています。Aが書いた3にBの減算を反映するには、Aの書込み後にBが読む必要があります。その順ならAが5から3にし、Bが3から2にします。</p>
+        <h2>最後の1席を二人に売らないためには</h2>
+        <p>二つの窓口が別々に「残り1席」を確認すると、書込みの順番を決めても両者が予約に成功してしまいます。<strong>空席の判定から予約の確定・残数更新まで</strong>を、全窓口で共通のロックで囲みます。ロックを持つ窓口だけがこの区間に入れます。こうして共有資源を同時に操作させない仕組みが排他制御です。</p>
+        <ol><li>ロックを取って残数を読む。</li><li>空席があれば1席減らして成功を記録する。満席なら失敗を記録する。</li><li>どちらの結果でもロックを返し、各窓口が自分の結果を表示する。</li></ol>
+        <p>二人目が判定できるのは一人目の更新後です。「空席なら1減らし、成否を返す」という一つの不可分な操作が用意されていれば、それでも同じ仕様を満たせます。</p>
+        <h2>何個の許可を、どこで共有するか</h2>
+        <p><strong>セマフォ</strong>は使用許可を数える仕組みです。P操作で空きの許可を一つ取得し、V操作で一つ返します。空きが0ならPで待ちます。同等の作業枠が2個なら初期値2で二人まで進めます。</p>
+        <div class="table-wrap"><table><caption>二つの機器へ電文を送る経路</caption><thead><tr><th scope="col">タスク</th><th scope="col">送信に使う経路</th></tr></thead><tbody>
+          <tr><th scope="row">A</th><td>共通バス → 機器1</td></tr>
+          <tr><th scope="row">B</th><td>共通バス → 機器2</td></tr>
+        </tbody></table></div>
+        <p>機器ごとに許可を一つ置くと、AもBも自分の許可を取れてしまいます。電文を混ぜずに送るには、共通バスに許可を一つ置き、電文の先頭を送る前にP、末尾を送り終えてVとします。1バイトずつ返すと、電文の途中で相手に渡ります。</p>
+        <h2>待つ相手をたどると、出発点に戻るか</h2>
+        <p>XとYは各1個。タスクは必要な資源を全て取って処理を終えるまで解放しません。AがXを持ってBのYを待てば、待つ側から持つ側へ <b>A → B</b> と書きます。Bが処理を進めてYを返せるならAもやがて進めます。BもAのXを待つなら <b>A → B → A</b>。両者とも相手の解放なしに進めない状態がデッドロックです。</p>
+        <p>全員がX、Yの順で取ると、後から来た側はXの手前で待ち、Yを抱え込みません。先にXを取った側はYも取って完了できます。資源が増えても、全員が同じ昇順で取れば、上位の資源を待つ鎖が一周することはありません。</p>
+        <div data-practice></div>
+        <div class="lesson-links"><a href="#cpu-scheduling">A-3-6　プロセスとCPUスケジューリング</a><a href="#virtual-memory">A-3-8　メモリ割当てと仮想記憶</a></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=11">IPA 令和7年度秋期・午前 問16・18</a></footer>
+      </article>
+      <article id="virtual-memory" data-lesson>
+        <p class="context">A-3　ハードウェアとOS</p>
+        <h1 tabindex="-1">A-3-8　メモリ割当てと仮想記憶</h1>
+        <p class="lead"><strong>空きの合計が足りるのに割り当てられない場合と、空き枠があるのにページフォールトが起きる場合があります。</strong> まず、要求されているのが一続きの領域か、あるページの中身かを読み取ります。</p>
+        <h2>8 KiBをどの空きから取るか</h2>
+        <p>使用中の領域を挟んで、番地の小さい方から18、7、12 KiBの空きがあります（1 KiB＝1,024 B）。8 KiBを一続きに取り、残りを空きとして使うとします。</p>
+        <div class="table-wrap"><table><caption>同じ要求を別々の方式で処理した結果</caption><thead><tr><th scope="col">方式</th><th scope="col">選び方</th><th scope="col">残る空き（番地順、KiB）</th></tr></thead><tbody>
+          <tr><th scope="row">ファーストフィット</th><td>先頭から探し、最初に入る18から取る</td><td>10・7・12</td></tr>
+          <tr><th scope="row">ベストフィット</th><td>入る候補18と12のうち、小さい12から取る</td><td>18・7・4</td></tr>
+        </tbody></table></div>
+        <p>連続20 KiBの要求なら、元の空きの合計は37 KiBでも最大の穴は18 KiBです。再配置しなければ入らない、こうした散らばりが<strong>外部断片化</strong>です。一方、4 KiB単位で5 KiBを収めると2枠を確保し、最後の枠に3 KiB余ります。こちらは割当ての内側の余りなので<strong>内部断片化</strong>です。</p>
+        <h2>ページ表で番地のどこを書き換えるか</h2>
+        <p>ページングでは仮想記憶を一定サイズのページに、主記憶を同じ大きさの物理枠に区切ります。番地はバイト単位で、番号は0から。仮想番地をページサイズで割り、<strong>商でページ表を引き、余りはそのまま使います。</strong> <code>0x</code>は16進数を表します。</p>
+        <div class="table-wrap"><table><caption>256 B（0x100 B）ページで仮想番地0x032Aを読む</caption><thead><tr><th scope="col">ページ番号</th><th scope="col">対応する枠番号</th><th scope="col">枠の先頭番地</th><th scope="col">ページ内の位置</th></tr></thead><tbody>
+          <tr><th scope="row">3</th><td>7</td><td>0x0700</td><td>0x2A</td></tr>
+        </tbody></table></div>
+        <p>0x032A＝3×0x100＋0x2A。ページ3は枠7にあるので、物理番地は7×0x100＋0x2A＝<strong>0x072A</strong>です。この例で下位2桁を写せるのは256 B＝0x100 Bだからです。1 KiBページなら境界は0x0400、0x0800、0x0C00……に来るので、0x400で割った余りを使います。</p>
+        <h2>参照先が主記憶にないとき</h2>
+        <p>ここでの参照は全て割当て済みで、アクセス権もあります。参照したページが主記憶にないと、命令を中断して<strong>ページフォールト</strong>が起きます。空き枠があれば、その枠へページを読み込みます。</p>
+        <p>満杯なら置換方式で追い出すページを選びます。変更済みなら、枠を上書きする前に補助記憶へ書き戻します。旧ページの対応を外し、新しいページを読み込んだ枠をページ表に登録してから、中断した命令を再実行します。空き枠への読込みでもフォールトは1回、未変更ページを追い出した場合の書戻しは0回です。</p>
+        <h2>枠の位置と追い出す順を別々に追う</h2>
+        <p>空の2枠へA、B、A、Cの順でアクセスします。空きは枠0から使います。FIFOは最初に読み込んだページを、LRUは最後の参照が最も古いページを追い出します。次の参照で、枠の中身と候補順のどちらが変わるでしょうか。</p>
+        <div class="panel" id="page-frame-trace" data-trace-walk>
+          <div class="table-wrap"><table><caption>各方式の「枠0・枠1」と置換候補（古い順）</caption><thead><tr><th scope="col">参照</th><th scope="col">FIFOの枠</th><th scope="col">FIFOの候補順</th><th scope="col">LRUの枠</th><th scope="col">LRUの候補順</th></tr></thead><tbody>
+          <tr><th scope="row">開始</th><td>―・―</td><td>―</td><td>―・―</td><td>―</td></tr>
+          <tr><th scope="row">A</th><td>A・―</td><td>A</td><td>A・―</td><td>A</td></tr>
+          <tr><th scope="row">B</th><td>A・B</td><td>A→B</td><td>A・B</td><td>A→B</td></tr>
+          <tr><th scope="row">A</th><td>A・B</td><td>A→B</td><td>A・B</td><td>B→A</td></tr>
+          <tr><th scope="row">C</th><td>C・B</td><td>B→C</td><td>A・C</td><td>A→C</td></tr>
+        </tbody></table></div>
+          <div class="controls"><button type="button" data-walk-back>前の手順</button><button type="button" data-walk-next>次の手順</button></div><p data-trace-status aria-live="polite" aria-atomic="true"></p>
+        </div>
+        <p>3手目のAはどちらでもヒットし、A自身は移動しません。LRUだけはAを最近使ったと記録します。その差が4手目に現れ、Cが入るのはFIFOでは枠0、LRUでは枠1です。</p>
+        <div data-practice></div>
+        <template id="page-frame-address-answer"><div class="table-wrap"><table><caption>枠の先頭番地は左から0x2000・0x3000・0x4000</caption><thead><tr><th scope="col">参照</th><th scope="col">FIFOの枠</th><th scope="col">LRUの枠</th></tr></thead><tbody>
+          <tr><th scope="row">K</th><td>K・―・―</td><td>K・―・―</td></tr>
+          <tr><th scope="row">M</th><td>K・M・―</td><td>K・M・―</td></tr>
+          <tr><th scope="row">N</th><td>K・M・N</td><td>K・M・N</td></tr>
+          <tr><th scope="row">K</th><td>K・M・N</td><td>K・M・N</td></tr>
+          <tr><th scope="row">P</th><td>P・M・N</td><td>K・P・N</td></tr>
+          <tr><th scope="row">M</th><td>P・M・N</td><td>K・P・M</td></tr>
+          <tr><th scope="row">Q</th><td>P・<strong>Q</strong>・N</td><td><strong>Q</strong>・P・M</td></tr>
+        </tbody></table></div></template>
+        <template id="page-dirty-answer"><div class="table-wrap"><table><caption>各参照で起きたこと（＊は変更済み）</caption><thead><tr><th scope="col">操作</th><th scope="col">枠0・枠1</th><th scope="col">フォールト</th><th scope="col">追出し</th><th scope="col">書戻し</th></tr></thead><tbody>
+          <tr><th scope="row">読A</th><td>A・―</td><td>1</td><td>―</td><td>―</td></tr>
+          <tr><th scope="row">書B</th><td>A・B＊</td><td>1</td><td>―</td><td>―</td></tr>
+          <tr><th scope="row">読A</th><td>A・B＊</td><td>0</td><td>―</td><td>―</td></tr>
+          <tr><th scope="row">読C</th><td>A・C</td><td>1</td><td>B</td><td>B</td></tr>
+          <tr><th scope="row">読B</th><td>B・C</td><td>1</td><td>A</td><td>―</td></tr>
+          <tr><th scope="row">読D</th><td>B・D</td><td>1</td><td>C</td><td>―</td></tr>
+          <tr><th scope="row">読C</th><td>C・D</td><td>1</td><td>B</td><td>―</td></tr>
+        </tbody></table></div></template>
+        <div class="lesson-links"><a href="#task-exclusion">A-3-7　並行処理と排他制御</a></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf">IPA 令和7年度秋期・午前 問5</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf">IPA 令和7年度春期・午前 問15</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf">IPA 令和5年度春期・午前 問17</a></footer>
       </article>
       <article id="sql-aggregation" data-lesson>
         <p class="context">A-4　データベース</p>
@@ -9624,6 +9718,26 @@ WHERE p.点検月 = :対象月</code></pre></div>
         profitGraph.fill();
       }
     }
+
+    document.querySelectorAll("[data-trace-walk]").forEach(panel => {
+      const rows = Array.from(panel.querySelectorAll("tbody tr"));
+      const back = panel.querySelector("[data-walk-back]");
+      const next = panel.querySelector("[data-walk-next]");
+      const status = panel.querySelector("[data-trace-status]");
+      let step = 0;
+      function showStep() {
+        rows.forEach((row, index) => { row.hidden = index > step; });
+        back.disabled = step === 0;
+        next.disabled = step === rows.length - 1;
+        const labels = panel.querySelectorAll("thead th");
+        const details = Array.from(rows[step].cells, (cell, i) => labels[i].textContent + " " + cell.textContent);
+        status.textContent = step + " / " + (rows.length - 1) + " 手完了";
+        status.setAttribute("aria-label", status.textContent + "。" + details.join("、"));
+      }
+      back.addEventListener("click", () => { step--; showStep(); });
+      next.addEventListener("click", () => { step++; showStep(); });
+      showStep();
+    });
 
     function initializeWalk(panel, steps) {
       const back = panel.querySelector("[data-walk-back]");
@@ -18512,6 +18626,110 @@ WHERE p.点検月 = :対象月</code></pre></div>
           options: ["甲だけ", "乙だけ", "甲と乙の両方", "どちらも該当しない"],
           answer: 0,
           explanation: "甲は、主記憶の2領域を転送元・転送先としてコントローラが読み書きするDMAです。乙ではタイマーが処理のきっかけを作っても、各語をコピーするのはCPUです。転送の始まり方と、実際に値を運ぶ主体を区別します。"
+        }
+      ],
+      "task-exclusion": [
+        {
+          context: "共有値は12。Aは3を加え、Bは4を引きます。Aが読み、Bが読み、それぞれが手元で計算した後、B、Aの順に共有値に書きます。",
+          prompt: "最終値と、結果から消えた更新はどれですか。",
+          options: ["8 ／ Aの加算","11 ／ 消失なし","15 ／ Bの減算","15 ／ Aの加算"],
+          answer: 2,
+          explanation: "AとBはともに12を読みます。Bが8を書いた後、Aが12＋3＝15で上書きします。15にはAの加算が残り、Bの減算が消えています。11は両方を反映できた場合の値です。"
+        },
+        {
+          context: "残り1席を二つの窓口で販売します。各窓口は①空席を判定、②空席なら残数を更新して成功を記録、③自分の成否を画面に表示、の順に動きます。",
+          prompt: "成功を一人に限るため、共通ロックを一度だけ使って保護する最小の範囲はどれですか。",
+          options: ["①だけ","②だけ","①から③まで","①から②まで"],
+          answer: 3,
+          explanation: "①だけを囲むと更新前に二人目も空席を確認できます。②だけでは二人が既に空席と判定した後かもしれません。①から②までを続けて保護し、満席のときは判定後に解放します。①から③でも安全ですが、個別の表示中まで待たせる必要はありません。"
+        },
+        {
+          context: "AとBは異なる出力機器を担当します。送信路は1本で、1通の電文（複数バイト）の途中に別の電文を混ぜてはいけません。各タスクは送信の前後でP・V操作を行います。",
+          prompt: "どのセマフォを、どの単位で使いますか。",
+          options: ["機器別に初期値1、電文ごと","送信路共通で初期値1、電文ごと","送信路共通で初期値1、バイトごと","送信路共通で初期値2、電文ごと"],
+          answer: 1,
+          explanation: "競合するのは送信路なので二者が同じ許可を使います。初期値1で電文の送信完了まで保持すれば、途中でCPUが相手に切り替わっても、別の電文は混ざりません。機器別なら両者が同時に取得でき、バイト単位なら電文の途中で交代でき、初期値2なら両者が同時に入れます。"
+        },
+        {
+          context: "初期許可数は2。A、B、Cが順にPを1回ずつ試み、取得に成功したタスクは許可を保持します。その後AがVし、唯一の待ち手が許可を得ました。他の操作はありません。",
+          prompt: "その時点の保持者と空き許可数の組はどれですか。",
+          options: ["B・C ／ 0","Bのみ ／ 1","A・B ／ 0","B・C ／ 1"],
+          answer: 0,
+          explanation: "最初の二つをAとBが取ると空きは0で、CはPで止まります。Aが返した1個をCが取得するので、最後に持つのはBとC。Aの返却分はもう空いていません。"
+        },
+        {
+          context: "各1個の資源X・Yがあります。AはXを持ち、Bが持つYを要求して止まっています。Bは追加の資源を必要とせず、次にCPUを得ればYを解放できます。",
+          prompt: "Aの現在の状態と、二者間のデッドロックの有無はどれですか。",
+          options: ["実行可能 ／ 成立","Yの解放待ち ／ 成立","実行可能 ／ 不成立","Yの解放待ち ／ 不成立"],
+          answer: 3,
+          explanation: "AはCPUを得るだけでは進めず、Yの解放待ちです。待ちの矢印はA→Bだけで、BはAの資源を待っていません。Bの実行まで時間がかかっても循環は生じません。"
+        },
+        {
+          context: "各1個のX・Y・Zのうち、AがX、BがY、CがZを保持中です。各タスクは、もう1個を取得するまで最初の資源を解放しません。",
+          prompt: "A・B・Cの次の要求先がこの順で並ぶとき、3者全員が一つの循環に入る組はどれですか。",
+          options: ["Y・X・X","Z・Z・X","Y・Z・X","Y・Z・Y"],
+          answer: 2,
+          explanation: "Y・Z・Xなら待つ側から保持者への矢印はA→B→C→Aです。Y・X・XではAとBだけが循環し、Cは外からAを待ちます。同様にZ・Z・XはAとC、Y・Z・YはBとCだけが循環します。"
+        },
+        {
+          context: "資源X・Y・Zは各1個です。AはX→Y、BはY→Zの順に取ります。追加するCにはXとZ、DにはXとYが必要です。各タスクは最初の資源を保持したまま二つ目を待ち、仕事を終えると両方を返します。",
+          prompt: "4タスクがどの順に動いてもデッドロックを防げる、C・Dの獲得順はどれですか。",
+          options: ["CはZ→X ／ DはX→Y","CはX→Z ／ DはX→Y","CはX→Z ／ DはY→X","CはZ→X ／ DはY→X"],
+          answer: 1,
+          explanation: "AとBの順をつなぐとX→Y→Zです。CをX→Z、DをX→Yにそろえれば、次に求める資源の順位が上がり続けるので循環しません。CがZ→Xだと、A・B・Cが一つずつ持った時点でX→Y→Z→Xの循環が可能です。DがY→Xだと、AとDだけでX→Y→Xの循環が可能です。"
+        }
+      ],
+      "virtual-memory": [
+        {
+          context: "互いに離れた空き領域は番地順に22、10、15 KiBです。9 KiB、14 KiBの順にベストフィットで切り出し、残りは空きとします。再配置・解放はありません。",
+          prompt: "最後に番地順に残る空き（KiB）はどれですか。",
+          options: ["13・10・1","8・10・6","22・1・1","22・10・1"],
+          answer: 2,
+          explanation: "9が入る最小の穴は10なので、最初は22・1・15。次の14は15に入り、22・1・1です。13・10・1は先頭から最初に入る穴を選んだ結果です。"
+        },
+        {
+          context: "甲は7、9、6 KiBの離れた空きから連続20 KiBを要求し、再配置はしません。乙は9 KiBのデータを4 KiBの固定ページだけに格納します。",
+          prompt: "甲の割当ての成否と、乙で割り当てたページ内の未使用量はどれですか。",
+          options: ["失敗 ／ 1 KiB","成功 ／ 3 KiB","成功 ／ 1 KiB","失敗 ／ 3 KiB"],
+          answer: 3,
+          explanation: "甲は合計22 KiBでも最大の穴が9 KiBなので失敗します。乙は［使用4］［使用4］［使用1＋空き3］の3ページ。最後の1 KiBは使用量で、未使用量は3 KiBです。"
+        },
+        {
+          context: "1ページは1 KiB。ページ表の対応はページ1→枠2、ページ2→枠5、ページ3→枠1です。番号は0始まりで、番地はバイト単位です。",
+          prompt: "仮想番地0x0AD6に対応する物理番地はどれですか。",
+          options: ["0x16D6","0x0AD6","0x1400","0x02D6"],
+          answer: 0,
+          explanation: "1 KiB＝0x400 Bなので、0x0AD6＝2×0x400＋0x2D6。ページ2に対応する枠5の先頭0x1400に、枠内の位置0x2D6を足して0x16D6です。"
+        },
+        {
+          context: "256 Bページで、ページ4は枠2にあります。ページ5は割当て済みですが主記憶になく、空き枠6へ読み込めます。仮想番地0x04FF、0x0500を1バイトずつ順に読みます。",
+          prompt: "対応する物理番地の組と、ページフォールト回数はどれですか。",
+          options: ["0x02FF・0x0300 ／ 0回","0x02FF・0x0600 ／ 1回","0x0200・0x0600 ／ 1回","0x02FF・0x0600 ／ 0回"],
+          answer: 1,
+          explanation: "最初は枠2の末尾0x02FF。次はページ5の先頭なので、新しくページ表を引きます。不在で1回フォールトし、枠6の先頭0x0600から読みます。空き枠のおかげで省けるのは追出しです。"
+        },
+        {
+          context: "枠は満杯です。割当て済みのページSへの参照でフォールトし、変更済みのTを追い出します。補助記憶のTは古く、この方式は書戻し完了後に枠を再利用します。「登録」はSを在としてページ表に登録する操作です。",
+          prompt: "同じ枠を使う場合、どの順序で処理しますか。",
+          options: ["S読込み → T書戻し → 登録 → 命令再実行","T書戻し → 登録 → 命令再実行 → S読込み","T書戻し → S読込み → 登録 → 命令再実行","T書戻し → S読込み → 命令再実行 → 登録"],
+          answer: 2,
+          explanation: "先にSを読むと、書き戻すべきTの変更を失います。Tを退避してSを読み、その内容が使える状態でSの対応を登録します。対応の登録まで済んで初めて、中断した命令からSを正しく参照できます。"
+        },
+        {
+          context: "空の3枠を先頭番地0x2000、0x3000、0x4000の順に使います。ページ参照列はK、M、N、K、P、M、Qです。FIFOとLRUをそれぞれ初期状態から適用します。",
+          prompt: "最後にQを入れる枠の先頭番地を、FIFO／LRUの順に選んでください。",
+          options: ["0x3000 ／ 0x3000","0x2000 ／ 0x3000","0x2000 ／ 0x2000","0x3000 ／ 0x2000"],
+          answer: 3,
+          explanation: "FIFOではPがKを追い出し、Mへのヒットでは候補順が変わらず、QはMの枠へ入ります。LRUでは4手目のKへのヒットが効き、PはMを、再登場のMはNを、QはKを追い出します。",
+          solutionId: "page-frame-address-answer"
+        },
+        {
+          context: "空の2枠を枠0、枠1の順に使い、満杯ならLRUで置き換えます。アクセス順は読A、書B、読A、読C、読B、読D、読Cです。不在なら読み込んでから操作し、書いたページだけが変更済みになります。終了時の一括書戻しは数えません。",
+          prompt: "ページフォールト回数と、追出し時の書戻し回数の組はどれですか。",
+          options: ["6回 ／ 4回","6回 ／ 1回","4回 ／ 1回","6回 ／ 2回"],
+          answer: 1,
+          explanation: "3手目の読Aだけがヒットし、フォールトは6回。空き枠に入る最初の2回を除き、追出しは4回です。書戻しが必要なのは最初の読CでBを追い出すときだけ。読Bで戻ったBにはもう書いていないので、最後の追出しで再度の書戻しはありません。",
+          solutionId: "page-dirty-answer"
         }
       ],
       "cpu-scheduling": [
