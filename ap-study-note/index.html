@@ -67,6 +67,8 @@
     h1 { margin: .25rem 0 1.1rem; font-size: clamp(1.65rem, 4vw, 2.4rem); scroll-margin-top: 5rem; }
     #intro h1 { position: absolute; width: 1px; height: 1px; padding: 0; margin: 0; overflow: hidden; clip-path: inset(50%); }
     #intro ul { margin: 0; }
+    main:has(> #intro:not([hidden])) { padding-block-start: 2lh; }
+    #intro li + li { margin-block-start: .8lh; }
     h2 { margin: 2.2rem 0 .8rem; font-size: clamp(1.2rem, 3vw, 1.45rem); }
     h3 { margin: 1.1rem 0 .4rem; font-size: 1.05rem; }
     p { margin: .65rem 0; }
@@ -207,17 +209,30 @@
       .layout:has(main textarea:focus) #reading-tools { visibility: hidden; }
       .toc-notes { display: inline-block; margin-bottom: .45rem; }
       #note-sheet {
+        --sheet-full: calc(var(--sheet-available, 100dvh) - .75rem);
+        --sheet-half: min(52dvh, var(--sheet-full));
         position: fixed; inset: auto 0; top: var(--sheet-edge, 100dvh); transform: translateY(-100%);
-        width: 100%; max-width: none; margin: 0; height: min(52dvh, var(--sheet-available, 100dvh));
+        width: 100%; max-width: none; margin: 0;
+        height: clamp(var(--sheet-half), var(--sheet-drag-height, var(--sheet-rest-height, var(--sheet-half))), var(--sheet-full));
         max-height: var(--sheet-available, 100dvh); padding: .65rem 1rem max(.75rem, env(safe-area-inset-bottom));
         border: 1px solid var(--line); border-radius: 1rem 1rem 0 0; color: var(--ink); background: var(--paper);
       }
       #note-sheet[open] { display: flex; flex-direction: column; }
-      #note-sheet:has(#note-all:not([hidden])) { height: calc(var(--sheet-available, 100dvh) - .75rem); }
+      #note-sheet:has(#note-sheet-resize[aria-pressed="true"]) { --sheet-rest-height: var(--sheet-full); }
       #note-sheet::backdrop { background: rgb(0 0 0 / 12%); }
-      #note-sheet header { display: flex; align-items: center; justify-content: space-between; }
-      #note-sheet h2 { margin: 0; font-size: 1.1rem; }
-      #note-sheet #note-views { overflow: auto; overscroll-behavior: contain; min-height: 0; }
+      #note-sheet header { position: relative; display: flex; align-items: center; gap: .5rem; }
+      #note-sheet h2 { flex: 1; margin: 0; font-size: 1.1rem; }
+      #note-sheet-resize {
+        width: 100%; padding: .4rem 0 0; border: 0; background: transparent; color: inherit;
+        text-align: start; font: inherit; cursor: ns-resize; touch-action: none; user-select: none;
+      }
+      #note-sheet-resize::before {
+        content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+        width: 2.5rem; height: .28rem; background: var(--muted); border-radius: 1rem;
+      }
+      #note-sheet #note-views { display: flex; flex-direction: column; min-height: 0; }
+      #note-sheet #note-views > .controls { flex: none; }
+      #note-sheet #note-page, #note-sheet #note-all { min-height: 0; overflow: auto; overscroll-behavior: contain; }
       #note-sheet textarea { font-size: 1rem; height: 6.5rem; }
       .masthead .context { display: none; }
       nav {
@@ -6422,7 +6437,10 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
     </div>
   </div>
   <dialog id="note-sheet" aria-labelledby="note-sheet-title">
-    <header><h2 id="note-sheet-title">学習メモ</h2><button id="note-sheet-close" type="button" autofocus>閉じる</button></header>
+    <header>
+      <h2><button id="note-sheet-resize" type="button" aria-label="メモ欄を全画面表示" aria-pressed="false"><span id="note-sheet-title">学習メモ</span></button></h2>
+      <button id="note-sheet-close" type="button" autofocus>閉じる</button>
+    </header>
   </dialog>
   <template id="b-1-4-timeline">
     <p><strong>停止時刻を基準にした時系列</strong></p>
@@ -9021,6 +9039,47 @@ WHERE p.点検月 = :対象月</code></pre></div>
     notesPanel.addEventListener("toggle", () => { if (notesPanel.open) displayNotes(); });
     let noteOriginPane;
     let noteOriginScroll = 0;
+    const sheetHandle = byId("note-sheet-resize");
+    let sheetDrag = null;
+    let pointerHandled = false;
+    function toggleSheetHeight() {
+      sheetHandle.setAttribute("aria-pressed", String(sheetHandle.getAttribute("aria-pressed") !== "true"));
+    }
+    function clearSheetDrag() {
+      sheetDrag = null;
+      noteSheet.style.removeProperty("--sheet-drag-height");
+    }
+    sheetHandle.addEventListener("pointerdown", event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      pointerHandled = false;
+      sheetDrag = { id: event.pointerId, y: event.clientY, height: noteSheet.getBoundingClientRect().height, moved: false };
+      sheetHandle.setPointerCapture(event.pointerId);
+    });
+    sheetHandle.addEventListener("pointermove", event => {
+      if (sheetDrag?.id !== event.pointerId) return;
+      const distance = sheetDrag.y - event.clientY;
+      if (Math.abs(distance) < 8 && !sheetDrag.moved) return;
+      sheetDrag.moved = true;
+      noteSheet.style.setProperty("--sheet-drag-height", (sheetDrag.height + distance) + "px");
+    });
+    sheetHandle.addEventListener("pointerup", event => {
+      if (sheetDrag?.id !== event.pointerId) return;
+      const distance = sheetDrag.y - event.clientY;
+      if (Math.abs(distance) >= 32) {
+        sheetHandle.setAttribute("aria-pressed", String(distance > 0));
+      } else if (!sheetDrag.moved && Math.abs(distance) < 8) {
+        toggleSheetHeight();
+      }
+      pointerHandled = true;
+      clearSheetDrag();
+    });
+    sheetHandle.addEventListener("lostpointercapture", event => {
+      if (sheetDrag?.id === event.pointerId) clearSheetDrag();
+    });
+    sheetHandle.addEventListener("click", event => {
+      if (event.detail === 0 || !pointerHandled) toggleSheetHeight();
+      pointerHandled = false;
+    });
     function sizeNoteSheet() {
       const viewport = window.visualViewport;
       if (!noteSheet.open || !viewport) return;
@@ -9031,14 +9090,18 @@ WHERE p.点検月 = :対象月</code></pre></div>
       noteOriginPane = toc.hidden ? byId("main") : toc;
       noteOriginScroll = noteOriginPane.scrollTop;
       showAllNotes = all;
+      sheetHandle.setAttribute("aria-pressed", String(all));
+      pointerHandled = false;
       noteSheet.append(noteViews);
       noteSheet.showModal();
       sizeNoteSheet();
       displayNotes();
-      noteViews.scrollTop = 0;
+      byId("note-page").scrollTop = 0;
+      byId("note-all").scrollTop = 0;
     }
     function closeNoteSheet() {
       if (!noteSheet.open) return;
+      clearSheetDrag();
       noteSheet.close();
       notesPanel.append(noteViews);
       noteOriginPane.scrollTop = noteOriginScroll;
