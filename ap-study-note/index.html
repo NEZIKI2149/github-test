@@ -150,7 +150,7 @@
     .panel input[type="text"], .panel input[type="number"], .panel select { width: min(100%, 23rem); display: block; padding: .4rem .6rem; border: 1px solid #9fb4c7; border-radius: .4rem; font: inherit; }
     .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .7rem; }
     .reading { overflow-wrap: anywhere; }
-    #lesson-notes, #note-launch, .toc-notes { display: none; }
+    #lesson-notes, #reading-tools, .toc-notes { display: none; }
     #note-views .controls { gap: .3rem; }
     #note-views button { font-size: .85rem; padding-inline: .48rem; }
     #note-page-title { display: block; margin: .85rem 0 .4rem; font-weight: 650; overflow-wrap: anywhere; }
@@ -196,8 +196,12 @@
         grid-template-rows: minmax(0, 1fr) auto; row-gap: .25rem;
         padding-block-end: max(.25rem, env(safe-area-inset-bottom));
       }
-      .toc-closed #note-launch { display: block; justify-self: end; border-radius: 2rem; padding-inline: 1rem; }
-      .layout:has(main textarea:focus) #note-launch { visibility: hidden; }
+      .toc-closed #reading-tools:has(#note-launch:not([hidden])) {
+        display: flex; align-items: center; justify-content: space-between;
+      }
+      #reading-tools .theme-controls { margin: 0; }
+      #note-launch { border-radius: 2rem; padding-inline: 1rem; }
+      .layout:has(main textarea:focus) #reading-tools { visibility: hidden; }
       .toc-notes { display: inline-block; margin-bottom: .45rem; }
       #note-sheet {
         position: fixed; inset: auto 0; top: var(--sheet-edge, 100dvh); transform: translateY(-100%);
@@ -301,15 +305,25 @@
     .schedule-diagram .critical-edge { stroke: var(--accent); }
     [data-theme="dark"] canvas { background: #edf4fb; color: #202d39; }
     .theme-controls { display: flex; gap: .3rem; margin-left: auto; }
-    #subject-toggle { flex: none; white-space: nowrap; font-size: .875rem; }
-    #subject-toggle span { font-weight: 400; }
-    #subject-toggle [data-current] { font-weight: 750; }
+    #subject-picker { display: inline-flex; flex: none; }
+    #subject-picker button { white-space: nowrap; font-size: .875rem; min-width: 2.75rem; }
+    #subject-picker button:first-child { border-radius: .45rem 0 0 .45rem; }
+    #subject-picker button:last-child { border-radius: 0 .45rem .45rem 0; border-left: 0; }
+    #subject-picker button[aria-pressed="true"] {
+      background: var(--accent); color: var(--on-accent); font-weight: 750;
+    }
+    #subject-picker button:focus-visible { position: relative; z-index: 1; }
     .theme-controls button { white-space: nowrap; padding-inline: .55rem; }
     #toc-toggle { margin-left: 0; }
+    @media (max-width: 760px) {
+      #subject-picker { margin-left: auto; }
+      .masthead .theme-controls { display: none; }
+      #toc-toggle { white-space: nowrap; min-width: 2.75rem; }
+    }
     @media (max-width: 480px) {
       .masthead-inner { gap: .3rem; padding-inline: .5rem; }
       .masthead strong { font-size: .85rem; line-height: 1.25; }
-      .masthead .brand { padding-inline: .25rem; }
+      .masthead .brand { display: none; }
       .masthead button { padding-inline: .35rem; font-size: .78rem; }
     }
   </style>
@@ -318,7 +332,10 @@
   <a class="skip" href="#main">本文へ移動</a>
   <header class="masthead">
     <div class="masthead-inner"><span class="brand">AP</span><strong>応用情報の学習ノート</strong>
-      <button type="button" id="subject-toggle" aria-label="科目Aを表示中。科目Bに切り替える"><span data-current>科目A</span>⇄<span>B</span></button>
+      <div id="subject-picker" role="group" aria-label="表示する科目">
+        <button type="button" id="select-subject-a" aria-pressed="true">科目A</button>
+        <button type="button" id="select-subject-b" aria-pressed="false">科目B</button>
+      </div>
       <div class="theme-controls">
         <button id="theme-toggle" type="button" aria-label="暗い配色" aria-pressed="false">明 / 暗</button>
         <button id="poison-toggle" type="button" aria-label="毒モード" aria-pressed="false">毒</button>
@@ -6393,7 +6410,9 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <p class="note" id="note-error" role="status" hidden>ブラウザに保存できていません。閉じる前にメモをコピーしてください。</p>
       </div>
     </details>
-    <button id="note-launch" type="button" aria-haspopup="dialog" aria-controls="note-sheet" hidden><span aria-hidden="true">✎</span> メモ</button>
+    <div id="reading-tools">
+      <button id="note-launch" type="button" aria-haspopup="dialog" aria-controls="note-sheet" hidden><span aria-hidden="true">✎</span> メモ</button>
+    </div>
   </div>
   <dialog id="note-sheet" aria-labelledby="note-sheet-title">
     <header><h2 id="note-sheet-title">学習メモ</h2><button id="note-sheet-close" type="button" autofocus>閉じる</button></header>
@@ -8877,13 +8896,21 @@ WHERE p.点検月 = :対象月</code></pre></div>
     const tocToggle = byId("toc-toggle");
     const navLinks = Array.from(toc.querySelectorAll("a"));
     const narrowScreen = window.matchMedia("(max-width: 760px)");
+    const themeControls = document.querySelector(".theme-controls");
+    function placeThemeControls() {
+      if (narrowScreen.matches) byId("reading-tools").prepend(themeControls);
+      else tocToggle.before(themeControls);
+    }
+    placeThemeControls();
 
     function setTocOpen(open) {
       toc.hidden = !open;
       byId("main").hidden = narrowScreen.matches && open;
       toc.closest(".layout").classList.toggle("toc-closed", !open);
       tocToggle.setAttribute("aria-expanded", String(open));
-      tocToggle.textContent = open ? "目次を閉じる" : "目次を開く";
+      const label = open ? "目次を閉じる" : "目次を開く";
+      tocToggle.textContent = narrowScreen.matches ? "目次" : label;
+      tocToggle.setAttribute("aria-label", label);
     }
 
     setTocOpen(!narrowScreen.matches);
@@ -8896,13 +8923,14 @@ WHERE p.点検月 = :対象月</code></pre></div>
       tocToggle.focus();
     });
     narrowScreen.addEventListener("change", (event) => {
+      placeThemeControls();
       if (event.matches && toc.contains(document.activeElement)) tocToggle.focus();
       setTocOpen(!event.matches);
       showSection(false);
     });
 
-    const subjectToggle = byId("subject-toggle");
-    const [subjectA, subjectB] = subjectToggle.querySelectorAll("span");
+    const subjectA = byId("select-subject-a");
+    const subjectB = byId("select-subject-b");
     const isSubjectBPage = (hash) => hash === "subject-b" || subjectBLessons.some(({ id }) => id === hash);
     const notesPanel = byId("lesson-notes");
     const noteSheet = byId("note-sheet");
@@ -9031,10 +9059,15 @@ WHERE p.点検月 = :対象月</code></pre></div>
     window.addEventListener("storage", (event) => {
       if (event.key === null || event.key?.startsWith(notePrefix)) displayNotes();
     });
-    subjectToggle.addEventListener("click", () => {
-      location.hash = isSubjectBPage(location.hash.slice(1)) ? "intro" : "subject-b";
-      if (toc.hidden) setTocOpen(true);
-    });
+    function selectSubject(wantB) {
+      if (isSubjectBPage(location.hash.slice(1)) === wantB) return;
+      setTocOpen(true);
+      tocSpacer.style.height = "";
+      toc.scrollTop = 0;
+      location.hash = wantB ? "subject-b" : "intro";
+    }
+    subjectA.addEventListener("click", () => selectSubject(false));
+    subjectB.addEventListener("click", () => selectSubject(true));
 
     function showSection(moveFocus) {
       if (moveFocus) closeNoteSheet();
@@ -9042,16 +9075,16 @@ WHERE p.点検月 = :対象月</code></pre></div>
       const isSubjectB = isSubjectBPage(hash);
       for (const item of subjectAItems) item.hidden = isSubjectB;
       subjectBNote.hidden = !isSubjectB;
-      subjectA.toggleAttribute("data-current", !isSubjectB);
-      subjectB.toggleAttribute("data-current", isSubjectB);
-      subjectToggle.setAttribute("aria-label", isSubjectB
-        ? "科目Bを表示中。科目Aに切り替える"
-        : "科目Aを表示中。科目Bに切り替える");
-      if (narrowScreen.matches && moveFocus && isSubjectB) setTocOpen(hash === "subject-b");
+      subjectA.setAttribute("aria-pressed", String(!isSubjectB));
+      subjectB.setAttribute("aria-pressed", String(isSubjectB));
       const current = sections.find((section) => section.id === hash && section.id !== "welcome")
         ?? byId(narrowScreen.matches ? "welcome" : "intro");
       for (const section of sections) section.hidden = section !== current;
       notePageId = notePages.has(current.id) ? current.id : "";
+      if (narrowScreen.matches && moveFocus) {
+        if (notePageId) setTocOpen(false);
+        else if (hash === "subject-b") setTocOpen(true);
+      }
       noteLaunch.hidden = !notePageId;
       displayNotes();
       for (const link of navLinks) {
