@@ -333,9 +333,13 @@
     .theme-controls button { white-space: nowrap; padding-inline: .55rem; }
     #toc-toggle { margin-left: 0; }
     @media (max-width: 760px) {
-      #subject-picker { margin-left: auto; }
+      .masthead-inner {
+        display: grid; grid-template-columns: minmax(0, 1fr) auto 3.25rem;
+      }
+      #site-home { justify-self: start; }
+      #subject-picker button { width: max(2.75rem, 3.75em); padding-inline: .25em; }
       .masthead .theme-controls { display: none; }
-      #toc-toggle { white-space: nowrap; min-width: 2.75rem; }
+      #toc-toggle { white-space: nowrap; padding-inline: .25em; }
     }
     @media (max-width: 480px) {
       .masthead-inner { gap: .3rem; padding-inline: .5rem; }
