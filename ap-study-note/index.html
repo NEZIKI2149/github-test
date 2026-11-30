@@ -76,6 +76,11 @@
     li + li { margin-top: .35rem; }
     .context, .note { color: var(--muted); font-size: .9rem; }
     .lead { background: var(--wash); border-left: 4px solid var(--accent); padding: .8rem 1rem; margin: 0 0 1rem; }
+    .hardware-figure { margin: .9rem 0; }
+    .hardware-figure svg { display: block; width: 100%; max-width: 24rem; height: auto; margin-top: .4rem; }
+    .hardware-figure figcaption { font-weight: 600; }
+    .block-unused { background: var(--wash); }
+    .block-free { border: 1px dashed var(--accent); padding-inline: .2em; }
     .table-wrap { overflow-x: auto; }
     .logic-wave {
       display: grid; grid-template-columns: 3rem repeat(4, minmax(0, 1fr));
@@ -429,6 +434,9 @@
         <a href="#cpu-scheduling">A-3-6　プロセスとCPUスケジューリング</a>
         <a href="#task-exclusion">A-3-7　並行処理と排他制御</a>
         <a href="#virtual-memory">A-3-8　メモリ割当てと仮想記憶</a>
+        <a href="#file-allocation">A-3-9　ファイルシステムと領域管理</a>
+        <a href="#embedded-control">A-3-10　組込みシステムの計測と制御</a>
+        <a href="#circuit-power">A-3-11　電子回路と消費電力</a>
       </details>
       <details><summary>A-4　データベース</summary>
         <a href="#sql-aggregation">A-4-6　グループ化と集計</a>
@@ -5237,8 +5245,114 @@ endwhile</code></pre>
           <tr><th scope="row">読D</th><td>B・D</td><td>1</td><td>C</td><td>―</td></tr>
           <tr><th scope="row">読C</th><td>C・D</td><td>1</td><td>B</td><td>―</td></tr>
         </tbody></table></div></template>
-        <div class="lesson-links"><a href="#task-exclusion">A-3-7　並行処理と排他制御</a></div>
+        <div class="lesson-links"><a href="#task-exclusion">A-3-7　並行処理と排他制御</a><a href="#file-allocation">A-3-9　ファイルシステムと領域管理</a></div>
         <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf">IPA 令和7年度秋期・午前 問5</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf">IPA 令和7年度春期・午前 問15</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf">IPA 令和5年度春期・午前 問17</a></footer>
+      </article>
+      <article id="file-allocation" data-lesson>
+        <p class="context">A-3　ハードウェアとOS</p>
+        <h1 tabindex="-1">A-3-9　ファイルシステムと領域管理</h1>
+        <p class="lead"><strong>1 KiBと3 KiBのファイルを別々に保存すると、合わせて4 KiBなのに8 KiBの領域が必要になることがあります。</strong> 保存先の割当て単位と、ファイルの個数が手掛かりです。</p>
+        <h2>同じ名前でも、たどる道が違えば別のファイル</h2>
+        <pre aria-label="ディレクトリの構成">/
+├─ archive/
+└─ work/
+   ├─ logs/
+   │  └─ a.txt
+   └─ out/
+      └─ a.txt</pre>
+        <p>現在地は <code>/work/logs</code>。ここで <code>a.txt</code> を開くと logs のファイルです。<code>../out/a.txt</code> なら、まず <code>..</code> で親の work に戻り、out に入るので別のファイルです。先頭が <code>/</code> の絶対パスはルートから、相対パスは現在地から読みます。<code>.</code> はその場にとどまります。</p>
+        <h2>一つにまとめると、何ブロック減るか</h2>
+        <p>1 KiB＝1,024 Bとし、媒体は4 KiBのブロック単位で領域を渡します。各ファイルが必要な最小個数を専有し、圧縮や管理情報は考えません。</p>
+        <div class="table-wrap"><table><caption>使用中のブロックの末尾は、そのファイルだけが追記に使える</caption><thead><tr><th scope="col">ファイル（長さ）</th><th scope="col">ブロックの内訳</th></tr></thead><tbody>
+          <tr><th scope="row">a（1 KiB）</th><td>使用1 KiB ＋ <span class="block-unused">末尾の余り3 KiB</span></td></tr>
+          <tr><th scope="row">b（3 KiB）</th><td>使用3 KiB ＋ <span class="block-unused">末尾の余り1 KiB</span></td></tr>
+          <tr><th scope="row">未割当て</th><td><strong class="block-free">空き4 KiB</strong>（別ファイルにも使える）</td></tr>
+        </tbody></table></div>
+        <p>別々に保存すれば、どちらも1ブロックを使い、計8 KiBです。一つにつなげると4 KiBちょうどなので1ブロック。そこへ1 Bでも追記すると2ブロックになります。<strong>ファイルごとに切り上げてから足す</strong>と、末尾の余りを別のファイルに使う計算を避けられます。</p>
+        <h2>空きが3個あれば、必ず3ブロック置けるか</h2>
+        <p>各ブロックの状態を1ビットで示す表をビットマップと呼びます。ここでは1が使用中、0が空きです。</p>
+        <div class="table-wrap"><table><caption>番号が連続しているかを、0の並びで調べる</caption><thead><tr><th scope="col">番号</th><th scope="col">0</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th></tr></thead><tbody>
+          <tr><th scope="row">状態</th><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+        </tbody></table></div>
+        <p>空きは1・3・4。離れたブロックを使える方式なら3個置けますが、連続した3個を要求されたら置けません。ブロック2だけを使うファイルを削除すると、そこの1が0に変わり、1〜4がつながります。ビットマップの容量は、データブロックの総数をビット数として、8ビット＝1 Bで換算します。</p>
+        <h2>媒体を選ぶたびに、残量を更新する</h2>
+        <p>二つの媒体のうち空きが多い方へ順に保存します。いずれも4 KiB単位です。最初の5 KiBを書いた後、次の3 KiBはどちらに入るでしょうか。</p>
+        <div class="panel" data-trace-walk><div class="table-wrap"><table><caption>要求順は5 KiB、3 KiB。次の割当て先を予測する</caption><thead><tr><th scope="col">要求</th><th scope="col">確保</th><th scope="col">媒体</th><th scope="col">残量Ⅰ／Ⅱ</th></tr></thead><tbody>
+          <tr><th scope="row">開始</th><td>―</td><td>―</td><td>12／16 KiB</td></tr>
+          <tr><th scope="row">5 KiB</th><td>8 KiB</td><td>Ⅱ</td><td>12／8 KiB</td></tr>
+          <tr><th scope="row">3 KiB</th><td>4 KiB</td><td>Ⅰ</td><td>8／8 KiB</td></tr>
+        </tbody></table></div>
+          <div class="controls"><button type="button" data-walk-back>前の手順</button><button type="button" data-walk-next>次の割当て</button></div><p data-trace-status aria-live="polite" aria-atomic="true"></p></div>
+        <p>今回使った量は、初期の空きから最後の空きを引いても求められます。媒体Ⅰなら12−8＝4 KiB。要求された3 KiBとの差が、最後のブロックの余りです。</p>
+        <div data-practice></div>
+        <template id="file-bitmap-input"><div class="table-wrap"><table><caption>削除前の状態（1＝使用中、0＝空き）</caption><thead><tr><th scope="col">番号</th><th scope="col">0</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th></tr></thead><tbody>
+          <tr><th scope="row">状態</th><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+        </tbody></table></div></template>
+        <template id="file-allocation-solution"><div class="table-wrap"><table><caption>各割当て後の空き（KiB）</caption><thead><tr><th scope="col">要求 → 確保</th><th scope="col">選択</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th></tr></thead><tbody>
+          <tr><th scope="row">開始</th><td>―</td><td>24</td><td>20</td><td>20</td></tr>
+          <tr><th scope="row">5 → 8</th><td>A</td><td>16</td><td>20</td><td>20</td></tr>
+          <tr><th scope="row">9 → 12</th><td>B</td><td>16</td><td>8</td><td>20</td></tr>
+          <tr><th scope="row">1 → 4</th><td>C</td><td>16</td><td>8</td><td>16</td></tr>
+          <tr><th scope="row">8 → 8</th><td>A</td><td>8</td><td>8</td><td>16</td></tr>
+          <tr><th scope="row">3 → 4</th><td>C</td><td>8</td><td>8</td><td>12</td></tr>
+        </tbody></table></div></template>
+        <div class="lesson-links"><a href="#virtual-memory">A-3-8　メモリ割当てと仮想記憶</a><a href="#embedded-control">A-3-10　組込みシステムの計測と制御</a></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000dict-att/2019r01a_ap_am_qs.pdf">IPA 令和元年度秋期・午前 問19</a></footer>
+      </article>
+      <article id="embedded-control" data-lesson>
+        <p class="context">A-3　ハードウェアとOS</p>
+        <h1 tabindex="-1">A-3-10　組込みシステムの計測と制御</h1>
+        <p class="lead"><strong>回転が速くなると、同じ時間に届くパルスは増えます。一方、隣り合う立上りの間にタイマーが進む刻み数は少なくなります。</strong> 問題文から、何を数えたのかを先に決めましょう。</p>
+        <h2>電圧を読むか、立上りを記録するか</h2>
+        <p>温度センサーが連続した電圧を返すなら、A/D変換器で電圧を数値にします。0 V以上4 V未満を2ビットで等分すれば4区間。低い順に0〜3を割り当てると、1.6 Vは1 V以上2 V未満なのでコード1です。</p>
+        <p>回転センサーが0と1のパルスを出すなら、信号が0から1に変わる立上りの時刻をタイマーで記録できます。タイマーを進めるクロックと、測りたいセンサーの信号は別々です。</p>
+        <figure class="hardware-figure"><figcaption>タイマーと回転センサーの波形（模式図）</figcaption><svg viewBox="0 0 300 158" role="img" aria-label="クロックの隣接する立上り間が1刻み。センサーの立上りから立下りまでが高い時間、次の立上りまでが1周期。">
+<text x="44" y="17" text-anchor="middle" fill="currentColor" font-size="14">クロック</text><path d="M8 46h18V28h10v18h10V28h10v18h10V28h10v18h10V28h10v18h10V28h10v18h10V28h10v18h10V28h10v18h10V28h10v18h10V28h10v18h10V28h10v18h10V28h10v18h10V28h10v18h8 M26 49v6h20v-6" fill="none" stroke="currentColor" stroke-width="2"/><text x="73" y="68" text-anchor="middle" fill="currentColor" font-size="14">1カウント</text><text x="68" y="88" text-anchor="middle" fill="currentColor" font-size="14">センサー出力</text><path d="M8 121h18V99h60v22h60V99h60v22h75 M26 95v-5h60v5 M26 126v7h120v-7" fill="none" stroke="currentColor" stroke-width="2"/><text x="205" y="92" text-anchor="middle" fill="currentColor" font-size="14">高い時間は一部分</text><text x="88" y="151" text-anchor="middle" fill="currentColor" font-size="14">パルス1周期</text>
+        </svg></figure>
+        <h2>1回転に何秒かかるか</h2>
+        <p>タイマーの実効周波数が2 MHzなら1秒に200万カウント、1刻みは0.5 µsです。元の8 MHzを4分周した場合も、実際にカウンターを進めるのは8÷4＝2 MHzです。</p>
+        <ol><li>隣り合う立上りの差が4,000カウントなら、1パルス周期は4,000×0.5 µs＝2 ms。</li><li>1回転につき5パルスなら、軸が1周する時間は2 ms×5＝10 ms。</li><li>1秒では1÷0.010＝100回転。毎分に換算すると100×60＝<strong>6,000 rpm</strong>です。</li></ol>
+        <p>複数の立上りをまとめて測ったときは、最初と最後の時刻差を、間にある周期の数で割ります。上向きタイマーが最大値から0に戻った場合も、その境目を1刻みとして経過時間を数えます。</p>
+        <h2>測定時間を固定したら、何を割るか</h2>
+        <p>同じ軸で0.2秒間に100個のパルスを数えたなら、まず100÷5＝20回転。その20回転が0.2秒間の値なので、20÷0.2＝100回転/sです。周期を測る方法と同じ結果になりました。</p>
+        <h2>回転速度を測った後、どこへ戻すか</h2>
+        <figure class="hardware-figure"><figcaption>負荷が増えても目標速度へ戻す経路</figcaption><svg viewBox="0 0 300 145" role="img" aria-label="目標と実測を比較して駆動指令を送り、回転センサーが測定した速度を比較部へ戻す。">
+<text x="54" y="18" text-anchor="middle" fill="currentColor" font-size="14">目標速度</text><path d="M54 23v18m-5-6 5 6 5-6" fill="none" stroke="currentColor" stroke-width="2"/><text x="54" y="60" text-anchor="middle" fill="currentColor" font-size="14">比較・制御</text><text x="159" y="60" text-anchor="middle" fill="currentColor" font-size="14">駆動回路</text><text x="259" y="60" text-anchor="middle" fill="currentColor" font-size="14">モーター</text><path d="M96 54h25m-6-4 6 4-6 4 M192 54h24m-6-4 6 4-6 4 M259 66v43h-39m6-4-6 4 6 4" fill="none" stroke="currentColor" stroke-width="2"/><text x="162" y="114" text-anchor="middle" fill="currentColor" font-size="14">回転センサー</text><path d="M104 109H54V69m-4 6 4-6 4 6" fill="none" stroke="currentColor" stroke-width="2"/><text x="74" y="134" text-anchor="middle" fill="currentColor" font-size="14">実測速度</text>
+        </svg></figure>
+        <p>負荷が増えて回転が遅くなると、比較部に戻った実測速度が目標を下回ります。指令を強めると軸が速くなる装置なら、制御器は駆動指令を増やします。このように操作結果を測って次の操作を変える仕組みが<strong>フィードバック制御</strong>です。表示器だけに速度を送る配線では、負荷の変化が駆動指令に反映されません。</p>
+        <div data-practice></div>
+        <template id="rotation-wave-input"><figure class="hardware-figure"><figcaption>連続する立上りのタイマー値（カウント）</figcaption><svg viewBox="0 0 300 95" role="img" aria-label="最初から最後の立上りまでを計測。記録値は8,000、11,000、14,000、17,000。">
+<path d="M12 52h18V29h25v23h55V29h25v23h55V29h25v23h55V29h18 M30 23v-7h240v7" fill="none" stroke="currentColor" stroke-width="2"/><text x="30" y="76" text-anchor="middle" fill="currentColor" font-size="14">8,000</text><text x="110" y="76" text-anchor="middle" fill="currentColor" font-size="14">11,000</text><text x="190" y="76" text-anchor="middle" fill="currentColor" font-size="14">14,000</text><text x="270" y="76" text-anchor="middle" fill="currentColor" font-size="14">17,000</text>
+        </svg></figure></template>
+        <template id="rotation-wave-solution"><p><strong>8,000 → 11,000</strong>（第1周期）、<strong>11,000 → 14,000</strong>（第2周期）、<strong>14,000 → 17,000</strong>（第3周期）。どの区間も3,000カウントです。</p></template>
+        <div class="lesson-links"><a href="#file-allocation">A-3-9　ファイルシステムと領域管理</a><a href="#circuit-power">A-3-11　電子回路と消費電力</a></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf">IPA 令和7年度秋期・午前 問10・23</a></footer>
+      </article>
+      <article id="circuit-power" data-lesson>
+        <p class="context">A-3　ハードウェアとOS</p>
+        <h1 tabindex="-1">A-3-11　電子回路と消費電力</h1>
+        <p class="lead"><strong>6 Vの電源につないだ抵抗に、6 Vすべてがかかるとは限りません。</strong> 電流がどの枝を流れ、電圧がどの二点間にかかるかを図から読みます。</p>
+        <h2>抵抗の両端には何Vかかるか</h2>
+        <figure class="hardware-figure"><figcaption>6 V電源に抵抗とLEDを直列につなぐ</figcaption><svg viewBox="0 0 300 162" role="img" aria-label="電源の正極から抵抗、LEDを経て負極へ流れる。電源は6 V、抵抗の両端は4 V、LEDの両端は2 V。">
+<path d="M43 78V30h142v21 M26 78h34 M33 86h20 M43 86v55h142v-17 M185 80v17 M185 124v-7 M175 97h20l-10 18z M175 117h20 M111 30h23m-7-5 7 5-7 5 M199 101l13-9m-6 0 6 0-2 6 M203 109l13-9m-6 0 6 0-2 6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="176" y="51" width="18" height="29" fill="none" stroke="currentColor" stroke-width="2"/><text x="52" y="68" text-anchor="middle" fill="currentColor" font-size="14">＋</text><text x="52" y="104" text-anchor="middle" fill="currentColor" font-size="14">−</text><text x="97" y="91" text-anchor="middle" fill="currentColor" font-size="14">電源 6 V</text><text x="111" y="19" text-anchor="middle" fill="currentColor" font-size="14">電流</text><text x="245" y="68" text-anchor="middle" fill="currentColor" font-size="14">抵抗 4 V</text><text x="247" y="124" text-anchor="middle" fill="currentColor" font-size="14">LED 2 V</text>
+        </svg></figure>
+        <p>電源の＋から抵抗、点灯中のLED、電源の−まで、電流の通り道は一本です。直列の部品には同じ電流が流れ、各部品の電圧降下の合計が電源電圧になります。LEDの<strong>順方向電圧</strong>は、点灯中にその両端にかかる電圧です。以下では指定された値を使い、電源内部や配線の損失は無視します。</p>
+        <p>図ではLEDに2 Vかかるので、抵抗の両端は6−2＝4 V。20 mAを流すための抵抗値は、オームの法則で <strong>4 V÷0.020 A＝200 Ω</strong>です。同じ条件で抵抗を400 Ωに替えれば、今度は4 V÷400 Ω＝10 mAと逆向きに求められます。</p>
+        <h2>どの部品の電力を、何で割るか</h2>
+        <div class="table-wrap"><table><caption>200 Ω・20 mAのときの電力（電圧×電流）</caption><thead><tr><th scope="col">対象</th><th scope="col">両端の電圧</th><th scope="col">電力</th></tr></thead><tbody>
+          <tr><th scope="row">LED</th><td>2 V</td><td>40 mWを消費</td></tr>
+          <tr><th scope="row">抵抗</th><td>4 V</td><td>80 mWを消費</td></tr>
+          <tr><th scope="row">電源</th><td>6 V</td><td>120 mWを供給</td></tr>
+        </tbody></table></div>
+        <p>40＋80＝120 mWなので内訳は一致します。LEDが回路全体で消費する割合は40÷120＝1/3。ここで求めたのはLEDに入る電力です。光として出た割合を求めるには、別に光の出力が必要です。</p>
+        <p>抵抗を400 Ωに替えると、LEDは20 mW、全体は60 mWで割合はやはり1/3。直列だけの回路では分子と分母で電流が共通なので、LEDの電圧÷電源電圧でも同じ割合が出ます。</p>
+        <h2>別の枝が増えたら、分母も変わる</h2>
+        <p>6 V電源に、LEDと抵抗の枝（20 mA）に加えて、別の負荷の枝（30 mA）を並列につなぎます。電源が供給する電流は計50 mA、電力は300 mWです。LEDは元の枝にあるので40 mWのまま。全体に占める割合は40÷300≒13.3%です。</p>
+        <h2>電流の上限を超えない抵抗を選ぶ</h2>
+        <p>電流は「電源電圧−LEDの順方向電圧」を抵抗値で割った値です。電源とLEDの電圧が独立に変動するなら、電源が最も高く、LEDの電圧が最も低いときに最大の電流が流れます。その組合せで抵抗値の下限を求めてから、条件を満たす候補を選びます。</p>
+        <div data-practice></div>
+        <div class="lesson-links"><a href="#embedded-control">A-3-10　組込みシステムの計測と制御</a></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=12">IPA 令和7年度秋期・午前 問20</a></footer>
       </article>
       <article id="sql-aggregation" data-lesson>
         <p class="context">A-4　データベース</p>
@@ -18730,6 +18844,163 @@ WHERE p.点検月 = :対象月</code></pre></div>
           answer: 1,
           explanation: "3手目の読Aだけがヒットし、フォールトは6回。空き枠に入る最初の2回を除き、追出しは4回です。書戻しが必要なのは最初の読CでBを追い出すときだけ。読Bで戻ったBにはもう書いていないので、最後の追出しで再度の書戻しはありません。",
           solutionId: "page-dirty-answer"
+        }
+      ],
+      "file-allocation": [
+        {
+          context: "現在地は /lab/raw。/lab/raw/x は1 KiB、/lab/out/x は5 KiBです。各ファイルは4 KiB単位で必要なブロックを専有し、管理領域は除きます。",
+          prompt: "../out/./x の絶対パスと、データの占有量はどれですか。",
+          options: ["/lab/raw/x ／ 4 KiB", "/lab/out/x ／ 8 KiB", "/lab/out/x ／ 4 KiB", "/lab/raw/x ／ 8 KiB"],
+          answer: 1,
+          explanation: ".. で /lab に戻り、out に入ります。. は現在のディレクトリなので /lab/out/x を指します。5 KiBには4 KiBのブロックが2個必要です。"
+        },
+        {
+          context: "1ブロックは512 Bのセクタ8個分です。長さ4,096 B、4,097 B、1 Bのファイルに別々のブロックを割り当てます。管理領域は除きます。",
+          prompt: "3ファイルが専有する領域は合計何セクタですか。",
+          options: ["4セクタ", "24セクタ", "40セクタ", "32セクタ"],
+          answer: 3,
+          explanation: "1ブロックは4,096 Bです。各ファイルに1、2、1個が必要なので4×8＝32セクタ。先に3ファイルの長さを足すと、別々の末尾の余りを使い回す計算になります。"
+        },
+        {
+          context: "1 KiBの記録が10個あります。4 KiBのブロックはファイルごとに専有し、管理領域は除きます。連結時に区切り情報は加えません。",
+          prompt: "10ファイルを一つに連結すると、確保する容量は何KiB減りますか。",
+          options: ["28 KiB", "30 KiB", "12 KiB", "0 KiB"],
+          answer: 0,
+          explanation: "別々なら1個に4 KiBずつ、計40 KiBです。連結後の10 KiBには3ブロック＝12 KiBが必要なので、節約は40−12＝28 KiBです。"
+        },
+        {
+          context: "4 KiB（4,096 B）単位でファイルがブロックを専有します。7,000 Bのファイルに1,500 B追記します。空きは1ブロックあり、管理情報は除きます。",
+          prompt: "追記後の総ブロック数と、今回新たに取るブロック数はどれですか。",
+          options: ["2個 ／ 1個", "3個 ／ 3個", "3個 ／ 1個", "2個 ／ 0個"],
+          answer: 2,
+          explanation: "既に2個＝8,192 Bを確保し、末尾には1,192 B入ります。追記後は8,500 Bで3個が必要です。追加するのは差の1個です。"
+        },
+        {
+          context: "ブロック5だけを使うファイルを削除します。続いて、空きが3個連続する範囲のうち先頭番号が最小のものを割り当てます。",
+          prompt: "新しいファイルに割り当てる番号はどれですか。",
+          options: ["0・1・2", "4・5・6", "5・6・7", "0・1・4"],
+          answer: 1,
+          explanation: "削除で5のビットを0にすると、空きは0〜1と4〜7です。0からでは2が使用中なので3個続きません。4と5のどちらからでも3個入りますが、先頭番号が小さい4・5・6を選びます。",
+          contextId: "file-bitmap-input"
+        },
+        {
+          context: "データ領域は64 MiBで、1ブロックは4 KiBです。各ブロックの状態を1ビットずつ記録するビットマップは別領域に置きます。1 MiB＝1,024 KiBです。",
+          prompt: "ビットマップの最小容量は何KiBですか。",
+          options: ["4 KiB", "16 KiB", "2 KiB", "8 KiB"],
+          answer: 2,
+          explanation: "64×1,024÷4＝16,384ブロックなので、使うのは16,384ビット。8で割ると2,048 B、さらに1,024で割ると2 KiBです。"
+        },
+        {
+          context: "初期の空きはA・B・C順に24・20・20 KiB。5、9、1、8、3 KiBのファイルをこの順に、空きが最大の媒体へ置き、同じならA、B、Cの順で選びます。どれも4 KiB単位で専有し、途中の解放や管理領域は考えません。",
+          prompt: "今回確保した量をA・B・C順に並べるとどれですか。",
+          options: ["8・8・12 KiB", "13・9・4 KiB", "8・12・16 KiB", "16・12・8 KiB"],
+          answer: 3,
+          explanation: "各ファイルに必要なのは8・12・4・8・4 KiB。最後の空きは8・8・12 KiBなので、初期の空きとの差はAが16、Bが12、Cが8 KiBです。",
+          solutionId: "file-allocation-solution"
+        }
+      ],
+      "embedded-control": [
+        {
+          context: "温度センサーの出力0 V以上3.2 V未満を3ビットで等分し、低い方からコード0〜7を割り当てます。別の回転センサーはデジタルパルスを出し、周期に占める高レベルの割合は不明です。",
+          prompt: "2.1 Vのコードと、回転センサーの1周期を直接測れる区間はどれですか。",
+          options: ["4 ／ 立上りから次の立上り", "5 ／ 立上りから次の立下り", "5 ／ 立上りから次の立上り", "4 ／ 立上りから次の立下り"],
+          answer: 2,
+          explanation: "1区間は3.2÷8＝0.4 V。2.1 Vは2.0以上2.4未満でコード5です。高い時間だけでは周期を決められないので、同じ種類の隣り合うエッジ間を測ります。"
+        },
+        {
+          context: "12 MHzを6分周したクロックでタイマーを動かします。240をセットして1クロック後に初めて1減り、0に達した瞬間に割込みが発生します。",
+          prompt: "セットしてから何µs後に割込みが発生しますか。",
+          options: ["20 µs", "120 µs", "120.5 µs", "480 µs"],
+          answer: 1,
+          explanation: "実効周波数は2 MHz、1刻みは0.5 µs。240から0まで240刻みなので120 µsです。0に達した時点で条件を満たします。"
+        },
+        {
+          context: "2 MHzのタイマーが連続する立上りを8,000、11,000、14,000、17,000カウントで記録しました。括弧は最初から最後までを示します。一定速度で1回転につき4パルスです。",
+          prompt: "軸の回転速度は毎分何回転ですか。",
+          options: ["約3,333 rpm", "約13,333 rpm", "40,000 rpm", "10,000 rpm"],
+          answer: 3,
+          explanation: "区間全体は9,000カウント＝4.5 msです。立上り4点の間に3周期あるので、1周期1.5 ms。1回転は6 ms、毎分60÷0.006＝10,000回転です。",
+          contextId: "rotation-wave-input",
+          solutionId: "rotation-wave-solution"
+        },
+        {
+          context: "1回転につき8パルス出る軸で、0.15秒の計測窓に立上りが36回ありました。",
+          prompt: "この計測値から求める平均速度はどれですか。",
+          options: ["1,800 rpm", "30 rpm", "270 rpm", "14,400 rpm"],
+          answer: 0,
+          explanation: "36÷8＝4.5回転は0.15秒間の回転数です。4.5÷0.15＝30回転/sを60倍して1,800 rpmです。"
+        },
+        {
+          context: "16ビットのタイマーは実効1 MHzで1ずつ増え、65,535の次は0です。隣接する立上りの記録は65,000と1,464で、間に折返しが1回ありました。1回転につき10パルスです。",
+          prompt: "経過カウントと回転速度はどれですか。",
+          options: ["1,999 ／ 約3,002 rpm", "2,000 ／ 30,000 rpm", "2,000 ／ 3,000 rpm", "1,999 ／ 約30,015 rpm"],
+          answer: 2,
+          explanation: "65,000から0に戻るまでに536刻み、そこから1,464刻みで計2,000。1パルス周期2 ms、1回転20 msなので60÷0.020＝3,000 rpmです。"
+        },
+        {
+          context: "目標は1,500 rpmですが、負荷が増え実測1,320 rpmに低下しました。駆動指令を増すと軸が速くなる装置です。負荷変化をフィードバックで補います。",
+          prompt: "モーター側から制御器へ戻す信号と、直後の操作の組はどれですか。",
+          options: ["目標速度 ／ 指令を増す", "実測速度 ／ 指令を増す", "目標速度 ／ 指令を減らす", "実測速度 ／ 指令を減らす"],
+          answer: 1,
+          explanation: "実測を目標と比較すると180 rpm不足しています。駆動指令を増して不足を埋めます。目標値だけを戻しても、負荷で生じた速度低下は分かりません。"
+        },
+        {
+          context: "軸を元の1.5倍の一定速度で回し、立上り数を集計する時間を元の半分にします。センサーとタイマークロックは同じです。変更前後の各計測窓は整数周期を含み、端点の二重計数はありません。",
+          prompt: "窓内の立上り数と、隣接する立上り間のタイマーカウントはどうなりますか。",
+          options: ["1.5倍 ／ 2/3倍", "3/4倍 ／ 1/3倍", "1.5倍 ／ 1.5倍", "3/4倍 ／ 2/3倍"],
+          answer: 3,
+          explanation: "1秒当たりの立上りは1.5倍ですが、数える時間は半分です。窓内の個数は1.5×0.5＝3/4倍。隣接する立上りの間隔は回転速度だけで決まり、刻み数は1÷1.5＝2/3倍です。集計時間を短くしても、隣同士の立上りは近づきません。"
+        }
+      ],
+      "circuit-power": [
+        {
+          context: "9 V電源、抵抗、順方向電圧3 VのLEDを直列につなぎ、15 mAを流します。",
+          prompt: "抵抗の両端の電圧と必要な抵抗値はどれですか。",
+          options: ["9 V ／ 600 Ω", "6 V ／ 0.4 Ω", "6 V ／ 400 Ω", "3 V ／ 200 Ω"],
+          answer: 2,
+          explanation: "抵抗には電源からLEDの分を引いた6 Vがかかります。15 mA＝0.015 Aなので、6÷0.015＝400 Ωです。"
+        },
+        {
+          context: "5 V電源、330 Ωの抵抗、順方向電圧1.7 VのLEDを直列につないで点灯させます。",
+          prompt: "電流と、抵抗が消費する電力はどれですか。",
+          options: ["10 mA ／ 33 mW", "10 mA ／ 17 mW", "約15.2 mA ／ 約75.8 mW", "10 mA ／ 50 mW"],
+          answer: 0,
+          explanation: "抵抗両端は5−1.7＝3.3 Vで、3.3÷330＝0.010 A。抵抗の電力は3.3 V×10 mA＝33 mWです。17 mWはLED、50 mWは回路全体の電力です。"
+        },
+        {
+          context: "8 V電源に抵抗とLEDを直列につなぎます。LEDの順方向電圧は2.4 V、電流は15 mAです。",
+          prompt: "回路全体が消費する電力のうち、LEDが占める割合はどれですか。",
+          options: ["約42.9%", "70%", "100%", "30%"],
+          answer: 3,
+          explanation: "分子はLEDの2.4 V×15 mA＝36 mW、分母は回路全体の8 V×15 mA＝120 mW。36÷120＝30%です。抵抗の84 mWを分母にすると別の比になります。"
+        },
+        {
+          context: "順方向電圧2 VのLEDと300 Ωの抵抗が直列です。抵抗の両端の実測値は4.5 Vでした。",
+          prompt: "電源電圧と、電源が供給する電力はどれですか。",
+          options: ["4.5 V ／ 67.5 mW", "6.5 V ／ 97.5 mW", "6.5 V ／ 67.5 mW", "2.5 V ／ 37.5 mW"],
+          answer: 1,
+          explanation: "4.5÷300＝0.015 A。電源電圧は4.5＋2＝6.5 V、電源の供給電力は6.5 V×15 mA＝97.5 mW。抵抗の67.5 mWとLEDの30 mWの和でも確かめられます。"
+        },
+        {
+          context: "12 V電源に、順方向電圧2 VのLEDを2個と400 Ωの抵抗を全て直列につなぎます。",
+          prompt: "LED二つの合計電力と、それが回路全体に占める割合はどれですか。",
+          options: ["80 mW ／ 50%", "160 mW ／ 約66.7%", "80 mW ／ 約33.3%", "40 mW ／ 約16.7%"],
+          answer: 2,
+          explanation: "抵抗の両端は12−2−2＝8 V、電流は20 mA。分子はLED二つ分の2×2 V×20 mA＝80 mW、分母は回路全体の12 V×20 mA＝240 mWです。"
+        },
+        {
+          context: "電源電圧は4.8〜5.4 V、直列LEDの順方向電圧は1.8〜2.2 Vで、両者は独立に変わります。抵抗値に誤差はありません。",
+          prompt: "どの組合せでも電流を15 mA以下にできる、候補中で最小の抵抗はどれですか。",
+          options: ["180 Ω", "220 Ω", "270 Ω", "240 Ω"],
+          answer: 3,
+          explanation: "抵抗の電圧が最大になるのは5.4−1.8＝3.6 Vのときです。必要な抵抗は3.6÷0.015＝240 Ω以上。220 Ωでは約16.4 mAに達し、270 Ωも条件を満たしますが最小は240 Ωです。"
+        },
+        {
+          context: "理想的な8 V電源につながる二つの並列の枝があります。分岐する前の電源線で測ると25 mA、第2枝の負荷には10 mAが流れています。第1枝には順方向電圧2.4 VのLEDと抵抗が直列にあります。",
+          prompt: "両枝を合わせた全消費電力に占めるLEDの割合はどれですか。",
+          options: ["18%", "12%", "60%", "30%"],
+          answer: 0,
+          explanation: "電源線の25 mAには両枝の電流が含まれます。LEDの枝は25−10＝15 mA。分子はLEDの2.4 V×15 mA＝36 mW、分母は全体の8 V×25 mA＝200 mWで18%です。30%はLEDの枝だけを分母にした割合です。"
         }
       ],
       "cpu-scheduling": [
