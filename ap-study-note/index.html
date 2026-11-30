@@ -390,7 +390,6 @@
   <div class="layout">
     <nav id="toc" aria-label="学習の目次" tabindex="-1">
       <h2>目次</h2>
-      <a href="#intro">トップ</a>
       <details open>
         <summary>第1章　数・論理・データ表現</summary>
         <a href="#binary">1-1　ビットと桁の重み</a>
@@ -483,8 +482,8 @@
       <details><summary>第13章　確率・統計・AI</summary>
         <a href="#classification">13-12　判定結果の表から分類性能を読む</a>
       </details>
-      <p id="progress" class="note" aria-live="polite">学習済み 0 / 54単元</p>
-      <div class="controls">
+      <p id="progress" class="note" aria-live="polite"></p>
+      <div class="controls" id="study-actions">
         <button type="button" id="study-png-open">進捗をPNG画像にする</button>
         <button type="button" id="study-transfer-open">学習記録の引き継ぎ</button>
       </div>
@@ -8726,7 +8725,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
     </div>
     <div class="record">
       <label><input data-done type="checkbox"> 学習済み</label>
-      <label><input data-review type="checkbox"> 復習したい</label>
+      <label><input data-review type="checkbox"> 要復習</label>
       <p data-storage class="note" role="status">チェックはこのブラウザに保存します。</p>
     </div>
   </template>
@@ -8737,7 +8736,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
   </dialog>
   <dialog id="study-transfer-dialog" class="progress-dialog" aria-labelledby="study-transfer-title">
     <header><h2 id="study-transfer-title">学習記録の引き継ぎ</h2><form method="dialog"><button>閉じる</button></form></header>
-    <p>「学習済み」と「復習したい」のチェックを文字列で引き継ぎます。</p>
+    <p>科目A・Bの「学習済み」と「要復習」をまとめて引き継ぎます。</p>
     <h3>この端末から出力</h3>
     <label for="study-transfer-output">引き継ぎ文字列</label>
     <textarea id="study-transfer-output" rows="3" readonly spellcheck="false"></textarea>
@@ -8745,7 +8744,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
     <p id="study-copy-status" role="status"></p>
     <h3>別端末の記録を読み込む</h3>
     <label for="study-transfer-input">引き継ぎ文字列を貼り付け</label>
-    <textarea id="study-transfer-input" rows="3" maxlength="10000" spellcheck="false" autocapitalize="off"></textarea>
+    <textarea id="study-transfer-input" rows="3" spellcheck="false" autocapitalize="off"></textarea>
     <div class="controls">
       <button type="button" id="study-transfer-merge">この端末の記録と統合</button>
       <button type="button" id="study-transfer-overwrite">この端末に上書き</button>
@@ -8764,12 +8763,14 @@ WHERE p.点検月 = :対象月</code></pre></div>
     const byId = (id) => document.getElementById(id);
     const lessons = Array.from(document.querySelectorAll("[data-lesson]"));
     const subjectBLessons = ["b-1-1", "b-1-2", "b-1-3", "b-1-4", "b-1-5", "b-2-1", "b-2-2", "b-2-3", "b-2-4", "b-2-5", "b-2-6", "b-2-7", "b-2-8", "b-3-1", "b-3-2", "b-3-3", "b-3-4", "b-3-5", "b-3-6", "b-3-7", "b-3-8", "b-4-1", "b-4-2", "b-4-3", "b-4-4", "b-4-5", "b-4-6", "b-4-7", "b-4-8", "b-5-1", "b-5-2", "b-5-3", "b-5-4", "b-5-5", "b-5-6", "b-5-7", "b-5-8", "b-5-9", "b-5-10", "b-5-11", "b-6-1", "b-6-2", "b-6-3", "b-6-4", "b-6-5", "b-6-6", "b-6-7", "b-6-8", "b-6-9", "b-6-10", "b-6-11", "b-7-1", "b-7-2", "b-7-3", "b-7-4", "b-7-5", "b-7-6", "b-7-7", "b-7-8", "b-8-1", "b-8-2", "b-8-3", "b-8-4", "b-8-5", "b-8-6", "b-8-7", "b-8-8", "b-9-1", "b-9-2", "b-9-3", "b-9-4", "b-9-5", "b-9-6", "b-9-7", "b-9-8", "b-10-1", "b-10-2", "b-10-3", "b-10-4", "b-10-5", "b-10-6", "b-10-7", "b-10-8", "b-11-1", "b-11-2", "b-11-3", "b-11-4", "b-11-5", "b-11-6", "b-11-7", "b-11-8"].map(byId);
-    const sections = [byId("intro"), byId("subject-a"), byId("subject-b"), ...subjectBLessons, ...lessons];
+    const studyLessons = [...lessons, ...subjectBLessons];
+    const sections = [byId("intro"), byId("subject-a"), byId("subject-b"), ...studyLessons];
     const toc = byId("toc");
-    const subjectAItems = Array.from(toc.children);
+    const studyActions = byId("study-actions");
+    const subjectAItems = Array.from(toc.children).filter(item => item !== studyActions);
     const subjectBNote = document.createElement("div");
     subjectBNote.innerHTML = `<h2>目次</h2>
-      <p>情報セキュリティは必須、残り10分野から4分野を選びます。</p>
+      <p>情報セキュリティは必須です。<br>残り10分野から4分野を選びます。</p>
       <details>
         <summary>B-1　情報セキュリティ（必須）</summary>
         <a href="#b-1-1">B-1-1　契約終了後に使われたIDを追う</a>
@@ -8893,9 +8894,10 @@ WHERE p.点検月 = :対象月</code></pre></div>
         <a href="#b-11-6">B-11-6　委託先の報告がどこまで裏付けになるかを読む</a>
         <a href="#b-11-7">B-11-7　監査で見つけた不備を伝え、是正を追う</a>
         <a href="#b-11-8">B-11-8　総合演習：複数拠点の在庫調整を監査する</a>
-      </details>`;
+      </details>
+      <p id="progress-b" class="note" aria-live="polite"></p>`;
     subjectBNote.hidden = true;
-    toc.appendChild(subjectBNote);
+    studyActions.before(subjectBNote);
     const tocSpacer = document.createElement("div");
     tocSpacer.setAttribute("aria-hidden", "true");
     toc.appendChild(tocSpacer);
@@ -19664,21 +19666,15 @@ WHERE p.点検月 = :対象月</code></pre></div>
     }
 
     const template = byId("practice-template");
-    for (const lesson of subjectBLessons) {
-      const practice = lesson.querySelector("[data-practice]");
-      const content = template.content.cloneNode(true);
-      content.querySelector(".record").remove();
-      practice.append(content);
-      initializeQuiz(practice, questionSets[lesson.id], { isSubjectB: true });
-    }
     const studyRecordsKey = "ap-study-note.checks.v1";
     const recordControls = new Map();
 
     function readStudyChecks() {
       const saved = JSON.parse(localStorage.getItem(studyRecordsKey));
-      return Object.fromEntries(lessons.map(({ id }) => {
+      return Object.fromEntries(studyLessons.map(lesson => {
+        const id = lesson.id;
         let record = saved?.[id];
-        if (!saved) {
+        if (!saved && lesson.hasAttribute("data-lesson")) {
           try { record = JSON.parse(localStorage.getItem("ap-study-note.v1." + id)); }
           catch { record = null; }
         }
@@ -19700,23 +19696,24 @@ WHERE p.点検月 = :対象月</code></pre></div>
     }
 
     function updateProgress() {
-      const doneCount = [...recordControls.values()].filter(({ done }) => done.checked).length;
-      byId("progress").textContent = "学習済み " + doneCount + " / " + lessons.length + "単元";
+      const countDone = pages => pages.filter(({ id }) => recordControls.get(id).done.checked).length;
+      byId("progress").textContent = "学習済み " + countDone(lessons) + " / " + lessons.length + "単元";
+      byId("progress-b").textContent = "学習済み " + countDone(subjectBLessons) + " / " + subjectBLessons.length + "演習";
     }
-    for (const lesson of lessons) {
+    for (const lesson of studyLessons) {
       const practice = lesson.querySelector("[data-practice]");
       practice.append(template.content.cloneNode(true));
-      initializeQuiz(practice, questionSets[lesson.id]);
+      initializeQuiz(practice, questionSets[lesson.id], { isSubjectB: !lesson.hasAttribute("data-lesson") });
       const done = practice.querySelector("[data-done]");
       const review = practice.querySelector("[data-review]");
       const status = practice.querySelector("[data-storage]");
       const unavailable = "この環境ではチェックを保存できません。";
       recordControls.set(lesson.id, { done, review, status });
-      practice.querySelector(".record").addEventListener("change", () => {
+      practice.querySelector(".record").addEventListener("change", event => {
         updateProgress();
         try {
           const checks = readStudyChecks();
-          checks[lesson.id] = { done: done.checked, review: review.checked };
+          checks[lesson.id][event.target === done ? "done" : "review"] = event.target.checked;
           localStorage.setItem(studyRecordsKey, JSON.stringify(checks));
           showStudyChecks(checks);
           status.textContent = "チェックを保存しました。";
@@ -19734,24 +19731,28 @@ WHERE p.点検月 = :対象月</code></pre></div>
 
     const pngDialog = byId("study-png-dialog");
     byId("study-png-open").addEventListener("click", () => {
+      const isB = !subjectBNote.hidden;
+      const pages = isB ? subjectBLessons : lessons;
+      const unit = isB ? "演習" : "単元";
+      const title = (isB ? "科目B" : "科目A") + "の学習進捗";
       const checks = currentStudyChecks();
       const canvas = document.createElement("canvas");
       canvas.width = 960;
-      canvas.height = 195 + lessons.length * 45;
+      canvas.height = 195 + pages.length * 45;
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
-      const done = Object.values(checks).filter(check => check.done).length;
-      const review = Object.values(checks).filter(check => check.review).length;
+      const done = pages.filter(({ id }) => checks[id].done).length;
+      const review = pages.filter(({ id }) => checks[id].review).length;
       ctx.fillStyle = "#fff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = "#182938";
       ctx.font = "bold 38px sans-serif";
-      ctx.fillText("応用情報の学習進捗", 38, 56);
+      ctx.fillText("応用情報　" + title, 38, 56);
       ctx.font = "26px sans-serif";
-      ctx.fillText("学習済み " + done + " / " + lessons.length + "単元　復習 " + review + "単元", 38, 100);
+      ctx.fillText("学習済み " + done + " / " + pages.length + unit + "　要復習 " + review + unit, 38, 100);
       ctx.font = "20px sans-serif";
       ctx.fillText(new Date().toLocaleString("ja-JP"), 38, 133);
-      lessons.forEach((lesson, index) => {
+      pages.forEach((lesson, index) => {
         const check = checks[lesson.id];
         const y = 157 + index * 45;
         ctx.fillStyle = index % 2 === 0 ? "#edf4fb" : "#fff";
@@ -19760,12 +19761,14 @@ WHERE p.点検月 = :対象月</code></pre></div>
         ctx.font = "25px sans-serif";
         ctx.fillText(lesson.querySelector("h1").textContent.trim(), 42, y + 30, 680);
         ctx.textAlign = "right";
-        ctx.fillText([check.done && "学習済み", check.review && "復習"].filter(Boolean).join("・") || "未チェック", 915, y + 30);
+        ctx.fillText([check.done && "学習済み", check.review && "要復習"].filter(Boolean).join("・") || "未チェック", 915, y + 30);
         ctx.textAlign = "left";
       });
       const png = canvas.toDataURL("image/png");
       byId("study-png-preview").src = png;
+      byId("study-png-preview").alt = title;
       byId("study-png-download").href = png;
+      byId("study-png-download").download = "応用情報-" + title + ".png";
       pngDialog.showModal();
     });
 
@@ -19775,6 +19778,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
     const transferStatus = byId("study-transfer-status");
     const transferPreview = byId("study-transfer-preview");
     let pendingStudyChecks = null;
+    let previewBase = "";
 
     function exportStudyChecks() {
       const checked = Object.entries(currentStudyChecks()).filter(([, record]) => record.done || record.review);
@@ -19800,20 +19804,22 @@ WHERE p.点検月 = :対象月</code></pre></div>
 
     function resetTransferPreview() {
       pendingStudyChecks = null;
+      previewBase = "";
       transferPreview.hidden = true;
     }
 
     function previewStudyTransfer(overwrite) {
       resetTransferPreview();
       transferStatus.textContent = "";
-      const before = currentStudyChecks();
       try {
         const incoming = parseStudyTransfer(transferInput.value);
-        pendingStudyChecks = Object.fromEntries(lessons.map(({ id }) => {
+        const before = readStudyChecks();
+        previewBase = JSON.stringify(before);
+        pendingStudyChecks = Object.fromEntries(studyLessons.map(({ id }) => {
           const imported = Object.hasOwn(incoming, id) ? incoming[id] : { done: false, review: false };
           return [id, overwrite ? imported : {
             done: before[id].done || imported.done,
-            review: before[id].review && imported.review
+            review: before[id].review || imported.review
           }];
         }));
         const changes = key => {
@@ -19822,9 +19828,9 @@ WHERE p.点検月 = :対象月</code></pre></div>
           const removed = ids.filter(id => before[id][key] && !pendingStudyChecks[id][key]).length;
           return "追加 " + added + "件、解除 " + removed + "件";
         };
-        const rule = overwrite ? "取り込んだチェックでこの端末の記録を置き換えます。"
-          : "学習済みはどちらかに付いていれば残り、復習は両方に付いているものが残ります。";
-        byId("study-transfer-summary").textContent = rule + " 学習済みは" + changes("done") + "。復習は" + changes("review") + "。";
+        const rule = overwrite ? "科目A・Bともに、取り込んだ内容で置き換えます。文字列に含まれないチェックは解除されます。"
+          : "「学習済み」「要復習」は、それぞれどちらかの端末に付いていれば残ります。";
+        byId("study-transfer-summary").textContent = rule + " 学習済みは" + changes("done") + "。要復習は" + changes("review") + "。";
         transferPreview.hidden = false;
         byId("study-transfer-preview-title").focus();
       } catch (error) {
@@ -19858,6 +19864,11 @@ WHERE p.点検月 = :対象月</code></pre></div>
     byId("study-transfer-apply").addEventListener("click", () => {
       if (!pendingStudyChecks) return;
       try {
+        if (JSON.stringify(readStudyChecks()) !== previewBase) {
+          resetTransferPreview();
+          transferStatus.textContent = "この端末の記録が更新されました。もう一度、統合または上書きを選んでください。";
+          return;
+        }
         localStorage.setItem(studyRecordsKey, JSON.stringify(pendingStudyChecks));
         showStudyChecks(pendingStudyChecks);
         for (const { status } of recordControls.values()) status.textContent = "引き継いだチェックを保存しました。";
@@ -19868,6 +19879,15 @@ WHERE p.点検月 = :対象月</code></pre></div>
         transferInput.focus();
       } catch {
         transferStatus.textContent = "この環境では学習記録を保存できません。";
+      }
+    });
+    window.addEventListener("storage", event => {
+      if (event.key !== null && event.key !== studyRecordsKey) return;
+      try {
+        showStudyChecks(readStudyChecks());
+        if (transferDialog.open) transferOutput.value = exportStudyChecks();
+      } catch {
+        for (const { status } of recordControls.values()) status.textContent = "保存したチェックを読み込めません。";
       }
     });
   </script>
