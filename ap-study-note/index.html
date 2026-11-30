@@ -45,6 +45,8 @@
     .masthead { position: sticky; top: 0; z-index: 2; background: var(--paper); border-bottom: 1px solid var(--line); }
     .masthead-inner, .layout { max-width: 72rem; margin: auto; padding-inline: clamp(1rem, 4vw, 2rem); }
     .masthead-inner { display: flex; align-items: center; gap: .6rem; min-height: 4rem; }
+    #site-home { display: inline-flex; align-items: center; gap: inherit; min-height: 2.75rem; color: inherit; text-decoration: none; }
+    #site-home:hover strong, #site-home:focus-visible strong { text-decoration: underline; }
     .brand { background: var(--accent); color: white; border-radius: .45rem; padding: .15rem .55rem; font-weight: 750; }
     .masthead strong { font-size: clamp(1rem, 4vw, 1.2rem); }
     .layout { display: grid; width: 100%; min-height: 0; margin-block: 0; grid-template-columns: 16rem minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 1.5rem; padding-block: 1.8rem 1rem; }
@@ -63,7 +65,8 @@
     main:focus, h1:focus { outline: none; }
     h1, h2, h3 { line-height: 1.45; overflow-wrap: anywhere; }
     h1 { margin: .25rem 0 1.1rem; font-size: clamp(1.65rem, 4vw, 2.4rem); scroll-margin-top: 5rem; }
-    .home-prompt { margin: 0; font-size: 1rem; font-weight: 400; line-height: 1.85; }
+    #intro h1 { position: absolute; width: 1px; height: 1px; padding: 0; margin: 0; overflow: hidden; clip-path: inset(50%); }
+    #intro ul { margin: 0; }
     h2 { margin: 2.2rem 0 .8rem; font-size: clamp(1.2rem, 3vw, 1.45rem); }
     h3 { margin: 1.1rem 0 .4rem; font-size: 1.05rem; }
     p { margin: .65rem 0; }
@@ -222,7 +225,6 @@
         box-shadow: 0 8px 24px #202d3929;
       }
       .table-wrap th, .table-wrap td { padding-inline: .4rem; }
-      main:has(#welcome:not([hidden])) { background: transparent; border: 0; padding: .75rem 0; }
     }
     #inspection[data-view="recall"] .actual-bad > *,
     #inspection[data-view="precision"] tr > :nth-child(2) { background: var(--wash); outline: 1px solid var(--accent); outline-offset: -1px; }
@@ -331,7 +333,8 @@
 <body>
   <a class="skip" href="#main">本文へ移動</a>
   <header class="masthead">
-    <div class="masthead-inner"><span class="brand">AP</span><strong>応用情報の学習ノート</strong>
+    <div class="masthead-inner">
+      <a id="site-home" href="#intro" aria-label="応用情報の学習ノート トップページ"><span class="brand" aria-hidden="true">AP</span><strong>応用情報の学習ノート</strong></a>
       <div id="subject-picker" role="group" aria-label="表示する科目">
         <button type="button" id="select-subject-a" aria-pressed="false">科目A</button>
         <button type="button" id="select-subject-b" aria-pressed="false">科目B</button>
@@ -3758,10 +3761,13 @@ return (bestStart, bestLength)</code></pre></div>
           </details>
         </details>
       </article>
-      <section id="welcome" hidden><h1 class="home-prompt" tabindex="-1">目次を開いて、読みたい単元を選んでください。</h1></section>
       <article id="intro">
         <h1 tabindex="-1">応用情報の学習ノート</h1>
-        <p>目次から読みたい単元を選んでください。各ページの最後に確認問題があります。</p>
+        <ul>
+          <li>科目Bの各章の終盤には、総合演習があります。</li>
+          <li>記述問題は、選択肢を開く前に自分の答えを書けます。</li>
+          <li>学習メモはページごとに保存され、一覧でも読めます。</li>
+        </ul>
       </article>
       <article id="binary" data-lesson>
         <p class="context">第1章　数・論理・データ表現</p>
@@ -8737,7 +8743,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
     const byId = (id) => document.getElementById(id);
     const lessons = Array.from(document.querySelectorAll("[data-lesson]"));
     const subjectBLessons = ["b-1-1", "b-1-2", "b-1-3", "b-1-4", "b-1-5", "b-2-1", "b-2-2", "b-2-3", "b-2-4", "b-2-5", "b-2-6", "b-2-7", "b-2-8", "b-3-1", "b-3-2", "b-3-3", "b-3-4", "b-3-5", "b-3-6", "b-3-7", "b-3-8", "b-4-1", "b-4-2", "b-4-3", "b-4-4", "b-4-5", "b-4-6", "b-4-7", "b-4-8", "b-5-1", "b-5-2", "b-5-3", "b-5-4", "b-5-5", "b-5-6", "b-5-7", "b-5-8", "b-5-9", "b-5-10", "b-5-11", "b-6-1", "b-6-2", "b-6-3", "b-6-4", "b-6-5", "b-6-6", "b-6-7", "b-6-8", "b-6-9", "b-6-10", "b-6-11", "b-7-1", "b-7-2", "b-7-3", "b-7-4", "b-7-5", "b-7-6", "b-7-7", "b-7-8", "b-8-1", "b-8-2", "b-8-3", "b-8-4", "b-8-5", "b-8-6", "b-8-7", "b-8-8", "b-9-1", "b-9-2", "b-9-3", "b-9-4", "b-9-5", "b-9-6", "b-9-7", "b-9-8", "b-10-1", "b-10-2", "b-10-3", "b-10-4", "b-10-5", "b-10-6", "b-10-7", "b-10-8", "b-11-1", "b-11-2", "b-11-3", "b-11-4", "b-11-5", "b-11-6", "b-11-7", "b-11-8"].map(byId);
-    const sections = [byId("welcome"), byId("intro"), byId("subject-a"), byId("subject-b"), ...subjectBLessons, ...lessons];
+    const sections = [byId("intro"), byId("subject-a"), byId("subject-b"), ...subjectBLessons, ...lessons];
     const toc = byId("toc");
     const subjectAItems = Array.from(toc.children);
     const subjectBNote = document.createElement("div");
@@ -9083,8 +9089,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
       subjectBNote.hidden = !isSubjectB;
       subjectA.setAttribute("aria-pressed", String(subject === "subject-a"));
       subjectB.setAttribute("aria-pressed", String(isSubjectB));
-      const current = sections.find((section) => section.id === hash && section.id !== "welcome")
-        ?? byId(narrowScreen.matches ? "welcome" : "intro");
+      const current = sections.find(section => section.id === hash) ?? byId("intro");
       for (const section of sections) section.hidden = section !== current;
       notePageId = notePages.has(current.id) ? current.id : "";
       if (narrowScreen.matches && moveFocus) {
@@ -9111,8 +9116,9 @@ WHERE p.点検月 = :対象月</code></pre></div>
       if (narrowScreen.matches) setTocOpen(false);
       byId("main").focus();
     });
-    for (const link of navLinks) {
-      link.addEventListener("click", () => {
+    for (const link of [...navLinks, byId("site-home")]) {
+      link.addEventListener("click", event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         if (narrowScreen.matches) setTocOpen(false);
         if (link.hash === location.hash) showSection(true);
       });
