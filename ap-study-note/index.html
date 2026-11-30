@@ -333,7 +333,7 @@
   <header class="masthead">
     <div class="masthead-inner"><span class="brand">AP</span><strong>応用情報の学習ノート</strong>
       <div id="subject-picker" role="group" aria-label="表示する科目">
-        <button type="button" id="select-subject-a" aria-pressed="true">科目A</button>
+        <button type="button" id="select-subject-a" aria-pressed="false">科目A</button>
         <button type="button" id="select-subject-b" aria-pressed="false">科目B</button>
       </div>
       <div class="theme-controls">
@@ -469,6 +469,7 @@
       </div>
     </nav>
     <main id="main" tabindex="-1">
+      <article id="subject-a" hidden><h1 tabindex="-1">科目A</h1><p>目次から読みたい単元を選んでください。</p></article>
       <article id="subject-b" hidden><h1 tabindex="-1">科目B</h1><p>目次から演習を選んでください。</p></article>
       <article id="b-2-8" hidden>
         <h1 tabindex="-1">B-2-8　総合演習：成長施策と情報投資の優先順位を決める</h1>
@@ -8736,7 +8737,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
     const byId = (id) => document.getElementById(id);
     const lessons = Array.from(document.querySelectorAll("[data-lesson]"));
     const subjectBLessons = ["b-1-1", "b-1-2", "b-1-3", "b-1-4", "b-1-5", "b-2-1", "b-2-2", "b-2-3", "b-2-4", "b-2-5", "b-2-6", "b-2-7", "b-2-8", "b-3-1", "b-3-2", "b-3-3", "b-3-4", "b-3-5", "b-3-6", "b-3-7", "b-3-8", "b-4-1", "b-4-2", "b-4-3", "b-4-4", "b-4-5", "b-4-6", "b-4-7", "b-4-8", "b-5-1", "b-5-2", "b-5-3", "b-5-4", "b-5-5", "b-5-6", "b-5-7", "b-5-8", "b-5-9", "b-5-10", "b-5-11", "b-6-1", "b-6-2", "b-6-3", "b-6-4", "b-6-5", "b-6-6", "b-6-7", "b-6-8", "b-6-9", "b-6-10", "b-6-11", "b-7-1", "b-7-2", "b-7-3", "b-7-4", "b-7-5", "b-7-6", "b-7-7", "b-7-8", "b-8-1", "b-8-2", "b-8-3", "b-8-4", "b-8-5", "b-8-6", "b-8-7", "b-8-8", "b-9-1", "b-9-2", "b-9-3", "b-9-4", "b-9-5", "b-9-6", "b-9-7", "b-9-8", "b-10-1", "b-10-2", "b-10-3", "b-10-4", "b-10-5", "b-10-6", "b-10-7", "b-10-8", "b-11-1", "b-11-2", "b-11-3", "b-11-4", "b-11-5", "b-11-6", "b-11-7", "b-11-8"].map(byId);
-    const sections = [byId("welcome"), byId("intro"), byId("subject-b"), ...subjectBLessons, ...lessons];
+    const sections = [byId("welcome"), byId("intro"), byId("subject-a"), byId("subject-b"), ...subjectBLessons, ...lessons];
     const toc = byId("toc");
     const subjectAItems = Array.from(toc.children);
     const subjectBNote = document.createElement("div");
@@ -8931,7 +8932,11 @@ WHERE p.点検月 = :対象月</code></pre></div>
 
     const subjectA = byId("select-subject-a");
     const subjectB = byId("select-subject-b");
-    const isSubjectBPage = (hash) => hash === "subject-b" || subjectBLessons.some(({ id }) => id === hash);
+    function subjectForPage(id) {
+      if (id === "subject-a" || lessons.some(page => page.id === id)) return "subject-a";
+      if (id === "subject-b" || subjectBLessons.some(page => page.id === id)) return "subject-b";
+      return null;
+    }
     const notesPanel = byId("lesson-notes");
     const noteSheet = byId("note-sheet");
     const noteViews = byId("note-views");
@@ -8939,7 +8944,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
     const noteInput = byId("lesson-note-text");
     const notePages = new Map();
     for (const page of [...lessons, ...subjectBLessons]) {
-      const subject = isSubjectBPage(page.id) ? "科目B" : "科目A";
+      const subject = subjectForPage(page.id) === "subject-b" ? "科目B" : "科目A";
       notePages.set(page.id, subject + "｜" + page.querySelector("h1").textContent.trim());
     }
     const notePrefix = "ap-study-note.lesson-memo.v1.";
@@ -9059,31 +9064,31 @@ WHERE p.点検月 = :対象月</code></pre></div>
     window.addEventListener("storage", (event) => {
       if (event.key === null || event.key?.startsWith(notePrefix)) displayNotes();
     });
-    function selectSubject(wantB) {
-      if (isSubjectBPage(location.hash.slice(1)) === wantB) return;
+    function selectSubject(subject) {
+      if (subjectForPage(location.hash.slice(1)) === subject) return;
       setTocOpen(true);
       tocSpacer.style.height = "";
       toc.scrollTop = 0;
-      location.hash = wantB ? "subject-b" : "intro";
+      location.hash = subject;
     }
-    subjectA.addEventListener("click", () => selectSubject(false));
-    subjectB.addEventListener("click", () => selectSubject(true));
+    subjectA.addEventListener("click", () => selectSubject("subject-a"));
+    subjectB.addEventListener("click", () => selectSubject("subject-b"));
 
     function showSection(moveFocus) {
       if (moveFocus) closeNoteSheet();
       const hash = location.hash.slice(1);
-      const isSubjectB = isSubjectBPage(hash);
+      const subject = subjectForPage(hash);
+      const isSubjectB = subject === "subject-b";
       for (const item of subjectAItems) item.hidden = isSubjectB;
       subjectBNote.hidden = !isSubjectB;
-      subjectA.setAttribute("aria-pressed", String(!isSubjectB));
+      subjectA.setAttribute("aria-pressed", String(subject === "subject-a"));
       subjectB.setAttribute("aria-pressed", String(isSubjectB));
       const current = sections.find((section) => section.id === hash && section.id !== "welcome")
         ?? byId(narrowScreen.matches ? "welcome" : "intro");
       for (const section of sections) section.hidden = section !== current;
       notePageId = notePages.has(current.id) ? current.id : "";
       if (narrowScreen.matches && moveFocus) {
-        if (notePageId) setTocOpen(false);
-        else if (hash === "subject-b") setTocOpen(true);
+        setTocOpen(hash === "subject-a" || hash === "subject-b");
       }
       noteLaunch.hidden = !notePageId;
       displayNotes();
