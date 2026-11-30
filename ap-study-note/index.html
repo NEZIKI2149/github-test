@@ -155,7 +155,7 @@
     .panel input[type="text"], .panel input[type="number"], .panel select { width: min(100%, 23rem); display: block; padding: .4rem .6rem; border: 1px solid #9fb4c7; border-radius: .4rem; font: inherit; }
     .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .7rem; }
     .reading { overflow-wrap: anywhere; }
-    #lesson-notes, #reading-tools, .toc-notes { display: none; }
+    #lesson-notes, #reading-tools { display: none; }
     #note-views .controls { gap: .3rem; }
     #note-views button { font-size: .85rem; padding-inline: .48rem; }
     #note-page-title { display: block; margin: .85rem 0 .4rem; font-weight: 650; overflow-wrap: anywhere; }
@@ -196,18 +196,17 @@
     }
     .lesson-links { display: flex; flex-wrap: wrap; gap: .65rem 1.25rem; margin-top: 1.5rem; }
     @media (max-width: 760px) {
-      .layout { grid-template-columns: 1fr; gap: .8rem; padding-block-start: .8rem; }
-      .layout.toc-closed:has(#note-launch:not([hidden])) {
+      .layout {
+        grid-template-columns: 1fr; padding-block-start: .8rem;
         grid-template-rows: minmax(0, 1fr) auto; row-gap: .25rem;
         padding-block-end: max(.25rem, env(safe-area-inset-bottom));
       }
-      .toc-closed #reading-tools:has(#note-launch:not([hidden])) {
-        display: flex; align-items: center; justify-content: space-between;
+      #reading-tools {
+        display: flex; align-items: center;
       }
       #reading-tools .theme-controls { margin: 0; }
-      #note-launch { border-radius: 2rem; padding-inline: 1rem; }
+      #note-launch { margin-inline-start: auto; border-radius: 2rem; padding-inline: 1rem; }
       .layout:has(main textarea:focus) #reading-tools { visibility: hidden; }
-      .toc-notes { display: inline-block; margin-bottom: .45rem; }
       #note-sheet {
         --sheet-full: calc(var(--sheet-available, 100dvh) - .75rem);
         --sheet-half: min(52dvh, var(--sheet-full));
@@ -323,7 +322,8 @@
     [data-theme="dark"] canvas { background: #edf4fb; color: #202d39; }
     .theme-controls { display: flex; gap: .3rem; margin-left: auto; }
     #subject-picker { display: inline-flex; flex: none; }
-    #subject-picker button { white-space: nowrap; font-size: .875rem; min-width: 2.75rem; }
+    #subject-picker button { white-space: nowrap; font-size: .875rem; min-width: 2.75rem; touch-action: manipulation; }
+    #subject-picker button:active { box-shadow: inset 0 0 0 2px currentColor; }
     #subject-picker button:first-child { border-radius: .45rem 0 0 .45rem; }
     #subject-picker button:last-child { border-radius: 0 .45rem .45rem 0; border-left: 0; }
     #subject-picker button[aria-pressed="true"] {
@@ -390,7 +390,6 @@
   <div class="layout">
     <nav id="toc" aria-label="学習の目次" tabindex="-1">
       <h2>目次</h2>
-      <button class="toc-notes" type="button" aria-haspopup="dialog" aria-controls="note-sheet">すべてのメモ</button>
       <a href="#intro">トップ</a>
       <details open>
         <summary>第1章　数・論理・データ表現</summary>
@@ -6437,7 +6436,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
       </div>
     </details>
     <div id="reading-tools">
-      <button id="note-launch" type="button" aria-haspopup="dialog" aria-controls="note-sheet" hidden><span aria-hidden="true">✎</span> メモ</button>
+      <button id="note-launch" type="button" aria-haspopup="dialog" aria-controls="note-sheet"><span aria-hidden="true">✎</span> メモ</button>
     </div>
   </div>
   <dialog id="note-sheet" aria-labelledby="note-sheet-title">
@@ -8770,7 +8769,6 @@ WHERE p.点検月 = :対象月</code></pre></div>
     const subjectAItems = Array.from(toc.children);
     const subjectBNote = document.createElement("div");
     subjectBNote.innerHTML = `<h2>目次</h2>
-      <button class="toc-notes" type="button" aria-haspopup="dialog" aria-controls="note-sheet">すべてのメモ</button>
       <p>情報セキュリティは必須、残り10分野から4分野を選びます。</p>
       <details>
         <summary>B-1　情報セキュリティ（必須）</summary>
@@ -9092,11 +9090,11 @@ WHERE p.点検月 = :対象月</code></pre></div>
       noteSheet.style.setProperty("--sheet-edge", viewport.offsetTop + viewport.height + "px");
       noteSheet.style.setProperty("--sheet-available", viewport.height + "px");
     }
-    function openNoteSheet(all) {
+    function openNoteSheet() {
       noteOriginPane = toc.hidden ? byId("main") : toc;
       noteOriginScroll = noteOriginPane.scrollTop;
-      showAllNotes = all;
-      sheetHandle.setAttribute("aria-pressed", String(all));
+      showAllNotes = !notePageId;
+      sheetHandle.setAttribute("aria-pressed", String(showAllNotes));
       pointerHandled = false;
       noteSheet.append(noteViews);
       noteSheet.showModal();
@@ -9114,10 +9112,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
       showAllNotes = false;
       displayNotes();
     }
-    noteLaunch.addEventListener("click", () => openNoteSheet(false));
-    toc.querySelectorAll(".toc-notes").forEach(button => {
-      button.addEventListener("click", () => openNoteSheet(true));
-    });
+    noteLaunch.addEventListener("click", openNoteSheet);
     byId("note-sheet-close").addEventListener("click", closeNoteSheet);
     noteSheet.addEventListener("cancel", event => {
       event.preventDefault();
@@ -9141,7 +9136,11 @@ WHERE p.点検月 = :対象月</code></pre></div>
     });
     function selectSubject(subject) {
       const currentId = location.hash.slice(1);
-      if (!subject || currentId === subject) return;
+      if (!subject) return;
+      if (currentId === subject) {
+        if (toc.hidden) setTocOpen(true);
+        return;
+      }
       const sameSubject = subjectForPage(currentId) === subject;
       if (narrowScreen.matches) {
         if (notePageId) {
@@ -9155,8 +9154,8 @@ WHERE p.点検月 = :対象月</code></pre></div>
         }
         return;
       }
-      if (sameSubject) return;
       setTocOpen(true);
+      if (sameSubject) return;
       tocSpacer.style.height = "";
       toc.scrollTop = 0;
       location.hash = subject;
@@ -9180,7 +9179,6 @@ WHERE p.点検月 = :対象月</code></pre></div>
       if (narrowScreen.matches) {
         setTocOpen(hash === "subject-a" || hash === "subject-b");
       }
-      noteLaunch.hidden = !notePageId;
       displayNotes();
       for (const link of navLinks) {
         if (link.hash === "#" + current.id) link.setAttribute("aria-current", "page");
