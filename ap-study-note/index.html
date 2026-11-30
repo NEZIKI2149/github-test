@@ -384,7 +384,7 @@
     })();
   </script>
   <div class="layout">
-    <nav id="toc" aria-label="学習の目次">
+    <nav id="toc" aria-label="学習の目次" tabindex="-1">
       <h2>目次</h2>
       <button class="toc-notes" type="button" aria-haspopup="dialog" aria-controls="note-sheet">すべてのメモ</button>
       <a href="#intro">トップ</a>
@@ -8939,13 +8939,15 @@ WHERE p.点検月 = :対象月</code></pre></div>
     }
 
     setTocOpen(!narrowScreen.matches);
-    tocToggle.hidden = false;
-    tocToggle.addEventListener("click", () => setTocOpen(toc.hidden));
+    tocToggle.addEventListener("click", () => {
+      if (narrowScreen.matches) selectSubject(subjectForPage(location.hash.slice(1)));
+      else setTocOpen(toc.hidden);
+    });
     document.addEventListener("keydown", (event) => {
       if (byId("note-sheet").open) return;
       if (event.key !== "Escape" || toc.hidden || !narrowScreen.matches) return;
-      setTocOpen(false);
-      tocToggle.focus();
+      if (history.state?.fromLesson) history.back();
+      else location.hash = "intro";
     });
     narrowScreen.addEventListener("change", (event) => {
       placeThemeControls();
@@ -9134,7 +9136,22 @@ WHERE p.点検月 = :対象月</code></pre></div>
       if (event.key === null || event.key?.startsWith(notePrefix)) displayNotes();
     });
     function selectSubject(subject) {
-      if (subjectForPage(location.hash.slice(1)) === subject) return;
+      const currentId = location.hash.slice(1);
+      if (!subject || currentId === subject) return;
+      const sameSubject = subjectForPage(currentId) === subject;
+      if (narrowScreen.matches) {
+        if (notePageId) {
+          history.replaceState({ ...history.state, lesson: notePageId, readerTop: byId("main").scrollTop }, "");
+        }
+        history.pushState({ fromLesson: Boolean(notePageId) }, "", "#" + subject);
+        showSection(true);
+        if (!sameSubject) {
+          tocSpacer.style.height = "";
+          toc.scrollTop = 0;
+        }
+        return;
+      }
+      if (sameSubject) return;
       setTocOpen(true);
       tocSpacer.style.height = "";
       toc.scrollTop = 0;
@@ -9155,7 +9172,8 @@ WHERE p.点検月 = :対象月</code></pre></div>
       const current = sections.find(section => section.id === hash) ?? byId("intro");
       for (const section of sections) section.hidden = section !== current;
       notePageId = notePages.has(current.id) ? current.id : "";
-      if (narrowScreen.matches && moveFocus) {
+      tocToggle.hidden = narrowScreen.matches && !notePageId;
+      if (narrowScreen.matches) {
         setTocOpen(hash === "subject-a" || hash === "subject-b");
       }
       noteLaunch.hidden = !notePageId;
@@ -9166,18 +9184,22 @@ WHERE p.点検月 = :対象月</code></pre></div>
       }
       const chapter = toc.querySelector('a[aria-current="page"]')?.closest("details");
       if (chapter) chapter.open = true;
-      if (!moveFocus || byId("main").hidden) return;
+      if (!moveFocus) return;
+      if (byId("main").hidden) {
+        toc.focus({ preventScroll: true });
+        return;
+      }
       const heading = current.querySelector("h1");
       heading.focus({ preventScroll: true });
-      byId("main").scrollTop = 0;
+      const entry = history.state;
+      byId("main").scrollTop = notePageId && entry?.lesson === notePageId ? entry.readerTop : 0;
     }
 
     showSection(Boolean(location.hash));
     window.addEventListener("hashchange", () => showSection(true));
     document.querySelector(".skip").addEventListener("click", (event) => {
       event.preventDefault();
-      if (narrowScreen.matches) setTocOpen(false);
-      byId("main").focus();
+      (byId("main").hidden ? toc : byId("main")).focus();
     });
     for (const link of [...navLinks, byId("site-home")]) {
       link.addEventListener("click", event => {
