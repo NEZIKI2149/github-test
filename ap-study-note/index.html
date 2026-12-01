@@ -446,7 +446,10 @@
         <a href="#er-model">A-4-1　データモデルとE-R図</a>
         <a href="#relational-keys">A-4-2　キーと整合性制約</a>
         <a href="#normalization">A-4-3　関数従属と正規化</a>
+        <a href="#sql-selection">A-4-4　SQLで行と列を選ぶ</a>
+        <a href="#sql-joins">A-4-5　表の結合と集合演算</a>
         <a href="#sql-aggregation">A-4-6　グループ化と集計</a>
+        <a href="#sql-subqueries">A-4-7　副問合せとデータの更新</a>
       </details>
       <details><summary>A-5　ネットワークと通信</summary>
         <a href="#packet-delivery">A-5-1　パケットが届くまで</a>
@@ -5512,8 +5515,189 @@ endwhile</code></pre>
             <tr><td>陸</td><td>R1</td><td>朝</td><td><strong>結合で増えた行</strong></td></tr>
             <tr><td>陸</td><td>R1</td><td>夕</td><td>元の行</td></tr>
           </tbody></table></div></template>
-        <div class="lesson-links"><a href="#relational-keys">A-4-2　キーと整合性制約</a><a href="#sql-aggregation">A-4-6　グループ化と集計</a></div>
+        <div class="lesson-links"><a href="#relational-keys">A-4-2　キーと整合性制約</a><a href="#sql-selection">A-4-4　SQLで行と列を選ぶ</a></div>
         <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000apad-att/2021r03a_ap_am_qs.pdf">IPA 令和3年度秋期・午前 問28</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=15">IPA 令和7年度春期・午前 問26</a></footer>
+      </article>
+      <article id="sql-selection" data-lesson>
+        <p class="context">A-4　データベース</p>
+        <h1 tabindex="-1">A-4-4　SQLで行と列を選ぶ</h1>
+        <p class="lead"><strong>同じ地区で出庫が2件ありました。「地区を表示する」と「地区を重複なく表示する」では、結果は何行違うでしょうか。</strong></p>
+        <h2>4箱以上の出庫は、どの地区にあったか</h2>
+        <div class="table-wrap"><table>
+          <caption>dispatch（出庫1件につき1行）</caption>
+          <thead><tr><th scope="col">id（出庫ID）</th><th scope="col">area（地区）</th><th scope="col">boxes（箱数）</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>東</td><td>4</td></tr>
+            <tr><td>2</td><td>東</td><td>4</td></tr>
+            <tr><td>3</td><td>西</td><td>1</td></tr>
+            <tr><td>4</td><td>西</td><td>NULL</td></tr>
+          </tbody></table></div>
+        <pre class="aggregate-sql"><code>SELECT DISTINCT area
+FROM dispatch
+WHERE boxes &gt;= 4;</code></pre>
+        <p>まず <code>WHERE</code> の条件を満たす行に印を付けます。IDは1と2です。次に <code>SELECT</code> で指定した地区だけを読むと「東、東」。最後に <code>DISTINCT</code> で同じ値をまとめるので、答えは「東」の1行です。IDは途中の確認に使いましたが、結果には出ません。</p>
+        <h2>重複を調べるときは、表示する列を囲む</h2>
+        <p>関係演算では、条件で行を絞る操作が<strong>選択</strong>、指定した列を取り出す操作が<strong>射影</strong>です。関係は集合なので、射影した後に同じ組が二つ残ることはありません。SQLの <code>SELECT area</code> では、該当する出庫2件がともに東なら2行とも表示します。</p>
+        <p>では、先ほどのSQLの先頭を <code>SELECT DISTINCT id, area</code> に変えたらどうでしょう。重複を比べる単位が地区から「IDと地区の組」になり、(1, 東)と(2, 東)の2行が残ります。</p>
+        <h2>0箱と箱数未入力を分ける</h2>
+        <p><code>NULL</code> は値が分からないことを表します。0箱なら「4箱とは異なる」と言えますが、未入力なら同じか異なるか判断できません。<code>WHERE</code> を通るのは条件が真の行だけです。</p>
+        <div class="table-wrap"><table>
+          <caption>同じ出庫表で条件だけを替えた結果</caption>
+          <thead><tr><th scope="col">WHERE の条件</th><th scope="col">通るID</th><th scope="col">理由</th></tr></thead>
+          <tbody>
+            <tr><td>boxes &lt;&gt; 4</td><td>3</td><td>1箱だけが、4箱と異なると確定する</td></tr>
+            <tr><td>boxes IS NULL</td><td>4</td><td>未入力の行を調べる</td></tr>
+            <tr><td>boxes &lt;&gt; 4 OR boxes IS NULL</td><td>3、4</td><td>値が異なる行と未入力の行を両方拾う</td></tr>
+          </tbody></table></div>
+        <p>複数の条件では <code>AND</code> が <code>OR</code> より先です。<code>area='東' AND (boxes=4 OR boxes IS NULL)</code> なら地区を東に限定します。括弧を外すと、未入力なら地区を問わず通り、西のID4も入ります。</p>
+        <h2>同じ箱数の行をどちらから表示するか</h2>
+        <pre class="aggregate-sql"><code>SELECT id, boxes FROM dispatch
+WHERE boxes IS NOT NULL
+ORDER BY boxes DESC, id ASC;</code></pre>
+        <p><code>DESC</code> は大きい順、<code>ASC</code> は小さい順です。第1キーの箱数で4・4・1と並べ、同じ4箱の2件は第2キーのIDで1・2と並べるので、IDの順は1、2、3です。箱数だけを指定すると1と2の前後は保証されません。<code>ORDER BY</code> 自体を省けば結果全体の順序も保証されません。</p>
+        <div data-practice></div>
+        <template id="stock-input">
+        <div class="table-wrap"><table>
+          <caption>stock（棚卸1回につき1行。idは整数の主キー、NULLは数量未入力）</caption>
+          <thead><tr><th scope="col">id</th><th scope="col">zone（地区）</th><th scope="col">shelf（棚）</th><th scope="col">qty（数量）</th></tr></thead>
+          <tbody>
+            <tr><td>11</td><td>A</td><td>1</td><td>0</td></tr>
+            <tr><td>12</td><td>A</td><td>1</td><td>6</td></tr>
+            <tr><td>13</td><td>A</td><td>2</td><td>NULL</td></tr>
+            <tr><td>14</td><td>B</td><td>1</td><td>6</td></tr>
+            <tr><td>15</td><td>B</td><td>1</td><td>2</td></tr>
+            <tr><td>16</td><td>B</td><td>2</td><td>NULL</td></tr>
+            <tr><td>17</td><td>A</td><td>1</td><td>6</td></tr>
+          </tbody></table></div>
+        </template>
+        <template id="stock-brackets">
+        <div class="table-wrap"><table>
+          <caption>括弧の有無で WHERE を通るか</caption>
+          <thead><tr><th scope="col">id</th><th scope="col">① 括弧あり</th><th scope="col">② 括弧なし</th></tr></thead>
+          <tbody>
+            <tr><td>11</td><td>通る</td><td>通る</td></tr>
+            <tr><td>12</td><td>通る</td><td>通る</td></tr>
+            <tr><td>13</td><td>通らない</td><td>通らない</td></tr>
+            <tr><td>14</td><td>通らない</td><td>通る</td></tr>
+            <tr><td>15</td><td>通らない</td><td>通らない</td></tr>
+            <tr><td>16</td><td>通らない</td><td>通らない</td></tr>
+            <tr><td>17</td><td>通る</td><td>通る</td></tr>
+          </tbody></table></div>
+        </template>
+        <template id="stock-bracket-queries">
+        <pre class="aggregate-sql"><code>① zone='A' AND (qty=0 OR qty=6)
+② zone='A' AND qty=0 OR qty=6</code></pre>
+        </template>
+        <div class="lesson-links"><a href="#normalization">A-4-3　関数従属と正規化</a><a href="#sql-joins">A-4-5　表の結合と集合演算</a></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fqpm-att/2017h29a_ap_am_qs.pdf">IPA 平成29年度秋期・午前 問28</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_ans.pdf#page=3">IPA 令和7年度春期・午後 問6 解答例</a></footer>
+      </article>
+      <article id="sql-joins" data-lesson>
+        <p class="context">A-4　データベース</p>
+        <h1 tabindex="-1">A-4-5　表の結合と集合演算</h1>
+        <p class="lead"><strong>「予約のない会員も一覧に載せたい」。同じ条件でも、置く場所によって会員が一覧から消えます。</strong></p>
+        <h2>顧客を一人ずつ固定して、注文を探す</h2>
+        <p>顧客表 customer のIDは1、2、3。注文表 orders には次の3行があります。注文ごとに、それを出した顧客のIDを cid に記録します。</p>
+        <div class="table-wrap"><table>
+          <caption>orders（1行が1件の注文）</caption>
+          <thead><tr><th scope="col">oid（注文番号）</th><th scope="col">cid（顧客ID）</th><th scope="col">status（状態）</th></tr></thead>
+          <tbody>
+            <tr><td>101</td><td>1</td><td>発送済</td></tr>
+            <tr><td>102</td><td>1</td><td>発送済</td></tr>
+            <tr><td>103</td><td>2</td><td>受付中</td></tr>
+          </tbody></table></div>
+        <p><code>customer c JOIN orders o ON c.id=o.cid</code> では、顧客を1人選ぶたび、その人の注文と組を作ります。c と o は表の別名です。顧客1には2件あるので2行、顧客2は1行、顧客3は0行。これが<strong>内部結合</strong>です。</p>
+        <div class="table-wrap"><table>
+          <caption>同じIDで結ぶとき、どの注文番号が並ぶか</caption>
+          <thead><tr><th scope="col">左の顧客ID</th><th scope="col">内部結合</th><th scope="col">左外部結合（LEFT JOIN）</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>101、102</td><td>101、102</td></tr>
+            <tr><td>2</td><td>103</td><td>103</td></tr>
+            <tr><td>3</td><td>行なし</td><td>NULL の1行</td></tr>
+          </tbody></table></div>
+        <p><strong>左外部結合</strong>では、右に一致する注文が1件もない顧客にも1行を作ります。左側には顧客3のIDが残り、右側の列にNULLが入ります。注文表にNULLの注文番号が保存されていたわけではありません。</p>
+        <h2>全顧客を載せて、発送済の注文だけ添える</h2>
+        <pre class="aggregate-sql"><code>SELECT c.id, o.oid
+FROM customer c LEFT JOIN orders o
+  ON o.cid = c.id AND o.status = '発送済'
+ORDER BY c.id, o.oid;</code></pre>
+        <p>ONは「どの注文を組にできるか」を決めます。顧客2には受付中の注文がありますが、このONに一致する注文は0件です。顧客3と同じく補完され、結果は (1,101)、(1,102)、(2,NULL)、(3,NULL) です。</p>
+        <p>状態条件を <code>WHERE o.status='発送済'</code> に移すとどうでしょう。IDで結合した時点で、顧客2には受付中の103、顧客3にはNULLが付きます。WHEREではどちらも真にならず、残るのは顧客1の2行だけ。WHEREで全行が落ちた顧客の補完行は作り直されません。</p>
+        <h2>同じ番号が別の拠点にあるとき</h2>
+        <div class="table-wrap"><table>
+          <caption>荷物の送り先は「拠点と棚番号」で決まる</caption>
+          <thead><tr><th scope="col">荷物の指定</th><th scope="col">番号だけで照合した棚</th><th scope="col">拠点も照合した棚</th></tr></thead>
+          <tbody>
+            <tr><td>東・棚1</td><td>東・棚1、西・棚1</td><td>東・棚1</td></tr>
+          </tbody></table></div>
+        <p>棚のキーが (site, no) なら、<code>ON p.no=b.no AND p.site=b.site</code> と2列とも照合します。番号だけでは別拠点の棚とも組ができ、結合結果が水増しされます。</p>
+        <h2>2種類の受付を一つの一覧にする</h2>
+        <p>同じ列構成の行を縦に足すなら、列数と対応する列の型が適合する二つのSELECTを用意します。窓口の希望コードが1、1、2、Webが2、3なら、次の違いが出ます。</p>
+        <div class="table-wrap"><table>
+          <caption>希望コード1列を返す場合</caption>
+          <thead><tr><th scope="col">操作</th><th scope="col">結果に含まれる行（順不同）</th><th scope="col">行数</th></tr></thead>
+          <tbody>
+            <tr><td>UNION ALL</td><td>1が2件、2が2件、3が1件</td><td>5</td></tr>
+            <tr><td>UNION</td><td>1、2、3が各1件</td><td>3</td></tr>
+          </tbody></table></div>
+        <p><code>UNION</code> は一方の受付内にあった重複もまとめます。コードに受付経路も添えて2列出すと、(2,窓口)と(2,Web)は別の組です。結果の順を指定したい場合は別途 <code>ORDER BY</code> を使います。</p>
+        <h2>「両方にある」を、取り除く操作で求める</h2>
+        <p>受付経路ごとにコードの集合を作ると、窓口は {1, 2}、Webは {2, 3} です。差集合「窓口 − Web」は、窓口にあってWebにない {1}。逆向きの「Web − 窓口」は {3} です。差を取るときは出発する側に注目します。</p>
+        <p>窓口から「窓口にしかないコード」を除くと、{1, 2} − {1} で {2} が残ります。これは両方にあるコード、つまり共通部分です。SQLで集合の差を取る演算は <code>EXCEPT</code>、共通部分を取る演算は <code>INTERSECT</code> です。</p>
+        <div data-practice></div>
+        <template id="join-bookings">
+        <p>会員 member（別名 m）の id は1、2、3、4。id と予約番号 bid は主キーで、元表にNULLはありません。</p>
+        <div class="table-wrap"><table>
+          <caption>booking（別名 b）</caption>
+          <thead><tr><th scope="col">bid（予約番号）</th><th scope="col">mid（会員ID）</th><th scope="col">status</th></tr></thead>
+          <tbody>
+            <tr><td>11</td><td>1</td><td>済</td></tr>
+            <tr><td>12</td><td>1</td><td>済</td></tr>
+            <tr><td>13</td><td>2</td><td>仮</td></tr>
+            <tr><td>14</td><td>4</td><td>済</td></tr>
+            <tr><td>15</td><td>4</td><td>仮</td></tr>
+          </tbody></table></div>
+        </template>
+        <template id="join-shelves">
+        <div class="table-wrap"><table>
+          <caption>bin（棚）</caption>
+          <thead><tr><th scope="col">site（拠点）</th><th scope="col">no（棚番号）</th></tr></thead>
+          <tbody>
+            <tr><td>A</td><td>1</td></tr>
+            <tr><td>A</td><td>2</td></tr>
+            <tr><td>B</td><td>1</td></tr>
+          </tbody></table></div>
+        <div class="table-wrap"><table>
+          <caption>parcel（荷物）</caption>
+          <thead><tr><th scope="col">pid</th><th scope="col">site</th><th scope="col">no</th></tr></thead>
+          <tbody>
+            <tr><td>7</td><td>A</td><td>1</td></tr>
+            <tr><td>8</td><td>B</td><td>1</td></tr>
+          </tbody></table></div>
+        </template>
+        <template id="join-codes">
+        <div class="table-wrap"><table>
+          <caption>品目を返す二つの受付表（各セルが1件）</caption>
+          <thead><tr><th scope="col">窓口の品目</th><th scope="col">通販の品目</th></tr></thead>
+          <tbody>
+            <tr><td>K</td><td>M</td></tr>
+            <tr><td>K</td><td>N</td></tr>
+            <tr><td>M</td><td>N</td></tr>
+          </tbody></table></div>
+        </template>
+        <template id="join-grades">
+        <div class="table-wrap"><table>
+          <caption>受付表ごとの入力行</caption>
+          <thead><tr><th scope="col">受付表</th><th scope="col">品目</th><th scope="col">等級</th></tr></thead>
+          <tbody>
+            <tr><td>左</td><td>K</td><td>1</td></tr>
+            <tr><td>左</td><td>K</td><td>2</td></tr>
+            <tr><td>左</td><td>M</td><td>1</td></tr>
+            <tr><td>右</td><td>K</td><td>1</td></tr>
+            <tr><td>右</td><td>M</td><td>2</td></tr>
+          </tbody></table></div>
+        </template>
+        <div class="lesson-links"><a href="#sql-selection">A-4-4　SQLで行と列を選ぶ</a><a href="#sql-aggregation">A-4-6　グループ化と集計</a></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_pm_cmnt.pdf#page=2">IPA 令和5年度春期・午後 問6 採点講評</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=16">IPA 令和7年度春期・午前 問28</a></footer>
       </article>
       <article id="sql-aggregation" data-lesson>
         <p class="context">A-4　データベース</p>
@@ -5673,11 +5857,130 @@ HAVING COUNT(amount) &gt;= 2 AND SUM(amount) &gt;= 150;</code></pre>
         </table></div>
           <p>Eは5月分しかないため、WHERE後に明細が残らず、店舗別の集計にも現れません。</p>
         </template>
-        <div class="lesson-links"><a href="#normalization">A-4-3　関数従属と正規化</a></div>
+        <div class="lesson-links"><a href="#sql-joins">A-4-5　表の結合と集合演算</a><a href="#sql-subqueries">A-4-7　副問合せとデータの更新</a></div>
         <footer class="sources">
           <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf">IPA 令和6年度秋期・午前 問30</a>
           <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_qs.pdf">IPA 令和7年度春期・午後 問6</a>
         </footer>
+      </article>
+      <article id="sql-subqueries" data-lesson>
+        <p class="context">A-4　データベース</p>
+        <h1 tabindex="-1">A-4-7　副問合せとデータの更新</h1>
+        <p class="lead"><strong>注文のない顧客だけに案内を送りたい。誰が対象で、注文を1件追加したらその一覧はどう変わるでしょうか。</strong></p>
+        <h2>内側の問合せから、何を受け取るか</h2>
+        <pre class="aggregate-sql"><code>SELECT id FROM product
+WHERE price &gt; (SELECT AVG(price) FROM product);</code></pre>
+        <p>商品が80円、100円、120円の3件なら、括弧の内側が返す平均は100円です。外側では各商品の価格をその一つの値と比べるので、120円の商品だけが残ります。SQLの中で使う別の問合せを<strong>副問合せ</strong>といいます。</p>
+        <div class="table-wrap"><table>
+          <caption>内側の結果の使い道</caption>
+          <thead><tr><th scope="col">知りたいこと</th><th scope="col">書き方</th><th scope="col">判定に使うもの</th></tr></thead>
+          <tbody>
+            <tr><td>平均より高いか</td><td>price &gt; (SELECT AVG(price) …)</td><td>1行1列の値（スカラー）</td></tr>
+            <tr><td>候補に自分のIDがあるか</td><td>id IN (SELECT cid …)</td><td>1列の候補値の一覧</td></tr>
+            <tr><td>自分の注文があるか</td><td>EXISTS (SELECT 1 …)</td><td>条件を通る行が1行でもあるか</td></tr>
+          </tbody></table></div>
+        <h2>外側の顧客を一人決めてから、注文を探す</h2>
+        <p>顧客表 customer のIDは1・2・3。注文表 orders の顧客IDは1・1・2です。次のSQLは「注文が一度もない顧客」を探します。</p>
+        <pre class="aggregate-sql"><code>SELECT c.id FROM customer c
+WHERE NOT EXISTS (
+  SELECT 1 FROM orders o WHERE o.cid = c.id
+);</code></pre>
+        <div class="table-wrap"><table>
+          <caption>c.id を一人ずつ当てはめる</caption>
+          <thead><tr><th scope="col">外側の c.id</th><th scope="col">内側で見つかる注文数</th><th scope="col">NOT EXISTS を通るか</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>2件</td><td>通らない</td></tr>
+            <tr><td>2</td><td>1件</td><td>通らない</td></tr>
+            <tr><td>3</td><td>0件</td><td>通る</td></tr>
+          </tbody></table></div>
+        <p>内側が外側の <code>c.id</code> を参照する形を<strong>相関副問合せ</strong>といいます。<code>SELECT 1</code> の「1」は件数ではありません。注文が何件あっても、EXISTSが見るのは行の有無です。<code>WHERE o.cid=c.id</code> を取り去ると、どの顧客から見ても注文表には行があるので、NOT EXISTSを通る人は0人です。</p>
+        <p>候補値が (1,2,NULL) のとき、3について「どの値とも違う」と言い切れるでしょうか。<code>3 NOT IN (1,2,NULL)</code> の結果は不明です。一方 <code>NOT EXISTS</code> で <code>o.cid=3</code> を調べると、NULLとの比較も真にならず、一致は0行なので通ります。<strong>NULLを含む1行と、行が一つもない結果</strong>を区別します。</p>
+        <h2>同じ条件で、今度は顧客の案内フラグを変える</h2>
+        <pre class="aggregate-sql"><code>UPDATE customer SET flag = 1
+WHERE NOT EXISTS (
+  SELECT 1 FROM orders o WHERE o.cid = customer.id
+);</code></pre>
+        <p>全員の flag が0なら、先ほどのSELECTで残った顧客3だけが1になります。変更先はUPDATE直後の顧客表で、注文表は対象判定に読むだけです。UPDATEは既存の行の値を変え、INSERTは行を加え、DELETEは条件を満たした行を丸ごと取り除きます。</p>
+        <h2>基表を変えた後、ビューには誰が見えるか</h2>
+        <pre class="aggregate-sql"><code>CREATE VIEW unserved AS
+SELECT c.id FROM customer c
+WHERE NOT EXISTS (
+  SELECT 1 FROM orders o WHERE o.cid = c.id
+);</code></pre>
+        <p>通常の<strong>ビュー</strong>は名前を付けた問合せです。初めに <code>SELECT * FROM unserved</code> を実行すると顧客3の1行。ここで顧客3の初注文をordersに追加してからもう一度参照すると、該当は0行です。顧客3の登録自体はcustomerに残っています。</p>
+        <p>ビューを通じて値を書き換えられるかは別に判断します。たとえば顧客表からIDとflagをそのまま出したビューなら、IDで指定した変更先は基表の1行に対応します。一方、班ごとの合計額だけを表示するビューで合計を100円増やしても、どの人の金額を増やすかは定まりません。実際に許される更新はビュー定義とデータベース製品に依存します。</p>
+        <p><code>DISTINCT</code> にも注意します。顧客1と2の flag がどちらも0のとき、<code>SELECT DISTINCT flag FROM customer</code> が表示する「0」の1行からは、どちらの顧客の値を直すのか決められません。</p>
+        <div data-practice></div>
+        <template id="subquery-readings">
+        <div class="table-wrap"><table>
+          <caption>reading（未測定はNULL）</caption>
+          <thead><tr><th scope="col">id</th><th scope="col">v（測定値）</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>10</td></tr>
+            <tr><td>2</td><td>20</td></tr>
+            <tr><td>3</td><td>30</td></tr>
+            <tr><td>4</td><td>NULL</td></tr>
+          </tbody></table></div>
+        <pre class="aggregate-sql"><code>SELECT id FROM reading
+WHERE v &gt; (SELECT AVG(v) FROM reading);</code></pre>
+        </template>
+        <template id="subquery-sales">
+        <p>初期状態の client（顧客表）は id が1～5の5行で、全員 flag=0。sale の cid がNULLの行は顧客にひも付いていません。</p>
+        <div class="table-wrap"><table>
+          <caption>sale（注文表）</caption>
+          <thead><tr><th scope="col">sid</th><th scope="col">cid（顧客）</th><th scope="col">state</th><th scope="col">amount（円）</th></tr></thead>
+          <tbody>
+            <tr><td>11</td><td>1</td><td>済</td><td>60</td></tr>
+            <tr><td>12</td><td>1</td><td>仮</td><td>120</td></tr>
+            <tr><td>13</td><td>2</td><td>済</td><td>100</td></tr>
+            <tr><td>14</td><td>3</td><td>仮</td><td>10</td></tr>
+            <tr><td>15</td><td>5</td><td>済</td><td>150</td></tr>
+            <tr><td>16</td><td>NULL</td><td>済</td><td>250</td></tr>
+          </tbody></table></div>
+        </template>
+        <template id="subquery-qualifying">
+        <pre class="aggregate-sql"><code>SELECT c.id FROM client c
+WHERE NOT EXISTS (
+  SELECT 1 FROM sale s
+  WHERE s.cid=c.id AND s.state='済'
+    AND s.amount &gt;= 100
+);</code></pre>
+        </template>
+        <template id="subquery-matches">
+        <div class="table-wrap"><table>
+          <caption>顧客を固定してから三つの条件を当てる</caption>
+          <thead><tr><th scope="col">外側の顧客</th><th scope="col">全条件を満たす sid</th><th scope="col">顧客は残るか</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>該当行なし</td><td>残る</td></tr>
+            <tr><td>2</td><td>13</td><td>消える</td></tr>
+            <tr><td>3</td><td>該当行なし</td><td>残る</td></tr>
+            <tr><td>4</td><td>該当行なし</td><td>残る</td></tr>
+            <tr><td>5</td><td>15</td><td>消える</td></tr>
+          </tbody></table></div>
+        </template>
+        <template id="subquery-update">
+        <pre class="aggregate-sql"><code>UPDATE client SET flag=1
+WHERE NOT EXISTS (
+  SELECT 1 FROM sale s WHERE s.cid=client.id
+);</code></pre>
+        </template>
+        <template id="subquery-change-sales">
+        <pre class="aggregate-sql"><code>INSERT INTO sale(sid,cid,state,amount)
+VALUES (17,4,'済',80);
+DELETE FROM sale WHERE state='仮';</code></pre>
+        </template>
+        <template id="subquery-view">
+        <pre class="aggregate-sql"><code>CREATE VIEW paid AS
+SELECT sid,cid FROM sale WHERE state='済';
+
+UPDATE sale SET state='済' WHERE sid=12;
+UPDATE sale SET state='仮' WHERE sid=13;
+
+SELECT sid,cid FROM paid
+WHERE cid=1 OR cid=2 ORDER BY sid;</code></pre>
+        </template>
+        <div class="lesson-links"><a href="#sql-aggregation">A-4-6　グループ化と集計</a></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf">IPA 令和5年度秋期・午前 問28・29</a></footer>
       </article>
       <article id="packet-delivery" data-lesson>
         <p class="context">A-5　ネットワークと通信</p>
@@ -19357,6 +19660,182 @@ WHERE p.点検月 = :対象月</code></pre></div>
           answer: 2,
           explanation: "部屋R1に対して、人は葵・陸、時間帯は朝・夕。部屋だけで照合すると2×2＝4行になり、誰がどの時間帯にいたかの対応を復元できません。",
           solutionId: "normalization-join-result"
+        }
+      ],
+      "sql-selection": [
+        {
+          contextId: "stock-input",
+          prompt: "SELECT zone FROM stock WHERE qty >= 6 ORDER BY id の表示列と値はどれですか。",
+          options: ["zone の2行（A, B）","id の3行（12, 14, 17）","zone の3行（A, B, A）","id と zone の3行（12,A）（14,B）（17,A）"],
+          answer: 2,
+          explanation: "数量条件で残るIDは12、14、17です。ID順で地区を読むとA、B、A。ORDER BY の列は表示列に追加されず、DISTINCT もないので末尾のAも残ります。"
+        },
+        {
+          contextId: "stock-input",
+          prompt: "qty IS NOT NULL の行で、SELECT DISTINCT zone と SELECT DISTINCT zone, qty の結果は順に何行ですか。",
+          options: ["2行 ／ 4行","2行 ／ 3行","2行 ／ 5行","5行 ／ 5行"],
+          answer: 0,
+          explanation: "地区だけならA、B。数量も出すと(A,0)、(A,6)、(B,6)、(B,2)です。12と17は両方の列が同じなので1組にまとまります。"
+        },
+        {
+          contextId: "stock-input",
+          prompt: "数量が0または未入力のIDを全て、小さい順に出します。SELECT id FROM stock WHERE … ORDER BY id の条件はどれですか。",
+          options: ["qty = 0 OR qty = NULL","qty IS NULL","qty <> 0","qty = 0 OR qty IS NULL"],
+          answer: 3,
+          explanation: "0の11と未入力の13、16を拾うには二つの条件をORで結びます。qty = NULL は未入力の行でも真になりません。"
+        },
+        {
+          contextId: ["stock-input","stock-bracket-queries"],
+          prompt: "A地区の実測値0または6を取り出したいとき、余分な行を返す条件とそのIDはどれですか。",
+          options: ["①だけに14が入る","②だけに14が入る","②だけに15が入る","両方が同じ行を返す"],
+          answer: 1,
+          explanation: "②は「A地区かつ0」または「数量6」です。B地区の14は数量6なので②だけを通ります。15の数量は2です。",
+          solutionId: "stock-brackets"
+        },
+        {
+          contextId: "stock-input",
+          prompt: "SELECT id FROM stock WHERE qty IS NOT NULL ORDER BY qty DESC, id ASC の表示順はどれですか。",
+          options: ["17, 14, 12, 15, 11","11, 15, 12, 14, 17","12, 14, 17, 15, 11","12, 15, 17, 14, 11"],
+          answer: 2,
+          explanation: "数量6の3件をIDの昇順で12、14、17と並べます。次が数量2の15、最後が数量0の11です。未入力の2行は並べ替える前に除かれています。"
+        },
+        {
+          contextId: "stock-input",
+          prompt: "全記録を (zone, shelf) に射影した関係と、記録が増えても同じ結果を返すSQLはどれですか。",
+          options: ["SELECT zone, shelf FROM stock","SELECT DISTINCT zone, shelf FROM stock","SELECT DISTINCT zone FROM stock","SELECT DISTINCT id, zone, shelf FROM stock"],
+          answer: 1,
+          explanation: "求めるのは地区と棚の異なる組で、今は(A,1)、(A,2)、(B,1)、(B,2)の4組です。DISTINCTを省くと7行、idを足すと別々の棚卸記録まで区別されます。"
+        },
+        {
+          contextId: "stock-input",
+          prompt: "SELECT DISTINCT qty FROM stock の結果は何行ですか。また WHERE qty IS NOT NULL を加えると何行ですか。",
+          options: ["4行 ／ 3行","5行 ／ 3行","3行 ／ 3行","7行 ／ 5行"],
+          answer: 0,
+          explanation: "0、2、6に加え、DISTINCTでは2件のNULLも一つにまとまり、最初は4行です。WHEREで未入力を除くと3行。重複をまとめる規則と、等号で比較する規則は別です。"
+        },
+        {
+          contextId: "stock-input",
+          prompt: "棚卸記録の一覧に、数量を入力した記録のIDだけを表示します。数量が多い順、同じ数量なら新しいID（大きいID）から並べます。SELECT id FROM stock に続く指定はどれですか。",
+          options: ["WHERE qty > 0 ORDER BY qty DESC, id DESC", "WHERE qty IS NOT NULL ORDER BY id DESC, qty DESC", "WHERE qty IS NOT NULL ORDER BY qty DESC, id ASC", "WHERE qty IS NOT NULL ORDER BY qty DESC, id DESC"],
+          answer: 3,
+          explanation: "0も入力済みなので11を残します。まず数量6の3件をまとめ、その中をIDの大きい順にすると17、14、12。続いて数量2の15、数量0の11です。IDを第1キーにすると、数量2の15が数量6の14より先に出ます。"
+        }
+      ],
+      "sql-joins": [
+        {
+          contextId: "join-bookings",
+          prompt: "m.id=b.mid で member と booking を内部結合した行数と、member を左にして左外部結合した行数は？",
+          options: ["3行 ／ 4行","5行 ／ 5行","4行 ／ 6行","5行 ／ 6行"],
+          answer: 3,
+          explanation: "会員順の予約件数は2、1、0、2で合計5件。左外部結合では会員3にだけ補完行が1行加わり、合計6行です。"
+        },
+        {
+          contextId: "join-bookings",
+          prompt: "全会員に済の予約だけを添えます。LEFT JOIN の ON を m.id=b.mid AND b.status='済' にすると、b.bid がNULLになる会員は？",
+          options: ["会員3だけ","会員2と3","会員2だけ","会員2と3と4"],
+          answer: 1,
+          explanation: "会員1には11と12、会員4には14が一致します。会員2の13は仮で条件外、会員3は予約自体が0件。どちらもONに一致する予約がないので右側がNULLになります。"
+        },
+        {
+          contextId: "join-bookings",
+          prompt: "member m LEFT JOIN booking b ON m.id=b.mid の後に WHERE b.status='済' を置きます。残る (m.id, b.bid) の組を全て選んだものは？　順序は問いません。",
+          options: ["(1,11)、(1,12)、(4,14)","(1,11)、(1,12)、(3,NULL)、(4,14)","(1,11)、(1,12)、(2,NULL)、(3,NULL)、(4,14)","(1,11)、(4,14)"],
+          answer: 0,
+          explanation: "まずIDで照合すると、会員2には仮の13、会員3にはNULL、会員4には14と15が付きます。WHEREで済の行だけを残すと、1の2件と4の14です。"
+        },
+        {
+          contextId: "join-bookings",
+          prompt: "member m LEFT JOIN booking b ON m.id=b.mid に WHERE b.status='済' OR b.bid IS NULL を加えます。結果に載らない会員は誰ですか。",
+          options: ["会員3だけ","会員2と3","会員2だけ","全員が載る"],
+          answer: 2,
+          explanation: "会員3の補完行はbidがNULLなので通ります。会員2には仮の13が結合され、済でもbidがNULLでもないので全行が落ちます。会員1と4には済の行があります。"
+        },
+        {
+          contextId: "join-shelves",
+          prompt: "棚と荷物を内部結合します。棚番号だけで照合した行数と、拠点・棚番号の両方で照合した行数は？",
+          options: ["2行 ／ 4行","4行 ／ 2行","2行 ／ 2行","6行 ／ 2行"],
+          answer: 1,
+          explanation: "荷物7は番号だけなら(A,1)と(B,1)の両方、荷物8も両方に付きます。拠点まで合わせれば7は(A,1)、8は(B,1)の各1行です。"
+        },
+        {
+          contextId: "join-codes",
+          prompt: "各受付から品目だけを取り出します。二つの結果を UNION、UNION ALL で合わせた行数はこの順にいくつですか。",
+          options: ["4行 ／ 6行","5行 ／ 6行","3行 ／ 3行","3行 ／ 6行"],
+          answer: 3,
+          explanation: "UNIONなら両方を合わせたK、M、Nの3種類です。同じ受付で繰り返すKやNもまとまります。UNION ALLなら二つの3行を全て残します。"
+        },
+        {
+          contextId: "join-grades",
+          prompt: "両表から (品目, 等級) を取り出して UNION した行数と、品目だけを取り出して UNION した行数は？",
+          options: ["4行 ／ 2行","5行 ／ 2行","3行 ／ 2行","4行 ／ 4行"],
+          answer: 0,
+          explanation: "両列なら重なるのは(K,1)だけで、(K,1)、(K,2)、(M,1)、(M,2)。品目だけならKとMの2行です。"
+        },
+        {
+          context: "東倉庫の品目集合 E は {A, C, D}、西倉庫の品目集合 W は {B, C, D} です。「X − Y」はXにあってYにない品目です。",
+          prompt: "東にも西にもある品目を西の一覧から取り出します。品目を入れ替えても使える式はどれですか。",
+          options: ["W − (E − W)", "W − (W − E)", "(W − E) − W", "(E − W) − (W − E)"],
+          answer: 1,
+          explanation: "西から除きたいのは西にしかない品目なので、括弧の中は W − E = {B}。西の {B,C,D} からBを除くと {C,D} が残ります。逆に E − W = {A} を除いても、Aはもともと西にないためBが残ってしまいます。"
+        }
+      ],
+      "sql-subqueries": [
+        {
+          contextId: "subquery-readings",
+          prompt: "このSQLが返す測定IDはどれですか。",
+          options: ["2と3","3だけ","4だけ","該当なし"],
+          answer: 1,
+          explanation: "AVGは未測定を数えず、(10＋20＋30)÷3＝20です。20と等しい2は通らず、NULLの4も比較が真になりません。残るのは30の3です。"
+        },
+        {
+          contextId: "subquery-sales",
+          prompt: "client c から、① c.id IN (SELECT cid FROM sale)、② EXISTS (SELECT 1 FROM sale s WHERE s.cid=c.id) で抽出すると、それぞれ何行ですか。",
+          options: ["5行 ／ 4行","4行 ／ 5行","6行 ／ 6行","4行 ／ 4行"],
+          answer: 3,
+          explanation: "一致する顧客は1、2、3、5です。1に注文が2件あっても、外側の顧客1は1行。候補にNULLがあっても実値との一致は真です。4はどちらも通りません。"
+        },
+        {
+          contextId: ["subquery-sales","subquery-qualifying"],
+          prompt: "このSQLに残る顧客IDを全て挙げたものはどれですか。",
+          options: ["1、3、4","4だけ","3、4","1、2、3、4"],
+          answer: 0,
+          explanation: "1の120円は仮、済の60円は金額不足です。3は仮だけ、4は注文自体がありません。2の100円は境界を含むので条件に一致し、5の150円も一致します。250円の注文は顧客との照合を通りません。",
+          solutionId: "subquery-matches"
+        },
+        {
+          contextId: "subquery-sales",
+          prompt: "① c.id NOT IN (SELECT cid FROM sale) と、② NOT EXISTS (SELECT 1 FROM sale s WHERE s.cid=c.id) で client c を抽出します。残る顧客は？",
+          options: ["① 4だけ ／ ② 4だけ","① 該当なし ／ ② 該当なし","① 該当なし ／ ② 4だけ","① 4だけ ／ ② 該当なし"],
+          answer: 2,
+          explanation: "4は実値とは一致しませんが、①では候補にNULLがあり、全てと異なるとは確定できません。②では4と等しいcidを持つ注文が0行なので4が残ります。"
+        },
+        {
+          contextId: ["subquery-sales","subquery-update"],
+          prompt: "更新後に flag=1 となるIDと、顧客表・注文表の行数の組は？",
+          options: ["1、3、4 ／ 5行・6行","4だけ ／ 5行・6行","4だけ ／ 4行・6行","該当なし ／ 5行・6行"],
+          answer: 1,
+          explanation: "状態や金額の条件はありません。どの注文のcidとも一致しない4だけが更新対象です。書き換えたのはflagの値だけで、行数は両表とも変わりません。"
+        },
+        {
+          contextId: ["subquery-sales","subquery-change-sales"],
+          prompt: "2文を上から実行した後、注文は何行残りますか。残った注文に自分のIDと一致する cid が1件もない顧客は誰ですか。",
+          options: ["4行 ／ 3と4","5行 ／ 4だけ","7行 ／ 該当なし","5行 ／ 3だけ"],
+          answer: 3,
+          explanation: "17を追加し、仮の12と14を削除するので6＋1−2＝5行。1には11が残り、4には17があります。3は唯一の注文14を失うので、残った注文に一致しません。"
+        },
+        {
+          contextId: ["subquery-sales","subquery-view"],
+          prompt: "最後のSELECTが返す (sid,cid) はどれですか。",
+          options: ["(11,1)、(13,2)","(11,1)、(12,1)、(13,2)","(11,1)、(12,1)","(11,1)"],
+          answer: 2,
+          explanation: "最新の注文状態でビューを読みます。12が済になって加わり、13は仮になって外れます。済の15と16も、最後の顧客条件を通りません。表示列はsidとcidです。"
+        },
+        {
+          context: "明細表 line_item(line_id, team, amount) では、明細IDが主キーです。同じ班に複数の明細があり、金額が同じこともあります。通常のビューに表示した金額を訂正したいとします。",
+          prompt: "表示された1行の金額を変更したとき、書き換えるべき元の明細と金額列が必ず一つに決まるビュー定義はどれですか。",
+          options: ["SELECT team, SUM(amount) AS total FROM line_item GROUP BY team", "SELECT DISTINCT team, amount FROM line_item", "SELECT line_id, amount FROM line_item WHERE amount > 0", "SELECT team, MAX(amount) AS highest FROM line_item GROUP BY team"],
+          answer: 2,
+          explanation: "正の金額に対象を絞っても、表示したline_idは元の1行を指し、amountはその行の列です。班の合計を直すには配分が必要で、最大額は同額の明細が複数あり得ます。DISTINCTでも同じ班・金額の複数行が一つに見えます。"
         }
       ],
       "sql-aggregation": [
