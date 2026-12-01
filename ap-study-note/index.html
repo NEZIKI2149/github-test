@@ -459,6 +459,9 @@
       </details>
       <details><summary>A-5　ネットワークと通信</summary>
         <a href="#packet-delivery">A-5-1　パケットが届くまで</a>
+        <a href="#transmission-time">A-5-2　回線速度と伝送時間</a>
+        <a href="#ethernet-vlan">A-5-3　イーサネット・スイッチ・VLAN</a>
+        <a href="#wireless-lan">A-5-4　無線LANと無線方式の選択</a>
       </details>
       <details><summary>A-6　情報セキュリティ</summary>
         <a href="#message-authentication">A-6-3　ハッシュ・メッセージ認証・デジタル署名</a>
@@ -6415,7 +6418,7 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
             </div>
           </div>
         </div>
-        <p>TCPで送る例です。外側のイーサネットには次に受け取る機器のMACアドレス、内側のIPv4には最終端末のIPアドレスがあります。さらに内側のTCPにあるポート番号は、最終端末の中でデータを受け取る口を指定します。</p>
+        <p>この例の宛先MACは、同じLANの相手に送るときはその端末のMAC、別のLANに送るときはルータの手前側のMACです。途中のスイッチはフレームを転送します。内側のIPv4には最終端末の宛先IPがあり、さらに内側のTCPの宛先ポート番号が、その端末内でデータを受け取る口を指定します。</p>
         <h2>同じLANと別のLANで、宛先MACを比べる</h2>
         <svg class="packet-topology" viewBox="0 0 360 144" role="img" aria-label="端末Aと端末BはスイッチSを経由してRのR-L側へ接続。R-R側には端末Cが接続。">
           <rect class="packet-lan" x="4" y="21" width="189" height="91" rx="6"/>
@@ -6537,12 +6540,170 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
         </svg>
           <p>強調したプリンタRがLAN2で送り、G1がLAN1で送り直します。返信の宛先IPはどちらの区間でもPCの192.168.30.10です。</p>
         </template>
+        <div class="lesson-links"><a href="#transmission-time">A-5-2　回線速度と伝送時間</a></div>
         <footer class="sources">
           <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf">IPA 令和5年度春期・午前 問33</a>
           <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_qs.pdf">IPA 令和7年度春期・午後 問5</a>
         </footer>
       </article>
-<article id="message-authentication" data-lesson>
+      <article id="transmission-time" data-lesson>
+        <p class="context">A-5　ネットワークと通信</p>
+        <h1 tabindex="-1">A-5-2　回線速度と伝送時間</h1>
+        <p class="lead"><strong>伝送時間を求めるときは、回線に何ビット流れるかと、どの瞬間に時計を止めるかを決めます。</strong></p>
+        <h2>900 Bのデータを送るのに何秒かかる？</h2>
+        <p>20 Mbit/sは1秒に2,000万ビットを送り出せる速度です。1 B（バイト）は8 bit、1 ms（ミリ秒）は0.001秒です。900 Bのデータにヘッダーなど100 Bを付けると、回線を流れるのは1,000 B。1個を送り切る時間は8,000 bit ÷ 20,000,000 bit/s＝<strong>0.4 ms</strong>です。</p>
+        <p>「ヘッダー込み1,000 B」ならそのまま使います。この例では伝送効率を「有効データ量÷回線を流れる総量」としています。「有効データ900 B、伝送効率90%」なら900÷0.9＝1,000 Bで、付加情報はすでにこの中に含まれます。</p>
+        <h2>送り切った時刻と、届き切った時刻を読む</h2>
+        <p>直結した片道回線で同じ長さの3個を送ります。1個を送るのに0.4 ms、個と個の間に0.1 ms休み、各ビットが相手に届くまでに2 msかかります。</p>
+        <svg class="packet-topology" viewBox="0 0 300 96" role="img" aria-label="送出は0から0.4、0.5から0.9、1.0から1.4 ms。最後のビットは3.4 msに到着。矢印の長さは模式的。">
+          <rect x="7" y="12" width="54" height="24"/><text x="34" y="29">1個目</text>
+          <rect x="75" y="12" width="54" height="24"/><text x="102" y="29">2個目</text>
+          <rect x="143" y="12" width="54" height="24"/><text x="170" y="29">3個目</text>
+          <text x="100" y="53">二つの空白が休止時間</text>
+          <path d="M197 26H281m-6 -4l6 4l-6 4"/><text x="246" y="53">伝搬</text>
+          <text x="78" y="79">送出完了 1.4 ms</text><text x="226" y="79">到着 3.4 ms</text>
+        </svg>
+        <p>最後の送出完了は3×0.4＋2×0.1＝1.4 ms。先に送ったビットは次のビットの送出中にも進むので、最後のビットの到着は1.4＋2＝3.4 msです。N個の間には休止がN−1回あります。</p>
+        <h2>2回線の時間差から個数を逆算する</h2>
+        <div class="table-wrap"><table>
+          <caption>付加情報込み1,000 BをN個送る場合</caption>
+          <thead><tr><th scope="col">速度</th><th scope="col">1個の送出</th><th scope="col">最後の送出完了まで（ms）</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">20 Mbit/s</th><td>0.4 ms</td><td>0.4N＋休止の合計</td></tr>
+            <tr><th scope="row">80 Mbit/s</th><td>0.1 ms</td><td>0.1N＋休止の合計</td></tr>
+          </tbody>
+        </table></div>
+        <p>休止の合計が等しければ差は1個につき0.3 ms。全体で3 msの差なら3÷0.3＝10個です。休止の長さが違うときは、それぞれの回線に「(N−1)×その回線の休止時間」を入れてから引きます。</p>
+        <h2>何本の通信を同時に載せられる？</h2>
+        <p>複数の通信が一本の回線を分け合うことを<strong>多重化</strong>といいます。例えば20 Mbit/s、効率80%なら有効データに使えるのは16 Mbit/s。ここから他業務に5 Mbit/sを確保すると残りは11 Mbit/sです。1本に3 Mbit/sを常時保証するなら3本までで、4本目には足りません。</p>
+        <template id="transmission-gaps">
+          <svg class="packet-topology" viewBox="0 0 300 55" role="img" aria-label="3個の場合、1個目と2個目の間、2個目と3個目の間だけが休止。最後の送出完了で計測を止める。">
+            <rect x="5" y="5" width="58" height="23"/><text x="34" y="21">1個目</text>
+            <rect x="111" y="5" width="58" height="23"/><text x="140" y="21">2個目</text>
+            <rect x="217" y="5" width="58" height="23"/><text x="246" y="21">3個目</text>
+            <text x="87" y="21">休止</text><text x="193" y="21">休止</text><text x="248" y="46">送出完了</text>
+          </svg>
+          <p>最後の送出後には休止を足しません。休止の合計は「(個数−1)×その回線の休止時間」です。</p>
+        </template>
+        <h2>確認問題</h2>
+        <div data-practice></div>
+        <div class="lesson-links"><a href="#packet-delivery">A-5-1　パケットが届くまで</a><a href="#ethernet-vlan">A-5-3　イーサネット・スイッチ・VLAN</a></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=16">IPA 令和7年度秋期・午前 問30</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=18">IPA 令和6年度秋期・午前 問32</a></footer>
+      </article>
+      <article id="ethernet-vlan" data-lesson>
+        <p class="context">A-5　ネットワークと通信</p>
+        <h1 tabindex="-1">A-5-3　イーサネット・スイッチ・VLAN</h1>
+        <p class="lead"><strong>スイッチは送信元MACを見て居場所を覚え、宛先MACを見てフレームの出口を決めます。</strong></p>
+        <h2>最初のフレームと返信の出口を追う</h2>
+        <p>同じLANの端末A・B・Cをスイッチのp1・p2・p3に順に接続します。pはポート（接続口）、A・B・CはそれぞれのMACアドレスも表します。最初、スイッチのMACアドレス表は空です。</p>
+        <div class="table-wrap"><table>
+          <caption>1台のスイッチで起きる二つの受信</caption>
+          <thead><tr><th scope="col">受信</th><th scope="col">送信元から学習</th><th scope="col">宛先を検索した結果</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">① p1でA→B</th><td>Aはp1</td><td>Bは未知。p2・p3へ</td></tr>
+            <tr><th scope="row">② p2でB→A</th><td>Bはp2</td><td>Aは既知。p1だけへ</td></tr>
+          </tbody>
+        </table></div>
+        <p>①では宛先が未知なので、受信ポートを除く転送可能なポートに複製します（フラッディング）。Cにもフレームは届きますが、宛先欄はBのままです。②では①で覚えた行が使えます。既知の宛先が受信ポートの先にいる場合、そのポートへ送り返す必要はありません。</p>
+        <h2>同じVLANが二つのスイッチにまたがるとき</h2>
+        <p>VLANは同じスイッチや配線を使いながらLANを論理的に分ける仕組みです。ここではスイッチがVLANごとにMACを学習します。端末用の<strong>アクセスポート</strong>は一つのVLANに所属し、スイッチ間の<strong>トランク</strong>は許可された複数のVLANを運びます。</p>
+        <div class="table-wrap"><table>
+          <caption>VLAN10の端末から全端末宛てに送る例</caption>
+          <thead><tr><th scope="col">観測点</th><th scope="col">フレームの扱い</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">S1の端末ポートで受信</th><td>ポートの所属からVLAN10と判定</td></tr>
+            <tr><th scope="row">S1 → S2のトランク</th><td>10を許可していれば、この例ではタグ10を付けて転送</td></tr>
+            <tr><th scope="row">S2の端末ポートから送出</th><td>VLAN10所属にだけ、タグを外して送る</td></tr>
+          </tbody>
+        </table></div>
+        <p>全端末宛てのフレームをブロードキャストと呼びます。これも未知の宛先と同様、同じVLANの転送可能な範囲にだけ広がります。</p>
+        <h2>三角形に配線しても、フレームが一周しない理由</h2>
+        <svg class="packet-topology" viewBox="0 0 300 100" role="img" aria-label="S1・S2・S3は三角形。S3のS1向けポートはデータ転送停止。">
+          <path d="M48 73L150 20L252 73Z"/>
+          <rect x="32" y="64" width="32" height="20"/><text x="48" y="79">S1</text>
+          <rect x="134" y="8" width="32" height="20"/><text x="150" y="23">S2</text>
+          <rect x="236" y="64" width="32" height="20"/><text x="252" y="79">S3</text>
+          <path d="M219 67l9 12m0 -12l-9 12"/><text x="199" y="96">× S3側で停止</text>
+        </svg>
+        <p>同じVLANのスイッチを環状につなぐと、複製されたフレームが回り続けるおそれがあります。<strong>STP（スパニングツリープロトコル）</strong>は一部のポートのデータ転送を止め、循環しない経路を作ります。</p>
+        <p>図ではS3のS1向けポートだけが停止中です。S1が直結線へ送出しても、S3はその側からデータを受け入れません。S1発のブロードキャストがS3の端末に届く経路はS1→S2→S3です。断線後は、STPが経路を選び直した後のポート状態からたどります。</p>
+        <template id="vlan-ports"><div class="table-wrap"><table>
+          <caption>受信直前のポート構成（MACアドレス表は空）</caption>
+          <thead><tr><th scope="col">ポート</th><th scope="col">所属VLAN</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">p1・p2・p4</th><td>10</td></tr>
+            <tr><th scope="row">p3</th><td>20</td></tr>
+          </tbody>
+        </table></div></template>
+        <template id="vlan-blocked"><svg class="packet-topology" viewBox="0 0 300 100" role="img" aria-label="三角形のうちS2のS3向けポートだけがデータ転送停止。">
+          <path d="M48 73L150 20L252 73Z"/>
+          <rect x="32" y="64" width="32" height="20"/><text x="48" y="79">S1</text>
+          <rect x="134" y="8" width="32" height="20"/><text x="150" y="23">S2</text>
+          <rect x="236" y="64" width="32" height="20"/><text x="252" y="79">S3</text>
+          <path d="M176 27l8 11m0 -11l-8 11"/><text x="236" y="24">× S2側で停止</text>
+        </svg></template>
+        <h2>確認問題</h2>
+        <div data-practice></div>
+        <div class="lesson-links"><a href="#transmission-time">A-5-2　回線速度と伝送時間</a><a href="#wireless-lan">A-5-4　無線LANと無線方式の選択</a></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=18">IPA 令和7年度秋期・午前 問34</a></footer>
+      </article>
+      <article id="wireless-lan" data-lesson>
+        <p class="context">A-5　ネットワークと通信</p>
+        <h1 tabindex="-1">A-5-4　無線LANと無線方式の選択</h1>
+        <p class="lead"><strong>無線の衝突を考えるときは、送信する端末が何を聞けるかと、受信側で何が重なるかを別々に追います。</strong></p>
+        <h2>どちらもAPに届くのに、なぜ衝突する？</h2>
+        <p>倉庫で壁を挟んだ端末P・Qは同じチャネルを使い、どちらもアクセスポイント（AP）と双方向に通信できます。一方、壁越しには互いの送信を検知できません。この関係にあるPとQが<strong>隠れ端末</strong>です。</p>
+        <div class="table-wrap"><table>
+          <caption>Pが先に送信し、その途中でQも送信した例</caption>
+          <thead><tr><th scope="col">観測点</th><th scope="col">Pだけが送信中</th><th scope="col">Qも送信を開始</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">P</th><td>データを送信</td><td>送信を継続</td></tr>
+            <tr><th scope="row">Q</th><td>待機</td><td>Pが聞こえず、空きと判断して送信</td></tr>
+            <tr><th scope="row">AP</th><td>Pから受信</td><td>PとQの信号が重なる</td></tr>
+          </tbody>
+        </table></div>
+        <p>無線LANのCSMA/CAは、送信前にチャネルを調べ、必要な待ち時間を設けて衝突を減らします。送信端末から見て空いていても、APでほかの信号が届いている場合があります。</p>
+        <details><summary>APが予約を知らせるとどう変わる？</summary><p>Pが送信要求（RTS）を出し、APが送信許可（CTS）で予約時間を知らせます。QがPのRTSを聞けなくても、APのCTSを受け取れば予約の終わりまで待てます。要求を出す段階で二つのRTSが重なる場合は残ります。</p></details>
+        <h2>チャネルを再利用できる場所を探す</h2>
+        <svg class="packet-topology" viewBox="0 0 300 75" role="img" aria-label="会議室と廊下、廊下と倉庫はサービス範囲が重なる。会議室と倉庫は重ならない。">
+          <path d="M6 28V11H116V28 M91 46V29H208V46 M181 28V11H294V28"/>
+          <text x="59" y="26">会議室</text><text x="149" y="44">廊下</text><text x="242" y="26">倉庫</text>
+          <text x="150" y="68">横棒は各APの電波が届く範囲</text>
+        </svg>
+        <p>SSIDはネットワークを識別する名前、チャネルは使用する周波数帯です。会議室と廊下では電波が重なるので、競合を避けるには互いに周波数が重ならないチャネルを割り当てます。倉庫は廊下と重なりますが、会議室からは離れているので会議室と同じチャネルを再利用できます。</p>
+        <h2>水位計と監視カメラにはどの方式が合う？</h2>
+        <div class="table-wrap"><table>
+          <caption>この設置場所で確認した通信条件</caption>
+          <thead><tr><th scope="col">候補</th><th scope="col">通信距離・有効速度</th><th scope="col">電源条件</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">LPWA</th><td>2 km・2 kbit/s</td><td>電池で4年</td></tr>
+            <tr><th scope="row">無線LAN</th><td>80 m・12 Mbit/s</td><td>常時給電</td></tr>
+          </tbody>
+        </table></div>
+        <p><strong>LPWA</strong>は広い範囲に少量のデータを低消費電力で送る無線方式です。1 km先の電池式水位計が60 Bを5秒以内に報告するには、60×8÷5＝96 bit/sあれば足ります。この現場ならLPWAが距離と速度を満たします。給電できる30 m先から3 Mbit/sの映像を送り続ける用途には、無線LANを使えます。</p>
+        <template id="wireless-pairs"><div class="table-wrap"><table>
+          <caption>端末同士の送信を検知できるか（双方向）</caption>
+          <thead><tr><th scope="col">端末の組</th><th scope="col">検知</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">XとY</th><td>可</td></tr>
+            <tr><th scope="row">YとZ</th><td>可</td></tr>
+            <tr><th scope="row">XとZ</th><td>不可</td></tr>
+          </tbody>
+        </table></div></template>
+        <template id="wireless-sensor"><div class="table-wrap"><table>
+          <caption>増設せずに使える二つの候補</caption>
+          <thead><tr><th scope="col">候補</th><th scope="col">距離・有効速度</th><th scope="col">電池寿命</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">L（LPWA）</th><td>3 km・1 kbit/s</td><td>5年</td></tr>
+            <tr><th scope="row">W（無線LAN）</th><td>100 m・20 Mbit/s</td><td>半年</td></tr>
+          </tbody>
+        </table></div></template>
+        <h2>確認問題</h2>
+        <div data-practice></div>
+        <div class="lesson-links"><a href="#ethernet-vlan">A-5-3　イーサネット・スイッチ・VLAN</a></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=34">IPA 令和7年度秋期・午前 問73</a></footer>
+      </article>
+      <article id="message-authentication" data-lesson>
         <p class="context">A-6　情報セキュリティ</p>
         <h1 tabindex="-1">A-6-3　ハッシュ・メッセージ認証・デジタル署名</h1>
         <p class="lead"><strong>検証結果を読むときは、文書から計算した値を何と照合したか、どの鍵を使ったかを確かめます。</strong></p>
@@ -20712,6 +20873,166 @@ WHERE p.点検月 = :対象月</code></pre></div>
           answer: 3,
           explanation: "返信ではLAN2をプリンタRからG2へ進み、ルータはLAN1側のG1からPCへ新しいフレームを送ります。PCがパケットの最終宛先なので、ルータを越えても宛先IPはPCのままです。",
           solutionId: "packet-reply-solution"
+        }
+      ],
+      "transmission-time": [
+        {
+          context: "有効データ720 Bに付加情報80 Bを加えたパケットを、16 Mbit/sの回線に1個送ります。",
+          prompt: "1個を送り切るのに何msかかりますか。",
+          options: ["0.05 ms", "0.36 ms", "0.40 ms", "0.44 ms"],
+          answer: 2,
+          explanation: "回線には800 B＝6,400 bitが流れます。16 Mbit/sは1 ms当たり16,000 bitなので、6,400÷16,000＝0.40 msです。"
+        },
+        {
+          context: "有効データ3 MBを2秒以内に送ります。付加情報などを含めた伝送効率は75%。1 MBは100万Bです。",
+          prompt: "期限を満たす候補のうち、最も遅い回線はどれですか。",
+          options: ["12 Mbit/s", "15 Mbit/s", "20 Mbit/s", "24 Mbit/s"],
+          answer: 2,
+          explanation: "有効データ24 Mbitを2秒で送るには有効速度12 Mbit/sが必要です。回線速度の下限は12÷0.75＝16 Mbit/s。15では届かず、候補の中では20が最小です。"
+        },
+        {
+          context: "片道の直結回線で、付加情報込み600 Bを4個、12 Mbit/sで送ります。各個の送出完了から次の送出開始まで0.2 ms、片道の伝搬に1 msかかります。",
+          prompt: "最初の送出開始から最後のビットの到着までの時間は？",
+          options: ["2.2 ms", "3.2 ms", "3.4 ms", "6.2 ms"],
+          answer: 1,
+          explanation: "1個の送出は600×8÷12,000＝0.4 ms。送出4回＋休止3回＋最後のビットの伝搬で、4×0.4＋3×0.2＋1＝3.2 msです。",
+          solutionId: "transmission-gaps"
+        },
+        {
+          context: "付加情報込み1,500 Bを同じ個数、24 Mbit/sと60 Mbit/sの回線で送ります。いずれも個と個の間に0.4 ms休みます。開始から最終送出完了までの時間差は6 msです。",
+          prompt: "それぞれの回線で何個送りましたか。",
+          options: ["12個", "20個", "30個", "50個"],
+          answer: 1,
+          explanation: "12,000 bitの送出は遅い方で0.5 ms、速い方で0.2 ms。休止の回数も長さも等しく差を取ると消えます。6÷(0.5−0.2)＝20個です。",
+          solutionId: "transmission-gaps"
+        },
+        {
+          context: "付加情報込み1,000 Bを同じ個数送ります。20 Mbit/sの回線は個と個の間に0.2 ms、40 Mbit/sの回線は0.1 ms休みます。開始から最終送出完了までの時間差は2.9 msです。",
+          prompt: "2.9 msのうち、送出時間の差と休止時間の差はそれぞれ何msですか。",
+          options: ["送出1.9／休止1.0", "送出2.9／休止0.0", "送出0.9／休止2.0", "送出2.0／休止0.9"],
+          answer: 3,
+          explanation: "1個の送出時間は0.4 msと0.2 ms。N個なら送出の差は0.2N、休止の差は0.1(N−1)です。二つの和が2.9 msなのでN＝10個。送出10回で2.0 ms差、間にある休止9回で0.9 ms差です。",
+          solutionId: "transmission-gaps"
+        },
+        {
+          context: "有効データ2,050 Bを先頭から1,000 Bずつに分割し、末尾には残りだけを詰めます。各個に付加情報50 Bを加え、8 Mbit/sで休止を挟まず送ります。",
+          prompt: "最初の送出開始から最後の送出完了まで何msかかりますか。",
+          options: ["2.20 ms", "2.05 ms", "2.10 ms", "3.15 ms"],
+          answer: 0,
+          explanation: "有効データは1,000・1,000・50 Bの3個。付加情報は3回分なので、回線を流れるのは2,050＋150＝2,200 Bです。この回線は1 msで1,000 B送れるので2.20 msです。"
+        },
+        {
+          context: "50 Mbit/sの回線の80%を有効データに使えます。他業務が有効速度6 Mbit/sを常時使い、残りを通話に割り当てます。",
+          prompt: "各通話に有効速度3 Mbit/sを保証できる最大同時通話数は？",
+          options: ["12通話", "13通話", "11通話", "14通話"],
+          answer: 2,
+          explanation: "50×0.8＝40 Mbit/sから6を引くと34 Mbit/s。11通話には33 Mbit/sで足りますが、12通話に必要な36 Mbit/sは確保できません。"
+        }
+      ],
+      "ethernet-vlan": [
+        {
+          context: "全ポートが転送可能なL2スイッチが、p2で送信元X・宛先Yのユニキャストを受信しました。",
+          contextId: "vlan-ports",
+          prompt: "新しく学習する行と、フレームを出すポートの組は？",
+          options: ["Xはp2／p1・p3・p4", "Yはp2／p1・p4", "Xはp2／p1・p4", "Yはp2／全ポート"],
+          answer: 2,
+          explanation: "送信元Xをp2で学習します。Yの行はまだないため、VLAN10のうち受信したp2を除くp1・p4へ複製します。p3はVLAN20です。"
+        },
+        {
+          context: "あるスイッチのp1・p2・p3は同じVLANで転送可能です。表が空の状態で、最初にp3で「XからYへ」、続いてp1で「YからXへ」というフレームを受け取りました。この間にほかの通信や登録の失効はありません。",
+          prompt: "二つ目の受信で新しく学習する行と、そのフレームの出力先は？",
+          options: ["Yはp1／p3だけ", "Yはp1／p2・p3", "Xはp1／p3だけ", "Xはp1／p2・p3"],
+          answer: 0,
+          explanation: "最初の受信で、送信元Xがp3の先にいると覚えます。二つ目では送信元Yをp1に登録します。宛先Xはすでに表にあるため、返信の出口はp3だけです。"
+        },
+        {
+          context: "上流スイッチのp4には下流スイッチがつながり、その先に同じVLANのXとYがいます。上流の表には「Yはp4」があります。上流がp4でXからY宛てのフレームを受け取りました。",
+          prompt: "上流スイッチの学習と転送の組合せは？",
+          options: ["Xはp4と学習し、p4へ送り返す", "Xはp4と学習し、他ポートへ複製する", "学習を省き、他ポートへ複製する", "Xはp4と学習し、どこにも出さない"],
+          answer: 3,
+          explanation: "上流で送信元Xの位置を学習できます。宛先Yも同じp4の先にあるため、上流でこのフレームをさらに転送する必要はありません。"
+        },
+        {
+          context: "S1のVLAN20端末がブロードキャストを送ります。S1―S2間ではVLAN10・20をタグ付きで許可。S2の端末用p1・p2はVLAN10、p3・p4はVLAN20で、すべて転送可能です。",
+          prompt: "スイッチ間で付くVLANタグと、S2で送出する端末用ポートは？",
+          options: ["タグ20／p1〜p4", "タグ20／p3・p4", "タグなし／p3・p4", "タグ10／p1・p2"],
+          answer: 1,
+          explanation: "S1は送信端末が所属する20をタグに記します。S2はそのタグを読み、VLAN20のp3とp4にだけタグを外して出します。"
+        },
+        {
+          context: "S1とS2を結ぶ唯一のトランクではVLAN10だけを許可しています。S1のVLAN20端末がブロードキャストを送信。両スイッチには送信者以外のVLAN20端末が各1台あり、端末ポートはすべて転送可能です。",
+          prompt: "この2台のうち、どの端末に届きますか。",
+          options: ["S2側だけに届く", "両方に届く", "S1側だけに届く", "どちらにも届かない"],
+          answer: 2,
+          explanation: "S1の中では同じVLAN20の端末へ転送できます。VLAN20はトランクで許可されていないのでS2へは渡りません。"
+        },
+        {
+          context: "S1・S2・S3を三角形に接続しました。すべて同じVLANで、S2のS3向けポートだけがデータ転送を停止しています。S2の端末がブロードキャストを送りました。",
+          contextId: "vlan-blocked",
+          prompt: "S3の端末に届く経路と、ループを防ぐ仕組みは？",
+          options: ["S2→S1→S3／STP", "S2→S3／STP", "S2→S1→S3／IPのTTL", "S2→S3／IPのTTL"],
+          answer: 0,
+          explanation: "S2の直結側からデータを出せないので、S1経由でS3に届きます。L2の経路を木の形に保つのはSTPです。IPのTTLはルータがIPパケットを中継するときに使います。"
+        },
+        {
+          context: "三角形に配線したS1・S2・S3のうち、S1―S2間が断線しました。STPによる再構成が済み、S1―S3・S3―S2の両端は転送可能です。両リンクともVLAN10を通します。",
+          prompt: "S1のVLAN10端末が送ったブロードキャストは、S2のVLAN10端末に届きますか。",
+          options: ["届く。S1からS2へ直接進む", "届かない。S1とS2の直結が必要", "届かない。ルータでの中継が必要", "届く。S1からS3を経てS2へ進む"],
+          answer: 3,
+          explanation: "障害後の状態を順にたどると、VLAN10が通れるリンクがS1→S3→S2とつながります。同じVLAN内なのでルータも不要です。"
+        }
+      ],
+      "wireless-lan": [
+        {
+          context: "X・Y・Zは全て同じチャネルで同じAPと通信できます。端末間の検知状態を表に示します。",
+          contextId: "wireless-pairs",
+          prompt: "このAPへ送信するとき、隠れ端末となる組は？",
+          options: ["XとY", "XとZ", "YとZ", "すべての組"],
+          answer: 1,
+          explanation: "XとZは互いを検知できませんが、両方の信号が同じAPに届きます。Yを含む二つの組では相手の送信を検知できます。"
+        },
+        {
+          context: "PとQは同じAPに送り、互いの送信を検知できません。APでの受信時刻はPが0〜4 ms、Qが3〜6 ms。ほかの干渉はありません。",
+          prompt: "受信が重なる時間と、QがPの送信中に送信を始められた理由は？",
+          options: ["3 ms／QにはPの送信が聞こえない", "0 ms／送信前の検知で順番が決まる", "1 ms／APがQのために予約した", "1 ms／QにはPの送信が聞こえない"],
+          answer: 3,
+          explanation: "受信区間の共通部分は3〜4 msの1 msです。Qからはチャネルが空いているように見えても、APはその間まだPから受信しています。"
+        },
+        {
+          context: "Pが送信要求（RTS）を出し、APが予約時間を含む送信許可（CTS）を返しました。QはPのRTSを聞けませんでしたが、APのCTSを正しく読みました。",
+          prompt: "Qの次の動作と、その効果の組は？",
+          options: ["予約終了まで待ち、すでに重なったRTSを回復する", "すぐ送信を始め、データ区間の競合を防ぐ", "予約終了まで待ち、Pのデータ区間への割込みを防ぐ", "別チャネルへ移り、すでに重なったRTSを回復する"],
+          answer: 2,
+          explanation: "QはCTSで知った予約期間の送信を控えます。これから起きるデータの競合を減らせますが、過去に衝突した送信をCTSで取り消すことはできません。"
+        },
+        {
+          context: "西と中央、中央と東のAPは利用範囲が重なり、西と東は重なりません。西はα、中央はβ、東はαです。中庭にAPを追加すると、その範囲は西と中央にだけ重なります。チャネルα・β・γの周波数は互いに重なりません。",
+          prompt: "既存の割当てのまま中庭に使えるチャネルは？　また、遮蔽後に中庭の範囲が西だけと重なる場合、中庭で新たに使えるチャネルは？",
+          options: ["追加時γ／遮蔽後にβ", "追加時β／遮蔽後にγ", "追加時γ／遮蔽後にα", "追加時α／遮蔽後にβ"],
+          answer: 0,
+          explanation: "追加時は西のαと中央のβを避けるので、中庭にはγが使えます。中央と重ならなくなるとβも再利用できます。西との重なりは残るのでαは引き続き使えません。"
+        },
+        {
+          context: "二つのAPは利用範囲が重なり、同じチャネルで競合しています。片方のAPの設定だけを変更できます。",
+          prompt: "二つのAPが使う周波数の重なりを解消する変更は？",
+          options: ["異なるSSIDを設定し、現在のチャネルを使う", "SSIDをそろえ、現在のチャネルを使う", "一部が重なる隣の空きチャネルを使う", "周波数が重ならない空きチャネルを使う"],
+          answer: 3,
+          explanation: "SSIDを変えても送信周波数は変わりません。チャネル番号が違っても周波数が一部重なる場合があります。使用帯域が重ならない候補を選びます。"
+        },
+        {
+          context: "2 km先のセンサーが毎時100 Bを、測定後10秒以内に送ります。設備増設はできず、電池寿命は3年以上必要です。表の有効速度をそのまま使います。",
+          contextId: "wireless-sensor",
+          prompt: "送信期限から求めた最低有効速度と、全要件を満たす候補は？",
+          options: ["10 bit/s・L", "80 bit/s・L", "80 bit/s・W", "800 bit/s・W"],
+          answer: 1,
+          explanation: "100×8÷10＝80 bit/s。Lは速度1,000 bit/s、距離3 km、寿命5年で全てを満たします。Wは高速でも距離と寿命が足りません。毎時という報告周期は、1回の送信期限とは別です。"
+        },
+        {
+          context: "給電できるカメラ2台が、それぞれ2 Mbit/sの映像を同時に連続送信します。全台がどちらの方式でも圏内です。回線全体の有効速度はLPWAが20 kbit/s、無線LANが6 Mbit/sです。",
+          prompt: "最低限必要な合計速度と、利用できる方式は？",
+          options: ["2 Mbit/s・無線LAN", "4 Mbit/s・LPWA", "4 Mbit/s・無線LAN", "2 Mbit/s・LPWA"],
+          answer: 2,
+          explanation: "同時に2台が送るため必要量は合計4 Mbit/sです。LPWAは0.020 Mbit/s、無線LANは6 Mbit/sなので、この条件で映像を運べるのは無線LANです。"
         }
       ],
       "test-case-design": [
