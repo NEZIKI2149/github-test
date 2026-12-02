@@ -174,6 +174,9 @@
     .record label { display: inline-flex; align-items: center; min-height: 2.75rem; gap: .5rem; margin-right: 1rem; }
     .sources { font-size: .9rem; }
     .sources a { display: inline-block; margin-right: .9rem; }
+    .exam-pair { margin-block: .8rem; }
+    .exam-pair > div { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+    .sources .exam-pair a { margin: 0; padding-block: .22rem; }
     .panel input[type="text"], .panel input[type="number"], .panel select { width: min(100%, 23rem); display: block; padding: .4rem .6rem; border: 1px solid #9fb4c7; border-radius: .4rem; font: inherit; }
     .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .7rem; }
     .reading { overflow-wrap: anywhere; }
@@ -558,6 +561,7 @@
         <a href="#investment-evaluation">A-12-9　IT投資の費用対効果</a>
         <a href="#procurement-planning">A-12-10　調達方針と提案依頼</a>
         <a href="#procurement-selection">A-12-11　提案の評価と調達先の選定</a>
+        <a href="#business-data-analysis">A-12-12　店舗データの分析と需要予測</a>
       </details>
       <details><summary>A-13　企業活動・会計・法務</summary>
         <a href="#organization-decisions">A-13-1　組織の形と意思決定</a>
@@ -573,6 +577,7 @@
         <a href="#privacy-law">A-13-11　個人情報と情報セキュリティの法務</a>
         <a href="#professional-ethics">A-13-12　企業の説明責任と技術者倫理</a>
         <a href="#standards-conformity">A-13-13　標準化と適合性の確認</a>
+        <a href="#strategy-mixed">A-13-14　ストラテジ横断演習</a>
       </details>
       <details class="chapter-map">
         <summary>旧章番号との対応表</summary>
@@ -8563,7 +8568,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=32">令和6年春午前問58</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_ans.pdf" aria-label="令和6年春午前問58の解答">解答</a></div>
         </details></footer>
       </article>
-      <article id="business-strategy" data-lesson data-shuffle-options>
+      <article id="business-strategy" data-lesson data-shuffle-options data-choice-score>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-1　経営環境の分析と競争戦略</h1>
         <p class="lead"><strong>自社の強みと市場の変化を結び付け、顧客に選ばれる施策を考えます。</strong></p>
@@ -8582,13 +8587,14 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <p>クロスSWOTでは、内部と外部の要因を組み合わせて施策を考えます。S×Oは強みで機会を取り込み、S×Tは強みで脅威の影響を抑えます。W×Oは弱みを補って機会を取り込み、W×Tは弱みと脅威が重なる損失を抑えます。</p>
         <p>M社のS×Oでは、複数メーカーを診断する技術者と故障履歴を活用し、点検需要が増えた小規模食品工場向けに、複数業者に分かれていた点検を一括で引き受けます。資料にある能力、需要、具体的な行動を結び付けます。</p>
         <div data-practice></div>
-        <footer class="sources">
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=36">IPA 令和6年春 午前 問68</a>
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_qs.pdf">IPA 令和7年度春期 午後問題</a>
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_cmnt.pdf">IPA 採点講評</a>
-        </footer>
+        <footer class="sources"><details><summary>関連するIPAの過去問・解答と参考資料</summary>
+        <p>確認問題は独自に作成しています。以下は関連する論点を扱う公式問題です。</p>
+        <div class="exam-pair"><span>令和6年春 午前 問68（競争要因）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=36" aria-label="令和6年春 午前 問68の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_ans.pdf#page=1" aria-label="令和6年春 午前 問68の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和7年春 午後 問2（成長戦略・環境分析）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_qs.pdf#page=12" aria-label="令和7年春 午後 問2の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_ans.pdf#page=1" aria-label="令和7年春 午後 問2の公式解答（外部PDF）">解答例</a></div></div>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_cmnt.pdf#page=1">令和7年春 午後 問2 採点講評</a></div>
+        </details></footer>
       </article>
-      <article id="business-portfolio" data-lesson data-shuffle-options>
+      <article id="business-portfolio" data-lesson data-shuffle-options data-choice-score>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-2　事業ポートフォリオと成長戦略</h1>
         <p class="lead"><strong>事業の成長性と競争上の位置を調べ、資源配分と成長の方向を考えます。</strong></p>
@@ -8606,13 +8612,15 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <p>多角化で利益の変動が和らぐのは、既存事業と新規事業の需要が同じ要因で落ちにくい場合です。技術や販売網を共用して費用を減らせることは、別の効果です。</p>
         <template id="strategy-2-3"><div class="table-wrap" tabindex="0" role="region" aria-label="各案の必要資源"><table><caption>各案の必要資源</caption><thead><tr><th scope="col">案</th><th scope="col">千万円</th><th scope="col">人</th></tr></thead><tbody><tr><th scope="row">A維持</th><td>4</td><td>1</td></tr><tr><th scope="row">C試験</th><td>2</td><td>1</td></tr><tr><th scope="row">C全量</th><td>5</td><td>2</td></tr></tbody></table></div></template>
         <div data-practice></div>
-        <footer class="sources">
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=35">IPA 令和6年春 午前 問67</a>
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=33">IPA 令和7年秋 午前 問70</a>
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_cmnt.pdf">IPA 令和7年度春期 午後採点講評</a>
-        </footer>
+        <footer class="sources"><details><summary>関連するIPAの過去問・解答と参考資料</summary>
+        <p>確認問題は独自に作成しています。以下は関連する論点を扱う公式問題です。</p>
+        <div class="exam-pair"><span>令和6年春 午前 問67（PPM）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=35" aria-label="令和6年春 午前 問67の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_ans.pdf#page=1" aria-label="令和6年春 午前 問67の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和7年秋 午前 問70（市場浸透）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=33" aria-label="令和7年秋 午前 問70の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf#page=1" aria-label="令和7年秋 午前 問70の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和7年春 午後 問2（成長戦略）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_qs.pdf#page=12" aria-label="令和7年春 午後 問2の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_ans.pdf#page=1" aria-label="令和7年春 午後 問2の公式解答（外部PDF）">解答例</a></div></div>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_cmnt.pdf#page=1">令和7年春 午後 問2 採点講評</a></div>
+        </details></footer>
       </article>
-      <article id="customer-marketing" data-lesson data-shuffle-options>
+      <article id="customer-marketing" data-lesson data-shuffle-options data-choice-score>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-3　顧客の選択とマーケティング</h1>
         <p class="lead"><strong>顧客層を比べ、選んだ層の購買行動に合う施策と効果指標を考えます。</strong></p>
@@ -8637,14 +8645,16 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <template id="strategy-3-1"><div class="table-wrap" tabindex="0" role="region" aria-label="新規顧客1人当たりの条件"><table><caption>新規顧客1人当たりの条件</caption><thead><tr><th scope="col">項目</th><th scope="col">A</th><th scope="col">B</th></tr></thead><tbody><tr><th scope="row">粗利（円）</th><td>2,000</td><td>2,500</td></tr><tr><th scope="row">回数／年</th><td>3</td><td>2</td></tr><tr><th scope="row">継続月数</th><td>18</td><td>24</td></tr><tr><th scope="row">獲得費（円）</th><td>1,000</td><td>3,000</td></tr></tbody></table></div></template>
         <template id="strategy-3-4"><div class="table-wrap" tabindex="0" role="region" aria-label="施策前後の集計"><table><caption>施策前後の集計</caption><thead><tr><th scope="col">項目</th><th scope="col">前</th><th scope="col">後</th></tr></thead><tbody><tr><th scope="row">確認者</th><td>80人</td><td>160人</td></tr><tr><th scope="row">購入者</th><td>32人</td><td>56人</td></tr><tr><th scope="row">返品</th><td>4件</td><td>7件</td></tr></tbody></table></div></template>
         <div data-practice></div>
-        <footer class="sources">
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=31">IPA 令和7年秋 午前 問67</a>
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=34">IPA 令和7年春 午前 問68</a>
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf#page=34">IPA 令和5年春 午前 問67</a>
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_cmnt.pdf">IPA 令和7年度秋期 午後採点講評</a>
-        </footer>
+        <footer class="sources"><details><summary>関連するIPAの過去問・解答と参考資料</summary>
+        <p>確認問題は独自に作成しています。以下は関連する論点を扱う公式問題です。</p>
+        <div class="exam-pair"><span>令和7年秋 午前 問67（4Pと4C）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=31" aria-label="令和7年秋 午前 問67の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf#page=1" aria-label="令和7年秋 午前 問67の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和7年春 午前 問68（価格設定）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=34" aria-label="令和7年春 午前 問68の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf#page=1" aria-label="令和7年春 午前 問68の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和5年春 午前 問67（広告費と販売）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf#page=34" aria-label="令和5年春 午前 問67の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_ans.pdf#page=1" aria-label="令和5年春 午前 問67の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和7年秋 午後 問2（販促施策）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_qs.pdf#page=12" aria-label="令和7年秋 午後 問2の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_ans.pdf#page=1" aria-label="令和7年秋 午後 問2の公式解答（外部PDF）">解答例</a></div></div>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_cmnt.pdf#page=1">令和7年秋 午後 問2 採点講評</a></div>
+        </details></footer>
       </article>
-      <article id="business-goals" data-lesson data-shuffle-options>
+      <article id="business-goals" data-lesson data-shuffle-options data-choice-score>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-4　事業目標と成果指標</h1>
         <p class="lead"><strong>目指す成果から必要な行動を考え、途中の指標と結果をつないで改善します。</strong></p>
@@ -8661,13 +8671,14 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <p>当月の実務確認合格率は95％、期限内の見積送付は94件／100件、更新は76件／100件でした。送付率94％は目標を達成していますが、更新率76％は目標の85％に届いていません。更新の内訳は小口70件／85件、大口6件／15件です。</p>
         <p>見積送付と更新を契約IDで照合し、期限の遵守状況や失注理由を契約規模別に確認します。例えば大口では社内承認に45日かかると分かった場合、見積りを満了60日前までに届ける施策を試し、大口の更新件数と対象件数、契約金額を追います。件数が少ない月は実数も併記し、複数月で傾向を確認します。</p>
         <div data-practice></div>
-        <footer class="sources">
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=32">IPA 令和7年秋 午前 問68</a>
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fzx1-att/2017h29h_ap_am_qs.pdf">IPA 平成29年度春期 午前問題</a>
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fzx1-att/2017h29h_ap_pm_ans.pdf">IPA 平成29年度春期 午後解答例・出題趣旨</a>
-        </footer>
+        <footer class="sources"><details><summary>関連するIPAの過去問・解答と参考資料</summary>
+        <p>確認問題は独自に作成しています。以下は関連する論点を扱う公式問題です。</p>
+        <div class="exam-pair"><span>令和7年秋 午前 問68（戦略マップ）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=32" aria-label="令和7年秋 午前 問68の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf#page=1" aria-label="令和7年秋 午前 問68の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>平成29年春 午前 問63（評価指標）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fzx1-att/2017h29h_ap_am_qs.pdf#page=32" aria-label="平成29年春 午前 問63の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fzx1-att/2017h29h_ap_am_ans.pdf#page=1" aria-label="平成29年春 午前 問63の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>平成29年春 午後 問2（バランススコアカード）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fzx1-att/2017h29h_ap_pm_qs.pdf#page=10" aria-label="平成29年春 午後 問2の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fzx1-att/2017h29h_ap_pm_ans.pdf#page=1" aria-label="平成29年春 午後 問2の公式解答（外部PDF）">解答例</a></div></div>
+        </details></footer>
       </article>
-      <article id="technology-strategy" data-lesson data-shuffle-options>
+      <article id="technology-strategy" data-lesson data-shuffle-options data-choice-score>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-5　技術戦略と新事業の立上げ</h1>
         <p class="lead"><strong>サービス開始から技術の準備期限を逆算し、技術と需要の両方を確かめます。</strong></p>
@@ -8693,16 +8704,22 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div class="table-wrap" tabindex="0" role="region" aria-label="冷蔵倉庫の監視サービス"><table><caption>冷蔵倉庫の監視サービス</caption><thead><tr><th scope="col">要素</th><th scope="col">この例での内容</th></tr></thead><tbody><tr><th scope="row">顧客セグメント（CS）</th><td>冷蔵倉庫の運営会社</td></tr><tr><th scope="row">価値提案（VP）</th><td>温度異常に早く気付き、廃棄損失を減らせる</td></tr><tr><th scope="row">チャネル</th><td>営業担当による直接販売</td></tr><tr><th scope="row">顧客との関係</th><td>導入後も個別に相談を受ける</td></tr><tr><th scope="row">収益の流れ（R$）</th><td>倉庫ごとの月額利用料</td></tr><tr><th scope="row">主要資源（KR）</th><td>全国の保守網、異常検出技術</td></tr><tr><th scope="row">主要活動</th><td>機器の設置・監視・保守</td></tr><tr><th scope="row">主要パートナー</th><td>センサの供給会社</td></tr><tr><th scope="row">コスト構造</th><td>機器調達費、通信費、保守人件費</td></tr></tbody></table></div>
         <template id="strategy-methods"><div class="table-wrap" tabindex="0" role="region" aria-label="着手から技術を使えるまで"><table class="strategy-compact"><caption>着手から技術を使えるまで</caption><thead><tr><th scope="col">方式</th><th scope="col">期間</th><th scope="col">費用</th><th scope="col">自社変更</th></tr></thead><tbody><tr><th scope="row">自社開発</th><td>7か月</td><td>850万円</td><td>可</td></tr><tr><th scope="row">外部調達</th><td>2か月</td><td>500万円</td><td>不可</td></tr><tr><th scope="row">共同開発</th><td>5か月</td><td>900万円</td><td>可</td></tr></tbody></table></div></template>
         <template id="strategy-5-6"><figure class="panel strategy-diagram">主要資源（KR）　保守網<br>価値提案（VP）　［　］<br>収益の流れ（R$）　月額料</figure></template>
+        <h2>無料の利用者がいる。誰が何に払う？</h2>
+        <p>ビジネスモデルキャンバスの「顧客」と「収益の流れ」を結びます。例えば買い手が無料でも店が出店料を払う市場なら、収益源は出店する店です。</p>
+        <div class="table-wrap"><table class="strategy-compact"><caption>無料で使える範囲と収益源</caption><thead><tr><th scope="col">方式</th><th scope="col">何に支払う？</th></tr></thead><tbody><tr><th scope="row">フリーミアム</th><td>基本機能は継続して無料。高度な機能や追加容量に一部の利用者が払う</td></tr><tr><th scope="row">広告型</th><td>利用者に広告を届けるため広告主が払う</td></tr><tr><th scope="row">試用後は全員課金</th><td>無料期間が終わると、継続する利用者全員が払う</td></tr></tbody></table></div>
+        <p>基本機能に広告を載せ、有料プランで高度な機能を提供するなど、併用も可能です。</p>
         <div data-practice></div>
-        <footer class="sources">
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=32">IPA 令和7年秋 午前 問69</a>
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=35">IPA 令和7年春 午前 問69</a>
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=34">IPA 令和6年秋 午前 問70</a>
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_qs.pdf">IPA 令和7年度秋期 午後問題</a>
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_cmnt.pdf">IPA 令和7年度秋期 午後採点講評</a>
-        </footer>
+        <footer class="sources"><details><summary>関連するIPAの過去問・解答と参考資料</summary>
+        <p>確認問題は独自に作成しています。以下は関連する論点を扱う公式問題です。</p>
+        <div class="exam-pair"><span>令和7年秋 午前 問69（実現可能性の検討）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=32" aria-label="令和7年秋 午前 問69の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf#page=1" aria-label="令和7年秋 午前 問69の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和7年春 午前 問69（ビジネスモデルキャンバス）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=35" aria-label="令和7年春 午前 問69の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf#page=1" aria-label="令和7年春 午前 問69の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和7年春 午前 問70（フリーミアム）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=36" aria-label="令和7年春 午前 問70の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf#page=1" aria-label="令和7年春 午前 問70の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和6年秋 午前 問70（研究から事業化へ）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=34" aria-label="令和6年秋 午前 問70の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_ans.pdf#page=1" aria-label="令和6年秋 午前 問70の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和7年秋 午後 問2（新市場への参入）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_qs.pdf#page=12" aria-label="令和7年秋 午後 問2の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_ans.pdf#page=1" aria-label="令和7年秋 午後 問2の公式解答（外部PDF）">解答例</a></div></div>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_cmnt.pdf#page=1">令和7年秋 午後 問2 採点講評</a></div>
+        </details></footer>
       </article>
-      <article id="business-process" data-lesson data-shuffle-options>
+      <article id="business-process" data-lesson data-shuffle-options data-choice-score>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-6　業務プロセスの分析と改善</h1>
         <p class="lead"><strong>作業・待ち・手戻りを分け、必要な承認を保ちながら業務を改善します。</strong></p>
@@ -8730,13 +8747,24 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <template id="strategy-6-3"><div class="table-wrap" tabindex="0" role="region" aria-label="受注内容"><table><caption>受注内容</caption><thead><tr><th scope="col">注文</th><th scope="col">単価</th><th scope="col">金額</th></tr></thead><tbody><tr><th scope="row">甲</th><td>一致</td><td>10万円</td></tr><tr><th scope="row">乙</th><td>不一致</td><td>8万円</td></tr><tr><th scope="row">丙</th><td>一致</td><td>9万円</td></tr></tbody></table></div></template>
         <template id="strategy-6-6"><div class="table-wrap" tabindex="0" role="region" aria-label="年間の比較条件"><table><caption>年間の比較条件</caption><thead><tr><th scope="col">項目</th><th scope="col">値</th></tr></thead><tbody><tr><th scope="row">1人の能力</th><td>1,500時間</td></tr><tr><th scope="row">BPR後の全作業</th><td>4,200時間</td></tr><tr><th scope="row">一部委託</th><td>900時間を220万円で委託</td></tr><tr><th scope="row">1人を異動</th><td>部門の人件費400万円減</td></tr><tr><th scope="row">余剰1時間</th><td>利益2千円</td></tr></tbody></table></div></template>
         <template id="strategy-6-6-solution"><div class="table-wrap" tabindex="0" role="region" aria-label="人員と委託を変えた結果"><table class="strategy-numbers"><caption>作業時間と利益増（万円）</caption><thead><tr><th scope="col">案</th><th scope="col">社内</th><th scope="col">余剰</th><th scope="col">利益増</th></tr></thead><tbody><tr><th scope="row">4人内製</th><td>4,200</td><td>1,800</td><td>360</td></tr><tr><th scope="row">4人委託</th><td>3,300</td><td>2,700</td><td>320</td></tr><tr><th scope="row">3人内製</th><td>4,200</td><td>300</td><td>460</td></tr><tr><th scope="row">3人委託</th><td>3,300</td><td>1,200</td><td>420</td></tr></tbody></table></div><p>委託すれば社内作業は4,200−900＝3,300時間。4人の利益増は540−220＝320万円、3人なら240＋400−220＝420万円です。</p></template>
+        <h2>現場の声から受入試験まで</h2>
+        <p>ブレーンストーミングで意見を出したら、<strong>親和図法</strong>で意味の近い声を寄せて見出しを付けます。例えば「同じ住所を二度書く」「転記ミスが多い」は、二重入力という課題にまとめられます。</p>
+        <div class="table-wrap"><table class="strategy-compact"><caption>課題を確認可能な条件に変える例</caption><thead><tr><th scope="col">段階</th><th scope="col">受注の例</th></tr></thead><tbody><tr><th scope="row">業務要件</th><td>特注品の二重入力をなくし、未承認では出荷しない</td></tr><tr><th scope="row">仕組み</th><td>承認後、注文IDを付けて倉庫に自動連携</td></tr><tr><th scope="row">受入試験</th><td>未承認時は登録0件。承認後は再送しても正しい注文が1件</td></tr></tbody></table></div>
+        <h2>分かれた線が戻るとき、何を待つ？</h2>
+        <p>UMLのアクティビティ図は処理の流れを表します。ひし形で条件別に分岐した経路は、合流したらどちらからでも進めます。太線から出る複数の線は並行処理。次の太線に入る線がそろうまで待つのが<strong>同期</strong>です。</p>
+        <p>例えば伝票確認と梱包が並行し、両方の成功を同期して発送するなら、梱包済みでも伝票未確認では発送できません。対象の状態変化は状態マシン図、静的な構造はクラス図、利用者と機能の関係はユースケース図で表します。</p>
         <div data-practice></div>
-        <footer class="sources">
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=30">IPA 令和6年秋 午前 問63・64</a>
-          <a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf">IPA 応用情報技術者試験シラバス</a>
-        </footer>
+        <template id="business-process-case-2"><svg viewBox="0 0 284 438" role="img" style="display:block;width:100%;max-width:21rem;margin:1rem auto" aria-label="受付後、基準超は承認待ち。否認で終了。承認された経路と基準以下の経路が合流。太線から在庫引当と配送枠確保に分かれ、各成功の矢印が次の太線に入り、出荷指示に進む。"><circle cx="142" cy="10" r="7" fill="currentColor"/><path stroke="currentColor" fill="none" stroke-width="1.7" d="M142 17v19l16 16-16 16-16-16 16-16 M126 52H69v29 M158 52h62v149h-62 M69 115v19l14 14-14 14-14-14 14-14 M55 148H17v27 M69 162v39h57l16-16 16 16-16 16-16-16 M142 217v26 M69 243v29 M220 243v29 M69 306v37 M220 306v37 M142 343v24 M142 401v16"/><path stroke="currentColor" stroke-width="6" d="M40 243h204 M40 343h204"/><path d="M142 36l-4 -7h8z" fill="currentColor"/><path d="M69 81l-4 -7h8z" fill="currentColor"/><path d="M69 134l-4 -7h8z" fill="currentColor"/><path d="M17 175l-4 -7h8z" fill="currentColor"/><path d="M142 241l-4 -7h8z" fill="currentColor"/><path d="M69 272l-4 -7h8z" fill="currentColor"/><path d="M220 272l-4 -7h8z" fill="currentColor"/><path d="M69 340l-4 -7h8z" fill="currentColor"/><path d="M220 340l-4 -7h8z" fill="currentColor"/><path d="M142 367l-4 -7h8z" fill="currentColor"/><path d="M142 417l-4 -7h8z" fill="currentColor"/><path fill="currentColor" d="M126 201l-8 -4v8z M158 201l8 -4v8z"/><text x="75" y="43" text-anchor="middle" fill="currentColor" font-size="16">基準超</text><text x="212" y="43" text-anchor="middle" fill="currentColor" font-size="16">基準以下</text><rect x="21" y="81" width="96" height="34" rx="8" fill="none" stroke="currentColor"/><text x="69" y="103" text-anchor="middle" fill="currentColor" font-size="16">承認待ち</text><text x="30" y="137" text-anchor="middle" fill="currentColor" font-size="16">否認</text><text x="94" y="185" text-anchor="middle" fill="currentColor" font-size="16">承認</text><circle cx="17" cy="184" r="9" stroke="currentColor" fill="none"/><circle cx="17" cy="184" r="6" fill="currentColor"/><rect x="21" y="272" width="96" height="34" rx="8" fill="none" stroke="currentColor"/><text x="69" y="294" text-anchor="middle" fill="currentColor" font-size="16">在庫引当</text><rect x="172" y="272" width="96" height="34" rx="8" fill="none" stroke="currentColor"/><text x="220" y="294" text-anchor="middle" fill="currentColor" font-size="16">配送枠確保</text><text x="95" y="329" text-anchor="middle" fill="currentColor" font-size="16">成功</text><text x="245" y="329" text-anchor="middle" fill="currentColor" font-size="16">成功</text><rect x="94" y="367" width="96" height="34" rx="8" fill="none" stroke="currentColor"/><text x="142" y="389" text-anchor="middle" fill="currentColor" font-size="16">出荷指示</text><circle cx="142" cy="426" r="9" stroke="currentColor" fill="none"/><circle cx="142" cy="426" r="6" fill="currentColor"/></svg></template>
+        <footer class="sources"><details><summary>関連するIPAの過去問・解答と参考資料</summary>
+        <p>確認問題は独自に作成しています。以下は関連する論点を扱う公式問題です。</p>
+        <div class="exam-pair"><span>令和6年秋 午前 問63（業務改善の4原則）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=30" aria-label="令和6年秋 午前 問63の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_ans.pdf#page=1" aria-label="令和6年秋 午前 問63の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和6年秋 午前 問64（BPR）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=31" aria-label="令和6年秋 午前 問64の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_ans.pdf#page=1" aria-label="令和6年秋 午前 問64の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和6年秋 午前 問66（業務フローの図）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=32" aria-label="令和6年秋 午前 問66の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_ans.pdf#page=1" aria-label="令和6年秋 午前 問66の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和7年春 午前 問75（親和図法）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=38" aria-label="令和7年春 午前 問75の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf#page=1" aria-label="令和7年春 午前 問75の公式解答（外部PDF）">解答</a></div></div>
+        <div><a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf">IPA 応用情報技術者試験シラバス</a></div>
+        </details></footer>
       </article>
-      <article id="business-integration" data-lesson data-shuffle-options>
+      <article id="business-integration" data-lesson data-shuffle-options data-choice-score>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-7　業務システムと企業間の情報連携</h1>
         <p class="lead"><strong>必要な情報を、必要な時点で担当者に共有し、補充や顧客対応の判断につなげます。</strong></p>
@@ -8756,15 +8784,23 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <p>改訂前の設計で指定した部品はPLMで追えます。代替品を使った製品だけを点検するなら、製造番号とロットをたどり、現場の使用実績も照合します。</p>
         <template id="strategy-7-1"><figure class="panel strategy-diagram">① 店舗・窓口 → 顧客ごとに問合せ履歴を統合<br>② レジ → 販売時点の品目・数量を記録<br>③ 仕入先 ⇄ 自社で供給量を調整<br>④ 会計・在庫部門 → 社内で取引情報を統合</figure></template>
         <template id="strategy-7-5"><figure class="panel strategy-diagram">月間の生産数量を決定<br>↓ 計画　↑ 完了数<br>［　］<br>↓ 指示　↑ 稼働データ<br>機械の動作を制御</figure></template>
+        <h2>同じ会社でも、解決したい課題で変わる</h2>
+        <div class="table-wrap"><table class="strategy-compact"><caption>卸売会社の四つの判断</caption><thead><tr><th scope="col">課題</th><th scope="col">仕組み・活動</th></tr></thead><tbody><tr><th scope="row">会計・購買・在庫をまとめて管理したい</th><td>ERP（企業資源計画）</td></tr><tr><th scope="row">標準機能で自社の規程を満たせるか知りたい</th><td>Fit＆Gap分析。要件との一致と差を調べる</td></tr><tr><th scope="row">複数のシステムから共通の機能を呼び出したい</th><td>SOA（サービス指向アーキテクチャ）。独立した業務機能を組み合わせる設計</td></tr><tr><th scope="row">導入後も業務を測定し改善し続けたい</th><td>BPM（業務プロセス管理）</td></tr></tbody></table></div>
+        <p>ERP導入時にFit＆Gap分析を行い、不足する機能を独立したサービスとして組み合わせることもできます。資材の必要量を求めるMRPの計算は<a href="#inventory-ordering">A-13-3 発注量と在庫費用</a>で練習します。</p>
         <div data-practice></div>
-        <footer class="sources">
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=33">IPA 令和7年秋 午前 問71・72</a>
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=32">IPA 令和6年秋 午前 問67</a>
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_pm_cmnt.pdf">IPA 令和6年度春期 午後採点講評</a>
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_pm_cmnt.pdf">IPA 令和4年度春期 午後採点講評</a>
-        </footer>
+        <footer class="sources"><details><summary>関連するIPAの過去問・解答と参考資料</summary>
+        <p>確認問題は独自に作成しています。以下は関連する論点を扱う公式問題です。</p>
+        <div class="exam-pair"><span>令和7年秋 午前 問62（SOA）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=29" aria-label="令和7年秋 午前 問62の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf#page=1" aria-label="令和7年秋 午前 問62の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和7年秋 午前 問71（製造実行システム）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=33" aria-label="令和7年秋 午前 問71の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf#page=1" aria-label="令和7年秋 午前 問71の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和7年秋 午前 問72（PLM）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=34" aria-label="令和7年秋 午前 問72の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf#page=1" aria-label="令和7年秋 午前 問72の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和6年秋 午前 問67（SCM）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=32" aria-label="令和6年秋 午前 問67の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_ans.pdf#page=1" aria-label="令和6年秋 午前 問67の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和6年春 午後 問2（物流の事業計画）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_pm_qs.pdf#page=13" aria-label="令和6年春 午後 問2の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_pm_ans.pdf#page=1" aria-label="令和6年春 午後 問2の公式解答（外部PDF）">解答例</a></div></div>
+        <div class="exam-pair"><span>令和4年春 午後 問11（出荷・在庫と監査）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_pm_qs.pdf#page=60" aria-label="令和4年春 午後 問11の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_pm_ans.pdf#page=6" aria-label="令和4年春 午後 問11の公式解答（外部PDF）">解答例</a></div></div>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_pm_cmnt.pdf#page=1">令和6年春 午後 問2 採点講評</a></div>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_pm_cmnt.pdf#page=3">令和4年春 午後 問11 採点講評</a></div>
+        </details></footer>
       </article>
-      <article id="information-planning" data-lesson data-shuffle-options>
+      <article id="information-planning" data-lesson data-shuffle-options data-choice-score>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-8　情報戦略とシステム化計画</h1>
         <p class="lead"><strong>経営目標から必要な業務とデータの変更を考え、依存関係に沿って導入します。</strong></p>
@@ -8789,13 +8825,14 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <template id="strategy-8-2"><div class="table-wrap" tabindex="0" role="region" aria-label="作業と前提"><table><caption>作業と前提</caption><thead><tr><th scope="col">作業</th><th scope="col">期間</th><th scope="col">前提</th></tr></thead><tbody><tr><th scope="row">A コード整備</th><td>2週</td><td>なし</td></tr><tr><th scope="row">B 基盤構築</th><td>3週</td><td>なし</td></tr><tr><th scope="row">C 統合</th><td>2週</td><td>AとB</td></tr><tr><th scope="row">D 試行</th><td>1週</td><td>C</td></tr></tbody></table></div></template>
         <template id="strategy-8-3"><div class="table-wrap" tabindex="0" role="region" aria-label="販路とコードごとの対応"><table><caption>販路とコードごとの対応</caption><thead><tr><th scope="col">販路</th><th scope="col">元コード</th><th scope="col">共通ID</th><th scope="col">数量</th></tr></thead><tbody><tr><th scope="row">店舗</th><td>A01</td><td>P1</td><td>2ケース</td></tr><tr><th scope="row">EC</th><td>B77</td><td>P1</td><td>3個</td></tr><tr><th scope="row">EC</th><td>A01</td><td>P2</td><td>4個</td></tr><tr><th scope="row">EC</th><td>C99</td><td>未対応</td><td>1個</td></tr></tbody></table></div></template>
         <div data-practice></div>
-        <footer class="sources">
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=33">IPA 令和6年春 午前 問61</a>
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_am_qs.pdf">IPA 令和4年度秋期 午前問題</a>
-          <a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf">IPA 応用情報技術者試験シラバス</a>
-        </footer>
+        <footer class="sources"><details><summary>関連するIPAの過去問・解答と参考資料</summary>
+        <p>確認問題は独自に作成しています。以下は関連する論点を扱う公式問題です。</p>
+        <div class="exam-pair"><span>令和6年春 午前 問61（EA参照モデル）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=33" aria-label="令和6年春 午前 問61の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_ans.pdf#page=1" aria-label="令和6年春 午前 問61の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和4年秋 午前 問63（EA）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_am_qs.pdf#page=31" aria-label="令和4年秋 午前 問63の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_am_ans.pdf#page=1" aria-label="令和4年秋 午前 問63の公式解答（外部PDF）">解答</a></div></div>
+        <div><a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf">IPA 応用情報技術者試験シラバス</a></div>
+        </details></footer>
       </article>
-      <article id="investment-evaluation" data-lesson data-shuffle-options>
+      <article id="investment-evaluation" data-lesson data-shuffle-options data-choice-score>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-9　IT投資の費用対効果</h1>
         <p class="lead"><strong>費用と便益の期間をそろえ、予算と採用基準に沿って投資案を比較します。</strong></p>
@@ -8820,15 +8857,16 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <template id="strategy-9-5"><div class="table-wrap" tabindex="0" role="region" aria-label="純入金（万円）"><table><caption>純入金（万円）</caption><thead><tr><th scope="col">案</th><th scope="col">1年末</th><th scope="col">2年末</th><th scope="col">3年末</th></tr></thead><tbody><tr><th scope="row">P</th><td>60</td><td>40</td><td>10</td></tr><tr><th scope="row">Q</th><td>30</td><td>60</td><td>80</td></tr></tbody></table></div></template>
         <template id="strategy-9-5-solution"><div class="table-wrap" tabindex="0" role="region" aria-label="初期支出を含む累積額（万円）"><table><caption>初期支出を含む累積額（万円）</caption><thead><tr><th scope="col">案</th><th scope="col">1年末</th><th scope="col">2年末</th><th scope="col">3年末</th></tr></thead><tbody><tr><th scope="row">P</th><td>−40</td><td>0</td><td>＋10</td></tr><tr><th scope="row">Q</th><td>−70</td><td>−10</td><td>＋70</td></tr></tbody></table></div></template>
         <div data-practice></div>
-        <footer class="sources">
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf#page=31">IPA 令和5年春 午前 問61</a>
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=34">IPA 令和6年春 午前 問64</a>
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=30">IPA 令和7年秋 午前 問64</a>
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf">IPA 令和5年度秋期 午前問題</a>
-          <a href="https://www.ipa.go.jp/shiken/syllabus/nl10bi0000007tge-att/syllabus_ap_ver7_1.pdf">IPA 応用情報技術者試験シラバス</a>
-        </footer>
+        <footer class="sources"><details><summary>関連するIPAの過去問・解答と参考資料</summary>
+        <p>確認問題は独自に作成しています。以下は関連する論点を扱う公式問題です。</p>
+        <div class="exam-pair"><span>令和5年春 午前 問61（ROI）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf#page=31" aria-label="令和5年春 午前 問61の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_ans.pdf#page=1" aria-label="令和5年春 午前 問61の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和6年春 午前 問64（投資回収期間）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=34" aria-label="令和6年春 午前 問64の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_ans.pdf#page=1" aria-label="令和6年春 午前 問64の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和7年秋 午前 問64（投資回収期間）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=30" aria-label="令和7年秋 午前 問64の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf#page=1" aria-label="令和7年秋 午前 問64の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和5年秋 午前 問64（投資効果の指標）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf#page=33" aria-label="令和5年秋 午前 問64の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_ans.pdf#page=1" aria-label="令和5年秋 午前 問64の公式解答（外部PDF）">解答</a></div></div>
+        <div><a href="https://www.ipa.go.jp/shiken/syllabus/nl10bi0000007tge-att/syllabus_ap_ver7_1.pdf">IPA 応用情報技術者試験シラバス</a></div>
+        </details></footer>
       </article>
-      <article id="procurement-planning" data-lesson data-shuffle-options>
+      <article id="procurement-planning" data-lesson data-shuffle-options data-choice-score>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-10　調達方針と提案依頼</h1>
         <p class="lead"><strong>導入の制約から調達方式を選び、各社が同じ前提で回答できる条件を示します。</strong></p>
@@ -8844,12 +8882,13 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <p>標準機能・追加設定・個別開発のどれで対応するか、制約と見積対象外も回答欄に入れます。必須条件は適合の可否で確認し、操作性や支援体制など比較する観点を事前に示します。</p>
         <template id="strategy-10-2"><div class="table-wrap" tabindex="0" role="region" aria-label="導入方法の比較"><table class="strategy-compact"><caption>導入方法の比較</caption><thead><tr><th scope="col">方法</th><th scope="col">期間</th><th scope="col">社内</th><th scope="col">通信断中の保存</th></tr></thead><tbody><tr><th scope="row">内製</th><td>6か月</td><td>2人</td><td>対応可</td></tr><tr><th scope="row">既製品</th><td>5か月</td><td>1人</td><td>不可</td></tr><tr><th scope="row">個別開発</th><td>7か月</td><td>1人</td><td>対応見込み</td></tr></tbody></table></div></template>
         <div data-practice></div>
-        <footer class="sources">
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf#page=33">IPA 令和5年春 午前 問65</a>
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_qs.pdf#page=52">IPA 令和7年春 午後 問9</a>
-        </footer>
+        <footer class="sources"><details><summary>関連するIPAの過去問・解答と参考資料</summary>
+        <p>確認問題は独自に作成しています。以下は関連する論点を扱う公式問題です。</p>
+        <div class="exam-pair"><span>令和5年春 午前 問65（RFI）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf#page=33" aria-label="令和5年春 午前 問65の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_ans.pdf#page=1" aria-label="令和5年春 午前 問65の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和7年春 午後 問9（調達の事例）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_qs.pdf#page=52" aria-label="令和7年春 午後 問9の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_ans.pdf#page=5" aria-label="令和7年春 午後 問9の公式解答（外部PDF）">解答例</a></div></div>
+        </details></footer>
       </article>
-      <article id="procurement-selection" data-lesson data-shuffle-options>
+      <article id="procurement-selection" data-lesson data-shuffle-options data-choice-score>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-11　提案の評価と調達先の選定</h1>
         <p class="lead"><strong>まず必須条件で候補を絞り、条件を満たした提案の総合点を比べます。</strong></p>
@@ -8896,10 +8935,11 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <template id="strategy-11-3-solution"><div class="table-wrap" tabindex="0" role="region" aria-label="休日対応の重みを3から4へ"><table><caption>休日対応の重みを3から4へ</caption><thead><tr><th scope="col">会社</th><th scope="col">変更前</th><th scope="col">増分</th><th scope="col">変更後</th></tr></thead><tbody><tr><th scope="row">D社</th><td>30.5</td><td>4</td><td>34.5</td></tr><tr><th scope="row">E社</th><td>除外</td><td>―</td><td>費用2点で除外</td></tr><tr><th scope="row">F社</th><td>30</td><td>5</td><td>35</td></tr><tr><th scope="row">G社</th><td>29</td><td>3</td><td>32</td></tr></tbody></table></div></template>
         <template id="strategy-11-4"><div class="table-wrap" tabindex="0" role="region" aria-label="項目別の目標と実績"><table><caption>項目別の目標と実績</caption><thead><tr><th scope="col">項目</th><th scope="col">重み</th><th scope="col">実績点</th><th scope="col">目標点</th></tr></thead><tbody><tr><th scope="row">A</th><td>2</td><td>3</td><td>4</td></tr><tr><th scope="row">B</th><td>3</td><td>2</td><td>4</td></tr><tr><th scope="row">C</th><td>5</td><td>1</td><td>4</td></tr></tbody></table></div></template>
         <div data-practice></div>
-        <footer class="sources">
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=30">IPA 令和7年秋 午前 問65</a>
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_qs.pdf#page=52">IPA 令和7年春 午後 問9</a>
-        </footer>
+        <footer class="sources"><details><summary>関連するIPAの過去問・解答と参考資料</summary>
+        <p>確認問題は独自に作成しています。以下は関連する論点を扱う公式問題です。</p>
+        <div class="exam-pair"><span>令和7年秋 午前 問65（定性評価の点数化）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=30" aria-label="令和7年秋 午前 問65の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf#page=1" aria-label="令和7年秋 午前 問65の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和7年春 午後 問9（提案選定の事例）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_qs.pdf#page=52" aria-label="令和7年春 午後 問9の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_ans.pdf#page=5" aria-label="令和7年春 午後 問9の公式解答（外部PDF）">解答例</a></div></div>
+        </details></footer>
         <template id="procurement-ratings">
           <div class="table-wrap" tabindex="0" role="region" aria-label="問い合わせ窓口の提案評価">
             <table class="strategy-numbers">
@@ -8936,7 +8976,36 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
           <p>D社は休日対応でF社に3点劣りますが、受付品質、引継ぎ計画、報告内容で計3.5点上回ります。差し引き0.5点でD社が上位です。すべての会社に同じ重みを使うので、重みを百分率に直さずに合計を比べられます。</p>
         </template>
       </article>
-      <article id="organization-decisions" data-lesson data-shuffle-options>
+
+      <article id="business-data-analysis" data-lesson data-shuffle-options data-choice-score>
+        <p class="context">A-12　経営戦略・情報戦略・調達</p>
+        <h1 tabindex="-1">A-12-12　店舗データの分析と需要予測</h1>
+        <p class="lead"><strong>最初に、何を1件と数え、何を知りたいのかを決めます。</strong> 同じ店でも、商品棚の並べ方と来週の仕入量では使うデータが変わります。</p>
+        <h2>店長からの相談を、分析の目的に置き換える</h2>
+        <div class="table-wrap"><table class="strategy-compact"><caption>欲しい結果が変われば、方法も変わる</caption><thead><tr><th scope="col">相談・データ</th><th scope="col">方法と得られる結果</th></tr></thead><tbody><tr><th scope="row">どの商品を隣に置く？<br>レシート別の購入有無</th><td>アソシエーション分析で、同時に買われやすい組を探す</td></tr><tr><th scope="row">暑い日は何個売れる？<br>日別の気温と販売数</th><td>回帰分析で、気温などの説明変数から目的変数の販売数を予測する</td></tr><tr><th scope="row">接客評価の項目が一緒に動くのはなぜ？</th><td>因子分析で、回答の相関の背後にある共通の要因を推定する</td></tr><tr><th scope="row">多くの接客評価を二つの軸で図にしたい</th><td>主成分分析で、元のばらつきをできるだけ残す合成指標を作る</td></tr><tr><th scope="row">過去の売れ行きから来週分を見積もりたい</th><td>週別実績を時系列に並べ、移動平均や指数平滑で予測する</td></tr></tbody></table></div>
+        <p>因子分析と主成分分析は同じアンケートに使えます。例えば「説明の明快さ」「質問への応答」の相関を、直接測っていない「説明力」で説明したいなら因子分析。店舗の違いを二次元で比較したいなら主成分分析です。</p>
+        <h2>茶を買う人に、菓子を薦める？</h2>
+        <p>レシート1枚を1件と数えます。茶を3箱買っても「茶あり」1件です。日別の商品合計だけでは、同じ会計で買われたか分かりません。</p>
+        <div class="table-wrap"><table class="strategy-compact"><caption>100会計の内訳（件）</caption><thead><tr><th scope="col">購入</th><th scope="col">菓子あり</th><th scope="col">菓子なし</th><th scope="col">計</th></tr></thead><tbody><tr><th scope="row">茶あり</th><td>18</td><td>22</td><td>40</td></tr><tr><th scope="row">茶なし</th><td>12</td><td>48</td><td>60</td></tr><tr><th scope="row">計</th><td>30</td><td>70</td><td>100</td></tr></tbody></table></div>
+        <div class="table-wrap"><table class="strategy-compact"><caption>「茶 → 菓子」の三つの指標</caption><thead><tr><th scope="col">指標</th><th scope="col">何と比べる？</th></tr></thead><tbody><tr><th scope="row">支持度</th><td>全会計のうち、両方買った割合。18÷100＝18％</td></tr><tr><th scope="row">信頼度</th><td>茶を買った会計のうち、菓子も買った割合。18÷40＝45％</td></tr><tr><th scope="row">リフト値</th><td>信頼度を菓子の全体購入率で割る。45％÷30％＝1.5</td></tr></tbody></table></div>
+        <p>菓子を買う割合は全体の1.5倍。リフト値が1なら全体と同率、1未満なら全体より低いと分かります。人気商品は信頼度が高くてもリフト値が1に近いことがあります。茶が購入の原因かどうかは、この表からは分かりません。</p>
+        <p><strong>逆向きで検算。</strong> 菓子 → 茶の信頼度は18÷30＝60％。リフト値は60％÷40％＝1.5、支持度は18％です。向きで変わり得るのは信頼度。分母が0の指標は計算できません。</p>
+        <h2>急に売れた週を、どれだけ重く見る？</h2>
+        <p>欠品・返品がなく、販売数を需要とみなします。直近3週が40・40・70個なら、次週の3週単純移動平均は50個。新しい実績が入るたびに最も古い週を外します。期間が長いほど一時的な変動が薄まり、転換点で反応が遅れます。</p>
+        <p class="panel">単純指数平滑法<br>次週の予測 ＝ 今週の予測 ＋ α ×（今週の実績 − 今週の予測）</p>
+        <p>α（平滑化定数）は直近の実績に置く重みです。0以上1以下とし、今週の予測には残りの重み（1−α）を置きます。今週の予測40個に対し実績70個なら、差30個のうち何個を反映するでしょうか。</p>
+        <div class="table-wrap"><table class="strategy-compact"><caption>同じ上振れ30個から次週を予測</caption><thead><tr><th scope="col">α</th><th scope="col">次週の予測</th></tr></thead><tbody><tr><th scope="row">0</th><td>40個（据置き）</td></tr><tr><th scope="row">0.2</th><td>40＋0.2×30＝46個</td></tr><tr><th scope="row">0.8</th><td>40＋0.8×30＝64個</td></tr><tr><th scope="row">1</th><td>70個（直近実績と一致）</td></tr></tbody></table></div>
+        <p>次の更新では<strong>更新後の予測</strong>を使います。反応が速い方式でも、一時的な特売の翌週には外れるかもしれません。精度を比べるときは予測時点までの資料だけで予測し、後から実績と照合します。欠品週の販売数は需要を下回ることにも注意しましょう。</p>
+        <p>ほかの分野と混ぜて試すなら、<a href="#strategy-mixed">A-13-14 ストラテジ横断演習</a>へ。</p>
+        <div data-practice></div>
+        <template id="business-data-analysis-case-4"><div class="table-wrap"><table class="strategy-compact"><caption>購入会計数</caption><thead><tr><th scope="col">商品</th><th scope="col">全体</th><th scope="col">うちXと同時</th></tr></thead><tbody><tr><th scope="row">Y</th><td>160</td><td>32</td></tr><tr><th scope="row">Z</th><td>20</td><td>12</td></tr></tbody></table></div></template>
+        <footer class="sources"><details><summary>関連するIPAの過去問・解答と参考資料</summary>
+        <p>確認問題は独自に作成しています。以下は関連する論点を扱う公式問題です。</p>
+        <div class="exam-pair"><span>令和7年秋 午前 問63（分析手法の識別）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=29" aria-label="令和7年秋 午前 問63の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf#page=1" aria-label="令和7年秋 午前 問63の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和7年春 午前 問74（需要予測）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=38" aria-label="令和7年春 午前 問74の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf#page=1" aria-label="令和7年春 午前 問74の公式解答（外部PDF）">解答</a></div></div>
+        </details></footer>
+      </article>
+      <article id="organization-decisions" data-lesson data-shuffle-options data-choice-score>
         <p class="context">A-13　企業活動・会計・法務</p>
         <h1 tabindex="-1">A-13-1　組織の形と意思決定</h1>
         <p class="lead"><strong>組織を何で分け、誰が配置や投資を決めるかを読み取ります。</strong></p>
@@ -8954,16 +9023,13 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <p>企業統治では、経営の方針と監督、業務の執行を区別します。この会社では取締役会が重要投資の方針と上限を決め、予算超過や事業への影響の報告を受けて監督します。事業部長は委任上限内の日常の投資を決め、上限を超える案件を取締役会に付議します。権限は事例の規則を確認します。</p>
         <template id="enterprise-1-2"><figure class="panel strategy-diagram">図Ⅰ<br>職能部長 ─→ 配置を指示<br>案件長 ─→ 作業を指示<br><br>図Ⅱ<br>職能部長 ─→ 配置と作業を指示<br>専門スタッフ ┄→ 改善を助言</figure></template>
         <div data-practice></div>
-        <footer class="sources">
-          <details><summary>関連する過去問・解答と参考資料</summary>
-            <p>このページの確認問題は独自に作成したものです。</p>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf#page=37">IPA 令和5年春 午前問74</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_ans.pdf">令和5年春 午前解答</a>
-            <a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf">IPA 応用情報技術者試験シラバス</a>
-          </details>
-        </footer>
+        <footer class="sources"><details><summary>関連するIPAの過去問・解答と参考資料</summary>
+        <p>確認問題は独自に作成しています。以下は関連する論点を扱う公式問題です。</p>
+        <div class="exam-pair"><span>令和5年春 午前 問74（事業部制組織）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf#page=37" aria-label="令和5年春 午前 問74の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_ans.pdf#page=1" aria-label="令和5年春 午前 問74の公式解答（外部PDF）">解答</a></div></div>
+        <div><a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf">IPA 応用情報技術者試験シラバス</a></div>
+        </details></footer>
       </article>
-      <article id="production-planning" data-lesson data-shuffle-options>
+      <article id="production-planning" data-lesson data-shuffle-options data-choice-score>
         <p class="context">A-13　企業活動・会計・法務</p>
         <h1 tabindex="-1">A-13-2　制約から生産計画を決める</h1>
         <p class="lead"><strong>資源の上限を式にし、条件を満たす生産量の中から利益が最大の組合せを選びます。</strong></p>
@@ -8989,16 +9055,13 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <template id="enterprise-2-5-solution"><div class="table-wrap" tabindex="0" role="region" aria-label="各xで最大のyを選ぶ"><table><caption>各xで最大のyを選ぶ</caption><thead><tr><th scope="col">個数x</th><th scope="col">最大のy</th><th scope="col">利益（万円）</th></tr></thead><tbody><tr><th scope="row">0</th><td>6</td><td>42</td></tr><tr><th scope="row">1</th><td>6</td><td>48</td></tr><tr><th scope="row">2</th><td>5</td><td>47</td></tr><tr><th scope="row">3</th><td>5</td><td>53</td></tr><tr><th scope="row">4</th><td>4</td><td>52</td></tr><tr><th scope="row">5</th><td>2</td><td>44</td></tr></tbody></table></div></template>
         <template id="enterprise-2-6"><div class="table-wrap" tabindex="0" role="region" aria-label="製品1個当たり"><table><caption>製品1個当たり</caption><thead><tr><th scope="col">項目</th><th scope="col">A</th><th scope="col">B</th></tr></thead><tbody><tr><th scope="row">販売単価</th><td>8,000円</td><td>9,000円</td></tr><tr><th scope="row">変動費</th><td>5,000円</td><td>5,000円</td></tr><tr><th scope="row">機械時間</th><td>2時間</td><td>4時間</td></tr></tbody></table></div></template>
         <div data-practice></div>
-        <footer class="sources">
-          <details><summary>関連する過去問・解答と参考資料</summary>
-            <p>このページの確認問題は独自に作成したものです。</p>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=36">IPA 令和7年秋 午前問75</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=37">IPA 令和7年秋 午前問77</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf">令和7年秋 午前解答</a>
-          </details>
-        </footer>
+        <footer class="sources"><details><summary>関連するIPAの過去問・解答と参考資料</summary>
+        <p>確認問題は独自に作成しています。以下は関連する論点を扱う公式問題です。</p>
+        <div class="exam-pair"><span>令和7年秋 午前 問75（生産数量の制約）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=36" aria-label="令和7年秋 午前 問75の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf#page=1" aria-label="令和7年秋 午前 問75の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和7年秋 午前 問77（生産計画と利益）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=37" aria-label="令和7年秋 午前 問77の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf#page=1" aria-label="令和7年秋 午前 問77の公式解答（外部PDF）">解答</a></div></div>
+        </details></footer>
       </article>
-      <article id="inventory-ordering" data-lesson data-shuffle-options>
+      <article id="inventory-ordering" data-lesson data-shuffle-options data-choice-score>
         <p class="context">A-13　企業活動・会計・法務</p>
         <h1 tabindex="-1">A-13-3　発注量と在庫費用</h1>
         <p class="lead"><strong>納入までの需要から発注する時点を、発注費と保管費から1回の量を決めます。</strong></p>
@@ -9021,16 +9084,24 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <template id="enterprise-3-2"><figure class="strategy-diagram"><svg viewBox="0 0 300 234" width="400" style="display:block;max-width:100%;height:auto" role="img" aria-label="年間費用と発注量の関係。実線Pは発注量が増えるほど低下し、破線Rは比例して増加する。"><g stroke="currentColor" stroke-width="2.4" fill="none"><path d="M34 23V195H282 M30 31L34 23L38 31 M274 191L282 195L274 199" stroke-width="1.5"/><path d="M61,48 L66,69 L70,85 L75,97 L79,107 L84,115 L88,122 L93,127 L97,132 L102,136 L106,140 L111,143 L115,146 L120,149 L124,151 L129,153 L133,155 L138,157 L142,158 L147,160 L151,161 L156,162 L160,164 L165,165 L169,166 L174,167 L178,168 L183,168 L187,169 L192,170 L196,171 L201,171 L205,172 L210,172 L214,173 L218,174 L223,174 L228,175 L232,175 L237,175 L241,176 L246,176 L250,177 L254,177 L259,177" /><path d="M34 195L259 85" stroke-dasharray="7 5"/></g><g fill="currentColor" font-size="18"><text x="4" y="17">年間費用</text><text x="169" y="225">1回の発注量</text><text x="18" y="214">0</text><text x="267" y="95">R</text><text x="267" y="181">P</text><circle cx="124" cy="151" r="4"/></g></svg><figcaption>実線Pは右下がり、破線Rは原点を通る右上がりの直線です。</figcaption></figure></template>
         <template id="enterprise-3-4-solution"><div class="table-wrap" tabindex="0" role="region" aria-label="年間費用（円）"><table><caption>年間費用（円）</caption><thead><tr><th scope="col">項目</th><th scope="col">240個</th><th scope="col">500個</th></tr></thead><tbody><tr><th scope="row">発注費</th><td>27,000</td><td>12,960</td></tr><tr><th scope="row">保管費</th><td>12,000</td><td>25,000</td></tr><tr><th scope="row">合計</th><td>39,000</td><td>37,960</td></tr></tbody></table></div></template>
         <template id="enterprise-3-5-solution"><div class="table-wrap" tabindex="0" role="region" aria-label="年間費用（円）"><table><caption>年間費用（円）</caption><thead><tr><th scope="col">項目</th><th scope="col">200個</th><th scope="col">400個</th></tr></thead><tbody><tr><th scope="row">購入費</th><td>2,000,000</td><td>1,992,000</td></tr><tr><th scope="row">発注費</th><td>10,000</td><td>5,000</td></tr><tr><th scope="row">保管費</th><td>10,000</td><td>20,000</td></tr><tr><th scope="row">合計</th><td>2,020,000</td><td>2,017,000</td></tr></tbody></table></div></template>
+        <h2>部品をあと何個、調達する？</h2>
+        <p>発注点は注文する時期、経済的発注量は費用を抑える1回の量を考えるものです。<strong>MRP（資材所要量計画）</strong>では製品の生産計画と部品表から、資材がいつ、いくつ必要になるかを求めます。</p>
+        <p>製品10台を納めるのに完成品が2台あれば、新たに作るのは8台。1台にねじ3本なら総所要量は24本。ねじの在庫5本を引くと、正味所要量は19本です。</p>
+        <h2>同じ部品が二つの経路に出てきたら</h2>
+        <p>次の例では、入荷予定も安全在庫もありません。枝の数は親1個当たりの使用数です。</p>
+        <div class="panel" role="img" aria-label="製品1個にねじ1本と枠2個。枠1個に同じねじ2本を使う。">製品<br>├ ねじ 1本<br>└ 枠 2個<br>　 └ ねじ 2本</div>
+        <div class="table-wrap"><table class="strategy-compact"><caption>12個納入。製品2個、枠4個、ねじ6本は在庫あり</caption><thead><tr><th scope="col">段階</th><th scope="col">新たに必要な数</th></tr></thead><tbody><tr><th scope="row">製品</th><td>12−2＝10個</td></tr><tr><th scope="row">枠</th><td>10×2−4＝16個</td></tr><tr><th scope="row">ねじ</th><td>製品に10×1本、枠に16×2本。10＋32−6＝36本</td></tr></tbody></table></div>
+        <p><strong>親の在庫を引いてから子へ進み、共通部品は全経路の分を足してから在庫を一度だけ引きます。</strong> 枠の在庫が必要数を超えれば、枠の新製は0個。余った枠を分解しない限り、製品に直接使うねじの代わりにはなりません。</p>
         <div data-practice></div>
-        <footer class="sources">
-          <details><summary>関連する過去問・解答と参考資料</summary>
-            <p>このページの確認問題は独自に作成したものです。</p>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=35">IPA 令和7年秋 午前問74</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf">令和7年秋 午前解答</a>
-          </details>
-        </footer>
+        <template id="inventory-ordering-case-1"><div class="table-wrap"><table class="strategy-compact"><caption>構成と在庫</caption><thead><tr><th scope="col">品目</th><th scope="col">1個に使うもの</th><th scope="col">在庫</th></tr></thead><tbody><tr><th scope="row">P</th><td>Mを2個</td><td>10個</td></tr><tr><th scope="row">M</th><td>Xを3個</td><td>15個</td></tr><tr><th scope="row">X</th><td>なし</td><td>25個</td></tr></tbody></table></div></template>
+        <template id="inventory-ordering-case-2"><div class="table-wrap"><table class="strategy-compact"><caption>部品表と使用可能在庫</caption><thead><tr><th scope="col">品目</th><th scope="col">1個に使うもの</th><th scope="col">在庫</th></tr></thead><tbody><tr><th scope="row">R</th><td>Nを2個、Yを1個</td><td>8個</td></tr><tr><th scope="row">N</th><td>Yを3個</td><td>14個</td></tr><tr><th scope="row">Y</th><td>なし</td><td>30個</td></tr></tbody></table></div></template>
+        <footer class="sources"><details><summary>関連するIPAの過去問・解答と参考資料</summary>
+        <p>確認問題は独自に作成しています。以下は関連する論点を扱う公式問題です。</p>
+        <div class="exam-pair"><span>令和7年秋 午前 問74（在庫費用）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=35" aria-label="令和7年秋 午前 問74の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf#page=1" aria-label="令和7年秋 午前 問74の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和6年秋 午前 問73（共通部品の正味所要量）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=35" aria-label="令和6年秋 午前 問73の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_ans.pdf#page=1" aria-label="令和6年秋 午前 問73の公式解答（外部PDF）">解答</a></div></div>
+        </details></footer>
       </article>
-      <article id="financial-statements" data-lesson data-shuffle-options>
+      <article id="financial-statements" data-lesson data-shuffle-options data-choice-score>
         <p class="context">A-13　企業活動・会計・法務</p>
         <h1 tabindex="-1">A-13-4　取引から財務三表を読む</h1>
         <p class="lead"><strong>取引を時系列で追い、利益・財産の残高・現金がいつ動くかを確かめます。</strong></p>
@@ -9060,17 +9131,15 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <template id="account-4-3"><div class="table-wrap" tabindex="0" role="region" aria-label="営業に関する残高（万円）"><table class="strategy-compact"><caption>営業に関する残高（万円）</caption><thead><tr><th scope="col">項目</th><th scope="col">期首</th><th scope="col">期末</th></tr></thead><tbody><tr><th scope="row">売掛金</th><td>25</td><td>65</td></tr><tr><th scope="row">棚卸資産</th><td>15</td><td>30</td></tr><tr><th scope="row">買掛金</th><td>12</td><td>18</td></tr></tbody></table></div></template>
         <template id="account-4-6"><div class="table-wrap" tabindex="0" role="region" aria-label="当期の損益（万円）"><table class="strategy-compact"><caption>当期の損益（万円）</caption><thead><tr><th scope="col">項目</th><th scope="col">金額</th></tr></thead><tbody><tr><th scope="row">売上高</th><td>500</td></tr><tr><th scope="row">売上原価</th><td>300</td></tr><tr><th scope="row">販売費・一般管理費</th><td>120</td></tr><tr><th scope="row">営業外収益</th><td>6</td></tr><tr><th scope="row">営業外費用</th><td>10</td></tr><tr><th scope="row">特別損失</th><td>20</td></tr><tr><th scope="row">法人税等</th><td>18</td></tr></tbody></table></div></template>
         <div data-practice></div>
-        <footer class="sources">
-          <details><summary>関連する過去問・解答と参考資料</summary>
-            <p>このページの確認問題は独自に作成したものです。</p>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf#page=37">IPA 令和5年秋 午前 問77</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_ans.pdf">令和5年秋 午前解答</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ug65p90000000ye5-att/2014h26a_ap_pm_ans.pdf#page=1">IPA 平成26年秋 午後 問2 解答例</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fqpm-att/2017h29a_ap_pm_cmnt.pdf#page=1">IPA 平成29年秋 午後 問2 採点講評</a>
-          </details>
-        </footer>
+        <footer class="sources"><details><summary>関連するIPAの過去問・解答と参考資料</summary>
+        <p>確認問題は独自に作成しています。以下は関連する論点を扱う公式問題です。</p>
+        <div class="exam-pair"><span>令和5年秋 午前 問77（減価償却）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf#page=37" aria-label="令和5年秋 午前 問77の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_ans.pdf#page=1" aria-label="令和5年秋 午前 問77の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>平成26年秋 午後 問2（財務諸表の分析）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ug65p90000000ye5-att/2014h26a_ap_pm_qs.pdf#page=8" aria-label="平成26年秋 午後 問2の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ug65p90000000ye5-att/2014h26a_ap_pm_ans.pdf#page=1" aria-label="平成26年秋 午後 問2の公式解答（外部PDF）">解答例</a></div></div>
+        <div class="exam-pair"><span>平成29年秋 午後 問2（損益と投資の事例）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fqpm-att/2017h29a_ap_pm_qs.pdf#page=9" aria-label="平成29年秋 午後 問2の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fqpm-att/2017h29a_ap_pm_ans.pdf#page=1" aria-label="平成29年秋 午後 問2の公式解答（外部PDF）">解答例</a></div></div>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fqpm-att/2017h29a_ap_pm_cmnt.pdf#page=1">平成29年秋 午後 問2 採点講評</a></div>
+        </details></footer>
       </article>
-      <article id="job-costing" data-lesson data-shuffle-options>
+      <article id="job-costing" data-lesson data-shuffle-options data-choice-score>
         <p class="context">A-13　企業活動・会計・法務</p>
         <h1 tabindex="-1">A-13-5　製品・案件ごとの原価を求める</h1>
         <p class="lead"><strong>直接費と共通費を案件ごとに集計し、費用の発生に合う基準で配賦します。</strong></p>
@@ -9101,18 +9170,14 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <template id="account-5-3"><div class="table-wrap" tabindex="0" role="region" aria-label="案件別の時間"><table class="strategy-compact"><caption>案件別の時間</caption><thead><tr><th scope="col">項目</th><th scope="col">P</th><th scope="col">Q</th></tr></thead><tbody><tr><th scope="row">作業時間</th><td>60</td><td>40</td></tr><tr><th scope="row">機械時間</th><td>20</td><td>60</td></tr></tbody></table></div></template>
         <template id="account-5-3-answer"><figure class="panel strategy-diagram">支援費　20×40÷（60＋40）＝8万円<br>設備費　16×60÷（20＋60）＝12万円<br>Qの利益　50−25−8−12＝5万円</figure></template>
         <div data-practice></div>
-        <footer class="sources">
-          <details><summary>関連する過去問・解答と参考資料</summary>
-            <p>このページの確認問題は独自に作成したものです。</p>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf#page=39">IPA 令和5年春 午前 問76</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_ans.pdf">令和5年春 午前解答</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000d05l-att/2020r02o_ap_pm_ans.pdf#page=5">IPA 令和2年 午後 問10 解答例</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000d05l-att/2020r02o_ap_pm_qs.pdf">IPA 令和2年度 午後問題</a>
-            <a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf">IPA 応用情報技術者試験シラバス</a>
-          </details>
-        </footer>
+        <footer class="sources"><details><summary>関連するIPAの過去問・解答と参考資料</summary>
+        <p>確認問題は独自に作成しています。以下は関連する論点を扱う公式問題です。</p>
+        <div class="exam-pair"><span>令和5年春 午前 問76（製造原価）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf#page=39" aria-label="令和5年春 午前 問76の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_ans.pdf#page=1" aria-label="令和5年春 午前 問76の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和2年 午後 問10（配賦と追加費用）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000d05l-att/2020r02o_ap_pm_qs.pdf#page=51" aria-label="令和2年 午後 問10の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000d05l-att/2020r02o_ap_pm_ans.pdf#page=5" aria-label="令和2年 午後 問10の公式解答（外部PDF）">解答例</a></div></div>
+        <div><a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf">IPA 応用情報技術者試験シラバス</a></div>
+        </details></footer>
       </article>
-      <article id="break-even" data-lesson data-shuffle-options>
+      <article id="break-even" data-lesson data-shuffle-options data-choice-score>
         <p class="context">A-13　企業活動・会計・法務</p>
         <h1 tabindex="-1">A-13-6　損益分岐点と目標利益</h1>
         <p class="lead"><strong>売上から変動費を引いた残りで固定費を回収します。その残りが固定費と等しくなるところが損益分岐点です。</strong></p>
@@ -9164,23 +9229,17 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
             </table>
           </div>
         </template>
-        <footer class="sources">
-          <details><summary>関連する過去問・解答と参考資料</summary>
-            <p>このページの確認問題は独自に作成したものです。</p>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf#page=39">IPA 令和5年春 午前 問77</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_ans.pdf">令和5年春 午前解答</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=39">IPA 令和7年春 午前 問77</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf">令和7年春 午前解答</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=37">IPA 令和6年秋 午前 問77</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_ans.pdf">令和6年秋 午前解答</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=39">IPA 令和6年春 午前 問76・77</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_ans.pdf">令和6年春 午前解答</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_am_qs.pdf#page=33">IPA 令和4年春 午前 問76</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_am_ans.pdf">令和4年春 午前解答</a>
-          </details>
-        </footer>
+        <footer class="sources"><details><summary>関連するIPAの過去問・解答と参考資料</summary>
+        <p>確認問題は独自に作成しています。以下は関連する論点を扱う公式問題です。</p>
+        <div class="exam-pair"><span>令和5年春 午前 問77（費用と利益）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf#page=39" aria-label="令和5年春 午前 問77の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_ans.pdf#page=1" aria-label="令和5年春 午前 問77の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和7年春 午前 問77（売上と損益）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=39" aria-label="令和7年春 午前 問77の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf#page=1" aria-label="令和7年春 午前 問77の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和6年秋 午前 問77（費用構造の比較）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=37" aria-label="令和6年秋 午前 問77の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_ans.pdf#page=1" aria-label="令和6年秋 午前 問77の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和6年春 午前 問76（固定費と変動費）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=39" aria-label="令和6年春 午前 問76の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_ans.pdf#page=1" aria-label="令和6年春 午前 問76の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和6年春 午前 問77（損益分岐点）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=40" aria-label="令和6年春 午前 問77の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_ans.pdf#page=1" aria-label="令和6年春 午前 問77の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和4年春 午前 問76（価格と需要）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_am_qs.pdf#page=33" aria-label="令和4年春 午前 問76の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_am_ans.pdf#page=1" aria-label="令和4年春 午前 問76の公式解答（外部PDF）">解答</a></div></div>
+        </details></footer>
       </article>
-      <article id="financial-ratios" data-lesson data-shuffle-options>
+      <article id="financial-ratios" data-lesson data-shuffle-options data-choice-score>
         <p class="context">A-13　企業活動・会計・法務</p>
         <h1 tabindex="-1">A-13-7　財務指標で企業を比較する</h1>
         <p class="lead"><strong>同じ定義の指標で収益性と支払余力を比べ、その内訳まで読みます。</strong></p>
@@ -9212,18 +9271,14 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <template id="account-7-4-answer"><div class="table-wrap" tabindex="0" role="region" aria-label="追加資金を入れる前の試算（百万円）"><table class="strategy-compact"><caption>追加資金を入れる前の試算（百万円）</caption><thead><tr><th scope="col">日付</th><th scope="col">月初の現金に入出金を加減</th></tr></thead><tbody><tr><th scope="row">5日</th><td>20＋10＝30</td></tr><tr><th scope="row">10日</th><td>30−45＝−15</td></tr><tr><th scope="row">20日</th><td>−15＋40＝25</td></tr><tr><th scope="row">25日</th><td>25−15＝10</td></tr></tbody></table></div>
         <p>負の値はその日までに補う必要がある不足額を示します。</p></template>
         <div data-practice></div>
-        <footer class="sources">
-          <details><summary>関連する過去問・解答と参考資料</summary>
-            <p>このページの確認問題は独自に作成したものです。</p>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=36">IPA 令和7年秋 午前 問76</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf">令和7年秋 午前解答</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=39">IPA 令和7年春 午前 問76</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf">令和7年春 午前解答</a>
-            <a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf">IPA 応用情報技術者試験シラバス</a>
-          </details>
-        </footer>
+        <footer class="sources"><details><summary>関連するIPAの過去問・解答と参考資料</summary>
+        <p>確認問題は独自に作成しています。以下は関連する論点を扱う公式問題です。</p>
+        <div class="exam-pair"><span>令和7年秋 午前 問76（資本構成）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=36" aria-label="令和7年秋 午前 問76の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf#page=1" aria-label="令和7年秋 午前 問76の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和7年春 午前 問76（財務指標の比較）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=39" aria-label="令和7年春 午前 問76の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf#page=1" aria-label="令和7年春 午前 問76の公式解答（外部PDF）">解答</a></div></div>
+        <div><a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf">IPA 応用情報技術者試験シラバス</a></div>
+        </details></footer>
       </article>
-      <article id="intellectual-property" data-lesson data-shuffle-options>
+      <article id="intellectual-property" data-lesson data-shuffle-options data-choice-score>
         <p class="context">A-13　企業活動・会計・法務</p>
         <h1 tabindex="-1">A-13-8　ソフトウェアと知的財産権</h1>
         <p class="lead"><strong>保護する対象と条件を区別し、外部のソフトウェアを配布するときの利用条件を確認します。</strong></p>
@@ -9244,25 +9299,27 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <template id="a13-law-8-1"><figure class="panel strategy-diagram">① 創作性のある実装コード<br>② プログラム言語の規約自体<br>③ 独創的な図解マニュアル<br>④ 計算手順としての解法自体</figure></template>
         <template id="a13-law-8-3"><figure class="panel strategy-diagram">Lの改変版を社外へバイナリで配る場合<br>① 著作権表示とライセンス文を添付<br>② 配る版の対応ソースを受領者に提供<br>分離した自社アプリはソース提供の対象外</figure></template>
         <template id="a13-law-8-5"><figure class="panel strategy-diagram">① 計測開始ボタン<br>② 風景写真<br>③ 計測器が測定結果を示す画面<br>④ 映画の映像</figure></template>
+        <h2>AIで作った画像を公開するとき</h2>
+        <p>開発・学習、画像の生成、生成物の公開は別々の利用行為です。学習段階で認められる利用があっても、出力を自由に公開できるとは限りません。</p>
+        <p>公開時には、既存の著作物に基づいて作ったか（<strong>依拠性</strong>）、創作的な表現が似ているか（<strong>類似性</strong>）、許諾や法定の例外があるかを調べます。「雨の街」という題材の共通性と、独自の建物の配置や描き方まで共通することを分けましょう。生成物自体が著作物として保護されるかは別の論点です。</p>
         <div data-practice></div>
         <p class="note">問1・5・6は、下記の過去問で扱う保護対象・画像意匠・プログラムの改変を別の事例で練習します。問2〜4は独自の演習です。</p>
-        <footer class="sources">
-          <details><summary>関連する過去問・解答と参考資料</summary>
-            <p>このページの確認問題は独自に作成したものです。</p>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=37">IPA 令和7年秋 午前問78・79</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf">令和7年秋 午前解答</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf#page=38">IPA 令和5年秋 午前問78</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_ans.pdf">令和5年秋 午前解答</a>
-            <a href="https://laws.e-gov.go.jp/law/345AC0000000048">著作権法 10・12の2・17・20・47の3・47の6条</a>
-            <a href="https://laws.e-gov.go.jp/law/334AC0000000125">意匠法 2・20条</a>
-            <a href="https://laws.e-gov.go.jp/law/334AC0000000121">特許法 66条</a>
-            <a href="https://laws.e-gov.go.jp/law/334AC0000000127">商標法 18条</a>
-            <a href="https://laws.e-gov.go.jp/law/405AC0000000047">不正競争防止法 2条</a>
-            <a href="https://www.meti.go.jp/policy/economy/chizai/chiteki/trade-secret.html">経済産業省 営業秘密管理指針</a>
-          </details>
-        </footer>
+        <footer class="sources"><details><summary>関連するIPAの過去問・解答と参考資料</summary>
+        <p>確認問題は独自に作成しています。以下は関連する論点を扱う公式問題です。</p>
+        <div class="exam-pair"><span>令和7年秋 午前 問78（著作権の保護対象）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=37" aria-label="令和7年秋 午前 問78の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf#page=1" aria-label="令和7年秋 午前 問78の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和7年秋 午前 問79（意匠の保護対象）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=37" aria-label="令和7年秋 午前 問79の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf#page=1" aria-label="令和7年秋 午前 問79の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和5年秋 午前 問78（プログラムの利用）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf#page=38" aria-label="令和5年秋 午前 問78の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_ans.pdf#page=1" aria-label="令和5年秋 午前 問78の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和7年春 午前 問78（AI生成画像の公開）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=40" aria-label="令和7年春 午前 問78の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf#page=1" aria-label="令和7年春 午前 問78の公式解答（外部PDF）">解答</a></div></div>
+        <div><a href="https://laws.e-gov.go.jp/law/345AC0000000048">著作権法 10・12の2・17・20・47の3・47の6条</a></div>
+        <div><a href="https://laws.e-gov.go.jp/law/334AC0000000125">意匠法 2・20条</a></div>
+        <div><a href="https://laws.e-gov.go.jp/law/334AC0000000121">特許法 66条</a></div>
+        <div><a href="https://laws.e-gov.go.jp/law/334AC0000000127">商標法 18条</a></div>
+        <div><a href="https://laws.e-gov.go.jp/law/405AC0000000047">不正競争防止法 2条</a></div>
+        <div><a href="https://www.meti.go.jp/policy/economy/chizai/chiteki/trade-secret.html">経済産業省 営業秘密管理指針</a></div>
+        <div><a href="https://www.bunka.go.jp/seisaku/bunkashingikai/chosakuken/workingteam/r06_01/pdf/94080501_10.pdf#page=12">文化庁　AI生成物の利用段階</a></div>
+        </details></footer>
       </article>
-      <article id="development-contract" data-lesson data-shuffle-options>
+      <article id="development-contract" data-lesson data-shuffle-options data-choice-score>
         <p class="context">A-13　企業活動・会計・法務</p>
         <h1 tabindex="-1">A-13-9　開発委託の契約と責任</h1>
         <p class="lead"><strong>何を約束したか、納品物をどう確かめるか、納品後に何ができるかを契約から読み取ります。</strong></p>
@@ -9289,18 +9346,15 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <template id="a13-law-9-5"><figure class="panel strategy-diagram">J社（費用負担）<br>↓ 開発を発注<br>K社（要件だけを決定）<br>↓ 実装を再委託<br>M社（社員Nが作成）</figure></template>
         <div data-practice></div>
         <p class="note">問5は下記の過去問と同じく、再委託先で作成したプログラムの権利を扱います。問1〜4の契約条項や試験条件は独自の設定です。</p>
-        <footer class="sources">
-          <details><summary>関連する過去問・解答と参考資料</summary>
-            <p>このページの確認問題は独自に作成したものです。</p>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_am_qs.pdf#page=37">IPA 令和4年秋 午前問78</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_am_ans.pdf">令和4年秋 午前解答</a>
-            <a href="https://laws.e-gov.go.jp/law/129AC0000000089">民法 632・644・648の2・656条</a>
-            <a href="https://laws.e-gov.go.jp/law/345AC0000000048">著作権法 15・17・27・28・59・61・63条</a>
-            <a href="https://www.ipa.go.jp/digital/model/model20201222.html">IPA 情報システム・モデル取引・契約書</a>
-          </details>
-        </footer>
+        <footer class="sources"><details><summary>関連するIPAの過去問・解答と参考資料</summary>
+        <p>確認問題は独自に作成しています。以下は関連する論点を扱う公式問題です。</p>
+        <div class="exam-pair"><span>令和4年秋 午前 問78（委託開発の著作権）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_am_qs.pdf#page=37" aria-label="令和4年秋 午前 問78の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_am_ans.pdf#page=1" aria-label="令和4年秋 午前 問78の公式解答（外部PDF）">解答</a></div></div>
+        <div><a href="https://laws.e-gov.go.jp/law/129AC0000000089">民法 632・644・648の2・656条</a></div>
+        <div><a href="https://laws.e-gov.go.jp/law/345AC0000000048">著作権法 15・17・27・28・59・61・63条</a></div>
+        <div><a href="https://www.ipa.go.jp/digital/model/model20201222.html">IPA 情報システム・モデル取引・契約書</a></div>
+        </details></footer>
       </article>
-      <article id="work-instructions" data-lesson data-shuffle-options>
+      <article id="work-instructions" data-lesson data-shuffle-options data-choice-score>
         <p class="context">A-13　企業活動・会計・法務</p>
         <h1 tabindex="-1">A-13-10　指揮命令と取引のルール</h1>
         <p class="lead"><strong>契約と現場の指示を照合し、取引の内容と事業者の規模から適用されるルールを確認します。</strong></p>
@@ -9324,26 +9378,27 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <template id="a13-law-10-2"><div class="table-wrap" tabindex="0" role="region" aria-label="二つの取引"><table class="strategy-compact"><caption>二つの取引</caption><thead><tr><th scope="col">取引</th><th scope="col">委託側</th><th scope="col">受託側</th></tr></thead><tbody><tr><th scope="row">①</th><td>300人</td><td>90人</td></tr><tr><th scope="row">②</th><td>301人</td><td>300人</td></tr></tbody></table></div></template>
         <template id="a13-law-10-3"><figure class="panel strategy-diagram">① AがBの責任者に納期を相談し、Bが担当を決定<br>② Aが社員ごとに作業順と残業を決め、Bの責任者がそのまま転送<br>③ 両社で障害の状況を共有し、Bが手順を決定</figure></template>
         <template id="a13-law-10-5"><figure class="panel strategy-diagram">雇用関係　① B ↔ W のみ<br>　　　　　② B ↔ W ↔ A<br>業務の指示　①・②とも A → W</figure></template>
+        <h2>職場での相談は認定前にも受ける</h2>
+        <p>労働施策総合推進法に基づき、事業主には職場のパワーハラスメントを防ぐための相談体制の整備などが求められます。判断では、①優越的な関係を背景とする言動、②業務上必要かつ相当な範囲を超えること、③就業環境が害されること、の三つを確かめます。</p>
+        <p>該当するか微妙な段階でも相談を受け、プライバシーを守り、事実を確認します。相談や事実確認への協力を理由に不利益に扱ってはいけません。最低賃金の決定や団体交渉とは異なる制度です。</p>
         <div data-practice></div>
         <p class="note">問1・5は下記の過去問で扱う雇用と指揮命令の比較、問3は作業記録への応用です。問2・4・6は法改正を踏まえた独自の演習です。</p>
-        <footer class="sources">
-          <details><summary>関連する過去問・解答と参考資料</summary>
-            <p>このページの確認問題は独自に作成したものです。</p>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_am_qs.pdf#page=38">IPA 令和4年秋 午前問79</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_am_ans.pdf">令和4年秋 午前解答</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf#page=39">IPA 令和5年秋 午前問80</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_ans.pdf">令和5年秋 午前解答</a>
-            <a href="https://laws.e-gov.go.jp/law/360AC0000000088">労働者派遣法 2条</a>
-            <a href="https://www.mhlw.go.jp/bunya/koyou/gigi_outou01.html">厚生労働省 派遣と請負の区分</a>
-            <a href="https://www.mhlw.go.jp/content/001762904.pdf#page=8">厚生労働省 在籍型出向と派遣</a>
-            <a href="https://laws.e-gov.go.jp/law/331AC0000000120?occasion_date=20251231">旧下請法 2・4条</a>
-            <a href="https://laws.e-gov.go.jp/law/331AC0000000120">取適法 2・5条</a>
-            <a href="https://www.jftc.go.jp/toriteki/toriteki_ryuijiko/">公正取引委員会 取適法の施行日と適用</a>
-            <a href="https://www.jftc.go.jp/file/toriteki_leaflet.pdf#page=2">公正取引委員会 適用基準と禁止行為</a>
-          </details>
-        </footer>
+        <footer class="sources"><details><summary>関連するIPAの過去問・解答と参考資料</summary>
+        <p>確認問題は独自に作成しています。以下は関連する論点を扱う公式問題です。</p>
+        <div class="exam-pair"><span>令和4年秋 午前 問79（請負）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_am_qs.pdf#page=38" aria-label="令和4年秋 午前 問79の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_am_ans.pdf#page=1" aria-label="令和4年秋 午前 問79の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和5年秋 午前 問80（企業と労働者の関係）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf#page=39" aria-label="令和5年秋 午前 問80の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_ans.pdf#page=1" aria-label="令和5年秋 午前 問80の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和7年秋 午前 問80（労働施策総合推進法）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=38" aria-label="令和7年秋 午前 問80の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf#page=1" aria-label="令和7年秋 午前 問80の公式解答（外部PDF）">解答</a></div></div>
+        <div><a href="https://laws.e-gov.go.jp/law/360AC0000000088">労働者派遣法 2条</a></div>
+        <div><a href="https://www.mhlw.go.jp/bunya/koyou/gigi_outou01.html">厚生労働省 派遣と請負の区分</a></div>
+        <div><a href="https://www.mhlw.go.jp/content/001762904.pdf#page=8">厚生労働省 在籍型出向と派遣</a></div>
+        <div><a href="https://laws.e-gov.go.jp/law/331AC0000000120?occasion_date=20251231">旧下請法 2・4条</a></div>
+        <div><a href="https://laws.e-gov.go.jp/law/331AC0000000120">取適法 2・5条</a></div>
+        <div><a href="https://www.jftc.go.jp/toriteki/toriteki_ryuijiko/">公正取引委員会 取適法の施行日と適用</a></div>
+        <div><a href="https://www.jftc.go.jp/file/toriteki_leaflet.pdf#page=2">公正取引委員会 適用基準と禁止行為</a></div>
+        <div><a href="https://www.mhlw.go.jp/web/t_doc?dataId=00011660&amp;dataType=0">厚生労働省　職場のパワーハラスメント防止指針</a></div>
+        </details></footer>
       </article>
-      <article id="privacy-law" data-lesson data-shuffle-options>
+      <article id="privacy-law" data-lesson data-shuffle-options data-choice-score>
         <p class="context">A-13　企業活動・会計・法務</p>
         <h1 tabindex="-1">A-13-11　個人情報と情報セキュリティの法務</h1>
         <p class="lead"><strong>誰が何のために扱う情報かを読み、提供時と漏えい時に必要な対応を判断します。</strong></p>
@@ -9371,20 +9426,17 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <p>正当な権限で閲覧しても、その後の持出しや別目的の利用まで認められるとは限りません。</p>
         <template id="privacy-law-exercise-3"><div class="table-wrap" tabindex="0" role="region" aria-label="漏えいのおそれがある範囲"><table class="strategy-compact"><caption>漏えいのおそれがある範囲</caption><thead><tr><th scope="col">事態</th><th scope="col">調査結果</th></tr></thead><tbody><tr><th scope="row">甲</th><td>1,200行。重複を除き1,000人と確定。</td></tr><tr><th scope="row">乙</th><td>重複は未確認。最大1,080人に及ぶおそれ。</td></tr></tbody></table></div></template>
         <div data-practice></div>
-        <footer class="sources">
-          <details><summary>関連する過去問・解答と参考資料</summary>
-            <p>このページの確認問題は独自に作成したものです。</p>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf#page=38">IPA 令和5年秋 午前 問79（匿名加工情報）</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_ans.pdf">令和5年秋 午前解答</a>
-            <a href="https://laws.e-gov.go.jp/law/415AC0000000057">個人情報保護法 第25〜27・41〜45条</a>
-            <a href="https://www.ppc.go.jp/personalinfo/legal/guidelines_anonymous/">個人情報保護委員会 仮名加工情報・匿名加工情報編</a>
-            <a href="https://www.ppc.go.jp/files/pdf/260614_guidelines01.pdf#page=67">個人情報保護委員会 通則編（人数・報告・通知）</a>
-            <a href="https://www.ppc.go.jp/personalinfo/legal/r8kaiseihogohou/">個人情報保護委員会 令和8年改正情報</a>
-            <a href="https://laws.e-gov.go.jp/law/411AC0000000128">不正アクセス禁止法 第2・3条</a>
-          </details>
-        </footer>
+        <footer class="sources"><details><summary>関連するIPAの過去問・解答と参考資料</summary>
+        <p>確認問題は独自に作成しています。以下は関連する論点を扱う公式問題です。</p>
+        <div class="exam-pair"><span>令和5年秋 午前 問79（匿名加工情報）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf#page=38" aria-label="令和5年秋 午前 問79の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_ans.pdf#page=1" aria-label="令和5年秋 午前 問79の公式解答（外部PDF）">解答</a></div></div>
+        <div><a href="https://laws.e-gov.go.jp/law/415AC0000000057">個人情報保護法 第25〜27・41〜45条</a></div>
+        <div><a href="https://www.ppc.go.jp/personalinfo/legal/guidelines_anonymous/">個人情報保護委員会 仮名加工情報・匿名加工情報編</a></div>
+        <div><a href="https://www.ppc.go.jp/files/pdf/260614_guidelines01.pdf#page=67">個人情報保護委員会 通則編（人数・報告・通知）</a></div>
+        <div><a href="https://www.ppc.go.jp/personalinfo/legal/r8kaiseihogohou/">個人情報保護委員会 令和8年改正情報</a></div>
+        <div><a href="https://laws.e-gov.go.jp/law/411AC0000000128">不正アクセス禁止法 第2・3条</a></div>
+        </details></footer>
       </article>
-      <article id="professional-ethics" data-lesson data-shuffle-options>
+      <article id="professional-ethics" data-lesson data-shuffle-options data-choice-score>
         <p class="context">A-13　企業活動・会計・法務</p>
         <h1 tabindex="-1">A-13-12　企業の説明責任と技術者倫理</h1>
         <p class="lead"><strong>誰が影響を受けるか、何が事実か、誰に判断を求めるかを分けて考えます。</strong></p>
@@ -9409,19 +9461,25 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <p>社内を経由することは一律の条件ではありません。役員など立場が違うときは、その立場に対応する条文を確認します。</p>
         <template id="professional-ethics-exercise-3"><div class="table-wrap" tabindex="0" role="region" aria-label="作動試験の記録"><table class="strategy-compact"><caption>作動試験の記録</caption><thead><tr><th scope="col">温度</th><th scope="col">作動時間</th><th scope="col">回数</th></tr></thead><tbody><tr><th scope="row">指定内</th><td>1秒</td><td>18回</td></tr><tr><th scope="row">指定内</th><td>4秒</td><td>1回</td></tr><tr><th scope="row">指定外</th><td>5秒</td><td>1回</td></tr></tbody></table></div></template>
         <template id="professional-ethics-exercise-5"><div class="table-wrap" tabindex="0" role="region" aria-label="既に生じたと考える事実の通報"><table class="strategy-compact"><caption>既に生じたと考える事実の通報</caption><thead><tr><th scope="col">通報先</th><th scope="col">この事例で比べる要件</th></tr></thead><tbody><tr><th scope="row">会社指定の窓口</th><td>対象事実が生じたと思う。</td></tr><tr><th scope="row">権限ある行政機関</th><td>そう信じる相当の理由がある。または、そう思って法定事項を記載した書面等を提出する。</td></tr></tbody></table></div></template>
+        <h2>電子資産を説明するときの確認事項</h2>
+        <p><strong>令和7年春の出題時点</strong>の資金決済法で、1号暗号資産の特徴を確認します。不特定の相手への支払と、不特定の相手との売買ができ、電子的に記録・移転できる財産的価値です。法定通貨、通貨建資産、電子決済手段などは除かれます。</p>
+        <p>例えば「円で売れる」は市場での交換を指します。「1単位を必ず100円で払い戻す」という円建ての約束とは違います。自店だけで使えるポイントも、電子記録だけで同じ扱いにはできません。</p>
+        <p>この条件は1号についてのものです。不特定の相手との間で1号暗号資産と相互に交換できる2号もあります。2026年7月に規制を見直す改正法が成立し、暗号資産関係の施行は公布から1年以内とされています。以下は出題時点の制度に限った演習です。</p>
         <div data-practice></div>
-        <footer class="sources">
-          <details><summary>関連する過去問・解答と参考資料</summary>
-            <p>このページの確認問題は独自に作成したものです。</p>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fzx1-att/2017h29h_ap_am_qs.pdf#page=36">IPA 平成29年春 午前 問73（CSR）</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fzx1-att/2017h29h_ap_am_ans.pdf">平成29年春 午前解答</a>
-            <a href="https://laws.e-gov.go.jp/law/416AC0000000122">公益通報者保護法 第2・3条</a>
-            <a href="https://www.caa.go.jp/policies/policy/consumer_partnerships/whisleblower_protection_system/overview/">消費者庁 制度の概要</a>
-            <a href="https://www.caa.go.jp/policies/policy/consumer_partnerships/whisleblower_protection_system/faq/assets/consumer_partnerships_cms205_260529_01.pdf#page=25">消費者庁 通報先ごとの保護要件</a>
-          </details>
-        </footer>
+        <template id="professional-ethics-case-1"><div class="table-wrap"><table class="strategy-compact"><caption>案内文と利用条件</caption><thead><tr><th scope="col">資産</th><th scope="col">支払・売買</th><th scope="col">記録と移転</th></tr></thead><tbody><tr><th scope="row">甲</th><td>不特定・円で売買可</td><td>電子</td></tr><tr><th scope="row">乙</th><td>自店のみ・売買不可</td><td>電子</td></tr><tr><th scope="row">丙</th><td>不特定・円建てで償還</td><td>電子</td></tr><tr><th scope="row">丁</th><td>不特定・売買可</td><td>紙券のみ</td></tr></tbody></table></div></template>
+        <footer class="sources"><details><summary>関連するIPAの過去問・解答と参考資料</summary>
+        <p>確認問題は独自に作成しています。以下は関連する論点を扱う公式問題です。</p>
+        <div class="exam-pair"><span>平成29年春 午前 問73（企業の社会的責任）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fzx1-att/2017h29h_ap_am_qs.pdf#page=36" aria-label="平成29年春 午前 問73の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fzx1-att/2017h29h_ap_am_ans.pdf#page=1" aria-label="平成29年春 午前 問73の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和7年春 午前 問79（暗号資産）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=40" aria-label="令和7年春 午前 問79の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf#page=1" aria-label="令和7年春 午前 問79の公式解答（外部PDF）">解答</a></div></div>
+        <div><a href="https://laws.e-gov.go.jp/law/416AC0000000122">公益通報者保護法 第2・3条</a></div>
+        <div><a href="https://www.caa.go.jp/policies/policy/consumer_partnerships/whisleblower_protection_system/overview/">消費者庁 制度の概要</a></div>
+        <div><a href="https://www.caa.go.jp/policies/policy/consumer_partnerships/whisleblower_protection_system/faq/assets/consumer_partnerships_cms205_260529_01.pdf#page=25">消費者庁 通報先ごとの保護要件</a></div>
+        <div><a href="https://www.fsa.go.jp/singi/singi_kinyu/angoshisanseido_wg/gijishidai/20250731/04.pdf#page=8">金融庁　2025年の暗号資産の定義</a></div>
+        <div><a href="https://www.fsa.go.jp/common/diet/backnumber.html">金融庁　改正法の成立</a></div>
+        <div><a href="https://www.fsa.go.jp/common/diet/221/02/03.pdf#page=14">金融庁　改正事項の施行期日</a></div>
+        </details></footer>
       </article>
-      <article id="standards-conformity" data-lesson data-shuffle-options>
+      <article id="standards-conformity" data-lesson data-shuffle-options data-choice-score>
         <p class="context">A-13　企業活動・会計・法務</p>
         <h1 tabindex="-1">A-13-13　標準化と適合性の確認</h1>
         <p class="lead"><strong>誰が何を確認したのかを読み、証明書や試験結果が調達条件を満たすか判断します。</strong></p>
@@ -9443,20 +9501,43 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <template id="standards-conformity-exercise-3"><div class="table-wrap" tabindex="0" role="region" aria-label="認証書と附属書"><table class="strategy-compact"><caption>認証書と附属書</caption><thead><tr><th scope="col">資料</th><th scope="col">対象</th><th scope="col">納入日の状態</th></tr></thead><tbody><tr><th scope="row">甲</th><td>南工場の設計、北工場の製造</td><td>有効</td></tr><tr><th scope="row">乙</th><td>南工場の製造</td><td>失効</td></tr></tbody></table></div></template>
         <template id="standards-conformity-exercise-4"><div class="table-wrap" tabindex="0" role="region" aria-label="提出済みの第2版・耐振動試験の結果"><table class="strategy-compact"><caption>提出済みの第2版・耐振動試験の結果</caption><thead><tr><th scope="col">型式</th><th scope="col">発行元</th><th scope="col">結果</th></tr></thead><tbody><tr><th scope="row">R20</th><td>指定の第三者</td><td>合格</td></tr><tr><th scope="row">R21</th><td>供給者自身</td><td>合格</td></tr></tbody></table></div></template>
         <template id="standards-conformity-exercise-5"><figure class="panel strategy-diagram">機関A<br>↓ ① 特定の範囲で審査をする能力等を確認<br>機関B<br>↓ ② ISO 9001に基づいて審査<br>メーカーC</figure></template>
+        <h2>有害物質の使用制限は、何で確かめる？</h2>
+        <p>EUの<strong>RoHS指令</strong>は、対象となる電気電子機器で特定の有害物質の使用を制限し、人の健康と環境を守るものです。対象機器と適用除外を確認し、該当する部材の資料を製品の型番・版と照合します。</p>
+        <p>工場の品質管理体制の認証、廃製品の回収率、電磁妨害の試験結果は、それぞれ別のことを示します。</p>
         <div data-practice></div>
-        <footer class="sources">
-          <details><summary>関連する過去問・解答と参考資料</summary>
-            <p>このページの確認問題は独自に作成したものです。</p>
-            <a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf#page=138">IPA シラバス 標準化関連</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=26">IPA 令和6年春 午前 問49（JISの要求対象）</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_ans.pdf">令和6年春 午前解答</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_qs.pdf#page=52">IPA 令和7年春 午後 問9（調達の関連例）</a>
-            <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_ans.pdf">令和7年春 午後解答例</a>
-            <a href="https://committee.iso.org/sites/tc176sc2/home/news/content-left-area/news-and-updates/news-2.html">ISO 9001の改訂と移行（英語）</a>
-            <a href="https://www.iso.org/files/live/sites/isoorg/files/store/en/PUB100373.pdf#page=15">ISO 認証と認定（英語）</a>
-            <a href="https://www.jab.or.jp/service/management_system">日本適合性認定協会 マネジメントシステム認証機関</a>
-          </details>
-        </footer>
+        <footer class="sources"><details><summary>関連するIPAの過去問・解答と参考資料</summary>
+        <p>確認問題は独自に作成しています。以下は関連する論点を扱う公式問題です。</p>
+        <div class="exam-pair"><span>令和6年春 午前 問49（JISの要求対象）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=26" aria-label="令和6年春 午前 問49の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_ans.pdf#page=1" aria-label="令和6年春 午前 問49の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和7年春 午後 問9（調達の関連例）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_qs.pdf#page=52" aria-label="令和7年春 午後 問9の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_ans.pdf#page=5" aria-label="令和7年春 午後 問9の公式解答（外部PDF）">解答例</a></div></div>
+        <div class="exam-pair"><span>令和7年春 午前 問80（RoHS）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=41" aria-label="令和7年春 午前 問80の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf#page=1" aria-label="令和7年春 午前 問80の公式解答（外部PDF）">解答</a></div></div>
+        <div><a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf#page=138">IPA シラバス 標準化関連</a></div>
+        <div><a href="https://committee.iso.org/sites/tc176sc2/home/news/content-left-area/news-and-updates/news-2.html">ISO 9001の改訂と移行（英語）</a></div>
+        <div><a href="https://www.iso.org/files/live/sites/isoorg/files/store/en/PUB100373.pdf#page=15">ISO 認証と認定（英語）</a></div>
+        <div><a href="https://www.jab.or.jp/service/management_system">日本適合性認定協会 マネジメントシステム認証機関</a></div>
+        <div><a href="https://environment.ec.europa.eu/topics/waste-and-recycling/rohs-directive_en">欧州委員会　RoHS指令（英語）</a></div>
+        </details></footer>
+      </article>
+
+      <article id="strategy-mixed" data-lesson data-shuffle-options data-choice-score data-shuffle-questions>
+        <p class="context">A-12・A-13　ストラテジ系</p>
+        <h1 tabindex="-1">A-13-14　ストラテジ横断演習</h1>
+        <p class="lead">A-12・A-13から12問。使う考え方も自分で選びます。</p>
+        <div data-practice></div>
+        <template id="strategy-mixed-case-1"><div class="table-wrap"><table class="strategy-compact"><caption>購入会計数</caption><thead><tr><th scope="col">商品</th><th scope="col">全体</th><th scope="col">うちAと同時</th></tr></thead><tbody><tr><th scope="row">P</th><td>250</td><td>30</td></tr><tr><th scope="row">Q</th><td>100</td><td>16</td></tr><tr><th scope="row">R</th><td>40</td><td>10</td></tr><tr><th scope="row">S</th><td>10</td><td>2</td></tr></tbody></table></div></template>
+        <template id="strategy-mixed-case-4"><div class="table-wrap"><table class="strategy-compact"><caption>1台・1個当たりの構成と在庫</caption><thead><tr><th scope="col">品目</th><th scope="col">使うもの</th><th scope="col">在庫</th></tr></thead><tbody><tr><th scope="row">Z</th><td>U・V各1個</td><td>10台</td></tr><tr><th scope="row">U</th><td>Tを2本</td><td>50個</td></tr><tr><th scope="row">V</th><td>Tを3本</td><td>12個</td></tr><tr><th scope="row">T</th><td>なし</td><td>30本</td></tr></tbody></table></div></template>
+        <template id="strategy-mixed-case-6"><div class="table-wrap"><table class="strategy-compact"><caption>支出と純便益（万円）</caption><thead><tr><th scope="col">案</th><th scope="col">初期</th><th scope="col">1年末</th><th scope="col">2年末</th></tr></thead><tbody><tr><th scope="row">甲</th><td>90</td><td>130</td><td>0</td></tr><tr><th scope="row">乙</th><td>80</td><td>0</td><td>130</td></tr><tr><th scope="row">丙</th><td>110</td><td>160</td><td>0</td></tr><tr><th scope="row">丁</th><td>40</td><td>65</td><td>0</td></tr></tbody></table></div></template>
+        <template id="strategy-mixed-case-7"><svg viewBox="0 0 284 438" role="img" style="display:block;width:100%;max-width:21rem;margin:1rem auto" aria-label="受付後、2万円以上は承認待ち。否認で終了。承認された経路と2万円未満の経路が合流。太線から現物確認と口座確認に分かれ、各成功の矢印が次の太線に入り、返金指示に進む。"><circle cx="142" cy="10" r="7" fill="currentColor"/><path stroke="currentColor" fill="none" stroke-width="1.7" d="M142 17v19l16 16-16 16-16-16 16-16 M126 52H69v29 M158 52h62v149h-62 M69 115v19l14 14-14 14-14-14 14-14 M55 148H17v27 M69 162v39h57l16-16 16 16-16 16-16-16 M142 217v26 M69 243v29 M220 243v29 M69 306v37 M220 306v37 M142 343v24 M142 401v16"/><path stroke="currentColor" stroke-width="6" d="M40 243h204 M40 343h204"/><path d="M142 36l-4 -7h8z" fill="currentColor"/><path d="M69 81l-4 -7h8z" fill="currentColor"/><path d="M69 134l-4 -7h8z" fill="currentColor"/><path d="M17 175l-4 -7h8z" fill="currentColor"/><path d="M142 241l-4 -7h8z" fill="currentColor"/><path d="M69 272l-4 -7h8z" fill="currentColor"/><path d="M220 272l-4 -7h8z" fill="currentColor"/><path d="M69 340l-4 -7h8z" fill="currentColor"/><path d="M220 340l-4 -7h8z" fill="currentColor"/><path d="M142 367l-4 -7h8z" fill="currentColor"/><path d="M142 417l-4 -7h8z" fill="currentColor"/><path fill="currentColor" d="M126 201l-8 -4v8z M158 201l8 -4v8z"/><text x="75" y="43" text-anchor="middle" fill="currentColor" font-size="16">2万円以上</text><text x="212" y="43" text-anchor="middle" fill="currentColor" font-size="16">2万円未満</text><rect x="21" y="81" width="96" height="34" rx="8" fill="none" stroke="currentColor"/><text x="69" y="103" text-anchor="middle" fill="currentColor" font-size="16">承認待ち</text><text x="30" y="137" text-anchor="middle" fill="currentColor" font-size="16">否認</text><text x="94" y="185" text-anchor="middle" fill="currentColor" font-size="16">承認</text><circle cx="17" cy="184" r="9" stroke="currentColor" fill="none"/><circle cx="17" cy="184" r="6" fill="currentColor"/><rect x="21" y="272" width="96" height="34" rx="8" fill="none" stroke="currentColor"/><text x="69" y="294" text-anchor="middle" fill="currentColor" font-size="16">現物確認</text><rect x="172" y="272" width="96" height="34" rx="8" fill="none" stroke="currentColor"/><text x="220" y="294" text-anchor="middle" fill="currentColor" font-size="16">口座確認</text><text x="95" y="329" text-anchor="middle" fill="currentColor" font-size="16">成功</text><text x="245" y="329" text-anchor="middle" fill="currentColor" font-size="16">成功</text><rect x="94" y="367" width="96" height="34" rx="8" fill="none" stroke="currentColor"/><text x="142" y="389" text-anchor="middle" fill="currentColor" font-size="16">返金指示</text><circle cx="142" cy="426" r="9" stroke="currentColor" fill="none"/><circle cx="142" cy="426" r="6" fill="currentColor"/></svg><div class="table-wrap"><table class="strategy-compact"><caption>申請の状況</caption><thead><tr><th scope="col">申請</th><th scope="col">返金額</th><th scope="col">承認／確認</th></tr></thead><tbody><tr><th scope="row">甲</th><td>2万円</td><td>未承認／両方成功</td></tr><tr><th scope="row">乙</th><td>1万9千円</td><td>承認なし／両方成功</td></tr><tr><th scope="row">丙</th><td>2万円</td><td>承認済／現物のみ成功</td></tr><tr><th scope="row">丁</th><td>3万円</td><td>承認済／両方成功</td></tr></tbody></table></div></template>
+        <template id="strategy-mixed-case-8"><div class="table-wrap"><table class="strategy-compact"><caption>利益と総資産（百万円）</caption><thead><tr><th scope="col">会社</th><th scope="col">利益</th><th scope="col">期首</th><th scope="col">期末</th></tr></thead><tbody><tr><th scope="row">甲</th><td>12</td><td>80</td><td>160</td></tr><tr><th scope="row">乙</th><td>9</td><td>100</td><td>100</td></tr></tbody></table></div></template>
+        <template id="strategy-mixed-case-9"><div class="table-wrap"><table class="strategy-compact"><caption>提案内容</caption><thead><tr><th scope="col">案</th><th scope="col">移行</th><th scope="col">初期</th><th scope="col">毎年</th><th scope="col">技術点</th></tr></thead><tbody><tr><th scope="row">P</th><td>5月</td><td>190</td><td>70</td><td>84</td></tr><tr><th scope="row">Q</th><td>4月</td><td>120</td><td>95</td><td>91</td></tr><tr><th scope="row">R</th><td>6月</td><td>100</td><td>85</td><td>96</td></tr><tr><th scope="row">S</th><td>4月</td><td>160</td><td>70</td><td>80</td></tr></tbody></table></div></template>
+        <footer class="sources" hidden><details><summary>関連するIPAの過去問・解答と参考資料</summary>
+        <p>確認問題は独自に作成しています。以下は関連する論点を扱う公式問題です。</p>
+        <div class="exam-pair"><span>令和7年秋 午前 問63（分析手法）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=29" aria-label="令和7年秋 午前 問63の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf#page=1" aria-label="令和7年秋 午前 問63の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和7年春 午前 問74（需要予測）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=38" aria-label="令和7年春 午前 問74の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf#page=1" aria-label="令和7年春 午前 問74の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和6年秋 午前 問66（業務フロー）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=32" aria-label="令和6年秋 午前 問66の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_ans.pdf#page=1" aria-label="令和6年秋 午前 問66の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和6年秋 午前 問73（部品表）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=35" aria-label="令和6年秋 午前 問73の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_ans.pdf#page=1" aria-label="令和6年秋 午前 問73の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和7年春 午前 問78（AI生成画像の公開）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=40" aria-label="令和7年春 午前 問78の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf#page=1" aria-label="令和7年春 午前 問78の公式解答（外部PDF）">解答</a></div></div>
+        <div class="exam-pair"><span>令和7年春 午前 問80（RoHS）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=41" aria-label="令和7年春 午前 問80の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf#page=1" aria-label="令和7年春 午前 問80の公式解答（外部PDF）">解答</a></div></div>
+        </details></footer>
       </article>
       <article id="classification" data-lesson>
         <p class="context">A-9　確率・統計・AI</p>
@@ -23666,20 +23747,20 @@ WHERE p.点検月 = :対象月</code></pre></div>
         {
           context: "案件内の作業順は案件長が決める。職能部長は関係案件の合意後に担当者の配分を変える。競合時の優先順位は経営会議が決める。今週は案件Pに2日、Qに3日を配分済み。",
           prompt: "①Pの2日内で試験順を変える ②QからPに1日移したいがQの納期に響き合意できない。①の順序と②の優先順位を誰が決めるか、理由も答えてください。",
-          options: ["職能部長・職能部長", "P案件長・経営会議", "P案件長・職能部長", "職能部長・経営会議"],
+          options: ["職能部長・職能部長","P案件長・経営会議","P案件長・職能部長","職能部長・経営会議"],
           answer: 1,
           explanation: "解答例「①は配分内なのでPの案件長。②はQと合意できないため経営会議が優先順位を決める。」 「配分内の判断」と「合意のない案件間の判断」を区別できれば十分です。②で合意が得られれば職能部長が配分を変更します。",
           thinkFirst: true,
-          thinkFirstPrompt: "判断と根拠を50字程度でまとめてから、選択肢を開いてください。"
+          thinkFirstPrompt: "50字程度で答えを考えましょう。決定者は四択で、権限の根拠は解答例で確認します。"
         },
         {
           context: "ある会社では同一の更新案件で据付費込み500万円以下は事業部長、超過は取締役会が決裁する。設備は470万円で、停止すると月末の出荷が遅れる。",
           prompt: "据付費が30万円、40万円の場合の決裁者を順に挙げ、取締役会に付議する場合の根拠と事業への影響を答えてください。",
-          options: ["取締役会・事業部長", "取締役会・取締役会", "事業部長・取締役会", "事業部長・事業部長"],
+          options: ["取締役会・事業部長","取締役会・取締役会","事業部長・取締役会","事業部長・事業部長"],
           answer: 2,
           explanation: "解答例「総額500万円なら事業部長。510万円なら上限を超えるため、出荷遅延のリスクを添えて取締役会に付議する。」 500万円ちょうどは上限内です。設備と据付けを分割して判定しません。「停止時に納期を守れない」との説明も同じ趣旨です。",
           thinkFirst: true,
-          thinkFirstPrompt: "判断と根拠を65字程度でまとめてから、選択肢を開いてください。"
+          thinkFirstPrompt: "65字程度で答えを考えましょう。決裁者は四択で、付議の根拠と事業への影響は解答例で確認します。"
         }
       ],
       "production-planning": [
@@ -23703,11 +23784,11 @@ WHERE p.点検月 = :対象月</code></pre></div>
         {
           context: "Aをxトン、Bをyトン作る。x、yは0以上で端数も生産でき、全量販売できる。原料は14トンまで、加工は6時間まで。",
           prompt: "時間制約の式、最適な（x, y）と最大限界利益を、理由とともに答えてください。",
-          options: ["x＋3y≦6 ／ (6, 0)・42万円", "3x＋y≦6 ／ (0, 6)・36万円", "x＋3y≦6 ／ (0, 6)・36万円", "3x＋y≦6 ／ (6, 0)・42万円"],
+          options: ["x＋3y≦6 ／ (6, 0)・42万円","3x＋y≦6 ／ (0, 6)・36万円","x＋3y≦6 ／ (0, 6)・36万円","3x＋y≦6 ／ (6, 0)・42万円"],
           answer: 1,
           explanation: "解答例「3x＋y≦6。時間当たりの利益が大きいBだけを6トン作れば原料は12トンで足り、最大36万円。」 1時間当たりAは7/3万円、Bは6万円。Bだけで6時間を使い切れば原料は2トン余ります。頂点(0, 0)、(2, 0)、(0, 6)の比較でも解けます。",
           thinkFirst: true,
-          thinkFirstPrompt: "判断と根拠を60字程度でまとめてから、選択肢を開いてください。",
+          thinkFirstPrompt: "60字程度で答えを考えましょう。制約式・生産量・利益は四択で、最適になる理由は解答例で確認します。",
           contextId: "enterprise-2-1"
         },
         {
@@ -23756,21 +23837,21 @@ WHERE p.点検月 = :対象月</code></pre></div>
         {
           context: "一定需要で一括入荷。欠品・値引きはなく、長期平均の年間発注回数は丸めない。1日24個・年300日、安全在庫36個、保管費100円／個・年。納入日数が5日から8日に、発注費が1回900円から225円に変わる。複数の発注残を持てる。",
           prompt: "変更後の発注点と経済的発注量を、根拠とともに答えてください。",
-          options: ["228個・360個", "156個・360個", "228個・180個", "156個・180個"],
+          options: ["228個・360個","156個・360個","228個・180個","156個・180個"],
           answer: 2,
           explanation: "解答例「発注点は24×8＋36＝228個。発注費が4分の1で経済的発注量は半分の180個になる。」 年間需要は24×300＝7,200個。√(2×7,200×225÷100)＝180個と直接計算しても同じです。納入日数だけが延びた場合は、発注点が228個になっても発注量は360個のままです。",
           thinkFirst: true,
-          thinkFirstPrompt: "判断と根拠を55字程度でまとめてから、選択肢を開いてください。"
+          thinkFirstPrompt: "55字程度で答えを考えましょう。発注点と発注量は四択で、計算根拠は解答例で確認します。"
         },
         {
           context: "一定需要で一括入荷。欠品・値引きはなく、長期平均の年間発注回数は丸めない。年間需要7,200個、発注費900円／回、保管費100円／個・年。発注量は240個か500個。購入費と安全在庫分の保管費は共通なので除く。",
           prompt: "発注費と保管費の年間合計を両案で求め、安い方の発注量と差額を答えてください。",
-          options: ["240個・500円", "500個・1,040円", "240個・1,040円", "500個・500円"],
+          options: ["240個・500円","500個・1,040円","240個・1,040円","500個・500円"],
           answer: 1,
           explanation: "解答例「240個は年39,000円、500個は年37,960円。年1,040円安い500個を選ぶ。」 500個なら年平均7,200÷500＝14.4回。15回に丸めると差額が500円になります。発注費の減少14,040円から保管費の増加13,000円を引いても同じです。経済的発注量360個に近い方が安いとは限りません。",
           solutionId: "enterprise-3-4-solution",
           thinkFirst: true,
-          thinkFirstPrompt: "判断と根拠を60字程度でまとめてから、選択肢を開いてください。"
+          thinkFirstPrompt: "60字程度で答えを考えましょう。発注量と差額は四択で、各案の年間費用は解答例で確認します。"
         },
         {
           context: "年4,000個の一定需要。一括入荷、欠品・安全在庫なし。200個ずつ発注なら1個500円、400個ずつなら全数1個498円。発注費500円／回、保管費は単価によらず100円／個・年。",
@@ -23779,6 +23860,22 @@ WHERE p.点検月 = :対象月</code></pre></div>
           options: ["200個・5,000円", "200個・3,000円", "400個・5,000円", "400個・3,000円"],
           answer: 3,
           explanation: "400個案は発注費と保管費の合計が5,000円高くても、購入費が2×4,000＝8,000円安くなります。値引きがなければ200個案が5,000円有利です。"
+        },
+        {
+          context: "製品Pを40個納入します。1期間の計画で全在庫を使えます。入荷予定・引当・安全在庫・ロスはなく、必要数だけ期日までに調達できます。",
+          prompt: "部品Xを追加で何個調達しますか。",
+          options: ["135個","155個","170個","110個"],
+          answer: 3,
+          explanation: "Pの新製は30個。Mは30×2−15＝45個を作ります。Xの正味所要量は45×3−25＝110個。135個はX、155個はM、170個はPの在庫を引き忘れた値です。",
+          contextId: "inventory-ordering-case-1"
+        },
+        {
+          context: "製品Rを60個納入します。1期間の計画で全在庫を使えます。入荷予定・引当・安全在庫・ロスはなく、必要数だけ期日までに調達できます。組立済みの部品は分解しません。",
+          prompt: "共通部品Yの正味所要量は？",
+          options: ["240個","292個","262個","334個"],
+          answer: 1,
+          explanation: "Rを52個、Nを52×2−14＝90個作ります。Yは直接分52＋間接分90×3−在庫30＝292個。240は直接分の漏れ、262はY在庫の二重控除、334はN在庫の控除漏れ。N在庫が110個ならNの新製は0、Yは52−30＝22個です。",
+          contextId: "inventory-ordering-case-2"
         }
       ],
       "financial-statements": [
@@ -23801,20 +23898,20 @@ WHERE p.点検月 = :対象月</code></pre></div>
           context: "当期利益36万円、減価償却費8万円。営業CFへの調整は償却費と表の残高変動だけ。",
           contextId: "account-4-3",
           prompt: "営業CFは何万円ですか。当期利益との差が生じた理由も説明してください。",
-          options: ["−17万円", "＋25万円", "−5万円", "−21万円"],
+          options: ["−17万円","＋25万円","−5万円","−21万円"],
           answer: 2,
           explanation: "解答例「売掛金と在庫の増加55万円が、利益に償却費と買掛金増を足した50万円を上回り、営業CFは−5万円。」 「36＋8−40−15＋6＝−5万円」と各項目の増減で説明しても同じです。売掛金は未回収、在庫は未販売なので増加分を引き、未払の買掛金の増加分は足します。売掛金の増加が30万円なら営業CFは＋5万円です。",
           thinkFirst: true,
-          thinkFirstPrompt: "判断と根拠を65字程度でまとめてから、選択肢を開いてください。"
+          thinkFirstPrompt: "65字程度で答えを考えましょう。営業CFは四択で、利益との差の理由は解答例で確認します。"
         },
         {
           context: "同じ月を前年と今年で比較する。掛け売上は160万円から192万円、月末売掛金は80万円から108万円に増えた。貸倒れ・返品はない。",
           prompt: "掛け売上と売掛金の増加率を順に求め、回収面の懸念と確認すべき資料を答えてください。",
-          options: ["35%・20%／期日別の未収明細", "20%・35%／期日別の未収明細", "20%・35%／月別の受注合計", "35%・20%／月別の受注合計"],
+          options: ["35%・20%／期日別の未収明細","20%・35%／期日別の未収明細","20%・35%／月別の受注合計","35%・20%／月別の受注合計"],
           answer: 1,
           explanation: "解答例「売上20%増に対し売掛金は35%増。回収の遅れを疑い、請求別に期日と入金を照合する。」 増加率は32÷160＝20%、28÷80＝35%。期限を過ぎても未回収の額を、超過日数別に調べてもよいです。月末の売上集中や支払条件の変更でも残高は増えるため、延滞と断定はできません。",
           thinkFirst: true,
-          thinkFirstPrompt: "判断と根拠を55字程度でまとめてから、選択肢を開いてください。"
+          thinkFirstPrompt: "55字程度で答えを考えましょう。増加率と資料は四択で、回収上の懸念は解答例で確認します。"
         },
         {
           context: "取得額96万円、耐用4年、定額法、残存価額0の設備を3年分償却した直後に廃棄した。処分費5万円を現金で払い、回収額はない。",
@@ -23852,21 +23949,21 @@ WHERE p.点検月 = :対象月</code></pre></div>
           context: "P・Qに支援費20万円と設備費16万円を配賦する。支援費は作業時間、設備費は機械時間に比例して発生する。Qの売上は50万円、直接費は25万円。全量販売し、ほかの費用はない。",
           contextId: "account-5-3",
           prompt: "費用の発生原因に合う基準を示し、Qに配賦する支援費・設備費と、Qの利益を順に求めてください（万円）。",
-          options: ["8.0／12.0／5.0", "8.0／6.4／10.6", "15.0／6.4／3.6", "15.0／12.0／−2.0"],
+          options: ["8.0／12.0／5.0","8.0／6.4／10.6","15.0／6.4／3.6","15.0／12.0／−2.0"],
           answer: 0,
           explanation: "解答例「Qの支援費は作業時間で8万円、設備費は機械時間で12万円と配賦し、売上から直接費と両費用を引くと利益は5万円。」 「支援費に40／100、設備費に60／80を掛ける」でも同じです。両費目とも作業時間に比例するなら、設備費は6.4万円、利益は10.6万円です。",
           solutionId: "account-5-3-answer",
           thinkFirst: true,
-          thinkFirstPrompt: "判断と根拠を70字程度でまとめてから、選択肢を開いてください。"
+          thinkFirstPrompt: "70字程度で答えを考えましょう。配賦額と利益は四択で、配賦基準は解答例で確認します。"
         },
         {
           context: "案件Rの売上45万円、直接費30万円、間接費配賦額18万円。Rを中止するとその売上と直接費は全てなくなり、間接費の実額は4万円だけ減る。代替受注や他の増減はない。",
           prompt: "Rを中止したとき全社利益は何万円増減しますか。理由も答えてください。",
-          options: ["3万円減", "11万円増", "3万円増", "11万円減"],
+          options: ["3万円減","11万円増","3万円増","11万円減"],
           answer: 3,
           explanation: "解答例「減る費用は30＋4＝34万円で、失う売上45万円を下回り、全社利益は11万円減る。」 「継続すれば、回避可能な費用を11万円上回る売上が残る」でも同じです。配賦後は3万円の赤字ですが、配賦額のうち14万円は中止しても残ります。間接費が18万円減るなら中止で3万円の増益です。",
           thinkFirst: true,
-          thinkFirstPrompt: "判断と根拠を55字程度でまとめてから、選択肢を開いてください。"
+          thinkFirstPrompt: "55字程度で答えを考えましょう。利益の増減は四択で、変わる収益と費用は解答例で確認します。"
         },
         {
           context: "工場の製造機械の通常の修繕費12万円、製造工員の賃金20万円、製品の広告費8万円、借入利息4万円。資産計上する改良や災害復旧の費用は含まない。",
@@ -23897,23 +23994,23 @@ WHERE p.点検月 = :対象月</code></pre></div>
           context: "両社の同じ1年間を比べる。ROAは営業利益を期首・期末の平均総資産で割った割合。丸める前に比較し、百分率の小数第2位を四捨五入して表示する。",
           contextId: "account-7-3",
           prompt: "P社・Q社のROAと上位の会社を求め、売上高営業利益率と総資産回転率を使って理由を説明してください。",
-          options: ["P 18.0%・Q 16.0%／Pの総資産回転率が高い", "P 18.0%・Q 16.0%／Pの営業利益率が高い", "P 11.3%・Q 16.7%／Qの営業利益率が高い", "P 11.3%・Q 16.7%／Qの総資産回転率が高い"],
+          options: ["P 18.0%・Q 16.0%／Pの総資産回転率が高い","P 18.0%・Q 16.0%／Pの営業利益率が高い","P 11.3%・Q 16.7%／Qの営業利益率が高い","P 11.3%・Q 16.7%／Qの総資産回転率が高い"],
           answer: 0,
           explanation: "解答例「Pは利益率5%と低いが回転率3.6回でROA18%。Qの8%×2回＝16%を上回る。」 「Pは資産1円当たりの売上が大きく、利益率の低さを補う」でも同じです。期末総資産だけで割るとPは11.3%、Qは16.7%で順位が逆転します。",
           solutionId: "account-7-3-answer",
           thinkFirst: true,
-          thinkFirstPrompt: "判断と根拠を55字程度でまとめてから、選択肢を開いてください。"
+          thinkFirstPrompt: "55字程度で答えを考えましょう。ROAと比較の要点は四択で、利益率と回転率による説明は解答例で確認します。"
         },
         {
           context: "月初の流動比率は160%、現金は20百万円。入金は表の予定どおりで、ほかに予定した入出金はない。",
           contextId: "account-7-4",
           prompt: "全て期日どおりに支払うには、最初にいつまでに、最低いくら追加で用意しますか。根拠と確認する明細も挙げてください。",
-          options: ["25日・15百万円", "10日・25百万円", "10日・15百万円", "月内不要・0百万円"],
+          options: ["25日・15百万円","10日・25百万円","10日・15百万円","月内不要・0百万円"],
           answer: 2,
           explanation: "解答例「10日の支払45百万円に対し現金は30百万円。支払前に15百万円を用意し、入金日と支払期日を明細で確かめる。」 入出金明細を日次の資金繰り表と突き合わせてもよいです。月末だけ見ると不足を見逃します。20日の入金を9日に早められれば追加資金は不要です。",
           solutionId: "account-7-4-answer",
           thinkFirst: true,
-          thinkFirstPrompt: "判断と根拠を70字程度でまとめてから、選択肢を開いてください。"
+          thinkFirstPrompt: "70字程度で答えを考えましょう。期限と不足額は四択で、根拠と確認する明細は解答例で確認します。"
         },
         {
           context: "1年間の営業利益48、当期純利益30、平均総資産400、平均自己資本200百万円。ROAは営業利益÷平均総資産、ROEは当期純利益÷平均自己資本とする。",
@@ -23972,6 +24069,13 @@ WHERE p.点検月 = :対象月</code></pre></div>
           options: ["不可／可能", "可能／可能", "可能／不可", "不可／不可"],
           answer: 2,
           explanation: "①は必要な範囲の翻案に当たり、同一性保持権の例外にも該当します。②は取引先の利用が目的です。社外配布の許諾が別にあれば、その範囲を確認します。"
+        },
+        {
+          context: "ある保護中のイラストについて、甲はその画像を入力し、創作的な構図や細部に似た出力を広告で公開。乙の広告画像は抽象的な題材だけが共通し、創作的な表現は共通しません。どちらも許諾や法定の例外はありません。",
+          prompt: "この作品への依拠と表現の類似に基づき、公開時の著作権侵害が問題になるのは？",
+          options: ["乙のみ","両方とも","甲のみ","該当なし"],
+          answer: 2,
+          explanation: "甲は元画像に基づき、創作的な表現も似ているので、侵害の可能性があります。乙は題材だけの共通性。商用かどうか、AIを利用したかどうかだけでは判断できません。"
         }
       ],
       "development-contract": [
@@ -23992,21 +24096,21 @@ WHERE p.点検月 = :対象月</code></pre></div>
         {
           context: "検索応答を受入試験で測った。同時40人では未実施。試験後、顧客は2秒以内を新たに希望した。契約では、仕様不適合なら通知して修正と再試験を求める。",
           contextId: "a13-law-9-3",
-          prompt: "合意仕様に対する現時点の判定、次の試験条件、顧客の希望の扱いを答えてください。選択肢で判定と試験条件を、解答例で希望の扱いを確認します。",
-          options: ["判定を保留／40人で2秒以内", "不適合確定／40人で3秒以内", "判定を保留／40人で3秒以内", "不適合確定／40人で2秒以内"],
+          prompt: "合意仕様に対する現時点の判定、次の試験条件、顧客の希望の扱いを答えてください。",
+          options: ["判定を保留／40人で2秒以内","不適合確定／40人で3秒以内","判定を保留／40人で3秒以内","不適合確定／40人で2秒以内"],
           answer: 2,
           explanation: "解答例「負荷条件が違うので判定を保留し、10万件・同時40人で3秒以内か試す。2秒は仕様変更として協議する。」 「合意した負荷で測り直し、追加要求は別途協議する」でも同じです。60人での実測値から40人での応答時間は確定できません。10万件・40人でも4秒なら実測記録を添え、契約どおり修正と再試験を求めます。",
           thinkFirst: true,
-          thinkFirstPrompt: "判断と根拠を65字程度でまとめてから、選択肢を開いてください。"
+          thinkFirstPrompt: "65字程度で答えを考えましょう。判定・人数・時間は四択で、試験データの量と顧客の希望の扱いは解答例で確認します。"
         },
         {
           context: "XはYの既存部品を受注システム内でのみ利用できる。ソースは契約上の秘密資料で、第三者への開示にはYの事前承認が必要。Xは別会社Zにソースを渡し、複製・改変してもらい、別システムで使いたい。Zとの秘密保持と終了時の返却・削除は合意済み。",
           prompt: "ソースを渡す前に、XがYと追加で合意すべき事項を答えてください。",
-          options: ["開示承認が必要／許諾拡張は不要", "開示承認が必要／許諾拡張が必要", "開示承認は不要／許諾拡張が必要", "開示承認は不要／許諾拡張は不要"],
+          options: ["開示承認が必要／許諾拡張は不要","開示承認が必要／許諾拡張が必要","開示承認は不要／許諾拡張が必要","開示承認は不要／許諾拡張は不要"],
           answer: 1,
           explanation: "解答例「Zへのソース開示の承認と、Zによる複製・改変及び別システムでの利用の許諾を得る。」 Zとの秘密保持契約だけではYの承認を得たことになりません。「開示先・改変者・利用先を明記して契約を変更する」方法も有効です。開示だけを承認されても別の用途で使う許諾は得られません。",
           thinkFirst: true,
-          thinkFirstPrompt: "判断と根拠を50字程度でまとめてから、選択肢を開いてください。"
+          thinkFirstPrompt: "50字程度で答えを考えましょう。合意の要否は四択で、対象者と許す行為は解答例で確認します。"
         },
         {
           context: "M社の発意に基づき、M社の社員Nが職務として創作性のあるプログラムを単独で作成した。未公表で、作成時の契約や勤務規則等に別段の定めも、著作権の譲渡もない。",
@@ -24037,11 +24141,11 @@ WHERE p.点検月 = :対象月</code></pre></div>
           context: "AがBに開発を請け負わせた。Bの社員の仕事に関する次の記録がある。",
           contextId: "a13-law-10-3",
           prompt: "請負の指揮命令関係と食い違う記録と、改善後に誰が何を決めるべきかを答えてください。",
-          options: ["②／Aが決めBが伝達", "①／Bが決めて指示", "①／Aが決めBが伝達", "②／Bが決めて指示"],
+          options: ["②／Aが決めBが伝達","①／Bが決めて指示","①／Aが決めBが伝達","②／Bが決めて指示"],
           answer: 3,
           explanation: "解答例「②はAが実質的に指示している。Aは要求を伝え、Bが担当・作業順・労働時間を決める。」 「受託側で作業と勤怠を管理する」でも同じです。責任者が転送しても、決めたのはAです。①の相談や③の情報共有だけでは個人への指示とはいえません。契約全体の適否はほかの実態も含めて判断します。",
           thinkFirst: true,
-          thinkFirstPrompt: "判断と根拠を55字程度でまとめてから、選択肢を開いてください。"
+          thinkFirstPrompt: "55字程度で答えを考えましょう。記録と指示する側は四択で、決める事項は解答例で確認します。"
         },
         {
           context: "独立した国内法人間で、顧客に業として提供するプログラムの作成を直接委託する。みなし規定の適用はない。2026年4月、AがBに500万円で発注。検収後、Bに責任はないのにAは予算不足を理由に470万円に減らした。資本金基準は非該当、人数は不明。人数は発注時に常時使用する従業員の数。従業員基準は委託側300人超、受託側300人以下。",
@@ -24066,6 +24170,13 @@ WHERE p.点検月 = :対象月</code></pre></div>
           options: ["適用あり／適用なし", "適用なし／適用あり", "適用あり／適用あり", "適用なし／適用なし"],
           answer: 1,
           explanation: "納品日が同じでも発注日を分けます。①には従業員基準がありません。②は委託側360人が300人超、受託側180人が300人以下なので対象です。①の委託側が資本金2千万円なら旧法でも対象です。対象外でも他の法律や契約の確認は残ります。"
+        },
+        {
+          context: "社員から「指導なのかパワーハラスメントなのか判断できない」と相談がありました。",
+          prompt: "労働施策総合推進法上、相談体制を整える義務を負う主体と対応は？",
+          options: ["事業主 ／ 相談を受け事実を確認","事業主 ／ 認定後に相談を受付","労働組合 ／ 相談を受け事実を確認","労働組合 ／ 認定後に相談を受付"],
+          answer: 0,
+          explanation: "事業主には相談に対応する体制を整える義務があります。相談を受けるために先に認定する必要はありません。労働組合に相談できることと、事業主の義務は別です。"
         }
       ],
       "privacy-law": [
@@ -24087,20 +24198,20 @@ WHERE p.点検月 = :対象月</code></pre></div>
           context: "独立した2件の設定ミスで、平文の個人データが漏えいしたおそれがある。人数以外の報告要件と除外事由はなく、報告先は個人情報保護委員会。",
           contextId: "privacy-law-exercise-3",
           prompt: "今、人数を理由に報告すべき事態を挙げ、判断の根拠と初動を説明してください。",
-          options: ["両件は対象外", "両件とも対象", "甲のみが対象", "乙のみが対象"],
+          options: ["両件は対象外","両件とも対象","甲のみが対象","乙のみが対象"],
           answer: 3,
           explanation: "解答例「甲は1,000人ちょうど。乙は最大1,080人に及ぶので、人数確定を待たず速報する。」 「乙は判明分を速やかに報告」でも同じです。公開停止と記録保全は両件で進めます。甲が1,001人なら両件とも報告対象です。",
           thinkFirst: true,
-          thinkFirstPrompt: "判断と根拠を55字程度でまとめてから、選択肢を開いてください。"
+          thinkFirstPrompt: "55字程度で答えを考えましょう。報告対象は四択で、人数の根拠と初動は解答例で確認します。"
         },
         {
           context: "国内の事業者が、従業員による売却目的で80人分の個人データが漏えいしたおそれを把握した。データは平文。報告先は個人情報保護委員会で、本人への通知も可能。",
-          prompt: "要件、速報、知った日からの確報期限、本人通知の時期を答えてください。選択肢では確報期限と本人通知を照合します。",
-          options: ["60日以内・状況に応じ速やかに", "30日以内・状況に応じ速やかに", "30日以内・確報を終えた後だけ", "60日以内・確報を終えた後だけ"],
+          prompt: "要件、速報、知った日からの確報期限、本人通知の時期を答えてください。",
+          options: ["60日以内・状況に応じ速やかに","30日以内・状況に応じ速やかに","30日以内・確報を終えた後だけ","60日以内・確報を終えた後だけ"],
           answer: 0,
           explanation: "解答例「不正目的のおそれがあるため速やかに速報し、知った日から60日以内に確報する。本人にも状況に応じ速やかに通知する。」 「80人でも不正目的のおそれで対象」ともいえます。確報は期限より早くてもよく、本人通知は確報を待つ必要がありません。病歴を含むデータの誤送信で不正目的のおそれがない場合は30日以内です。",
           thinkFirst: true,
-          thinkFirstPrompt: "判断と根拠を70字程度でまとめてから、選択肢を開いてください。"
+          thinkFirstPrompt: "70字程度で答えを考えましょう。確報期限と本人通知は四択で、報告要件と速報は解答例で確認します。"
         },
         {
           context: "国内の事業者が、法定基準に従って作成された匿名加工情報を他社から受け取り、検索できる台帳にまとめて事業に使っている。この情報を国内の独立した第三者へ初めて提供する。",
@@ -24136,20 +24247,20 @@ WHERE p.点検月 = :対象月</code></pre></div>
           context: "警報装置の出荷には、有効な各試験で2秒以内の作動が必須。規程では指定温度外の試験を判定から除き、原記録は全て保全する。ほかの無効条件はない。営業担当は4秒と5秒の試験を外すよう求めた。出荷の決裁者は品質責任者。",
           contextId: "professional-ethics-exercise-3",
           prompt: "判定対象の回数、保全する資料、報告先と求める対応を答えてください。",
-          options: ["19回・出荷可能", "19回・出荷保留", "18回・出荷保留", "18回・出荷可能"],
+          options: ["19回・出荷可能","19回・出荷保留","18回・出荷保留","18回・出荷可能"],
           answer: 1,
           explanation: "解答例「全20回の値・条件と除外依頼を残す。判定対象19回のうち1回が4秒なので品質責任者に報告し、出荷保留を求める。」 5秒の試験は指定温度外なので、除外理由を記録します。残る19回は平均が2秒以内でも、4秒の1回が基準を超えます。「原因調査・再試験の判断まで承認を見送る」でも同じです。",
           thinkFirst: true,
-          thinkFirstPrompt: "判断と根拠を70字程度でまとめてから、選択肢を開いてください。"
+          thinkFirstPrompt: "70字程度で答えを考えましょう。対象回数と出荷可否は四択で、保全資料・報告先・求める対応は解答例で確認します。"
         },
         {
           context: "従業員が直属の上司に品質記録の報告を止められた。社内規程違反は確認できたが、公益通報者保護法の対象法令との関係は不明。上司が関与した場合に使える独立窓口がある。",
           prompt: "独立性を確保できる社内相談先と、法による保護の判断に必要な確認事項を答えてください。",
-          options: ["独立の窓口・法の対象と要件を確認", "直属の上司・規程違反で保護が確定", "直属の上司・法の対象と要件を確認", "独立の窓口・規程違反で保護が確定"],
+          options: ["独立の窓口・法の対象と要件を確認","直属の上司・規程違反で保護が確定","直属の上司・法の対象と要件を確認","独立の窓口・規程違反で保護が確定"],
           answer: 0,
           explanation: "解答例「独立窓口に記録と報告差止めを伝え、通報者の立場や目的、対象事実と通報先ごとの要件を確かめる。」 会社が指定した独立の弁護士窓口も内部通報先になり得ます。社内規程違反だけから法による保護は断定できません。社内相談は法令違反の確定を待たずに行えます。",
           thinkFirst: true,
-          thinkFirstPrompt: "判断と根拠を60字程度でまとめてから、選択肢を開いてください。"
+          thinkFirstPrompt: "60字程度で答えを考えましょう。相談先と確認の方針は四択で、保護の具体的な要件は解答例で確認します。"
         },
         {
           context: "2026年12月、労働者は通報対象事実が生じたと思っているが、そう信じる相当の理由はない。下表以外の要件は全て満たす。甲は会社指定の独立窓口への電話、乙は権限ある行政機関への電話。どちらも書面等は提出していない。",
@@ -24158,6 +24269,118 @@ WHERE p.点検月 = :対象月</code></pre></div>
           options: ["双方が該当", "甲のみ該当", "乙のみ該当", "双方非該当"],
           answer: 1,
           explanation: "甲の内部通報には、相当の理由も書面の提出も要りません。乙は表にある二つの経路のどちらにも当たりません。乙でも法定事項を満たす書面等を提出するなら、どちらも要件を満たします。"
+        },
+        {
+          context: "令和7年春当時の資金決済法で考えます。表の「不特定」は支払・売買の相手が不特定、「電子」は電子記録と電子移転が可能という意味です。甲・乙・丁は通貨建てではなく、法定通貨・電子決済手段などの除外にも該当しません。",
+          prompt: "1号暗号資産の条件を満たすものは？",
+          options: ["乙","丙","丁","甲"],
+          answer: 3,
+          explanation: "甲は不特定の相手への支払と売買が可能で、電子的に移転できます。円で売れることは円建てを意味しません。乙は相手が限定され、丙は円建て、丁は電子移転不可です。",
+          contextId: "professional-ethics-case-1"
+        }
+      ],
+      "strategy-mixed": [
+        {
+          context: "全500会計のうち、Aを買ったのは50件。各商品を1会計につき1回数え、商品の重複は認めます。",
+          prompt: "Aを買った会計での購入率が、店全体での購入率の何倍になるかを比べます。倍率が最も高い商品は？",
+          options: ["P","Q","S","R"],
+          answer: 3,
+          explanation: "決め手は全体に対する倍率（リフト値）です。Rは(10÷50)÷(40÷500)＝2.5倍。Pは1.2倍、Qは1.6倍、Sは2倍。Aと一緒に買う割合そのものならPが60％で最大です。",
+          contextId: "strategy-mixed-case-1",
+          reviewLesson: "business-data-analysis"
+        },
+        {
+          context: "部門の年間売上480万円。廃止すると変動費300万円と専用固定費90万円がなくなります。共通費の配賦額は120万円で、共通費は廃止後も全額残ります。空いた設備を貸すと追加費用を引いて年110万円が残ります。税や他の変化は考えません。",
+          prompt: "廃止して設備を貸すと、継続時と比べて全社の年間利益は？",
+          options: ["20万円減","20万円増","90万円減","140万円増"],
+          answer: 1,
+          explanation: "決め手は廃止で変わる収益と費用です。部門の廃止だけなら480−300−90＝90万円の利益を失います。賃貸で110万円を得るので差引き20万円増。140万円増は残る共通費まで削減しています。",
+          reviewLesson: "job-costing"
+        },
+        {
+          context: "店舗の返品には例外承認の規程があります。導入候補の製品でどこまで対応できるか分かりません。",
+          prompt: "追加開発の見積り前に、不足を特定するための作業は？",
+          options: ["規程の各要件を標準機能と対照する","現行業務の待ち時間を工程別に測る","既存機能を独立した単位に分割する","店舗で発生した取引記録をまとめる"],
+          answer: 0,
+          explanation: "自社の要件と候補の機能との差を調べるFit＆Gap分析です。差があれば設定で対応できるか確かめます。待ち時間の測定、機能分割、記録の統合だけでは不足する要件を特定できません。",
+          reviewLesson: "business-integration"
+        },
+        {
+          context: "製品Zを50台納入します。1期間で全在庫を使えますが、組立済み部品は分解できません。他の入出庫・引当・ロス・安全在庫はなく、必要数だけ調達できます。",
+          prompt: "ねじTを追加で何本調達しますか。",
+          options: ["34本","54本","84本","134本"],
+          answer: 1,
+          explanation: "部品を新たに作る数は負になりません。Zは40台。Uは在庫で足り、Vを28個作ります。正味所要量は0×2＋28×3−30＝54本。34本は余剰Uからねじを回収した値、84本はT在庫、134本はU在庫を無視した値です。",
+          contextId: "strategy-mixed-case-4",
+          reviewLesson: "inventory-ordering"
+        },
+        {
+          context: "取引先が権利を持つ画像を、社内研修資料に掲載することだけ許されています。元画像を入力し、創作的な構図や細部を残した生成画像を外部広告に使う予定です。法定の例外はありません。",
+          prompt: "今の許諾で足りますか。権利者との関係で判断の決め手になるのは？",
+          options: ["不足 ／ 画像生成サービスの料金区分","十分 ／ 広告利用と改変の許諾の範囲","不足 ／ 広告利用と改変の許諾の範囲","十分 ／ 画像生成サービスの料金区分"],
+          answer: 2,
+          explanation: "元画像に基づき創作的表現を残したまま、許された用途を越えて公開します。広告利用や改変を許す範囲を権利者に確認します。生成サービスに支払っても、取引先からの許諾範囲は広がりません。",
+          reviewLesson: "intellectual-property"
+        },
+        {
+          context: "初期支出の上限は100万円。期末の純便益を現在の金額に換算し、初期支出を引いた額を最大にします。換算係数は1年末0.9、2年末0.8。他の収支はありません。",
+          prompt: "一つだけ採用するなら、どの案ですか。",
+          options: ["乙","丙","丁","甲"],
+          answer: 3,
+          explanation: "予算内の案を正味現在価値（NPV）で比べます。甲は130×0.9−90＝27万円。乙24、丙34、丁18.5万円。丙は予算超過。予算内で換算しない差額なら乙、換算後の純便益を初期支出で割った比率なら丁が有利です。上限110万円なら丙です。",
+          contextId: "strategy-mixed-case-6",
+          reviewLesson: "investment-evaluation"
+        },
+        {
+          context: "図は返品受付後に守るべき手順です。分岐には返金額を使います。表は実績で、手順を飛ばした申請も含みます。承認済みの行では、承認後に確認作業を行っています。",
+          prompt: "今、返金指示を出せる申請は？",
+          options: ["乙・丙","甲・丁","乙・丁","丙・丁"],
+          answer: 2,
+          explanation: "金額による分岐と、並行した確認の同期を別々に見ます。甲は2万円ちょうどなので承認が必要です。確認を先に済ませても承認は省けません。乙は承認不要で両方成功。丙は口座確認が残り、丁は全条件を満たします。",
+          contextId: "strategy-mixed-case-7",
+          reviewLesson: "business-process"
+        },
+        {
+          context: "2社の資産の運用効率を、年間営業利益を期首・期末の単純平均総資産で割って比べます。",
+          prompt: "上位の会社と、率の差は？",
+          options: ["甲 ／ 1.0ポイント","甲 ／ 1.5ポイント","乙 ／ 1.0ポイント","乙 ／ 1.5ポイント"],
+          answer: 0,
+          explanation: "総資産営業利益率の分母はこの問では平均です。甲は12÷120＝10％、乙は9÷100＝9％。差は1ポイントです。期末だけで割ると甲7.5％・乙9％となり、乙が1.5ポイント上回ります。",
+          contextId: "strategy-mixed-case-8",
+          reviewLesson: "financial-ratios"
+        },
+        {
+          context: "5月末までに移行でき、3年の費用総額が400万円以下の提案から、技術点が最高のものを選びます。移行は表の月の末日。費用は万円で、毎年の費用は3回発生し、他の費用はありません。",
+          prompt: "採用する提案は？",
+          options: ["P","Q","R","S"],
+          answer: 0,
+          explanation: "必須条件を先に確認します。Pは190＋70×3＝400万円で納期も境界内。Qは405万円で超過、Rは355万円でも納期超過。Sは370万円で適合しますが技術点がPを下回ります。上限405万円ならQです。",
+          contextId: "strategy-mixed-case-9",
+          reviewLesson: "procurement-selection"
+        },
+        {
+          context: "契約では外注先の責任者が自社社員の配置・作業順・勤務時間を決めます。発注側は①検収で仕様との不一致を外注責任者に伝え修正を求め、②作業者個人に「明日は検査工程に入り、定時後も2時間作業してください」と伝えました。",
+          prompt: "発注側から作業者への直接の指揮命令を示すのは？",
+          options: ["①のみ","①と②","②のみ","なし"],
+          answer: 2,
+          explanation: "①は外注責任者に成果物の条件を伝える行為。②は配置と勤務時間を発注側が直接決めています。請負と派遣の判断では実際の指揮命令を調べますが、二つの記録だけで契約全体の法的区分は断定しません。",
+          reviewLesson: "work-instructions"
+        },
+        {
+          context: "入札には製造拠点を含む品質管理の認証と、製品の特定有害物質に関する規制適合資料が必要です。西工場で製造しますが、有効な認証書は東工場のみを対象としています。製品の資料は対象型番・版を含め要件に適合と確認済みです。",
+          prompt: "提出資料で満たせていない条件は？",
+          options: ["製品資料のみ","拠点認証のみ","どちらも不足","不足条件なし"],
+          answer: 1,
+          explanation: "証明の対象は拠点と製品で異なります。製品の適合資料では西工場の管理体制を確認できません。西工場の製造を範囲に含む有効な認証書が必要です。",
+          reviewLesson: "standards-conformity"
+        },
+        {
+          context: "在庫は十分で、今週の実績だけが見込みより20個増えました。今週の予測と過去の実績は固定。誤差は今週の実績から今週の予測を引いた値です。",
+          prompt: "上振れしなかった場合と比べ、来週の予測が最も大きく増える規則は？",
+          options: ["今週の予測に予測誤差の0.3倍を加える","今週を含め直近4週の実績を平均する","今週を含め直近2週の実績を平均する","今週の予測に予測誤差の0.6倍を加える"],
+          answer: 3,
+          explanation: "直近の実績に置く重みを比べます。単純移動平均は4週なら20÷4＝5個、2週なら10個増。指数平滑は重み0.3なら6個、0.6なら12個増。反応が最大でも誤差が最小とは限りません。",
+          reviewLesson: "business-data-analysis"
         }
       ],
       "standards-conformity": [
@@ -24180,21 +24403,21 @@ WHERE p.点検月 = :対象月</code></pre></div>
           context: "納入日に、南工場の製造業務が有効なISO 9001認証の範囲に入っていることが必須。どちらの認証も仕様書が認める版に基づく。",
           contextId: "standards-conformity-exercise-3",
           prompt: "甲・乙で条件を確認できるか、理由と、不足する場合は求める資料を答えてください。",
-          options: ["両方そろっても確認不可", "両方そろえば確認できる", "乙だけで条件を確認可能", "甲だけで条件を確認可能"],
+          options: ["両方そろっても確認不可","両方そろえば確認できる","乙だけで条件を確認可能","甲だけで条件を確認可能"],
           answer: 0,
           explanation: "解答例「甲は業務範囲が違い、乙は納入時に無効。南工場の製造を含み納入日に有効な認証書と範囲の資料を求める。」 甲の有効期間を乙の対象業務に当てはめることはできません。乙が同じ範囲で更新されていれば確認可能です。仕様書が認めるなら認証機関への照会も有効です。証拠不足だけで製品が不良とはいえません。",
           thinkFirst: true,
-          thinkFirstPrompt: "判断と根拠を65字程度でまとめてから、選択肢を開いてください。"
+          thinkFirstPrompt: "65字程度で答えを考えましょう。確認の可否は四択で、理由と追加資料は解答例で確認します。"
         },
         {
           context: "仕様書は型式変更を認めるが、納入型式自体が架空規格P第2版の耐振動試験に合格したことを、指定の第三者の報告書で示す必要がある。南工場の製造業務のISO 9001認証は版・対象・期間とも適合。R20からR21に変更して納入する。",
           contextId: "standards-conformity-exercise-4",
           prompt: "追加で必要な報告書の型式・発行元と、その理由を答えてください。",
-          options: ["R20・供給者自身", "R20・指定第三者", "R21・供給者自身", "R21・指定第三者"],
+          options: ["R20・供給者自身","R20・指定第三者","R21・供給者自身","R21・指定第三者"],
           answer: 3,
           explanation: "解答例「R20の報告書は型式が違い、R21は自社試験だけ。指定の第三者によるR21の第2版・耐振動試験の合格報告書を求める。」 「R21で指定先の試験に合格した証拠が足りない」も同じです。工場の認証では製品性能を確認できません。供給者の自社試験を認める仕様ならR21の提出済み報告書を使えます。",
           thinkFirst: true,
-          thinkFirstPrompt: "判断と根拠を75字程度でまとめてから、選択肢を開いてください。"
+          thinkFirstPrompt: "75字程度で答えを考えましょう。型式と発行元は四択で、理由と報告書の条件は解答例で確認します。"
         },
         {
           context: "調達仕様書は、認定を受けた認証機関が発行する証明書を要求する。下図は適合性を評価する流れ。",
@@ -24203,6 +24426,13 @@ WHERE p.点検月 = :対象月</code></pre></div>
           options: ["認証・品質管理の仕組み", "認定・品質管理の仕組み", "認定・納入製品の性能", "認証・納入製品の性能"],
           answer: 1,
           explanation: "AがBの審査能力などを確認するのが認定、BがCの管理の仕組みについて適合を確認するのが認証です。製品試験の報告書だけでは組織の認証を確認できません。"
+        },
+        {
+          context: "EU向けの対象電気電子機器を製造する工場は、品質管理の認証を取得済みです。",
+          prompt: "RoHS指令の目的に直接対応する調査は？",
+          options: ["使用済み製品の回収と再資源化率","稼働中の機器が発する電磁妨害","使用部材に含まれる特定有害物質","製造工場の品質管理の監査頻度"],
+          answer: 2,
+          explanation: "調べるのは対象物質の使用制限への適合です。回収、電磁両立性、品質管理の資料だけでは証明できません。対象や適用除外があり、全製品で一律に禁止する制度でもありません。"
         }
       ],
       "break-even": [
@@ -24451,11 +24681,11 @@ WHERE p.点検月 = :対象月</code></pre></div>
         {
           context: "大口では見積到着から承認に45日、その後の事務に5日必要。並行不可。到着日の候補は満了45日前か55日前。月ごとの大口満了件数は異なる。",
           prompt: "到着日を選び、更新のしやすさと金額をどう比較するか答えてください。",
-          options: ["55日前・大口の更新率と更新金額", "55日前・大口の更新数と更新金額", "45日前・大口の更新数と更新金額", "45日前・大口の更新率と更新金額"],
+          options: ["55日前・大口の更新率と更新金額","55日前・大口の更新数と更新金額","45日前・大口の更新数と更新金額","45日前・大口の更新率と更新金額"],
           answer: 0,
           explanation: "解答例「必要な50日を確保できる55日前に届け、大口の更新率と更新金額を前後で比べる。」 50日以上確保するのが要点です。更新率は大口の更新件数÷対象の大口満了件数。母数が異なるので件数だけで比べません。",
           thinkFirst: true,
-          thinkFirstPrompt: "判断と根拠を50字程度でまとめてから、選択肢を開いてください。"
+          thinkFirstPrompt: "50字程度で答えを考えましょう。到着日と指標は四択で、比較条件は解答例で確認します。"
         }
       ],
       "technology-strategy": [
@@ -24478,11 +24708,11 @@ WHERE p.点検月 = :対象月</code></pre></div>
           context: "4月初めに着手し、11月初めまでに技術を使えることが条件。試験・準備はその後に行う。自社変更権と保守資料が必須で、自社開発・共同開発は両方を確保できる。予算は900万円。",
           contextId: "strategy-methods",
           prompt: "条件に合う最安の方式と、その理由を答えてください。",
-          options: ["自社開発・850万円", "期限に合う方式はない", "共同開発・900万円", "外部調達・500万円"],
+          options: ["自社開発・850万円","期限に合う方式はない","共同開発・900万円","外部調達・500万円"],
           answer: 0,
           explanation: "解答例「自社開発を選ぶ。7か月で期限に間に合い、権利と資料を確保できる案で最安の850万円。」 「期限当日に間に合い、共同開発より50万円安い」でも同じです。外部調達は変更権を満たしません。期限を9月初めに早めて共同開発を選ぶなら、変更権と資料の引渡しを契約に明記します。",
           thinkFirst: true,
-          thinkFirstPrompt: "判断と根拠を55字程度でまとめてから、選択肢を開いてください。"
+          thinkFirstPrompt: "55字程度で答えを考えましょう。方式と費用は四択で、他案を除く理由は解答例で確認します。"
         },
         {
           context: "技術基準は達成。需要基準は月額2万円で10社中3社以上が継続に同意すること。月額2万円で同意したのは2社、無料なら同意するのは5社、残りは未回答。採算は未調査。",
@@ -24507,6 +24737,13 @@ WHERE p.点検月 = :対象月</code></pre></div>
           options: ["機器保守を支える全国の拠点網", "早期検知による廃棄損失の軽減", "倉庫単位で受け取る月額利用料", "冷蔵設備を持つ倉庫の運営会社"],
           answer: 1,
           explanation: "VPは顧客にとっての価値。拠点網は資源、利用料は収益、運営会社は顧客層です。"
+        },
+        {
+          context: "甲は基本機能が期限なく無料、履歴分析は有料。乙は全機能が無料で広告主だけが払う。丙は初月無料で継続者全員が有料。丁は広告付きの基本機能を期限なく無料で使え、追加容量は有料です。",
+          prompt: "フリーミアムに当たる二つのサービスは？",
+          options: ["甲と乙","丙と丁","甲と丁","乙と丙"],
+          answer: 2,
+          explanation: "甲・丁には継続して無料で使える範囲と、有料で追加できる機能や容量があります。丁は広告も併用。乙の収入は広告だけ、丙は無料期間が終わると無料の利用枠が残りません。"
         }
       ],
       "business-process": [
@@ -24526,14 +24763,14 @@ WHERE p.点検月 = :対象月</code></pre></div>
           explanation: "共通6分を加え、Aは6＋20＋3＋1＝30分、Bは6＋20＋3＋2＝31分。Bの標準案件なら8分です。"
         },
         {
-          context: "単価が契約と一致し、かつ金額が10万円未満なら倉庫へ自動連携する。例外は承認記録後のみ連携可。全件まだ未承認。",
+          context: "この問の条件で判断してください。単価が契約と一致し、かつ金額が10万円未満なら倉庫へ自動連携する。例外は承認記録後のみ連携可。全件まだ未承認。",
           contextId: "strategy-6-3",
           prompt: "今すぐ連携する注文と、残りの扱いを理由とともに答えてください。",
-          options: ["甲・丙を連携、乙は承認待ち", "丙を連携、甲・乙は承認待ち", "甲・乙・丙を連携、保留なし", "乙・丙を連携、甲は承認待ち"],
+          options: ["甲・丙を連携、乙は承認待ち","丙を連携、甲・乙は承認待ち","甲・乙・丙を連携、保留なし","乙・丙を連携、甲は承認待ち"],
           answer: 1,
           explanation: "解答例「丙だけが両条件を満たす。甲は10万円ちょうど、乙は単価不一致なので承認を待つ。」 「甲・乙は承認記録まで出荷指示を止める」も同じです。条件が10万円以下なら甲・丙を連携します。",
           thinkFirst: true,
-          thinkFirstPrompt: "判断と根拠を50字程度でまとめてから、選択肢を開いてください。"
+          thinkFirstPrompt: "50字程度で答えを考えましょう。連携の可否は四択で、注文ごとの理由は解答例で確認します。"
         },
         {
           context: "旧単価の誤使用が原因で差戻しが発生。将来適用する単価も事前登録し、受注日基準で価格を決める。単価誤りの差戻しは受注1件につき最大1回で、改善前100件中12件、後150件中15件。",
@@ -24559,6 +24796,21 @@ WHERE p.点検月 = :対象月</code></pre></div>
           answer: 2,
           explanation: "3人内製なら余剰300時間の利益60万円＋部門費用減400万円＝460万円。同じ人員なら、委託で空く900時間から得る利益180万円は委託料220万円を下回ります。委託料が120万円なら3人委託が520万円で首位です。",
           solutionId: "strategy-6-6-solution"
+        },
+        {
+          context: "店舗から集めた自由記述120枚を、先に分類を決めず、内容が近いもの同士でまとめて各群に見出しを付けます。",
+          prompt: "この作業に合う手法は？",
+          options: ["親和図法","ブレーンストーミング","特性要因図","パレート図"],
+          answer: 0,
+          explanation: "集めた意見を整理するので親和図法です。発想を広げるならブレーンストーミング、原因を系統立てるなら特性要因図、件数順と累積割合で重点を決めるならパレート図です。"
+        },
+        {
+          context: "図は受注後の処理です。金額で経路を分け、作業が成功すると次の線に進みます。",
+          prompt: "図の種類と、承認済みの注文に出荷指示を出す条件は？",
+          options: ["アクティビティ図 ／ 先に一方が成功","アクティビティ図 ／ 両方の作業が成功","状態マシン図 ／ 両方の作業が成功","状態マシン図 ／ 先に一方が成功"],
+          answer: 1,
+          explanation: "ひし形で合流するのは基準以下と承認済みの経路。二つ目の太線では在庫引当と配送枠確保の両方を待ちます。引当だけ成功なら出荷指示0件、両方成功なら1件を試験します。",
+          contextId: "business-process-case-2"
         }
       ],
       "business-integration": [
@@ -24580,11 +24832,11 @@ WHERE p.点検月 = :対象月</code></pre></div>
         {
           context: "欠品した店舗に10台必要。倉庫の現物24台のうち18台は他店向けの未出荷引当。分割発送可、在庫変動なし。店舗の販売数・在庫の共有から出荷指示まで20分かかり、当日便の指示は14時ちょうどまで受け付ける。",
           prompt: "最も遅い共有時刻と当日便に指示できる最大数を、根拠とともに答えてください。",
-          options: ["14時00分・6台", "14時00分・10台", "13時40分・10台", "13時40分・6台"],
+          options: ["14時00分・6台","14時00分・10台","13時40分・10台","13時40分・6台"],
           answer: 3,
           explanation: "解答例「14時の20分前の13時40分までに共有し、24台から引当18台を除いた6台を指示する。」 「締切の20分前までに共有し、引当を除く6台を手配」でも同じです。残り4台は別途手配します。発送の指示だけでは店舗への到着時刻は分かりません。",
           thinkFirst: true,
-          thinkFirstPrompt: "判断と根拠を55字程度でまとめてから、選択肢を開いてください。"
+          thinkFirstPrompt: "55字程度で答えを考えましょう。時刻と台数は四択で、両方の計算根拠は解答例で確認します。"
         },
         {
           context: "注文番号は店頭とECで重複するが、各販路内では一意。同じ顧客が同じ商品を再購入する。窓口履歴と注文には販路・注文番号・共通顧客ID・共通商品IDがある。",
@@ -24609,6 +24861,13 @@ WHERE p.点検月 = :対象月</code></pre></div>
           options: ["PLM・SCM", "PLM・MRP", "MES・MRP", "MES・SCM"],
           answer: 1,
           explanation: "PLMは製品の版や構成を引き継ぎ、MRPは所要量を計算します。実際にどのロットで使ったかはMESなどの実績、企業間の納入調整はSCMで扱います。"
+        },
+        {
+          context: "卸売会社が①配送見積りを独立した機能にして複数の販売経路で再利用する設計、②導入候補の標準機能が返品規程を満たさない箇所を洗い出す作業を進めています。",
+          prompt: "①の設計と②の作業にそれぞれ当たるのは？",
+          options: ["SOA ／ BPM","ERP ／ Fit＆Gap分析","SOA ／ Fit＆Gap分析","ERP ／ BPM"],
+          answer: 2,
+          explanation: "①の決め手は独立した機能の組合せ、②は要件と標準機能の差です。ERPは経営資源の統合管理、BPMは業務プロセスの継続的な管理・改善を指します。"
         }
       ],
       "information-planning": [
@@ -24673,12 +24932,12 @@ WHERE p.点検月 = :対象月</code></pre></div>
           context: "2年で評価し、表以外に収支はない。初期支出は時点0。年末の割引係数は順に0.909、0.826を使い、合計後に小数第1位まで丸める。",
           contextId: "strategy-9-3",
           prompt: "両案のNPVを求め、初期予算が130万円、150万円の順に、予算内でNPVが最大の案とその理由を答えてください。",
-          options: ["X 22.7万円・Y 41.8万円／Y・Y", "X 17.3万円・Y 26.9万円／X・Y", "X 17.3万円・Y 26.9万円／Y・Y", "X 22.7万円・Y 41.8万円／X・Y"],
+          options: ["X 22.7万円・Y 41.8万円／Y・Y","X 17.3万円・Y 26.9万円／X・Y","X 17.3万円・Y 26.9万円／Y・Y","X 22.7万円・Y 41.8万円／X・Y"],
           answer: 1,
           explanation: "解答例「NPVはXが17.3万円、Yが26.9万円。予算130万円ではYを選べずX、150万円ならYを選ぶ。」 「YのNPVが高くても、予算130万円では初期額が10万円超過」も同じ判断です。予算と比べるのは時点0の支出です。2年末の入金にも1年末の係数を掛けると、22.7万円と41.8万円に過大評価します。",
           solutionId: "strategy-9-3-solution",
           thinkFirst: true,
-          thinkFirstPrompt: "判断と根拠を65字程度でまとめてから、選択肢を開いてください。"
+          thinkFirstPrompt: "65字程度で答えを考えましょう。NPVと採用案は四択で、予算別の選定理由は解答例で確認します。"
         },
         {
           context: "同種案件の引継ぎ後に再確認が必要だったのは導入前70件中14件、後120件中18件。再処理費の削減は計上済み。追加の金額根拠はない。",
@@ -24717,33 +24976,78 @@ WHERE p.点検月 = :対象月</code></pre></div>
         },
         {
           context: "5拠点でそれぞれ24人を登録し、重複登録はない。各拠点で最大8人が同時に利用し、利用のピークは全拠点で重なる。過去2年分の点検票5万件と添付画像を移行する。各社の課金方式が異なり、導入時と稼働後3年間の総額を比較したい。",
-          prompt: "全拠点の登録人数と最大同時利用人数、移行・運用の対象期間、見積りで分ける費用を答えてください。選択肢では人数と期間を照合します。",
-          options: ["登録120・同時120人／移行3年分・運用2年", "登録120・同時40人／移行3年分・運用2年", "登録120・同時40人／移行2年分・運用3年", "登録120・同時120人／移行2年分・運用3年"],
+          prompt: "全拠点の登録人数と最大同時利用人数、移行・運用の対象期間、見積りで分ける費用を答えてください。",
+          options: ["登録120・同時120人／移行3年分・運用2年","登録120・同時40人／移行3年分・運用2年","登録120・同時40人／移行2年分・運用3年","登録120・同時120人／移行2年分・運用3年"],
           answer: 2,
           explanation: "解答例「登録120人・同時40人で、初期設定・2年分の移行・教育と、稼働後3年間の利用料・保守費を分ける。」 「一時費用と3年分の継続費用を分ける」も同じ趣旨です。登録は5×24＝120人、同時利用はピークが重なるので5×8＝40人です。移行には点検票と画像の両方を含め、対象外の作業も明示させます。人数や期間は共通にし、料金は各社の課金単位に従って算出します。",
           thinkFirst: true,
-          thinkFirstPrompt: "判断と根拠を65字程度でまとめてから、選択肢を開いてください。"
+          thinkFirstPrompt: "65字程度で答えを考えましょう。人数と期間は四択で、費用の内訳は解答例で確認します。"
         },
         {
           context: "点検端末は通信断中の保存、復帰後の同期、同じIDの記録を再送しても重複しないことが必須。",
           prompt: "三つを確かめる操作と合格基準を答えてください。",
-          options: ["切断中に保存し復帰後に同期・再送／端末に送信完了表示", "切断中に保存し復帰後に同期・再送／サーバに正しい1件", "接続中に保存し切らずに同期・再送／サーバに正しい1件", "接続中に保存し切らずに同期・再送／端末に送信完了表示"],
+          options: ["切断中に保存し復帰後に同期・再送／端末に送信完了表示","切断中に保存し復帰後に同期・再送／サーバに正しい1件","接続中に保存し切らずに同期・再送／サーバに正しい1件","接続中に保存し切らずに同期・再送／端末に送信完了表示"],
           answer: 1,
           explanation: "解答例「切断中に保存して読み直す。復帰後に同期し、同じIDで再送してもサーバに正しい内容が1件だけ残れば合格。」 「保存・同期・再送の履歴を保存結果と突き合わせる」方法でも確認できます。端末の表示だけではサーバ側の欠落や重複は分かりません。",
           thinkFirst: true,
-          thinkFirstPrompt: "判断と根拠を65字程度でまとめてから、選択肢を開いてください。"
+          thinkFirstPrompt: "65字程度で答えを考えましょう。操作の流れと最終結果は四択で、各段階の確認方法は解答例で確認します。"
+        }
+      ],
+      "business-data-analysis": [
+        {
+          context: "①同じ会計で買われやすい商品の組を探す。②来店数と気温を使って日別の販売数を予測する。 候補はア＝回帰、イ＝主成分、ウ＝アソシエーション、エ＝因子です。",
+          prompt: "①と②に使う分析は？",
+          options: ["ウ・エ","ウ・ア","イ・ア","イ・エ"],
+          answer: 1,
+          explanation: "①はアソシエーション分析、②は回帰分析です。①は会計単位の購入有無を調べます。主成分で項目を要約しても同時購入の規則は得られません。②は予測したい数値が決まっています。因子分析は相関の背後にある要因を探す方法です。"
+        },
+        {
+          context: "接客評価12項目を使い、①項目間の相関を生む潜在的な共通要因を推定する、②元のばらつきをできるだけ残す二つの合成指標を作る、という二つの依頼を受けました。",
+          prompt: "①と②に適した分析は？",
+          options: ["因子分析 ／ 因子分析","主成分分析 ／ 主成分分析","主成分分析 ／ 因子分析","因子分析 ／ 主成分分析"],
+          answer: 3,
+          explanation: "①は観測できない共通因子を仮定します。②は観測値を組み合わせて情報を要約します。「扱う項目を減らしたい」だけでは区別できません。"
+        },
+        {
+          context: "全200会計のうちパン80件、牛乳50件、両方30件。各商品を同じ会計で複数買っても1件と数えます。",
+          prompt: "パン → 牛乳の支持度・信頼度・リフト値は？",
+          options: ["15％・37.5％・1.5","15％・60％・1.5","37.5％・15％・0.6","15％・37.5％・0.9375"],
+          answer: 0,
+          explanation: "支持度は30÷200＝15％、信頼度は30÷80＝37.5％。牛乳の購入率25％で割ると1.5です。60％は逆向き、0.6は支持度を信頼度と取り違え、0.9375はパンの購入率で割った値。独立なら両方の期待件数は80×0.25＝20件なので、30÷20でも検算できます。"
+        },
+        {
+          context: "全200会計、Xを買ったのは40件。表の単位は会計件数で、YとZの両方を買うこともあります。",
+          prompt: "X → YとX → Zで、信頼度が高い商品とリフト値が高い商品を順に選んでください。",
+          options: ["Y ／ Y","Z ／ Z","Z ／ Y","Y ／ Z"],
+          answer: 3,
+          explanation: "Yは32÷40＝80％、全体も160÷200＝80％なので1倍。Zは12÷40＝30％、全体は20÷200＝10％なので3倍。購入割合ではY、全体に対する倍率ではZです。",
+          contextId: "business-data-analysis-case-4"
+        },
+        {
+          context: "第1〜4週の需要は順に60・72・66・96個です。第4週末に第5週を予測します。",
+          prompt: "直近3週と直近2週の単純移動平均は、順に何個ですか。",
+          options: ["78個 ／ 69個","78個 ／ 81個","66個 ／ 81個","66個 ／ 69個"],
+          answer: 1,
+          explanation: "(72＋66＋96)÷3＝78個、(66＋96)÷2＝81個。66個と69個は1週古い期間を使った値です。第4週の実績がさらに6個増えると予測は順に2個・3個増えます。"
+        },
+        {
+          context: "単純指数平滑法で直近の実績に置く重みは0.25。第3週の予測は80個、実績は100個。第4週の実績は70個でした。途中で丸めません。",
+          prompt: "第5週の予測は？",
+          options: ["81.25個","76.25個","77.50個","85.00個"],
+          answer: 0,
+          explanation: "第4週は80＋0.25×(100−80)＝85。第5週は85＋0.25×(70−85)＝81.25個。0.75×85＋0.25×70でも同じです。76.25は両週の重みを逆転、77.50は最初の更新漏れ、85.00は最後の更新漏れ。重み1なら70個です。"
         }
       ],
       "procurement-selection": [
         {
           context: "週末も営業する店舗の問合せ窓口を選ぶ。評価は各1〜5点で高いほど良い。1項目でも2点以下なら除外し、残った会社の「得点×重み」の合計を比べる。",
           prompt: "除外する会社、首位の会社、首位の得点を順に挙げ、選定理由を一文で説明してください。",
-          options: ["E社・F社・30.0点", "なし・E社・35.5点", "E社・G社・29.0点", "E社・D社・30.5点"],
+          options: ["E社・F社・30.0点","なし・E社・35.5点","E社・G社・29.0点","E社・D社・30.5点"],
           answer: 3,
           explanation: "解答例「費用が2点のE社を除くと、加重合計30.5点でF社を0.5点上回るD社が首位になる。」 「E社は費用の基準を満たさず、適合案ではD社が総合30.5点で最も高い」でも十分です。除外の理由を確認してから、各項目の重みと僅差の内訳を照合しましょう。",
           thinkFirst: true,
-          thinkFirstPrompt: "判断と根拠を55字程度でまとめてから、選択肢を開いてください。",
-          contextId: ["procurement-ratings", "procurement-work"],
+          thinkFirstPrompt: "55字程度で答えを考えましょう。除外・首位・得点は四択で、選定理由は解答例で確認します。",
+          contextId: ["procurement-ratings","procurement-work"],
           solutionId: "procurement-calculation"
         },
         {
@@ -25204,6 +25508,23 @@ WHERE p.点検月 = :対象月</code></pre></div>
       const result = practice.querySelector("[data-result]");
       const score = practice.querySelector("[data-score]");
       let questionIndex = 0;
+      const mixedLesson = practice.closest("article[data-shuffle-questions]");
+      const showChoiceScore = isSubjectB || practice.closest("article[data-choice-score]") !== null;
+      // Shuffle a local copy once per attempt. Review links and data travel with each question.
+      function startQuestionOrder() {
+        if (!mixedLesson) return;
+        const previous = questions;
+        questions = previous.slice();
+        for (let i = questions.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [questions[i], questions[j]] = [questions[j], questions[i]];
+        }
+        if (questions.length > 1 && questions.every((q, i) => q === previous[i])) {
+          questions.push(questions.shift());
+        }
+        mixedLesson.querySelector(".sources").hidden = true;
+      }
+      startQuestionOrder();
       let correctCount = 0;
 
       if (isSubjectB && questions.some(question => question.selfCheck?.length)) {
@@ -25361,12 +25682,20 @@ WHERE p.点検月 = :対象月</code></pre></div>
         }
         feedback.hidden = false;
         if (question.solutionId) solution.append(byId(question.solutionId).content.cloneNode(true));
+        if (question.reviewLesson) {
+          const link = document.createElement("a");
+          link.href = "#" + question.reviewLesson;
+          link.textContent = "復習する　" + byId(question.reviewLesson).querySelector("h1").textContent;
+          link.addEventListener("click", rememberReaderPosition);
+          solution.append(link);
+        }
         if (questionIndex + 1 < questions.length) {
           next.hidden = false;
           if (selfCheck.hidden) next.focus({ preventScroll: true });
         } else {
           const count = correctCount + " / " + questions.length + "問";
-          score.textContent = isSubjectB ? "選択肢での正答数　" + count : count + " 正解";
+          if (mixedLesson) mixedLesson.querySelector(".sources").hidden = false;
+          score.textContent = showChoiceScore ? "選択肢での正答数　" + count : count + " 正解";
           result.hidden = false;
           if (selfCheck.hidden) score.focus({ preventScroll: true });
         }
@@ -25377,6 +25706,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
         renderQuestion(true);
       });
       practice.querySelector("[data-retry]").addEventListener("click", () => {
+        startQuestionOrder();
         questionIndex = 0;
         correctCount = 0;
         renderQuestion(true);
