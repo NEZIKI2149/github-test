@@ -8140,7 +8140,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
           <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf">IPA 令和7年度春期・午前 問13</a>
         </footer>
       </article>
-      <article id="service-level" data-lesson>
+      <article id="service-level" data-lesson data-shuffle-options>
         <p class="context">A-11　ITサービス運用と監査</p>
         <h1 tabindex="-1">A-11-1　サービス水準の合意と評価</h1>
         <p class="lead"><strong>SLAを評価するときは、約束した時間帯・除外条件・測り方を先に確認します。</strong></p>
@@ -8164,53 +8164,28 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <ol><li>利用者が検索ボタンを押す</li><li>要求を送り、サーバが処理する</li><li>結果を受け取り、一覧が表示される</li></ol>
         <p><strong>利用者側は1から3まで</strong>を測ります。サーバ内部の測定は2の処理部分だけです。</p>
         <p>月次報告では、対象の操作と時間帯、計測の始点・終点に加え、2秒以内の件数と対象全件数を確認します。</p>
+        <h2>あと何分、停止を減らせばよい？</h2>
+        <p>例えば、10:00〜10:20は合意で評価から除外。停止記録Aは10:10〜10:35、Bは10:30〜10:45です。時刻順に重ねると、数えるのは10:20〜10:45の25分です。</p>
+        <svg viewBox="0 0 294 168" style="display:block;width:100%;max-width:27rem;margin:1em auto" role="img" aria-label="10時台の停止の重なり。0分から20分を除外。記録Aは10分から35分、Bは30分から45分。計上は20分から45分。"><g fill="currentColor" font-size="15"><text x="2" y="19">10時台</text><text x="65" y="19" text-anchor="middle">0</text><text x="111" y="19" text-anchor="middle">10</text><text x="157" y="19" text-anchor="middle">20</text><text x="203" y="19" text-anchor="middle">30</text><text x="226" y="19" text-anchor="middle">35</text><text x="272" y="19" text-anchor="middle">45</text><text x="2" y="54">除外</text><text x="2" y="86">記録A</text><text x="2" y="118">記録B</text><text x="2" y="150">計上</text></g><g stroke="currentColor" stroke-dasharray="2 4" fill="none"><path d="M65 26v130 M111 26v130 M157 26v130 M203 26v130 M226 26v130 M272 26v130"/></g><g stroke="currentColor" stroke-width="9" fill="none"><path stroke-dasharray="6 3" d="M65 48h92"/><path d="M111 80h115 M203 112h69 M157 144h115"/></g></svg>
+        <div class="table-wrap"><table><caption>同じサービスの停止を時刻順に重ねる</caption><thead><tr><th scope="col">区間</th><th scope="col">記録</th><th scope="col">停止の計上</th></tr></thead><tbody><tr><th scope="row">10:00〜10:20</th><td>途中からA</td><td>枠ごと除外</td></tr><tr><th scope="row">10:20〜10:30</th><td>A</td><td>10分</td></tr><tr><th scope="row">10:30〜10:35</th><td>AとB</td><td>5分</td></tr><tr><th scope="row">10:35〜10:45</th><td>B</td><td>10分</td></tr></tbody></table></div>
+        <p>分母からは除外枠の20分だけを引きます。対象時間が変わらなければ、<strong>必要な短縮時間＝対象時間×（目標％−実績％）÷100</strong>。すでに達成していれば0です。</p>
+        <p>対象200時間で99.4％から99.6％へ上げるには、200×0.2÷100＝0.4時間＝24分の短縮が必要です。整数分で答えるときは、許容停止を切り捨て、最低短縮分を切り上げます。実績が丸めた表示値しかないと、境界では判定できない場合があります。</p>
+        <h2>料金表の単位をそろえる</h2>
+        <p>サービスレベル管理では顧客と提供範囲・水準を合意します。容量や資金の確保、災害時の継続には別の管理が必要です。料金表から提供者の利益を問われたら、品質の判定と分けて計算しましょう。</p>
+        <p>月末のID数で課金する場合、1 IDあたり月800円、毎月末100 IDなら月売上8万円。年間費用が70万円なら年間利益は8×12−70＝26万円です。件数方式なら月間件数を、時間方式なら月間利用時間を単価に掛けます。利用者側の比較は<a href="#procurement-planning">A-12-10</a>で扱います。</p>
         <div data-practice></div>
-        <template id="sla-overlap"><div class="table-wrap"><table>
-          <caption>提供開始をまたぐ停止</caption>
-          <thead><tr><th scope="col">区間</th><th scope="col">提供時間に含むか</th><th scope="col">停止の計上</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">7:45〜8:00</th><td>提供時間外</td><td>0分</td></tr>
-            <tr><th scope="row">8:00〜8:20</th><td>提供時間内</td><td>20分</td></tr>
-          </tbody>
-        </table></div></template>
-        <template id="sla-log"><div class="table-wrap"><table>
-          <caption>月次の停止記録</caption>
-          <thead><tr><th scope="col">日</th><th scope="col">記録</th><th scope="col">時刻</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">2日</th><td>提供開始前からの障害</td><td>7:45〜8:20</td></tr>
-            <tr><th scope="row">6日</th><td>停止記録A</td><td>9:00〜9:24</td></tr>
-            <tr><th scope="row">6日</th><td>停止記録B</td><td>9:14〜9:35</td></tr>
-            <tr><th scope="row">11日</th><td>合意済み計画停止枠</td><td>12:00〜13:00</td></tr>
-            <tr><th scope="row">11日</th><td>実際の保守停止</td><td>12:00〜13:10</td></tr>
-            <tr><th scope="row">17日</th><td>提供終了をまたぐ障害</td><td>17:45〜18:20</td></tr>
-          </tbody>
-        </table></div></template>
-        <template id="sla-log-solution"><div class="table-wrap"><table>
-          <caption>評価に使う停止区間</caption>
-          <thead><tr><th scope="col">日</th><th scope="col">対象区間</th><th scope="col">計上</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">2日</th><td>8:00〜8:20</td><td>20分</td></tr>
-            <tr><th scope="row">6日</th><td>9:00〜9:35（重複10分は一度）</td><td>35分</td></tr>
-            <tr><th scope="row">11日</th><td>13:00〜13:10（枠を超えた分）</td><td>10分</td></tr>
-            <tr><th scope="row">17日</th><td>17:45〜18:00</td><td>15分</td></tr>
-          </tbody>
-        </table></div></template>
-        <template id="sla-threshold"><div class="table-wrap"><table>
-          <caption>丸める前の稼働率で判定</caption>
-          <thead><tr><th scope="col">残る停止</th><th scope="col">稼働率</th><th scope="col">判定</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">59分</th><td>約99.5059％</td><td>達成</td></tr>
-            <tr><th scope="row">60分</th><td>約99.4975％</td><td>未達</td></tr>
-          </tbody>
-        </table></div></template>
-        <template id="sla-response"><ol><li>利用者が検索ボタンを押す</li><li>要求を送り、サーバが処理する</li><li>結果を受け取り、一覧が表示される</li></ol>
-        <p><strong>利用者側は1から3まで</strong>を測ります。サーバ内部の測定は2の処理部分だけです。</p></template>
-        <footer class="sources">
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf">IPA 令和7年度春期・午前 問55</a>
-          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_pm_qs.pdf">IPA 令和5年度春期・午後 問10</a>
-        </footer>
+        <template id="service-level-context-2"><div class="table-wrap"><table><caption>実際の停止</caption><thead><tr><th scope="col">日</th><th scope="col">開始</th><th scope="col">終了</th></tr></thead><tbody><tr><th scope="row">3日</th><td>10:00</td><td>10:55</td></tr><tr><th scope="row">5日</th><td>11:00</td><td>11:30</td></tr><tr><th scope="row">5日</th><td>11:20</td><td>11:45</td></tr></tbody></table></div></template>
+        <template id="service-level-solution-3"><p><strong>解答例</strong>　対象は16,500分。0.3ポイント分の49.5分以上減らすので、最低50分。</p></template>
+        <template id="service-level-solution-4"><p><strong>解答例</strong>　押下から表示完了までを測る。タイムアウトも含む200件中188件なので94％で未達。</p></template>
+        <template id="service-level-context-6"><div class="table-wrap"><table><caption>月額料金と全利用者の合計</caption><thead><tr><th scope="col">方式</th><th scope="col">単価</th><th scope="col">対象量</th></tr></thead><tbody><tr><th scope="row">時間</th><td>2,000円／時</td><td>240時間</td></tr><tr><th scope="row">件数</th><td>100円／件</td><td>5,000件</td></tr><tr><th scope="row">ID</th><td>1,000円／ID</td><td>月末450 ID</td></tr></tbody></table></div></template>
+        <footer class="sources"><details><summary>関連するIPAの過去問</summary>
+        <p>稼働率の逆算・サービスレベル管理・料金比較。午後は月間の可用性と1回の停止の違いを参考にしています。このページの事例・数値・設問は独自に作成しています。</p>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=29">令和7年春午前問55</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf" aria-label="令和7年春午前問55の解答">解答</a></div>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_pm_qs.pdf#page=56">令和5年春午後問10</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_pm_ans.pdf#page=5" aria-label="令和5年春午後問10の解答">解答</a></div>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=30">令和6年春午前問55・56</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_ans.pdf" aria-label="令和6年春午前問55・56の解答">解答</a></div>
+        </details></footer>
       </article>
-      <article id="service-desk" data-lesson>
+      <article id="service-desk" data-lesson data-shuffle-options>
 <p class="context">A-11　ITサービス運用と監査</p>
 <h1 tabindex="-1">A-11-2　サービスデスクと問い合わせの受付</h1>
 <p class="lead"><strong>受付内容を記録し、サービスの状態と業務への影響から対応を決めます。</strong></p>
@@ -8225,25 +8200,51 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
 <h2>誰に引き継ぐ？</h2>
 <p><strong>機能的エスカレーション</strong>は、専門知識や権限が必要な作業を専門チームへ引き継ぐことです。<strong>階層的エスカレーション</strong>は、対応指揮や人員手配の権限を持つ責任者へ報告することです。両方が必要な場合もあります。</p>
 <p>この事例では決済ログの調査は決済運用班、P1の指揮と応援要員の手配は当番責任者、受付票の更新と店舗への進捗連絡はサービスデスクが担当します。引継ぎには受付番号、症状と影響、優先度、実施済みの確認、依頼する作業を添えます。</p>
-<div data-practice></div>
-<footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_pm_ans.pdf">IPA 令和4年度春期・午後 問10 解答例</a></footer>
-</article>
-      <article id="incident-problem" data-lesson>
+        <h2>報告は期限まで待つ？</h2>
+        <p>例えば「受付から90分以内の回復が難しいと分かれば即報告」という規程なら、9:15受付の期限は10:45。9:50に11:00回復の見込みと分かれば、P2でも9:50に責任者へ報告します。専門班への依頼と並行できます。</p>
+        <p>同じ障害への追加連絡は元の票に関連付け、影響範囲を更新します。初回受付が起点なら時計はリセットしません。調査先が変わっても窓口は票と利用者への連絡を管理します。</p>
+        <div data-practice></div>
+        <template id="service-desk-context-1"><div class="table-wrap"><table><caption>連絡内容</caption><thead><tr><th scope="col">票</th><th scope="col">内容</th></tr></thead><tbody><tr><th scope="row">①</th><td>承認済みの新規IDを発行してほしい</td></tr><tr><th scope="row">②</th><td>既存IDで正しく操作しても、普段は数秒の表示に突然数分かかる</td></tr><tr><th scope="row">③</th><td>既存IDで正常に表示できる。並べ替え方を知りたい</td></tr></tbody></table></div></template>
+        <template id="service-desk-context-2"><div class="table-wrap"><table><caption>初回受付と現在の影響</caption><thead><tr><th scope="col">票</th><th scope="col">受付</th><th scope="col">店舗・業務</th></tr></thead><tbody><tr><th scope="row">甲</th><td>10:01</td><td>3店。代替で締切に間に合う</td></tr><tr><th scope="row">乙</th><td>10:04</td><td>1店。代替なしで停止</td></tr><tr><th scope="row">丙</th><td>10:08</td><td>2店。代替でも11:00の締切に間に合わない</td></tr></tbody></table></div></template>
+        <template id="service-desk-context-3"><div class="table-wrap"><table><caption>同一障害の履歴</caption><thead><tr><th scope="col">時刻</th><th scope="col">対応</th></tr></thead><tbody><tr><th scope="row">10:00</th><td>P2で受付</td></tr><tr><th scope="row">10:10</th><td>専門調査班に依頼</td></tr><tr><th scope="row">10:25</th><td>回復見込みが11:10と初めて判明</td></tr><tr><th scope="row">10:40</th><td>追加連絡でP1に変更</td></tr></tbody></table></div></template>
+        <template id="service-desk-solution-3"><p><strong>解答例</strong>　10:25に回復見込みが期限の11:00を超えると分かったので、当番責任者に即報告する。</p></template>
+        <template id="service-desk-solution-4"><p><strong>解答例</strong>　決済班にD52・P2、南店で14:05からE24で会計停止、代替なし、再起動後も再現と伝え、決済の成否をログで調べてもらう。窓口が進捗を伝える。</p></template>
+        <footer class="sources"><details><summary>関連するIPAの過去問</summary>
+        <p>午後のエスカレーションの判断を四択に応用しました。このページの事例・数値・設問は独自に作成しています。</p>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_pm_qs.pdf#page=54">令和4年春午後問10</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_pm_ans.pdf#page=5" aria-label="令和4年春午後問10の解答">解答</a></div>
+        </details></footer>
+      </article>
+      <article id="incident-problem" data-lesson data-shuffle-options>
 <p class="context">A-11　ITサービス運用と監査</p>
 <h1 tabindex="-1">A-11-3　インシデント管理と問題管理</h1>
 <p class="lead"><strong>業務を早く再開し、復旧後も原因と再発防止を追跡します。</strong></p>
 <h2>今回の復旧と再発防止</h2>
 <p>インシデント管理は、低下したサービスを早く回復させる活動です。回避策は原因が残っていても影響を抑える手段で、正常な予備機への切替えなどがあります。切替え後は監視指標に加え、利用者が業務を再開できたことを確認し、時刻と処置を障害票に記録します。</p>
-<p>問題管理では、障害の原因を調べ、発生や再発を防ぐ処置を追跡します。問題票には関連する障害票、仮説と裏付け、回避策と制約、恒久対策の担当や進捗を記録します。原因が判明した未解決の問題は既知の誤りとして参照できるようにします。この事例では、原因と恒久的な解決策が特定され適用待ちの案件を登録します。障害票を終了しても問題票で恒久対策を追跡します。</p>
+<p>問題管理では、障害の原因を調べ、発生や再発を防ぐ処置を追跡します。問題票には関連する障害票、仮説と裏付け、回避策と制約、恒久対策の担当や進捗を記録します。原因が判明した未解決の問題は既知の誤りとして参照できるようにします。恒久策の決定を待たず、回避策と適用条件を共有します。障害票を終了しても問題票で恒久対策を追跡します。</p>
 <h2>回避策の条件と業務の回復</h2>
 <p>在庫照会の既知の誤りK-17では、エラーE31、月末集計ジョブ実行中、予備系の同期遅れが2分以内の全条件を満たすとき、運用班が照会を予備系に切り替えられます。その後、店舗で照会結果が表示されることを確認します。K-22はエラーE52のときだけ使います。同期遅れが2分を超えるときは専門担当へ連絡します。</p>
 <h2>記録を比較して仮説を確かめる</h2>
 <div class="table-wrap"><table><caption>障害の記録</caption><thead><tr><th>障害票</th><th>発生</th><th>症状と観測</th><th>業務再開の処置</th></tr></thead><tbody><tr><th>I-31</th><td>4月末 17:03</td><td>E31、月末集計中、照会用接続プール使用率100％</td><td>予備系へ切替え</td></tr><tr><th>I-42</th><td>5月中旬 17:03</td><td>E52、集計なし、使用率43％、店舗回線の断</td><td>店舗回線の切替え</td></tr><tr><th>I-57</th><td>5月末 17:04</td><td>E31、月末集計中、照会用接続プール使用率100％</td><td>予備系へ切替え</td></tr></tbody></table></div>
 <p>接続プールはアプリがデータベースへの接続を再利用する仕組みです。I-31とI-57から「集計が照会用接続を使い切る」という仮説を立てます。I-42は時刻が近くても症状や集計の有無が異なります。使用率100％は観測事実なので、照会負荷をそろえ、集計あり・なしで利用元別の接続占有数とE31の発生を比較して仮説を検証します。</p>
 <p>集計の占有が原因と確認できたら、集計用と照会用の接続枠を分ける対策を検討します。月末相当の負荷で照会がタイムアウトせず、集計も期限内に終わることを確かめます。本番変更の承認と展開はA-11-4・A-11-5で扱います。</p>
-<div data-practice></div><footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_pm_cmnt.pdf">IPA 令和4年度春期 午後問10 採点講評</a></footer>
-</article>
-      <article id="configuration-change" data-lesson>
+        <h2>未解決の票から次の仕事を選ぶ</h2>
+        <p>例えば再接続で業務を再開できても、切断の原因が不明なら問題票は残します。恒久策をすぐ実施計画に移せるのは、<strong>根本原因と解決策が特定済みで、まだ解決していない票</strong>です。</p>
+        <p>別の仕事として、障害の発生傾向を調べて将来の障害を予防します。月末だけ増えるなら、月末の処理負荷をそろえた試験で、疑っている処理の有無を変えましょう。サービスの回復と、他の処理に悪影響がないことを両方確かめます。</p>
+        <div data-practice></div>
+        <template id="incident-problem-context-3"><div class="table-wrap"><table><caption>検索遅延の記録</caption><thead><tr><th scope="col">票・時刻</th><th scope="col">画像生成</th><th scope="col">ディスク待ち</th></tr></thead><tbody><tr><th scope="row">A・9時</th><td>実行中</td><td>長い</td></tr><tr><th scope="row">B・9時</th><td>停止中</td><td>短い</td></tr><tr><th scope="row">C・18時</th><td>実行中</td><td>長い</td></tr></tbody></table></div></template>
+        <template id="incident-problem-solution-3"><p><strong>解答例</strong>　AとCでは生成中に待ちが長く、画像生成と検索のディスク利用の競合が疑われる。</p></template>
+        <template id="incident-problem-context-4"><div class="table-wrap"><table><caption>試行条件</caption><thead><tr><th scope="col">試行</th><th scope="col">受注負荷</th><th scope="col">バックアップ</th></tr></thead><tbody><tr><th scope="row">①</th><td>毎秒40件</td><td>なし</td></tr><tr><th scope="row">②</th><td>毎秒120件</td><td>あり</td></tr><tr><th scope="row">③</th><td>毎秒120件</td><td>なし</td></tr></tbody></table></div></template>
+        <template id="incident-problem-solution-4"><p><strong>解答例</strong>　負荷が同じ②③で、同じ長さの時間に測った処理別の回線使用量と受注応答時間を比べる。</p></template>
+        <template id="incident-problem-solution-5"><p><strong>解答例</strong>　Yを選び、承認・適用後に本番のピーク時も失敗0件で6時までに集計できたと確認して閉じる。</p></template>
+        <template id="incident-problem-context-6"><div class="table-wrap"><table><caption>問題票</caption><thead><tr><th scope="col">票</th><th scope="col">特定済みの内容</th><th scope="col">状態</th></tr></thead><tbody><tr><th scope="row">A</th><td>回避策</td><td>未解決</td></tr><tr><th scope="row">B</th><td>根本原因・回避策</td><td>未解決</td></tr><tr><th scope="row">C</th><td>根本原因・恒久策</td><td>未解決</td></tr><tr><th scope="row">D</th><td>根本原因・恒久策</td><td>解決済み</td></tr></tbody></table></div></template>
+        <footer class="sources"><details><summary>関連するIPAの過去問</summary>
+        <p>問題管理の目的。午後は既知の誤りの活用、未解決の問題の抽出と予防を参考にしています。このページの事例・数値・設問は独自に作成しています。</p>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=27">令和7年秋午前問56</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf" aria-label="令和7年秋午前問56の解答">解答</a></div>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_pm_qs.pdf#page=54">令和4年春午後問10</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_pm_ans.pdf#page=5" aria-label="令和4年春午後問10の解答">解答</a></div>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_pm_cmnt.pdf">IPA 令和4年度春期 午後問10 採点講評</a></div>
+        </details></footer>
+      </article>
+      <article id="configuration-change" data-lesson data-shuffle-options>
 <p class="context">A-11　ITサービス運用と監査</p>
 <h1 tabindex="-1">A-11-4　構成管理と変更の承認</h1>
 <p class="lead"><strong>変更する構成品目から影響をたどり、実施条件と承認を確認します。</strong></p>
@@ -8260,10 +8261,24 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
 <p>共通枠は22:30〜23:00の30分です。更新15分、試験5分、失敗時の切戻しと復旧確認15分なら、失敗時には計35分必要です。枠を調整するか、手順を短縮して検証し、承認を受けてから着手します。試験には3サービスの新規認証を含めます。</p>
 <h2>作業後に記録する</h2>
 <p>変更票には承認者、作業時刻、試験結果、切戻しの有無と理由を残します。CMDBは確認した実際の構成に合わせます。v1からv2へ更新し、試験に失敗してv1に戻した場合、変更票に失敗と復旧を記録し、CMDBの現行版をv1とします。実際に依存関係が変わった場合も更新します。</p>
-<div data-practice></div>
-<footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_pm_qs.pdf">IPA 令和6年度秋期 午後問10</a><a href="https://www.ipa.go.jp/shiken/syllabus/nl10bi0000007tge-att/syllabus_ap_ver7_1.pdf">IPA 応用情報技術者試験シラバス</a></footer>
-</article>
-      <article id="release-deployment" data-lesson>
+        <h2>実施できる最後の時刻を求める</h2>
+        <p>構成管理データベース（CMDB）の図が「利用側 → 利用先」なら、停止する機器から矢印を逆にたどります。代替先があっても、参照だけを代替できるなら更新業務への影響は残ります。</p>
+        <p>影響を受ける業務だけを集め、<strong>最も遅い開始から最も早い終了まで</strong>を共通枠にします。共通枠が1:20〜2:00、切戻しと復旧確認まで35分なら最終開始は1:25です。遅れたら残り時間で再判定します。</p>
+        <h2>通常変更を窓口へ移すには</h2>
+        <p>例えば毎月の端末設定が同じ手順なら、専門班が適用条件と確認方法を定め、リスクを評価します。標準変更として事前承認を得てから、条件内の作業を窓口に移します。頻度だけで分類すると例外のある作業まで移管してしまいます。</p>
+        <div data-practice></div>
+        <template id="configuration-change-context-1"><div class="panel" role="img" aria-label="注文はAを利用、代替はB。配送は出荷、出荷は中継、中継はAを利用。経費はBを利用。">注文 → A（代替 B）<br>配送 → 出荷 → 中継 → A<br>経費 → B</div></template>
+        <template id="configuration-change-context-3"><div class="table-wrap"><table><caption>停止できる時間帯</caption><thead><tr><th scope="col">業務</th><th scope="col">開始</th><th scope="col">終了</th></tr></thead><tbody><tr><th scope="row">受付</th><td>21:10</td><td>22:00</td></tr><tr><th scope="row">配送</th><td>21:15</td><td>21:55</td></tr><tr><th scope="row">返品</th><td>21:05</td><td>21:50</td></tr></tbody></table></div></template>
+        <template id="configuration-change-solution-3"><p><strong>解答例</strong>　共通枠は21:15〜21:50。失敗時は32分必要で最終開始は21:18なので、着手できない。</p></template>
+        <template id="configuration-change-solution-4"><p><strong>解答例</strong>　変更票に東の成功と西の失敗・切戻し・復旧確認を残し、CMDBは東v5・西v4とする。</p></template>
+        <template id="configuration-change-context-5"><div class="table-wrap"><table><caption>月間の通常変更</caption><thead><tr><th scope="col">作業</th><th scope="col">件数</th><th scope="col">手順・リスク</th></tr></thead><tbody><tr><th scope="row">P</th><td>40</td><td>個別・低</td></tr><tr><th scope="row">Q</th><td>12</td><td>一定・低</td></tr><tr><th scope="row">R</th><td>30</td><td>一定・高</td></tr></tbody></table></div></template>
+        <footer class="sources"><details><summary>関連するIPAの過去問</summary>
+        <p>午後の通常変更の標準化とサービスデスクへの移管を四択に応用しました。このページの事例・数値・設問は独自に作成しています。</p>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_pm_qs.pdf#page=52">令和6年秋午後問10</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_pm_ans.pdf#page=5" aria-label="令和6年秋午後問10の解答">解答</a></div>
+        <div><a href="https://www.ipa.go.jp/shiken/syllabus/nl10bi0000007tge-att/syllabus_ap_ver7_1.pdf">IPA 応用情報技術者試験シラバス</a></div>
+        </details></footer>
+      </article>
+      <article id="release-deployment" data-lesson data-shuffle-options>
 <p class="context">A-11　ITサービス運用と監査</p>
 <h1 tabindex="-1">A-11-5　リリースと本番展開</h1>
 <p class="lead"><strong>承認された版を確かめ、先行展開の結果から次の作業を決めます。</strong></p>
@@ -8272,16 +8287,28 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
 <p>承認済みの組が店舗アプリv3.2・共有API v2.1・設定C7で、配布物の設定がC6なら、C7に差し替えて再照合します。最後に正常だった組はアプリv3.1・API v2.0・設定C6です。</p>
 <p>新アプリはAPI v2.1を必要とし、API v2.1は旧アプリにも対応します。共有APIを先に適用し、旧アプリから在庫照会できることを確かめてから、先行店舗に新アプリとC7を適用します。運用班は店舗群ごとの適用日時を管理し、対象店舗に予定、影響する操作、問い合わせ先を事前に知らせます。</p>
 <h2>先行店舗の結果で判断する</h2>
-<p>先行店舗の新バージョンだけを対象に、展開後15分間の在庫照会を集計します。失敗率は失敗件数÷照会件数です。照会が0件なら失敗率は判定せず保留します。以下はこの事例の規則で、上から順に判定します。</p>
+<p>先行店舗の新バージョンだけを対象に、展開後15分間の在庫照会を集計します。失敗率は失敗件数÷照会件数です。照会不能なら件数にかかわらず切り戻します。照会を続けられて0件なら、失敗率を計算せず保留します。以下はこの事例の規則で、上から順に判定します。</p>
 <div class="table-wrap"><table><caption>段階展開の判定条件</caption><thead><tr><th>判定</th><th>条件と処置</th></tr></thead><tbody><tr><th>切戻し</th><td>店舗で照会を続けられない、または1件以上の照会で失敗率が5％以上。追加展開を止めて先行店舗を戻す。</td></tr><tr><th>拡大</th><td>100件以上、失敗率1％以下、正常な照会結果の表示を店舗で確認済み。次の店舗群へ進む。</td></tr><tr><th>保留</th><td>どちらにも当てはまらない。先行店舗に限定したまま追加観測や確認を行う。</td></tr></tbody></table></div>
 <p>旧版の店舗を含む全体平均では新版だけの悪化が隠れます。件数と失敗件数は同じ対象・時間帯から取ります。</p>
 <p>切戻し時は先行店舗のアプリと設定をv3.1・C6に戻し、照会を確認します。障害が新アプリ側と確認済みで、旧アプリとAPI v2.1の動作に問題がなければ共有APIは維持します。共有APIも戻す必要がある場合は、依存する新アプリを先に戻します。</p>
 <h2>実施後に記録を見直す</h2>
 <p>店舗ごとの適用版と時刻、測定対象と数値、判定者と処置、切戻し後の業務確認を記録します。観測件数が不足した場合は、次回の先行店舗の選び方や観測時間を見直します。監視結果と現行構成を照合して展開を終了します。</p>
-<div data-practice></div>
-<footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_pm_qs.pdf">IPA 令和6年度春期 午後問10</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_pm_ans.pdf">IPA 解答例</a></footer>
-</article>
-      <article id="operations-facilities" data-lesson>
+        <h2>配置と公開を分けて考える</h2>
+        <p>金曜に本番へ新版を配置し、月曜に設定で新機能を有効にするなら、利用者に公開されるのは月曜です。端末への配布完了と適用完了も違います。未接続の端末があれば、接続後に実際の版を確かめます。</p>
+        <div class="table-wrap"><table><caption>どこを、どの順に替える？</caption><thead><tr><th scope="col">方式</th><th scope="col">切替えの例</th></tr></thead><tbody><tr><th scope="row">ブルーグリーン</th><td>接続先を旧環境 → 並行して用意した新環境へ。旧環境を残す</td></tr><tr><th scope="row">ローリング</th><td>稼働機3台を旧旧旧 → 新旧旧 → 新新旧 → 新新新へ</td></tr><tr><th scope="row">カナリア</th><td>公開対象を一部 → 観測 → 全体へ</td></tr></tbody></table></div>
+        <p>二つの環境を用意し、少数の利用者だけ新環境に案内するなど、併用もできます。<strong>接続先を戻しても共有データへの書込みは取り消されません。</strong>旧版が新しい形式を読めるか事前に確かめます。</p>
+        <div data-practice></div>
+        <template id="release-deployment-context-2"><div class="table-wrap"><table><caption>先行群の観測</caption><thead><tr><th scope="col">例</th><th scope="col">照会／失敗</th><th scope="col">状態</th></tr></thead><tbody><tr><th scope="row">①</th><td>0件／0件</td><td>照会不能</td></tr><tr><th scope="row">②</th><td>0件／0件</td><td>継続可能、利用予定なし</td></tr><tr><th scope="row">③</th><td>200件／2件</td><td>継続可能、表示確認済み</td></tr><tr><th scope="row">④</th><td>40件／2件</td><td>継続可能</td></tr></tbody></table></div></template>
+        <template id="release-deployment-context-3"><div class="table-wrap"><table><caption>照会と失敗の件数</caption><thead><tr><th scope="col">店・版</th><th scope="col">時間</th><th scope="col">照会／失敗</th></tr></thead><tbody><tr><th scope="row">先行P・新</th><td>対象内</td><td>80／1</td></tr><tr><th scope="row">先行Q・新</th><td>対象内</td><td>20／4</td></tr><tr><th scope="row">他店・旧</th><td>対象内</td><td>400／0</td></tr><tr><th scope="row">先行P・新</th><td>対象後</td><td>100／0</td></tr></tbody></table></div></template>
+        <template id="release-deployment-solution-3"><p><strong>解答例</strong>　5÷100＝5％。追加展開を止め、P・Qのアプリと設定を戻して照会を確認する。共有APIは維持する。</p></template>
+        <template id="release-deployment-solution-4"><p><strong>解答例</strong>　運用班が群ごとに適用時期を指定できる。残り2台の適用を確認するまで観測を待つ。</p></template>
+        <footer class="sources"><details><summary>関連するIPAの過去問</summary>
+        <p>二環境の切替え。午後は提供側による適用時期の管理を参考にしています。このページの事例・数値・設問は独自に作成しています。</p>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_pm_qs.pdf#page=57">令和6年春午後問10</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_pm_ans.pdf#page=5" aria-label="令和6年春午後問10の解答">解答</a></div>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=24">令和7年春午前問46</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf" aria-label="令和7年春午前問46の解答">解答</a></div>
+        </details></footer>
+      </article>
+      <article id="operations-facilities" data-lesson data-shuffle-options>
 <p class="context">A-11　ITサービス運用と監査</p>
 <h1 tabindex="-1">A-11-6　日常運用とファシリティ管理</h1>
 <p class="lead"><strong>処理の確定状態と設備の残り時間を記録から確かめ、次の作業を決めます。</strong></p>
@@ -8295,9 +8322,32 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
 <p>無停電電源装置（UPS）は停電直後の給電をつなぎ、発電機は起動後、出力が安定してから給電を担います。UPS残時間は現在の負荷を前提に読み、発電機は安定と切替えまでの時間を含めます。空調停止中は温度の上限到達も別に確認します。</p>
 <div class="table-wrap"><table><caption>02:03の監視情報</caption><thead><tr><th>項目</th><th>見込み</th></tr></thead><tbody><tr><th>UPS給電終了</th><td>02:12</td></tr><tr><th>発電機の安定給電開始</th><td>02:10</td></tr><tr><th>冷却停止による運転上限</th><td>02:09。空調復帰は02:11以降</td></tr><tr><th>正常停止の所要時間</th><td>4分。余裕時間は考慮しない</td></tr></tbody></table></div>
 <p>発電機はUPS給電中に切り替わりますが、冷却の期限は02:09です。4分を見込み、02:05までに正常停止を始めます。入室作業では入室許可、作業者、対象ラックを照合し、入退室時刻と作業を記録します。</p>
-<div data-practice></div><footer class="sources"><a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf">IPA 応用情報技術者試験シラバス</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_qs.pdf">IPA 令和7年度春期 午後問題</a></footer>
-</article>
-      <article id="business-continuity" data-lesson>
+        <h2>クラウドへ移した後、誰が点検する？</h2>
+        <p>IaaSは計算資源などを、PaaSはアプリを動かす基盤までを提供します。表は自社で全てを保守していた会社の契約例です。サービス名だけで決めず、仕様と契約で線を引きます。</p>
+        <div class="table-wrap"><table><caption>層ごとの運用担当の例</caption><thead><tr><th scope="col">対象</th><th scope="col">IaaS</th><th scope="col">PaaS</th></tr></thead><tbody><tr><th scope="row">業務ジョブの結果</th><td>自社</td><td>自社</td></tr><tr><th scope="row">OS・ミドルウェア</th><td>自社</td><td>提供者</td></tr><tr><th scope="row">物理設備</th><td>提供者</td><td>提供者</td></tr></tbody></table></div>
+        <h2>バックアップをどの順に戻す？</h2>
+        <div class="table-wrap"><table><caption>金曜に全体を保存し、日曜の状態に戻す例</caption><thead><tr><th scope="col">方式</th><th scope="col">必要な記録と適用順</th></tr></thead><tbody><tr><th scope="row">全体</th><td>日曜の全体だけ</td></tr><tr><th scope="row">増分</th><td>金曜の全体 → 土曜の増分 → 日曜の増分</td></tr><tr><th scope="row">差分</th><td>金曜の全体 → 日曜の差分</td></tr></tbody></table></div>
+        <p>増分の基準は直前の取得、差分の基準は直近の全体取得です。1:00時点のデータを1:20に保存し終えても、戻せるのは1:00時点です。</p>
+        <h2>冷却の仕組みと施設の効率</h2>
+        <div class="table-wrap"><table><caption>基板の熱が移る経路</caption><thead><tr><th scope="col">方式</th><th scope="col">熱の通り道</th></tr></thead><tbody><tr><th scope="row">空冷</th><td>部品 → ファンが送る空気</td></tr><tr><th scope="row">冷却板</th><td>部品 → 板 → 板の中を流れる液</td></tr><tr><th scope="row">液浸</th><td>液に浸した基板 → 絶縁性の冷却液 → 熱交換器</td></tr></tbody></table></div>
+        <p>液浸で液体のまま熱を運ぶのが単相式、沸騰と凝縮を使うのが二相式です。冷却板は液が基板に直接触れません。</p>
+        <p><strong>PUE（Power Usage Effectiveness）＝施設全体の使用エネルギー ÷ IT機器分</strong>。同じ期間・単位で比べます。</p>
+        <div class="panel">施設全体 140 MWh（分子）<br>├ IT機器 100 MWh（分母）<br>└ 冷却・電力変換の損失など 40 MWh</div>
+        <p>この例は1.4。1に近いほどIT機器以外の割合が小さくなります。処理1件当たりの効率を見るには処理件数も必要です。</p>
+        <div data-practice></div>
+        <template id="operations-facilities-context-2"><div class="table-wrap"><table><caption>取得後の検査</caption><thead><tr><th scope="col">日</th><th scope="col">種類</th><th scope="col">状態</th></tr></thead><tbody><tr><th scope="row">日曜</th><td>全体</td><td>正常</td></tr><tr><th scope="row">月曜</th><td>増分</td><td>正常</td></tr><tr><th scope="row">火曜</th><td>増分</td><td>破損</td></tr><tr><th scope="row">水曜</th><td>増分</td><td>正常</td></tr></tbody></table></div></template>
+        <template id="operations-facilities-solution-3"><p><strong>解答例</strong>　C店まで確定済みなのでD店から再開する。全店が1回ずつ確定したことを照合してJ3を始める。</p></template>
+        <template id="operations-facilities-solution-4"><p><strong>解答例</strong>　冷却は間に合うが給電が04:15で途切れる。停止5分と余裕2分を引き04:08に始める。</p></template>
+        <template id="operations-facilities-context-5"><svg viewBox="0 0 268 235" style="display:block;width:100%;max-width:22rem;margin:1em auto" fill="currentColor" role="img" aria-label="図X。槽の絶縁液に基板を浸し、蒸気を凝縮して戻す。図Y。部品に接する板の内側だけに液が流れる。"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M50 22v90h190V22 M50 64h190 M50 150h190v38H50z M94 188v36h103v-36"/><rect x="68" y="74" width="68" height="27"/></g><g font-size="16" text-anchor="middle"><text x="21" y="60">図X</text><text x="145" y="21">凝縮器</text><text x="145" y="51">↑ 蒸気　　液滴 ↓</text><text x="102" y="94">基板</text><text x="185" y="94">絶縁液</text><text x="21" y="178">図Y</text><text x="145" y="175">→ 板の中を液が流れる →</text><text x="145" y="212">部品</text></g></svg></template>
+        <footer class="sources"><details><summary>関連するIPAの過去問</summary>
+        <p>運用の分担と液浸冷却。午後はバックアップ記録の読取りを参考にしています。増分の欠損やPUEの計算は独自の演習です。このページの事例・数値・設問は独自に作成しています。</p>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=30">令和7年春午前問56</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf" aria-label="令和7年春午前問56の解答">解答</a></div>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=27">令和7年秋午前問57</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf" aria-label="令和7年秋午前問57の解答">解答</a></div>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_qs.pdf#page=10">令和7年春午後問1</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_ans.pdf#page=1" aria-label="令和7年春午後問1の解答">解答</a></div>
+        <div><a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf">IPA 応用情報技術者試験シラバス</a></div>
+        </details></footer>
+      </article>
+      <article id="business-continuity" data-lesson data-shuffle-options>
 <p class="context">A-11　ITサービス運用と監査</p>
 <h1 tabindex="-1">A-11-7　事業継続計画と復旧訓練</h1>
 <p class="lead"><strong>停止の影響と期限を比べ、限られた人員で業務を再開します。</strong></p>
@@ -8308,14 +8358,30 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
 <p>卸売会社の主拠点が09:00に停止しました。代替拠点の復旧担当は1班で、次の復旧作業を並行できません。電話での受注は営業班が行い、復旧担当とは競合しません。共通認証は代替拠点でシステムを使う前に復旧します。作業間の待ち時間はありません。</p>
 <div class="table-wrap"><table><caption>業務の停止による影響</caption><thead><tr><th>対象</th><th>影響・代替手段</th><th>復旧時間</th></tr></thead><tbody><tr><th>共通認証</th><td>全業務のシステム利用に必要</td><td>20分</td></tr><tr><th>出荷</th><td>10:00の集荷までに送り状発行が必要。遅れると当日配送に影響し、手作業の代替なし。</td><td>30分</td></tr><tr><th>受注</th><td>営業班が電話受付できるが、10:40から手作業では処理しきれない。</td><td>25分</td></tr><tr><th>月次報告</th><td>締切は翌日。</td><td>40分</td></tr></tbody></table></div>
 <p>出荷の復旧には送り状を発行できる確認まで含みます。共通認証→出荷→受注→月次報告の順なら、出荷は09:50、受注は10:15に再開します。受注を出荷より先にすると、出荷の完了は10:15で集荷に間に合いません。</p>
-<p>電話受付には一意の受付番号を付けます。通常運用に戻すときは受付記録とシステムの登録状況を番号で照合し、未登録分だけを取り込みます。</p>
+<p>電話受付には一意の受付番号を付けます。通常運用に戻すときは受付記録とシステムの登録状況を番号で照合し、未登録分だけを取り込みます。登録済みでも内容が違えば上書きを保留し、原票を確認します。</p>
 <h2>訓練の遅れから手順を直す</h2>
 <p>別日の訓練では、出荷のRTOを60分としました。09:00に停止し、09:05に主責任者へのチャット連絡が不通と分かり、09:25に代理者が電話で発動を承認しました。その後、共通認証に20分、出荷の業務確認までに30分かかり、10:15に完了しました。</p>
-<p>手順書には主責任者と連絡できない場合の代理者、代替連絡手段、切替期限がありませんでした。復旧作業に50分かかるため、発動承認と着手は停止後10分以内が必要です。停止時から電話連絡を開始し、5分以内に主責任者と連絡できなければ、発動権限を持つ代理者へ電話します。</p>
+<p>手順書には主責任者と連絡できない場合の代理者、代替連絡手段、切替期限がありませんでした。復旧作業に50分かかるため、発動承認と着手は停止後10分以内が必要です。この例では代理者への電話開始から承認・着手まで最大5分です。停止時から電話連絡を開始し、5分以内に主責任者と連絡できなければ、発動権限を持つ代理者へ電話します。</p>
 <p>再訓練では主責任者とチャットを使えない状態を再現します。09:10までの代理承認・着手と、10:00までの送り状発行確認を測ります。</p>
-<div data-practice></div><footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_pm_cmnt.pdf">IPA 令和5年度秋期 午後問11 採点講評</a></footer>
-</article>
-      <article id="service-improvement" data-lesson>
+        <h2>どこまで戻れば「復旧」？</h2>
+        <p>事業影響度分析（BIA）で、遅延による損失、手作業でしのげる時間、最低限必要な処理能力を調べます。結果を事業継続計画（BCP）の復旧順と目標に反映します。</p>
+        <p><strong>目標復旧レベル（RLO）</strong>は必要な機能や処理能力。例えば受付が動き始めても、毎時30件が目標で10件しか扱えなければ、まだ目標水準に達していません。</p>
+        <div class="panel">9:50 ← 10:00 停止 → 11:00<br>左　RPO 10分：9:50までの全取引を保持<br>右　RTO 1時間：11:00までに復旧<br>その時点のRLO：毎時30件以上の受付</div>
+        <div class="table-wrap"><table><caption>訓練記録で確認できる範囲</caption><thead><tr><th scope="col">本番の手順</th><th scope="col">訓練の記録</th><th scope="col">残る確認</th></tr></thead><tbody><tr><th scope="row">別拠点へ切替え</th><td>切替え済みで開始</td><td>設定と切替え所要時間</td></tr><tr><th scope="row">受付の再開</th><td>ログインのみ</td><td>受付の成否と処理能力</td></tr></tbody></table></div>
+        <p>省略した工程を含む訓練で、停止から業務が目標水準に戻るまでを測ります。</p>
+        <div data-practice></div>
+        <template id="business-continuity-context-1"><div class="table-wrap"><table><caption>業務ごとの復旧</caption><thead><tr><th scope="col">業務</th><th scope="col">所要</th><th scope="col">期限</th></tr></thead><tbody><tr><th scope="row">出荷</th><td>30分</td><td>14:10</td></tr><tr><th scope="row">受注</th><td>20分</td><td>13:40</td></tr><tr><th scope="row">報告</th><td>25分</td><td>翌日</td></tr></tbody></table></div></template>
+        <template id="business-continuity-solution-3"><p><strong>解答例</strong>　08:08までに代理者へ電話する。連絡不能を再現し、拠点切替えを含め08:50までに送り状発行を確認する。</p></template>
+        <template id="business-continuity-context-4"><div class="table-wrap"><table><caption>注文数量</caption><thead><tr><th scope="col">番号</th><th scope="col">電話記録</th><th scope="col">復旧DB</th></tr></thead><tbody><tr><th scope="row">B11</th><td>2</td><td>2</td></tr><tr><th scope="row">B12</th><td>4</td><td>未登録</td></tr><tr><th scope="row">B13</th><td>3</td><td>1</td></tr></tbody></table></div></template>
+        <template id="business-continuity-solution-4"><p><strong>解答例</strong>　番号と数量を照合し、B12を新規登録する。B13は更新を保留し、原票で数量を確かめる。</p></template>
+        <footer class="sources"><details><summary>関連するIPAの過去問</summary>
+        <p>復旧目標の区別。午後は訓練で省略した工程の特定を参考にしています。このページの事例・数値・設問は独自に作成しています。</p>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=27">令和6年秋午前問55</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_ans.pdf" aria-label="令和6年秋午前問55の解答">解答</a></div>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_pm_qs.pdf#page=59">令和5年秋午後問11</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_pm_ans.pdf#page=6" aria-label="令和5年秋午後問11の解答">解答</a></div>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_pm_cmnt.pdf">IPA 令和5年度秋期 午後問11 採点講評</a></div>
+        </details></footer>
+      </article>
+      <article id="service-improvement" data-lesson data-shuffle-options>
 <p class="context">A-11　ITサービス運用と監査</p>
 <h1 tabindex="-1">A-11-8　サービス報告と継続的改善</h1>
 <p class="lead"><strong>利用者の困り事を測れる指標にし、改善前後を比較します。</strong></p>
@@ -8330,9 +8396,34 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
 <p>対象店舗、操作、曜日、時間帯、測定区間、失敗の数え方をそろえます。照会件数と同時利用の規模も確認し、負荷が異なる場合は負荷ごとに分けて集計するか、同等負荷で再測定します。下表は条件と負荷が同等です。</p>
 <div class="table-wrap"><table><caption>繁忙時間帯の照会結果</caption><thead><tr><th>期間</th><th>照会件数</th><th>3秒超またはタイムアウト</th><th>割合</th></tr></thead><tbody><tr><th>改善前</th><td>1,000件</td><td>120件</td><td>12％</td></tr><tr><th>改善後</th><td>1,200件</td><td>72件</td><td>6％</td></tr></tbody></table></div>
 <p>12％から6％へ改善しましたが、目標5％以下には未達です。運用班は集計時刻の変更日と結果を記録し、残る遅延を次のレビューで調べます。集計側の締切への影響も確認し、改善案の担当者、期限、検証方法を定めます。</p>
-<div data-practice></div><footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf">IPA 令和6年度秋期 午前問56</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_cmnt.pdf">IPA 令和7年度秋期 午後問10 採点講評</a></footer>
-</article>
-      <article id="internal-controls" data-lesson>
+        <h2>何が成功の鍵で、何を測る？</h2>
+        <p>改善の機会はサービスマネジメントの目的に照らして評価します。例えば問合せを早く解決したいなら、FAQの内容と、未解決の問合せを記事の更新につなぐ手順の両方が対象です。</p>
+        <div class="table-wrap"><table><caption>FAQで解決を早める例</caption><thead><tr><th scope="col">役割</th><th scope="col">例</th></tr></thead><tbody><tr><th scope="row">CSF（重要成功要因）</th><td>利用者が役立つ記事にすぐたどり着ける</td></tr><tr><th scope="row">KPI（重要業績評価指標）</th><td>検索後、記事で自己解決した割合</td></tr><tr><th scope="row">KGI（重要目標達成指標）</th><td>全問合せの平均解決時間</td></tr></tbody></table></div>
+        <p>記事で解決しなかった問合せを受付記録と照合し、頻出する相談から記事を直します。同じ問合せを成功・失敗に二重計上しないようにします。</p>
+        <h2>全体の率が下がれば、対策が効いた？</h2>
+        <p>店舗別に遅延率が甲0％・乙20％で前後とも同じとします。照会100件のうち乙が50件から10件に減ると、全体の遅延率は10％から2％に下がります。</p>
+        <p><strong>実績には実際の件数を使い、対策の効果を調べるときは構成比をそろえて比べます。</strong>前と同じ甲50％・乙50％なら、対策後も0％×0.5＋20％×0.5＝10％です。</p>
+        <h2>停止する組合せを探す</h2>
+        <p>FTA（故障の木解析）は停止という結果から逆にたどります。ORはどちらか一方でも、ANDは両方が重なると起こります。</p>
+        <div class="panel">サービス停止（OR）<br>├ 共用電源の故障<br>└ 通信不能（AND）<br>　 ├ 主回線の断<br>　 └ 予備回線の断</div>
+        <p>主回線の断だけなら予備が使えます。共用電源は単独の故障で全体を止める単一障害点（SPOF）。回線を増やしても電源の対策にはなりません。</p>
+        <p>故障の仕方から影響をたどるのがFMEA（故障モード・影響解析）。構成要素が故障したときの影響をサービス別の表にするのがCFIA（構成要素障害影響分析）です。</p>
+        <div data-practice></div>
+        <template id="service-improvement-context-2"><div class="table-wrap"><table><caption>照会件数</caption><thead><tr><th scope="col">結果</th><th scope="col">前</th><th scope="col">後</th></tr></thead><tbody><tr><th scope="row">3秒以内に完了</th><td>460</td><td>855</td></tr><tr><th scope="row">3秒超で完了</th><td>30</td><td>36</td></tr><tr><th scope="row">タイムアウト</th><td>10</td><td>9</td></tr></tbody></table></div></template>
+        <template id="service-improvement-context-3"><div class="table-wrap"><table><caption>遅延件数／開始件数</caption><thead><tr><th scope="col">負荷</th><th scope="col">前</th><th scope="col">後</th></tr></thead><tbody><tr><th scope="row">低</th><td>2／100</td><td>18／900</td></tr><tr><th scope="row">高</th><td>90／900</td><td>10／100</td></tr></tbody></table></div></template>
+        <template id="service-improvement-solution-3"><p><strong>解答例</strong>　実績は2.8％で達成。低負荷2％、高負荷10％は前後同じで、前の構成比なら9.2％のまま。</p></template>
+        <template id="service-improvement-solution-4"><p><strong>解答例</strong>　18:35開始。繁忙帯の接続待ちと端末の照会遅延率を前後比較し、転送完了が19:30までか確認する。</p></template>
+        <template id="service-improvement-context-5"><div class="panel" role="img" aria-label="受付停止は共用認証停止、又は東西とも受付不能。東は端末故障又は回線断、西は回線断で受付不能。">受付停止（どちらか）<br>├ 共用認証の停止<br>└ 東西とも受付不能（両方）<br>　 ├ 東：端末故障 又は 東回線断<br>　 └ 西：西回線断</div></template>
+        <footer class="sources"><details><summary>関連するIPAの過去問</summary>
+        <p>改善の評価、CSF、FTA。午後はFAQの改善を参考にしています。このページの事例・数値・設問は独自に作成しています。</p>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=27">令和6年秋午前問56</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_ans.pdf" aria-label="令和6年秋午前問56の解答">解答</a></div>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=30">令和7年春午前問57</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf" aria-label="令和7年春午前問57の解答">解答</a></div>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=26">令和7年秋午前問55</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf" aria-label="令和7年秋午前問55の解答">解答</a></div>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_qs.pdf#page=63">令和7年秋午後問10</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_ans.pdf#page=5" aria-label="令和7年秋午後問10の解答">解答</a></div>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_cmnt.pdf">IPA 令和7年度秋期 午後問10 採点講評</a></div>
+        </details></footer>
+      </article>
+      <article id="internal-controls" data-lesson data-shuffle-options>
 <p class="context">A-11　ITサービス運用と監査</p>
 <h1 tabindex="-1">A-11-9　内部統制とIT統制</h1>
 <p class="lead"><strong>支払業務のリスクに対し、誰がいつ何を確認するかを決めます。</strong></p>
@@ -8344,9 +8435,22 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
 <h2>IT統制を区別する</h2>
 <p>IT全般統制は業務システムを支える共通の管理で、本番変更の承認やアカウントの付与・棚卸しなどです。IT業務処理統制は個々の取引が完全・正確・正当に処理されるための統制で、重複請求の拒否や入力と出力の照合などがあります。支払の照合は手作業でも行えます。</p>
 <p>重複チェックの設定を無断で変更できれば自動チェックの信頼性が下がります。本番変更の承認も組み合わせて機能させます。</p>
-<div data-practice></div><footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_pm_qs.pdf">IPA 令和6年度春期 午後問11</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_pm_ans.pdf">IPA 解答例・出題趣旨</a></footer>
-</article>
-      <article id="audit" data-lesson>
+        <h2>一件の仕入れを証拠に沿ってたどる</h2>
+        <div class="table-wrap"><table><caption>部品10個を単価500円、全量納品後に一括払いする例</caption><thead><tr><th scope="col">担当・工程</th><th scope="col">記録と確認</th></tr></thead><tbody><tr><th scope="row">購買・発注</th><td>発注書に取引先・品目・数量・単価を記録</td></tr><tr><th scope="row">倉庫・検収</th><td>実物と発注書を照合。8個しか届かなければ全量検収にしない</td></tr><tr><th scope="row">経理・登録</th><td>請求書を登録。取引先と請求番号の重複を調べる</td></tr><tr><th scope="row">別担当・承認</th><td>発注・検収・請求を照合。10個・5,000円を確認できなければ保留</td></tr><tr><th scope="row">照合担当・送金後</th><td>銀行結果と承認明細を支払ID別に照合。不一致は調査</td></tr></tbody></table></div>
+        <p>登録者が検収記録まで書き換えられれば、承認者を分けても照合の前提が崩れます。番号が一意な範囲、表記の違い、分割払いや取消の扱いも確認しましょう。</p>
+        <p>統制は<strong>働く対象と、防ぎたい事象</strong>を分けて考えます。登録後・送金前の照合は、重複登録には発見、二重送金には予防です。手作業か自動かだけでは分類できません。</p>
+        <div data-practice></div>
+        <template id="internal-controls-context-2"><div class="table-wrap"><table><caption>承認明細と銀行結果（行順は独立）</caption><thead><tr><th scope="col">行</th><th scope="col">承認明細</th><th scope="col">銀行結果</th></tr></thead><tbody><tr><th scope="row">1</th><td>P41・2万円</td><td>P43・2万円</td></tr><tr><th scope="row">2</th><td>P42・3万円</td><td>P42・3万円</td></tr><tr><th scope="row">3</th><td>P43・2万円</td><td>P43・2万円</td></tr></tbody></table></div></template>
+        <template id="internal-controls-solution-3"><p><strong>解答例</strong>　自己承認を禁じ、別の承認者が発注・検収・請求の取引先、品目、数量と契約単価に基づく金額を確かめ、不一致を保留する。</p></template>
+        <template id="internal-controls-context-4"><div class="table-wrap"><table><caption>今回取り込む行</caption><thead><tr><th scope="col">行</th><th scope="col">取引先</th><th scope="col">番号</th></tr></thead><tbody><tr><th scope="row">①</th><td>A社</td><td>x7</td></tr><tr><th scope="row">②</th><td>B社</td><td>X7</td></tr><tr><th scope="row">③</th><td>B社</td><td>Y2</td></tr><tr><th scope="row">④</th><td>B社</td><td>y2</td></tr></tbody></table></div></template>
+        <template id="internal-controls-solution-4"><p><strong>解答例</strong>　取込担当以外が取引先と英字をそろえた番号で今回分同士及び支払済みと照合し、送金前に①③④を保留して記録する。</p></template>
+        <footer class="sources"><details><summary>関連するIPAの過去問</summary>
+        <p>IT業務処理統制。午後は支払の統制と証拠の照合を参考にしています。このページの事例・数値・設問は独自に作成しています。</p>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=32">令和6年春午前問60</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_ans.pdf" aria-label="令和6年春午前問60の解答">解答</a></div>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_pm_qs.pdf#page=63">令和6年春午後問11</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_pm_ans.pdf#page=6" aria-label="令和6年春午後問11の解答">解答</a></div>
+        </details></footer>
+      </article>
+      <article id="audit" data-lesson data-shuffle-options>
         <p class="context">A-11　ITサービス運用と監査</p>
         <h1 tabindex="-1">A-11-10　システム監査の計画と証拠</h1>
         <p class="lead"><strong>実施された変更がすべて事前承認されたかを調べるなら、実際に本番へ反映した記録から調べます。</strong></p>
@@ -8375,7 +8479,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
           <p>実施された変更は3件です。承認済みの申請から調べ始めると、一覧にないC23が照合の対象から漏れます。履歴の各行を起点に、同じ変更IDの申請を探しましょう。</p>
         </details>
         <h2>同じ変更IDを探し、承認と反映の時刻を比べる</h2>
-        <p>この例では、反映履歴が全件を自動記録し、申請台帳は未承認や過去の申請も含めて検索できます。両方の時刻は同じ時計を基準にしています。</p>
+        <p>この例では、反映履歴が全件を自動記録し、申請台帳には全受付経路の申請が漏れなく記録され、未承認や過去の申請も検索できます。両方の時刻は同じ時計を基準にしています。</p>
         <details><summary>C21の照合結果</summary><p>09:10に承認され、09:40に反映されました。<strong>事前承認</strong>を確認できます。</p></details>
         <details><summary>C22の照合結果</summary><p>10:50に反映され、承認は11:05でした。現在の状態は「承認済み」ですが、実際には反映の15分後の<strong>事後承認</strong>です。</p></details>
         <details><summary>C23の照合結果</summary><p>14:00の反映に対応する申請が、台帳全体を検索しても見つかりません。<strong>申請なし</strong>です。承認済み一覧だけを見た場合に言えるのは、「事前承認を確認できない」までです。</p></details>
@@ -8392,7 +8496,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <p>調べる対象全体を<strong>母集団</strong>と呼びます。四半期全体の運用状況を調べるなら、全3,000件から無作為に抽出する方法があります。休日や夜間の変更を重点的に調べたいなら、その条件に当てはまる変更を選びます。30件で例外がゼロでも、全3,000件の遵守を断定するには証拠が足りません。</p>
         <p>手動反映が履歴に載らない場合は、手動反映の記録も集めて母集団を補います。元の履歴から抽出する件数だけを増やしても、載っていない変更は選べません。</p>
         <h2>倉庫システムの記録で確かめる</h2>
-        <p>同じ規程で、木曜日に本番へ反映した変更を調べます。木曜日の反映履歴と、木曜終了時点の申請台帳を見比べてください。</p>
+        <p>同じ規程で、木曜日に本番へ反映した変更を調べます。木曜日の全反映履歴と、木曜終了時点の全申請を見比べてください。承認欄は責任者の承認日時で、時計は共通です。</p>
         <div class="input-grid">
           <table>
             <caption>木曜の反映履歴</caption>
@@ -8413,24 +8517,52 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
             </tbody>
           </table>
         </div>
+        <h2>照合先が見つからない行も残す</h2>
+        <div><details><summary>倉庫システムの照合結果を見る</summary><div class="table-wrap"><table><caption>反映履歴を起点にした結果</caption><thead><tr><th scope="col">変更</th><th scope="col">照合結果</th></tr></thead><tbody><tr><th scope="row">W31</th><td>前日に承認済み</td></tr><tr><th scope="row">W32</th><td>反映の15分後に承認</td></tr><tr><th scope="row">W33</th><td>台帳に申請なし</td></tr></tbody></table></div></details></div>
+        <p>両方にあるIDだけを抽出すると、不一致を失います。反対に、承認済みなのに未反映のものを探すなら、申請台帳から調べます。台帳の対象期間や受付経路が不明なら「申請を確認できない」までしか言えません。</p>
+        <h2>監査の段階によって手続を選ぶ</h2>
+        <p>予備調査では手順書や質問から業務・役割分担・記録の所在を把握し、リスクと規程から検証事項を絞ります。本調査では結論を支えるだけの量と質の証拠を得ます。記録の欠落、時計のずれ、改変できる人、対象期間・経路も点検します。</p>
+        <p>変更1件を質問・観察・閲覧で入力から結果の利用まで追うならウォークスルー。過去の照合を原資料からやり直すなら再実施。試験環境で未承認の変更を入力し、拒否を確かめるなら<strong>テストデータ法</strong>です。</p>
         <div data-practice></div>
+        <template id="audit-context-2"><div class="table-wrap"><table><caption>木曜の反映履歴</caption><thead><tr><th scope="col">ID</th><th scope="col">開始</th></tr></thead><tbody><tr><th scope="row">W51</th><td>09:00</td></tr><tr><th scope="row">W52</th><td>11:00</td></tr><tr><th scope="row">W53</th><td>13:00</td></tr><tr><th scope="row">W55</th><td>16:00</td></tr></tbody></table></div><div class="table-wrap"><table><caption>申請台帳</caption><thead><tr><th scope="col">ID</th><th scope="col">承認者</th><th scope="col">承認日時</th></tr></thead><tbody><tr><th scope="row">W52</th><td>責任者</td><td>木曜11:10</td></tr><tr><th scope="row">W54</th><td>責任者</td><td>木曜10:00</td></tr><tr><th scope="row">W51</th><td>責任者</td><td>水曜17:00</td></tr><tr><th scope="row">W55</th><td>担当者</td><td>木曜15:00</td></tr></tbody></table></div></template>
+        <template id="audit-solution-3"><p><strong>解答例</strong>　今月開始した両経路の実績を変更番号で台帳と照合し、責任者の承認が開始前にないものを申請なしも含めて抽出する。</p></template>
+        <template id="audit-solution-4"><p><strong>解答例</strong>　①は2,400件から無作為に、②は80件から選ぶ。調べた異なる56件に漏れはないが、全件遵守は断定できない。</p></template>
+        <footer class="sources"><details><summary>関連するIPAの過去問</summary>
+        <p>予備調査、監査手続の目的、ウォークスルー。記録の照合と抽出件数の計算は独自の演習です。このページの事例・数値・設問は独自に作成しています。</p>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=31">令和7年春午前問58・59</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf" aria-label="令和7年春午前問58・59の解答">解答</a></div>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=28">令和6年秋午前問58・59</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_ans.pdf" aria-label="令和6年秋午前問58・59の解答">解答</a></div>
+        </details></footer>
       </article>
-      <article id="audit-followup" data-lesson>
+      <article id="audit-followup" data-lesson data-shuffle-options>
 <p class="context">A-11　ITサービス運用と監査</p>
 <h1 tabindex="-1">A-11-11　監査報告とフォローアップ</h1>
 <p class="lead"><strong>監査の証拠から事実・影響・改善勧告をまとめ、改善後の運用を確かめます。</strong></p>
 <h2>監査調書に根拠を残す</h2>
 <p>監査調書は、収集した証拠、実施した手続、判断の経緯を追えるよう監査人が残す文書です。監査報告書は、その裏付けに基づく結果と改善提案を、監査依頼者や適切な関係者へ伝えます。この事例では監査依頼者は管理担当役員、改善責任者はシステム運用部長です。報告前に運用部と事実関係を確認し、記録と説明が違えば追加資料を確かめます。</p>
 <h2>規程との差と影響、改善策を示す</h2>
-<p>規程は「通常の本番変更は、変更IDに対応する責任者の承認を反映前に得る」です。本番反映履歴を起点に、変更IDで申請を照合しました。時刻の基準は共通です。当月の通常変更20件からリスクの高い4件を抽出しました。</p>
+<p>規程は「通常の本番変更は、変更IDに対応する責任者の承認を反映前に得る」です。本番反映履歴を起点に、変更IDで申請を照合しました。表の承認は全て変更ごとの責任者によるもので、時刻の基準は共通です。当月の通常変更20件からリスクの高い4件を抽出しました。</p>
 <div class="table-wrap"><table><caption>抽出した本番変更の記録</caption><thead><tr><th>変更ID</th><th>本番反映</th><th>承認記録</th></tr></thead><tbody><tr><th>C21</th><td>4日 18:00</td><td>4日 17:30 承認</td></tr><tr><th>C22</th><td>8日 18:00</td><td>8日 18:40 承認</td></tr><tr><th>C23</th><td>12日 19:00</td><td>対応する承認記録を確認できず</td></tr><tr><th>C24</th><td>15日 18:00</td><td>15日 16:00 承認</td></tr></tbody></table></div>
 <p>確認した4件のうち、C22は事後承認、C23は対応する承認記録を確認できませんでした。未調査の16件を含めた不備率は分かりません。事前に影響や切戻し手順が審査されない変更により、サービスが停止するおそれがあります。停止が実際に発生したかは別の証拠で確かめます。</p>
 <p>改善勧告の例は、承認済みの変更IDと対象版を本番反映前に照合し、承認なし・対象不一致なら反映を止める仕組みを設けることです。原因が確認できたら、勧告と結び付けます。</p>
 <h2>改善後の実績を確かめる</h2>
 <p>運用部長が改善策の実装と運用を担います。監査人は改善計画と期限、完了報告を確認し、導入後の本番反映履歴から通常変更を抽出して、変更ID・対象版・承認時刻を照合します。</p>
 <p>承認がない場合に実際に止まるかは拒否ログや安全に実施した試験結果で確認します。対象期間、抽出範囲、例外と確認結果を記録します。期限超過や例外があれば管理担当役員に報告し、必要に応じて是正後に再確認します。</p>
-<div data-practice></div><footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf">IPA 令和7年度秋期 午前問59</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf">IPA 令和6年度秋期 午前問60</a></footer>
-</article>
+        <h2>証拠の範囲を越えていないか</h2>
+        <p>例えば「全端末に暗号化が必要」という規程に対し、抽出10台の設定記録で1台の暗号化が無効なら、確認した差は1台の設定不備です。紛失時の漏えいはリスク。実際の漏えいを確認したことにはなりません。是正と、端末配布前に設定を検査する手順を勧告できます。</p>
+        <p>記録自体がなければ実機の設定など代わりの証拠を探します。監査調書に抽出条件・原資料の参照先・手続・判断過程を残し、監査報告書で結論と確認できなかった範囲を依頼者に伝えます。</p>
+        <div class="table-wrap"><table><caption>改善後の証拠は何を示す？</caption><thead><tr><th scope="col">証拠</th><th scope="col">言えること</th></tr></thead><tbody><tr><th scope="row">導入記録</th><td>対象経路の運用開始日。期限と比べる</td></tr><tr><th scope="row">開始後の実施記録</th><td>調べた処理が規程を満たしたか</td></tr><tr><th scope="row">拒否ログ</th><td>その経路でその申請を拒否したこと</td></tr></tbody></table></div>
+        <p>開始日前の例外は分けて記録します。全経路で不適合な処理を止められるかは、他経路の設定・実績や拒否試験も調べます。</p>
+        <div data-practice></div>
+        <template id="audit-followup-solution-3"><p><strong>解答例</strong>　抽出4件中D6で未承認の第3版を反映した。未審査の差分で停止するおそれがある。反映前にIDと版に対応する有効な承認を確かめ、不一致なら止める。</p></template>
+        <template id="audit-followup-context-4"><div class="table-wrap"><table><caption>反映と同日の承認</caption><thead><tr><th scope="col">ID・経路</th><th scope="col">反映</th><th scope="col">承認</th></tr></thead><tbody><tr><th scope="row">D1・自動</th><td>6/18 10:00〜10:15</td><td>10:20</td></tr><tr><th scope="row">D2・自動</th><td>7/2 12:00〜12:15</td><td>11:45</td></tr><tr><th scope="row">D3・手動</th><td>7/3 18:00〜18:30</td><td>18:10</td></tr></tbody></table></div></template>
+        <template id="audit-followup-solution-4"><p><strong>解答例</strong>　導入は期限内だが手動D3の承認が開始後だった。監査人は依頼者に報告し、運用部による原因調査・是正後に手動経路も再確認する。</p></template>
+        <footer class="sources"><details><summary>関連するIPAの過去問</summary>
+        <p>改善状況の監視と監査調書の役割。このページの事例・数値・設問は独自に作成しています。</p>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=28">令和7年秋午前問59</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf" aria-label="令和7年秋午前問59の解答">解答</a></div>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=29">令和6年秋午前問60</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_ans.pdf" aria-label="令和6年秋午前問60の解答">解答</a></div>
+        <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=32">令和6年春午前問58</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_ans.pdf" aria-label="令和6年春午前問58の解答">解答</a></div>
+        </details></footer>
+      </article>
       <article id="business-strategy" data-lesson data-shuffle-options>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-1　経営環境の分析と競争戦略</h1>
@@ -20371,284 +20503,453 @@ WHERE p.点検月 = :対象月</code></pre></div>
       ],
       "audit-followup": [
         {
-          prompt: "監査人がフォローアップで行う作業として適切なものはどれですか。",
-          options: ["運用部の改善計画と期限を確認し、改善後の証拠から措置の実施状況を確かめる。", "監査人が本番設定を自ら変更する。", "運用部の完了申告だけで確認を終える。", "監査報告書を再送するだけで終了する。"],
-          answer: 0,
-          explanation: "運用部が改善を実施し、監査人は計画と期限、改善後の証拠から実施状況を確かめます。"
+          context: "月次の権限棚卸し漏れを監査人が指摘し、所管する運用部の責任者が改善案に合意しました。",
+          prompt: "手順の改定・実施を管理する人と、監査人が改善状況を確かめる資料は？",
+          options: ["監査人 ／ 監査計画・当初の棚卸しを調べた調書","監査人 ／ 改善計画・導入後の棚卸しと是正の記録","運用部長 ／ 監査計画・当初の棚卸しを調べた調書","運用部長 ／ 改善計画・導入後の棚卸しと是正の記録"],
+          answer: 3,
+          explanation: "改善を実施するのは運用部。監査人は独立して計画と実績を比べます。当初の監査手続の妥当性を点検するなら、監査計画と当初の調書が役立ちます。"
         },
         {
-          context: "通常変更20件から高リスクの4件を抽出。C21は反映前に承認、C22は8日18:00反映・18:40承認、C23は対応する承認記録を確認できず、C24は反映前に承認されました。規程は反映前の承認を要求します。",
-          prompt: "証拠に基づく指摘はどれですか。",
-          options: ["確認した4件中、C22は事後承認、C23は承認記録を確認できなかった。", "当月の半数が承認違反だった。", "C23は承認されていなかったと断定できる。", "C22は最終的に承認されたので規程に適合する。"],
-          answer: 0,
-          explanation: "C22の承認は反映後です。C23は記録を確認できなかった事実までが根拠で、未調査の16件を含む不備率は分かりません。"
+          context: "反映前の責任者承認が必要で、電子・紙とも有効です。月40件から夜間の5件を抽出。4件は有効な事前承認を確認。D9は電子記録がなく紙は未確認です。",
+          prompt: "抽出条件・証拠・判断過程を残す主な文書と、現時点で報告できる事実は？",
+          options: ["監査報告書 ／ 抽出5件中1件は承認未確認","監査報告書 ／ 抽出5件中1件は承認なし","監査調書 ／ 抽出5件中1件は承認未確認","監査調書 ／ 抽出5件中1件は承認なし"],
+          answer: 2,
+          explanation: "調書に過程を残し、報告書で結論を伝えます。紙で有効な承認が確認できれば5件とも適合。未確認は違反の証拠にならず、夜間の標本から月全体の違反率20％とも言えません。"
         },
         {
-          context: "規程は通常の本番変更に反映前の承認を要求します。20件中4件を抽出し、C22は事後承認、C23は対応する承認記録を確認できませんでした。C21とC24は事前承認済みです。サービス停止の発生は確認されていません。",
-          prompt: "事実、想定される影響、改善勧告をそれぞれ60字以内で考えてください。",
+          context: "反映する版ごとの事前承認が必要です。20件から4件を抽出し、全経路の承認記録を確認。3件は適合。D6は第2版だけ9時に承認、10時に第3版を反映。反映処理は変更IDだけを照合します。停止の発生と原因は未調査です。",
+          prompt: "事実・想定される影響・反映前の改善勧告を分けてください。選択肢では影響と検査対象を比べます。（目安90字以内）",
+          options: ["停止のおそれ ／ ID・版・承認時刻","停止のおそれ ／ IDと承認時刻","停止が発生 ／ IDと承認時刻","停止が発生 ／ ID・版・承認時刻"],
+          answer: 0,
+          explanation: "承認時刻が早くても対象の版が違います。停止はリスクにとどめます。承認した成果物を固定し、別の版を反映できなくする方法も有効です。",
           thinkFirst: true,
-          options: ["確認した4件中、C22は事後承認、C23は承認記録を確認できなかった。事前審査を経ない変更でサービスが停止するおそれがある。承認済みの変更IDと対象版を反映前に照合し、不一致なら反映を止める。", "変更によってサービスが停止した。原因は未承認変更である。全ての変更を停止する。", "当月20件の半数が違反した。必ず障害が起こる。全件を事後承認する。", "C22とC23は問題ない。影響はない。注意喚起だけで改善を完了する。"],
-          answer: 0,
-          explanation: "確認した範囲と記録に沿って事実を書き、停止は可能性として示します。勧告は反映前の照合と停止という具体的な手順です。"
+          thinkFirstPrompt: "答えと根拠を考えてから選択肢を開きましょう。手順や理由も採点後の解答例と見比べられます。",
+          solutionId: "audit-followup-solution-3"
         },
         {
-          context: "改善期限は6月末で、運用部は6月20日の仕組み導入を報告しました。7月の通常変更3件を抽出すると、2件は事前承認済み、C33は7月5日18:00反映・18:20承認でした。",
-          prompt: "判定と対応を80字以内で考えてください。",
-          thinkFirst: true,
-          options: ["C33で事後承認が残り運用上の改善を確認できないため、例外を報告し、運用部の原因調査と是正後に再確認する。", "期限前に導入されたので運用も完了とする。", "2件は適合したので全件良好とする。", "監査人が本番設定を直接変更する。"],
+          context: "全経路で本番反映の開始前に責任者承認が必要。導入期限は6月末。6月20日に自動・手動の両経路で対策を導入した記録があります。表は同じ時計で記録した反映成功例の抜粋。承認者は全て責任者です。",
+          prompt: "導入は期限内ですか。表の中で導入後の例外に当たる変更と、運用部・監査人が次に取る対応も説明してください。（目安80字以内）",
+          options: ["D3だけ ／ 運用部が是正し監査人が検証","D1とD3 ／ 運用部が是正し監査人が検証","D3だけ ／ 監査人が是正し運用部が検証","D1とD3 ／ 監査人が是正し運用部が検証"],
           answer: 0,
-          explanation: "導入報告後もC33に例外があります。例外が生じた経路や設定を運用部が調査・是正し、監査人が証拠を再確認します。"
+          explanation: "D1は導入前。D3は終了前でも開始後の承認です。17:50の承認なら導入後の抽出2件は適合しますが、未承認時の拒否動作までは分かりません。",
+          thinkFirst: true,
+          contextId: "audit-followup-context-4",
+          thinkFirstPrompt: "答えと根拠を考えてから選択肢を開きましょう。手順や理由も採点後の解答例と見比べられます。",
+          solutionId: "audit-followup-solution-4"
         }
       ],
 
       "internal-controls": [
         {
-          context: "①本番プログラム変更を事前承認、②支払アプリが重複請求を拒否、③送金後に銀行結果と承認済み明細を照合します。",
-          prompt: "それぞれの統制の分類はどれですか。",
-          options: ["IT全般統制・予防的なIT業務処理統制・発見的統制", "IT業務処理統制・IT全般統制・発見的統制", "IT全般統制・発見的統制・発見的統制", "IT全般統制・予防的なIT業務処理統制・予防的統制"],
-          answer: 0,
-          explanation: "変更承認は共通の管理、入力時の拒否は個別取引を防ぐ統制、送金後の照合は成立済みの異常を発見する統制です。"
+          context: "①全業務共通の手続で本番プログラムの変更を事前承認。②販売アプリで存在しない得意先コードの受注登録を拒否。③送金完了後に銀行結果を承認明細と照合。",
+          prompt: "①②のIT統制の区分と、③の二重送金に対する働きは？",
+          options: ["①業務処理・②全般 ／ ③予防","①全般・②業務処理 ／ ③発見","①全般・②業務処理 ／ ③予防","①業務処理・②全般 ／ ③発見"],
+          answer: 1,
+          explanation: "①はプログラムの管理、②は個々の取引の入力の正当性に働きます。③は既に行った送金の検査です。送金直前に重複を検査して送信を止めるなら予防です。"
         },
         {
-          context: "承認済み明細はP101とP102が各3万円。銀行結果はP101が2件、P102が0件で、各結果から同じ支払IDを取得できます。",
-          prompt: "重複と漏れの発見に適切な方法はどれですか。",
-          options: ["ID別の件数・金額を照合し、P101の重複とP102の漏れを調べる。", "合計額が一致するので問題なしとする。", "総件数が一致するので問題なしとする。", "P101だけを調べる。"],
-          answer: 0,
-          explanation: "両方とも合計6万円・2件ですが、ID別にはP101が1件多くP102が1件不足しています。"
+          context: "承認済みの各明細を本日中に1回ずつ支払います。表は共通の支払IDを含む全件の一覧で、銀行の当日最終結果は全て振込成功です。分割・取消はありません。",
+          prompt: "支払ID別に、どの異常がありますか。",
+          options: ["P43重複 ／ 漏れなし","P43重複 ／ P41漏れ","重複なし ／ P41漏れ","重複なし ／ 漏れなし"],
+          answer: 1,
+          explanation: "どちらも3件7万円ですが、P41・P42・P43の成功件数は順に0・1・2。合計では同額の入替わりが隠れます。最後の銀行結果がP41・2万円なら異常なしです。",
+          contextId: "internal-controls-context-2"
         },
         {
-          context: "請求書の登録者が自分の請求を承認でき、送金担当は承認済み明細をそのまま送金します。",
-          prompt: "架空支払いを防ぐ統制を80字以内で考えてください。",
+          context: "請求の登録者は架空の請求を作って自分で承認できますが、発注記録と倉庫の検収記録は変更できません。全量納品後の一括払いで、送金担当は承認どおりに支払います。不一致は送金前に保留します。",
+          prompt: "職務を分け、未納品の請求も止めるための権限と照合内容は？（目安75字以内）",
+          options: ["自己承認許可 ／ 発注・請求のみ","自己承認許可 ／ 発注・検収・請求","自己承認禁止 ／ 発注・請求のみ","自己承認禁止 ／ 発注・検収・請求"],
+          answer: 3,
+          explanation: "発注書だけでは納品を証明できません。登録者が改変できない仕組みで自動照合し、独立した承認者が結果を確認して決裁する方法も有効です。",
           thinkFirst: true,
-          options: ["請求登録者の自己承認を禁止し、別の承認者が送金前に発注・検収・請求記録を照合して、不一致は保留する。", "登録者が同じ請求書を二度確認する。", "送金後に銀行結果の合計額だけを確認する。", "別の承認者が請求書だけを確認する。"],
-          answer: 0,
-          explanation: "別の承認者が送金前に発注と検収も照合し、不一致を止めることで、架空請求の承認を防ぎます。"
+          thinkFirstPrompt: "答えと根拠を考えてから選択肢を開きましょう。手順や理由も採点後の解答例と見比べられます。",
+          solutionId: "internal-controls-solution-3"
         },
         {
-          context: "請求書の画面入力には重複チェックがありますが、取込機能は対象外です。取込データには同じ請求書の再送が混じります。",
-          prompt: "追加開発なしで送金前に行う手順を90字以内で考えてください。",
+          context: "一括取込は画面の重複検査を通りません。請求番号は取引先内で一意、英字の大小は同一視。支払済みはA社X7のみ、他の登録も照合中の追加もありません。規程では独立した担当者が送金前に照合・記録し、今回分の重複候補は全て保留します。",
+          prompt: "追加開発せずに行う照合手順と、保留する行を説明してください。（目安70字以内）",
+          options: ["①②③④","①のみ","③④のみ","①③④"],
+          answer: 3,
+          explanation: "②は別の取引先。③④は今回分同士の重複です。表計算で取引先と表記をそろえた番号で並べても構いません。保留後は原票を確認し、支払うべき請求を特定します。",
           thinkFirst: true,
-          options: ["取込担当から独立した担当者が、取込内及び登録済み・支払済み明細を取引先IDと請求書番号で照合し、重複候補を保留して確認結果を記録する。", "画面入力の重複チェックに任せる。", "金額が同じ明細を全て排除する。", "送金後に銀行結果の総額だけを確認する。"],
-          answer: 0,
-          explanation: "取込経路には画面のチェックが適用されません。取込内と既存明細を識別項目で照合し、候補を送金前に保留して確認します。"
+          contextId: "internal-controls-context-4",
+          thinkFirstPrompt: "答えと根拠を考えてから選択肢を開きましょう。手順や理由も採点後の解答例と見比べられます。",
+          solutionId: "internal-controls-solution-4"
         }
       ],
 
       "service-improvement": [
         {
-          context: "在庫照会の月平均応答は目標内ですが、平日17〜18時の店舗在庫照会に遅延の苦情が集中しています。",
-          prompt: "追加して集計する指標はどれですか。",
-          options: ["対象時間帯の利用者側の照会で、3秒超またはタイムアウトの割合", "全日の全操作の平均応答時間", "同じ時間帯の供給者APIの平均だけ", "苦情の総数だけ"],
+          context: "店舗では販売機会を守る鍵を①会計時に最新在庫を即座に照会できることとし、②照会遅延率で追っています。最終成果は販売機会の損失額で測ります。苦情は平日16〜17時の端末の待ちに集中。タイムアウトは遅延です。",
+          prompt: "①の名称と、平日16〜17時の②の測定区間は？",
+          options: ["CSF ／ 端末操作〜表示・打切り","KPI ／ 端末操作〜表示・打切り","CSF ／ DB照会〜応答・打切り","KPI ／ DB照会〜応答・打切り"],
           answer: 0,
-          explanation: "困っている店舗・時間帯・操作を対象に、検索開始から表示までを測り、タイムアウトも遅延として数えます。"
+          explanation: "成功の鍵①がCSF、それを追う②がKPI、損失額がこの例のKGIです。DB側だけでは通信や表示の待ちを見落とします。DB処理の調査にはDB側も測ります。"
         },
         {
-          context: "平日17〜18時の同等負荷で、改善前は1,000件中120件、改善後は1,200件中72件が3秒超またはタイムアウトでした。目標は5％以下です。",
-          prompt: "改善と目標達成の判定はどれですか。",
-          options: ["12％→6％で改善したが目標未達", "12％→6％で改善し目標達成", "件数が異なるので比較不能", "12％→7.2％で改善したが目標未達"],
-          answer: 0,
-          explanation: "各期間の件数を分母にすると120÷1,000＝12％、72÷1,200＝6％。条件と負荷は同等ですが、6％は5％を超えます。"
+          context: "同じ店舗・操作・時間帯、同等負荷で、開始した照会を表の三つに分類しました。3秒超又はタイムアウトを遅延とし、開始件数の5％以下が目標です。",
+          prompt: "改善前の遅延率8％に対し、改善後の率と判定は？",
+          options: ["4％・達成","5％・達成","5％・未達","9％・未達"],
+          answer: 1,
+          explanation: "遅延は40件から45件に増えても、率は(36＋9)÷900＝5％に低下。4％はタイムアウトを分子から除外、9％は前の分母500を流用した値です。目標が5％未満なら未達です。",
+          contextId: "service-improvement-context-2"
         },
         {
-          context: "改善後の報告には休日昼間の全操作の平均応答だけが載っています。問題は平日夕方の店舗在庫照会です。目標は3秒超またはタイムアウトの割合を5％以下にすることです。",
-          prompt: "改善効果をどう測るか90字以内で考えてください。",
+          context: "店舗・測定区間・遅延の定義は同じです。実績目標は全体の遅延率5％以下。表は遅延件数／開始件数です。",
+          prompt: "対策後の実績は目標を満たしますか。負荷の構成比を前と同じにしても遅延率は下がりますか。（目安60字以内）",
+          options: ["実績達成 ／ 構成比固定で不変","実績未達 ／ 構成比固定で低下","実績未達 ／ 構成比固定で不変","実績達成 ／ 構成比固定で低下"],
+          answer: 0,
+          explanation: "実績は92÷1,000から28÷1,000へ。低負荷が1割から9割に増えました。前の比率で2％×0.1＋10％×0.9＝9.2％。負荷別の率が両方不変と示しても十分です。高負荷の後が5/100なら固定しても低下します。",
           thinkFirst: true,
-          options: ["同じ店舗の平日17〜18時の在庫照会を同等負荷で測り、3秒超かタイムアウトの割合を前後で比較し、5％以下か確認する。", "休日昼間の全操作の平均だけを比較する。", "苦情件数だけで達成を判定する。", "タイムアウトを除いた照会の平均だけを比べる。"],
-          answer: 0,
-          explanation: "対象店舗・時間帯・操作と負荷をそろえ、タイムアウトも含む遅延率を前後比較して目標と照合します。"
+          contextId: "service-improvement-context-3",
+          thinkFirstPrompt: "答えと根拠を考えてから選択肢を開きましょう。手順や理由も採点後の解答例と見比べられます。",
+          solutionId: "service-improvement-solution-3"
         },
         {
-          context: "供給者APIに悪化はなく、集計ジョブ実行中だけ接続待ちと照会遅延が増えます。集計は通常30分、締切は20:00です。",
-          prompt: "運用班が試す策と追加の確認を80字以内で考えてください。",
+          context: "平日17:00から18:20直前まで、照会と集計が重なるとDB接続待ちが増えます。接続の競合を疑い、集計を繁忙帯の後に移します。集計は最大40分、直後の転送は最大15分、転送期限は19:30。前後の負荷・測定条件は同等です。",
+          prompt: "両処理が最大時間かかっても間に合う集計の最遅開始時刻は？ 仮説・利用者への効果・締切の確認項目も挙げてください。（目安65字以内）",
+          options: ["18:50 ／ 接続待ち・DB応答時間・集計完了","18:35 ／ 接続待ち・DB応答時間・集計完了","18:35 ／ 接続待ち・端末の遅延率・転送完了","18:50 ／ 接続待ち・端末の遅延率・転送完了"],
+          answer: 2,
+          explanation: "19:30から55分戻します。18:20も実行可能ですが最遅ではありません。18:50は転送時間の見落とし。DBの応答だけで利用者の待ちは分からず、時刻の一致だけで競合とは断定できません。",
           thinkFirst: true,
-          options: ["集計の開始を18時以降にずらし、繁忙帯の接続待ちと照会遅延が減るか、集計が20時までに終わるか確認する。", "悪化していない供給者APIの増強だけを行う。", "集計を恒久的に停止する。", "照会遅延だけを確認し、集計の締切は確認しない。"],
+          thinkFirstPrompt: "答えと根拠を考えてから選択肢を開きましょう。手順や理由も採点後の解答例と見比べられます。",
+          solutionId: "service-improvement-solution-4"
+        },
+        {
+          context: "受付停止から原因の組合せを逆にたどり、後で停止確率も求めます。図に示したもの以外の故障はありません。",
+          prompt: "分析法と、共用認証が正常でも受付が止まる故障の組は？",
+          options: ["FTA ／ 東端末故障と西回線断","FMEA ／ 東端末故障と西回線断","FTA ／ 東端末故障と東回線断","FMEA ／ 東端末故障と東回線断"],
           answer: 0,
-          explanation: "集計による圧迫という仮説を検証し、照会側の効果と集計側の締切の両方を確認します。"
+          explanation: "結果から逆にたどるのはFTAです。東で二つ故障しても西が使えます。選択肢のほかに、東西の回線が両方切れても受付は止まります。共用認証は単一障害点ですが、これを解消しても東西の同時障害による停止経路は残ります。",
+          contextId: "service-improvement-context-5"
         }
       ],
 
       "business-continuity": [
         {
-          context: "09:00に停止。復旧担当は1班で並行作業できません。全業務に必要な共通認証は20分、出荷は30分で10:00集荷までに復旧が必要。受注は25分、電話受付は営業班が行い10:40まで対応可能。月次報告は40分で締切は翌日です。",
-          prompt: "集荷と受注の期限を両方守れる順序はどれですか。",
-          options: ["共通認証→出荷→受注→月次報告", "出荷→共通認証→受注→月次報告", "共通認証→受注→出荷→月次報告", "共通認証→月次報告→出荷→受注"],
+          context: "13:00停止と同時に復旧開始。1班が並行・中断・待ち時間なしで作業します。最初に認証の復旧15分が必要。表の所要時間は業務確認を含み、出荷と受注は期限まで別班の手作業でつなげます。",
+          prompt: "認証の後、全ての期限を守れる順は？",
+          options: ["受注→出荷→報告","受注→報告→出荷","報告→受注→出荷","出荷→受注→報告"],
           answer: 0,
-          explanation: "認証が先に必要です。出荷は09:50、受注は10:15に完了します。受注を先にすると出荷は10:15となり集荷に遅れます。"
+          explanation: "13:15から受注は13:35、出荷は14:05に完了。出荷先行なら受注14:05、報告を挟むと出荷14:30、報告先行なら受注14:00で遅れます。出荷期限13:50・受注期限14:10なら出荷を先にします。",
+          contextId: "business-continuity-context-1"
         },
         {
-          context: "09:00停止。出荷のRTOは60分、RPOは15分です。送り状発行を09:50に確認し、データは08:40まで復元できました。",
-          prompt: "RTOとRPOの達成状況はどれですか。",
-          options: ["RTO達成・RPO未達", "両方達成", "両方未達", "RTO未達・RPO達成"],
-          answer: 0,
-          explanation: "業務は50分で復旧しRTO達成。データは20分前までしか戻せず、15分以内というRPOは未達です。"
+          context: "14:00停止。45分以内に毎時80件以上の受注能力へ戻し、少なくとも停止10分前までの全取引を保持します。14:20に毎時50件で再開し、14:47に初めて毎時80件に到達。13:50までの全取引を復元しました。",
+          prompt: "毎時80件という目標の名称と、時間・データの目標の判定は？",
+          options: ["RPO ／ 時間・データ達成","RLO ／ 時間・データ達成","RLO ／ データのみ達成","RPO ／ データのみ達成"],
+          answer: 2,
+          explanation: "能力はRLO。必要水準に達したのは期限14:45の2分後なのでRTO未達。保持できたデータは境界の13:50まででRPO達成です。80件到達が14:45なら両方達成です。"
         },
         {
-          context: "訓練は09:00停止、09:05に主責任者へのチャット連絡が不通、09:25に代理者が電話で発動を承認し、共通認証20分と出荷確認まで30分を経て10:15に完了しました。出荷のRTOは60分。代理者・代替連絡手段・切替期限の手順はありません。",
-          prompt: "発動手順の修正と再訓練の合格条件を、それぞれ80字以内で考えてください。",
+          context: "訓練は08:00停止。主責任者とチャットが使えず、08:20に電話で代理承認。08:50終了ですが拠点切替えを省略しました。目標は停止後50分以内の送り状発行。代理者への電話開始から承認まで最大4分、承認後は切替え8分→認証12分→出荷確認18分を待ち・並行なしで行います。",
+          prompt: "最悪時でも間に合う最遅の電話開始と、同じ障害で全工程を行う再訓練の合格条件は？（目安70字以内）",
+          options: ["08:12 ／ 08:50までに認証完了","08:08 ／ 08:50までに発行確認","08:12 ／ 08:50までに発行確認","08:08 ／ 08:50までに認証完了"],
+          answer: 1,
+          explanation: "50−(4＋8＋12＋18)＝8分。08:12は最遅の承認時刻です。即時連絡も間に合いますが、最遅時刻を答えます。認証だけでは出荷の復旧を確認できません。",
           thinkFirst: true,
-          options: ["停止時に電話連絡を開始し、5分以内に主責任者と連絡できなければ発動権限のある代理者へ電話する。主責任者とチャットが使えない条件で、09:10までに代理承認・着手し、10:00までに送り状発行を確認する。", "主責任者に連絡できるまで待ち、サーバが起動したら合格とする。", "連絡先の一覧だけ更新し、確認時刻を決めずに再訓練する。", "代理承認を省き、送り状発行の確認を行わずに終了する。"],
-          answer: 0,
-          explanation: "RTO60分から復旧作業50分を引くと、承認・着手まで10分です。代理者への切替えを定め、実際の送り状発行まで測ります。"
+          thinkFirstPrompt: "答えと根拠を考えてから選択肢を開きましょう。手順や理由も採点後の解答例と見比べられます。",
+          solutionId: "business-continuity-solution-3"
         },
         {
-          context: "電話受付記録にはA01〜A04があり、復旧後のシステムにはA01・A03が既に登録済みです。",
-          prompt: "照合方法と取り込む対象を60字以内で考えてください。",
+          context: "電話での暫定受注を終了し、照合・取込中の更新を停止。番号は注文ごとに一意です。数量以外に相違はなく、食い違う場合にどちらが正しいかは未確認です。",
+          prompt: "どの注文を新規登録し、どの注文に追加確認が必要ですか。（目安55字以内）",
+          options: ["新規はB12のみ ／ B13は電話分で上書き","新規B11・B12 ／ B13は保留し原票確認","新規はB12のみ ／ B13は保留し原票確認","新規B11・B12 ／ B13は電話分で上書き"],
+          answer: 2,
+          explanation: "B11を再登録すると二重になります。B13は注文者に確認しても構いません。DBの数量も3なら保留不要です。",
           thinkFirst: true,
-          options: ["電話受付記録とシステムの登録を受付番号で照合し、未登録のA02・A04だけを取り込む。", "全件を取り込む。", "番号の大小だけで登録済みを判断する。", "登録済みのA01・A03だけを取り込む。"],
-          answer: 0,
-          explanation: "一意の受付番号で登録済みを照合し、未登録分だけを取り込むことで二重登録を避けます。"
+          contextId: "business-continuity-context-4",
+          thinkFirstPrompt: "答えと根拠を考えてから選択肢を開きましょう。手順や理由も採点後の解答例と見比べられます。",
+          solutionId: "business-continuity-solution-4"
         }
       ],
 
       "operations-facilities": [
         {
-          context: "J1は正常終了し入力は固定済み。J2はA・B店を確定し、C店で異常終了してC店分は全て取消し、D店は未着手。J3は未実行で、J2完了後に開始します。J2は店舗を指定して再開でき、再処理は売上を加算します。",
-          prompt: "再開位置と実行順はどれですか。",
-          options: ["J2をC店から再開し、全店の計上を確認してJ3を実行する。", "J1から全て再実行する。", "J2をB店から再開してJ3を実行する。", "J3を先に実行する。"],
-          answer: 0,
-          explanation: "A・B店は確定済みなので再加算を避け、C店からD店まで処理します。J3先行ではC・D店が反映されません。"
+          context: "夜間計上を移します。IaaS契約では物理基盤まで、次のPaaS契約ではOSとDB管理ソフトを含む実行基盤までを提供者が保守。業務プログラムは両方とも自社運用です。①物理サーバの故障ランプ確認、②DB管理ソフトの修正適用、③店舗別の計上完了確認を考えます。",
+          prompt: "自社に残る作業をIaaS → PaaSの順で選んでください。",
+          options: ["①③ → ②","①③ → ③","②③ → ③","②③ → ②"],
+          answer: 2,
+          explanation: "①はどちらも提供者、②はIaaSでだけ自社に残ります。基盤が動いても計上完了は分からず③が残ります。IaaSでもDB保守を別途委託すれば③→③です。"
         },
         {
-          context: "独立したフルバックアップの前日23:00分は対象DBを取得して読取検証済み、当日23:00分は異常終了して不完全です。対象DBが全損しました。",
-          prompt: "復元候補と、そのデータに反映済みの時点はどれですか。",
-          options: ["前日分・前日23:00", "当日分・当日23:00", "前日分・当日23:00", "不完全な当日分と前日分を合成して当日23:00"],
+          context: "DBが全損しました。毎日22:00時点のバックアップだけが復元手段です。増分は前日22:00以降の変更だけを含み、前日の状態に順に適用します。",
+          prompt: "整合した状態に戻せる最新の時点は？",
+          options: ["月曜22:00","日曜22:00","火曜22:00","水曜22:00"],
           answer: 0,
-          explanation: "正常に取得され読取検証済みの前日分を使います。復元作業を当日にしても、データの取得時点は前日23:00です。"
+          explanation: "日曜と月曜は使えます。火曜が欠けると水曜の増分を適用する土台がありません。水曜分が日曜の全体を基準にした正常な差分なら、日曜と水曜だけで水曜22:00まで戻せます。",
+          contextId: "operations-facilities-context-2"
         },
         {
-          context: "別日の実績です。監視上は「B店でJ2異常終了」。計上明細はA・B店が確定、C・D店は更新なし。J3は未開始です。J2は店舗を指定して再開でき、再処理は売上を加算します。",
-          prompt: "二重計上を防ぐ再開手順を80字以内で考えてください。",
+          context: "J1で入力固定済み。J2はA→B→C→Dの順に店単位で確定し、指定店から末尾まで再実行できます。処理済みの店は再加算されます。C店で応答が途切れて停止し、監視表はBまで完了。DBではA・B・Cが各1回確定、Dは未更新。他に更新者はなく、全店集計J3は未開始です。",
+          prompt: "J2の再開位置と根拠、J3を始める条件を説明してください。（目安60字以内）",
+          options: ["C店から ／ 全店照合後にJ3","D店から ／ 全店照合後にJ3","C店から ／ 再開直後にJ3","D店から ／ 再開直後にJ3"],
+          answer: 1,
+          explanation: "応答がないことと未確定は別です。確定済みのCからやり直すと二重計上。J3を先に始めるとDが漏れます。Cが全て取消済みならCから、不明なら先に確定明細を調べます。",
           thinkFirst: true,
-          options: ["A・B店は確定済みなのでJ2をC店から再開し、全店舗の計上完了を確認してからJ3を実行する。", "異常終了したB店から再実行し、J3を実行する。", "C店だけを処理してJ3を実行する。", "J3を先に実行してからJ2を再開する。"],
-          answer: 0,
-          explanation: "監視上の異常終了位置と実際の確定範囲は異なります。B店は確定済みなのでC店から再開し、D店まで確認してJ3へ進みます。"
+          thinkFirstPrompt: "答えと根拠を考えてから選択肢を開きましょう。手順や理由も採点後の解答例と見比べられます。",
+          solutionId: "operations-facilities-solution-3"
         },
         {
-          context: "02:03時点でUPS給電終了は02:12、発電機の安定給電開始は02:10、冷却停止による運転上限到達は02:09、空調復帰は02:11以降です。正常停止には4分必要で、余裕時間は考慮しません。",
-          prompt: "何時までに正常停止を開始すべきか、理由とともに80字以内で考えてください。",
+          context: "04:00現在、UPS給電は04:15まで。発電機は04:12起動、切替え後の給電は04:17から。空調停止が続くと04:13に温度上限ですが、独立電源の空調が04:10に復帰し上限到達を回避します。正常停止に5分、完了から給電断までに最低2分の余裕が必要です。",
+          prompt: "最も遅く正常停止を始められる時刻と理由は？（目安55字以内）",
+          options: ["04:06","04:10","04:05","04:08"],
+          answer: 3,
+          explanation: "04:13までに停止完了、そこから5分戻す計算も可。04:05は発電機の起動、04:06は回避済みの温度上限を基準にした値。04:10は余裕不足です。04:14に給電を引き継げるなら両制約を回避できます。",
           thinkFirst: true,
-          options: ["発電機はUPS給電中に切り替わるが、02:09に冷却上限へ達するため、停止に4分を見込み02:05までに開始する。", "UPS給電が02:12まであるので02:08までに開始する。", "発電機の切替えが02:10なので02:06までに開始する。", "給電がつながるので冷却を確認せず運転を続ける。"],
-          answer: 0,
-          explanation: "給電は02:12までに引き継げますが、冷却上限の02:09が先です。02:09から4分を引くと02:05です。"
+          thinkFirstPrompt: "答えと根拠を考えてから選択肢を開きましょう。手順や理由も採点後の解答例と見比べられます。",
+          solutionId: "operations-facilities-solution-4"
+        },
+        {
+          context: "設備更新前の施設全体の電力量は240 MWh、うちIT機器は160 MWh。更新後は同じ長さの期間で冷却分だけ32 MWh減り、他は同じです。電力以外のエネルギーは使いません。",
+          prompt: "二相式の液浸冷却を示す図と、更新後のPUEは？",
+          options: ["図Y ／ 1.30","図X ／ 1.30","図X ／ 1.50","図Y ／ 1.50"],
+          answer: 1,
+          explanation: "Xは基板を液に浸し、蒸気を凝縮して戻します。沸騰せず液が循環するなら単相式。Yは冷却板です。更新後は(240−32)÷160＝1.30。分母は変わりません。1.50は更新前の値です。",
+          contextId: "operations-facilities-context-5"
         }
       ],
 
       "release-deployment": [
         {
-          context: "承認済みはアプリv3.2・API v2.1・設定C7ですが、配布物はアプリv3.2・API v2.1・設定C6です。新アプリはAPI v2.1を必要とし、API v2.1は旧アプリにも対応します。",
-          prompt: "配布前の対応と適用順はどれですか。",
-          options: ["設定をC7に差し替えて再照合し、APIを先に適用する。", "配布物をそのまま使い、APIを先に適用する。", "設定をC7に差し替え、アプリをAPIより先に適用する。", "設定をC7に差し替え、APIをv2.0のままにする。"],
-          answer: 0,
-          explanation: "C6は承認済みのC7と一致しません。新アプリはAPI v2.1が必要なので、互換性のあるAPIを先に適用します。"
+          context: "承認済みはアプリA2・設定S2と共有API B2。配布候補はA2・S1・B2です。現行A1・S1はB1専用、A2・S2はB1とB2に対応。アプリと設定は店ごとに一組で替え、APIは全店一斉に更新します。",
+          prompt: "承認内容と互換性を両方守る手順は？",
+          options: ["S2に直し再照合 → 1店更新 → B2","S2に直し再照合 → 全店更新 → B2","S2に直し再照合 → B2 → 全店更新","S1を使い全店更新 → B2 → 再照合"],
+          answer: 1,
+          explanation: "S1の配布は承認内容と不一致。A1が1店でも残ればB2を使えません。A1・S1もB2に対応していれば、再照合後にAPIを先行できます。"
         },
         {
-          context: "先行店舗の15分間の結果です。①99件中0件失敗・業務確認済み、②100件中1件失敗・業務確認済み、③100件中5件失敗・業務継続中。本文の判定条件を使います。",
-          prompt: "①〜③の判定の組はどれですか。",
-          options: ["保留・拡大・切戻し", "拡大・拡大・切戻し", "保留・保留・切戻し", "保留・拡大・保留"],
-          answer: 0,
-          explanation: "①は100件未満で保留。②は1％で拡大条件を満たします。③は5％で切戻し基準に達します。"
+          context: "先行群の新版を15分観測。照会不能、又は1件以上で失敗率5％以上なら切戻しを優先します。残りは100件以上・失敗率1％以下・正常表示確認済みなら拡大、他は保留。失敗率＝失敗数÷照会数。",
+          prompt: "独立した①〜④の判定は？（戻＝切戻し、保＝保留、拡＝拡大）",
+          options: ["戻・保・保・保","戻・保・拡・戻","保・保・拡・保","保・保・保・戻"],
+          answer: 1,
+          explanation: "①は照会不能、②は判定材料不足。③は2÷200＝1％で拡大、表示未確認なら保留です。④は2÷40＝5％で切戻し。100件は拡大する場合の条件です。",
+          contextId: "release-deployment-context-2"
         },
         {
-          context: "先行店舗の新版は100件中5件失敗、その他の旧版店舗は900件中0件失敗です。先行店舗は業務継続中で、障害は新アプリ側と確認済み、旧アプリとAPI v2.1の動作は正常です。",
-          prompt: "次の展開と切戻し範囲を90字以内で考えてください。",
+          context: "展開直後15分の先行群・新版で失敗率5％以上なら追加展開を止め、回復に必要な最小範囲を戻します。P・Qとも新版アプリの不具合が原因で、旧版に戻すほかに回復手段はありません。アプリと設定は一組です。現行の共有APIは旧版のアプリ・設定とも正常に動作します。",
+          prompt: "群の失敗率、追加展開と切戻しの判断、復旧確認を説明してください。（目安65字以内）",
+          options: ["5％ ／ 停止・共有APIも戻す","2.5％ ／ 継続・対象店を増やす","5％ ／ 停止・先行2店を戻す","1％ ／ 継続・対象店を増やす"],
+          answer: 2,
+          explanation: "対象外の行を除くと(1＋4)÷(80＋20)＝5％。旧版を含めると1％、時間外を含めると2.5％です。店舗別の率の単純平均も使えません。設定の切戻しと利用店での回復確認も照合しましょう。",
           thinkFirst: true,
-          options: ["先行店舗の新版は5÷100＝5％で切戻し基準に達した。追加展開を止め、先行店舗のアプリと設定を旧版へ戻し、在庫照会を確認する。", "全店舗の失敗率は0.5％なので展開を拡大する。", "業務継続中なので保留する。", "共有APIだけを先に戻す。"],
-          answer: 0,
-          explanation: "判定対象は先行店舗の新版100件です。5％で切戻しとなり、新アプリ側の障害なのでアプリと設定を戻して業務を確認します。"
+          contextId: "release-deployment-context-3",
+          thinkFirstPrompt: "答えと根拠を考えてから選択肢を開きましょう。手順や理由も採点後の解答例と見比べられます。",
+          solutionId: "release-deployment-solution-3"
         },
         {
-          context: "手動更新により、先行対象外の店舗が早く適用したり、対象店舗が適用を忘れたりしています。",
-          prompt: "店舗群単位の配信管理で何を制御し、判定にどう役立てるか80字以内で考えてください。",
-          thinkFirst: true,
-          options: ["運用班が店舗群と適用時刻を指定し、先行群だけを新版にそろえて観測し、判定を終えてから次の群へ配布できる。", "全店舗へ同時に適用し、判定前に展開を完了できる。", "周知だけ行い、適用時刻は各店舗に任せる。", "適用時刻を管理すれば互換性試験を省ける。"],
+          context: "手動更新で早過ぎる適用と適用漏れが発生。新方式では運用班が群別に配布と適用を別々に予約できます。先行20台に配布済み、適用済み18台、残り2台は未接続。規程では先行全台への適用確認後に観測を始めます。",
+          prompt: "新方式の利点と、今から観測を始めてよいかを説明してください。（目安50字以内）",
+          options: ["適用時期も指定 ／ 全台の適用を待つ","配布時刻のみ指定 ／ 全台の適用を待つ","適用時期も指定 ／ 18台で先に始める","適用時期も指定 ／ 配布完了で始める"],
           answer: 0,
-          explanation: "運用班が対象と時刻を管理すれば、先行群を観測して判定した後に次の群へ進めます。"
+          explanation: "提供側で更新の時期を管理できる、という説明も同じです。予約・配布だけでは適用の証拠になりません。残りの端末が接続し、全20台の版を確認できれば開始できます。",
+          thinkFirst: true,
+          thinkFirstPrompt: "答えと根拠を考えてから選択肢を開きましょう。手順や理由も採点後の解答例と見比べられます。",
+          solutionId: "release-deployment-solution-4"
+        },
+        {
+          context: "旧環境を稼働させたまま同等の別環境で新版を検証し、全通信の宛先を一度に変更。旧環境は待機させます。両版は更新後の共通データを読めます。",
+          prompt: "この方式と、宛先を旧環境に戻すだけで元に戻るものは？",
+          options: ["ブルーグリーン ／ 版とデータの更新内容","カナリア ／ 版とデータの更新内容","ローリング ／ 処理するアプリの版","ブルーグリーン ／ 処理するアプリの版"],
+          answer: 3,
+          explanation: "二環境の接続先を替えるブルーグリーンです。稼働機の順次更新や利用者を絞った公開は行っていません。共通データへの書込みは残ります。旧版で読めない形式なら宛先を戻すだけでは回復を保証できません。"
         }
       ],
 
       "configuration-change": [
         {
-          context: "本文の依存関係を参照します。AUTH-01の再起動中は新規ログインや新規トークン取得が失敗します。",
-          prompt: "影響を受ける業務サービスの組はどれですか。",
-          options: ["受注・在庫・棚卸", "受注のみ", "受注・在庫", "受注・在庫・棚卸・経費"],
-          answer: 0,
-          explanation: "受注は直接、在庫は認証中継を経由し、棚卸は在庫と認証中継を経由してAUTH-01を利用します。経費はAUTH-02を使います。"
+          context: "矢印は利用側から利用先を指します。新規処理には図の経路が少なくとも一つ必要です。注文だけはA停止時にBへ自動切替えできます。",
+          prompt: "Aだけが停止し、切替え完了後も開始できない業務は？",
+          options: ["出荷のみ","出荷・配送","注文・出荷","注文・出荷・配送"],
+          answer: 1,
+          explanation: "Aから中継、出荷、配送と逆にたどります。注文はBへ逃がせます。代替経路がなければ注文・出荷・配送が止まります。経費はAに依存しません。",
+          contextId: "configuration-change-context-1"
         },
         {
-          context: "本文の事例の規程を使います。重大障害で認証が停止し、通常審査を待てません。",
-          prompt: "緊急変更の手順はどれですか。",
-          options: ["当番責任者の事前承認を受け、実施後に記録を補ってレビューする。", "承認を受けずに実施し、事後報告だけを行う。", "定型の再起動を含むので標準変更として実施する。", "通常の審査まで待ってから対応する。"],
+          context: "事前承認済みの条件内だけが標準変更。条件外は責任者の通常審査を受けます。重大障害で審査を待てない場合は当番の事前承認と事後レビューが必要です。標準変更の一覧にある再起動は待機機だけです。",
+          prompt: "稼働機を再起動する①計画保守、②審査を待てない重大障害の復旧の区分と、②の承認時点は？",
+          options: ["通常・緊急・作業前","標準・通常・作業後","標準・緊急・作業前","通常・緊急・作業後"],
           answer: 0,
-          explanation: "この事例では緊急変更でも作業前に当番責任者の承認を受け、実施後に記録とレビューを行います。"
+          explanation: "①は一覧の条件外、②は緊急手続に該当。事後に行うのはレビューです。①が条件内の待機機なら標準変更です。"
         },
         {
-          context: "受注の停止可能時間は22:00〜23:00、在庫は22:15〜23:00、棚卸は22:30〜23:00です。申請は22:30開始で、更新15分、試験5分、失敗時の切戻しと復旧確認に15分かかります。試験に失敗した場合も当日中に切り戻す予定です。",
-          prompt: "この申請を承認できますか。時刻と必要時間を根拠に80字以内で考えてください。",
+          context: "全業務が同時に止まります。更新12分、試験8分、失敗時の切戻し9分、復旧確認3分を順に行い、失敗時も各枠の終了までに完了する必要があります。",
+          prompt: "予定が21:20に遅れました。最も遅く開始できる時刻と、着手してよいかを説明してください。選択肢では時刻を確認します。（目安60字以内）",
+          options: ["21:30","21:21","21:18","21:23"],
+          answer: 2,
+          explanation: "21:50−(12＋8＋9＋3)分＝21:18。21:20からでは終了が21:52になり返品に間に合わない、と逆方向から確認しても同じです。21:21は復旧確認、21:23は返品、21:30は失敗後の作業を落としています。",
           thinkFirst: true,
-          options: ["共通の停止可能枠は22:30〜23:00の30分だが、失敗時は切戻しと復旧確認を含め35分かかるため、枠を再調整する。", "更新と試験は20分で終わるので承認する。", "棚卸を除く停止可能枠で判断して承認する。", "当日中に切り戻せば停止可能時間を超えても承認する。"],
-          answer: 0,
-          explanation: "全サービスの共通枠は30分です。更新15分＋試験5分＋切戻しと復旧確認15分＝35分のため、失敗時に5分超過します。"
+          contextId: "configuration-change-context-3",
+          thinkFirstPrompt: "答えと根拠を考えてから選択肢を開きましょう。手順や理由も採点後の解答例と見比べられます。",
+          solutionId: "configuration-change-solution-3"
         },
         {
-          context: "別日に承認済みの枠でAUTH-01にv2を適用しました。在庫の新規ログイン試験が失敗し、v1に戻すと復旧しました。",
-          prompt: "変更票とCMDBに残す内容を80字以内で考えてください。",
+          context: "独立した東西サーバをv4からv5へ変更。片側だけの切戻しも承認済みです。東は試験合格、西は失敗後にv4で復旧。実機で東v5・西v4を確認しました。",
+          prompt: "変更票に残す経過と、CMDBに記録する現行版は？（目安55字以内）",
+          options: ["全経過を保存 ／ 東v4・西v4","西の失敗を削除 ／ 東v5・西v4","全経過を保存 ／ 東v5・西v5","全経過を保存 ／ 東v5・西v4"],
+          answer: 3,
+          explanation: "構成の記録は確認済みの実機に合わせます。予定版や変更前の版にそろえると片側が不一致です。翌日西も再承認・適用してv5を確認すれば両方v5に更新しますが、初日の失敗履歴は残します。",
           thinkFirst: true,
-          options: ["変更票に試験の失敗、v1への切戻しと復旧確認を記録し、CMDBの現行版を確認済みのv1とする。", "変更票には成功と記録し、CMDBは予定版のv2とする。", "切り戻したので変更票には何も記録しない。", "失敗だけを記録し、復旧確認は省く。"],
-          answer: 0,
-          explanation: "変更票には作業と失敗・復旧の経緯を残します。CMDBの現行版は、予定ではなく復旧後に確認したv1です。"
+          thinkFirstPrompt: "答えと根拠を考えてから選択肢を開きましょう。手順や理由も採点後の解答例と見比べられます。",
+          solutionId: "configuration-change-solution-4"
+        },
+        {
+          context: "窓口は標準変更だけ実施できます。候補条件は手順一定・低リスク・結果の確認方法あり。表の全作業に確認方法がありますが、どれも標準変更としての事前承認はありません。",
+          prompt: "専門班から移管する候補と、手順・適用範囲の承認に対する移管時点は？",
+          options: ["R・承認後","Q・承認前","P・承認後","Q・承認後"],
+          answer: 3,
+          explanation: "Qだけが候補条件を満たします。標準化の候補を見つけた段階ではまだ移管できません。高頻度でもPは手順が個別、Rは高リスク。Pの手順を統一できれば候補に加わります。",
+          contextId: "configuration-change-context-5"
         }
       ],
 
       "incident-problem": [
-        {context:"①今回の照会を予備系へ切り替え利用再開を確認、②過去のログを比較し原因を調査、③原因に対応する修正案を作成します。",prompt:"各活動の組はどれですか。",options:["インシデント管理・問題管理・問題管理","すべてインシデント管理","すべて問題管理","問題管理・インシデント管理・問題管理"],answer:0,explanation:"①は今回の復旧、②③は原因の調査と再発防止です。"},
-        {context:"17:04、E31が発生し、月末集計中で予備系の同期遅れはちょうど2分です。本文のK-17とK-22の条件を使います。",prompt:"運用班の処置と終了前の確認はどれですか。",options:["K-17で予備系に切り替え、店舗で照会結果の表示を確認する。","2分は条件外なので専門担当に連絡するだけにする。","K-22を適用する。","切替えの成功ログだけで障害票を終了する。"],answer:0,explanation:"2分は2分以内に含まれます。切替え後は店舗で業務が回復したことを確認します。"},
-        {context:"本文のI-31、I-42、I-57を比較します。",prompt:"比較する票と原因の仮説を60字以内で考えてください。",thinkFirst:true,options:["I-31とI-57から、月末集計が照会用接続を使い切ったと考える。","発生時刻が近い3件はすべて同じ原因と断定する。","使用率100％だけで集計が原因と確定する。","切替えが成功したので原因調査は不要とする。"],answer:0,explanation:"I-31とI-57はE31、集計中、使用率100％が共通します。I-42は症状と状況が異なります。これは検証前の仮説です。"},
-        {context:"前問で立てた仮説を検証します。",prompt:"確認方法を80字以内で考えてください。",thinkFirst:true,options:["照会負荷をそろえ、集計あり・なしで利用元別の接続占有数とE31の発生を比較する。","時刻だけを比較して原因を確定する。","予備系への切替えが成功するかだけを確認する。","集計を止めたときの処理時間だけを確認する。"],answer:0,explanation:"照会負荷をそろえ、集計の有無と接続占有数・障害発生を比べることで仮説を調べます。"},
-        {context:"翌月も回避策で業務が再開し、調査で集計による接続枠の占有が確認されました。",prompt:"恒久対策と効果の確認方法を80字以内で考えてください。",thinkFirst:true,options:["問題票で集計用と照会用の接続枠を分ける対策を追跡し、月末相当の負荷で照会がタイムアウトせず集計も期限内に終わることを確認する。","切替えできたので問題票も終了する。","毎月の切替えを恒久対策とする。","集計の終了時刻だけを検証する。"],answer:0,explanation:"回避策で原因は残ります。接続枠を分けた後、照会と集計の両方が要求を満たすか検証し、問題票で追跡します。"}
+        {
+          context: "通知遅延への一連の対応です。",
+          prompt: "問題管理に直接当たる活動は？",
+          options: ["今回のログで正常な経路を探して送信を再開する","修正に伴うリスクを審査して変更要求を承認する","過去のログと照合し遅延の根本原因を特定する","配布するプログラムの版を承認済みの版と照合する"],
+          answer: 2,
+          explanation: "ログを使う目的を比べます。今回の送信再開はインシデント管理、根本原因の特定は問題管理です。変更の承認や配布物の検証はその後の別の活動です。"
+        },
+        {
+          context: "D7の回避策は同期遅れ90秒以内かつ予備系の点検外に限ります。運用班が切り替え、利用店で検索結果を確認します。条件外は専門班へ。独立したP・QでD7が発生し、Pは90秒・点検外、Qは60秒・点検中です。",
+          prompt: "各拠点で取る対応は？",
+          options: ["PもQも切替え後にそれぞれの利用店で確認","Pは切替え成功ログで完了、Qは専門班へ引継ぎ","PもQも切替えを行わずに専門班へ引継ぎ","Pは切替え後に店で確認、Qは専門班へ引継ぎ"],
+          answer: 3,
+          explanation: "Pはちょうど90秒で条件内。ログの成功だけでは検索できたか分かりません。Qは点検中なので対象外。Pが91秒なら両方を引き継ぎます。"
+        },
+        {
+          context: "全票で検索遅延が発生しました。画像生成と検索は同じディスクを使います。",
+          prompt: "画像生成がそれぞれの検索遅延に関与した可能性がある2票と、共通して疑う原因は？（目安50字以内）",
+          options: ["B・C ／ 画像生成の停止が原因の可能性","A・C ／ ディスク競合の確定","A・C ／ ディスク競合の可能性","A・B ／ 発生時刻による遅延の確定"],
+          answer: 2,
+          explanation: "時刻が違っても生成中と長い待ちが重なる2票を選びます。同時刻のAとBを対照にするのも有用ですが、Bは生成停止中で別原因の可能性が残ります。「同時アクセスで検索が待たされたのでは」も同じ仮説。相関だけで原因は確定できません。",
+          thinkFirst: true,
+          contextId: "incident-problem-context-3",
+          thinkFirstPrompt: "答えと根拠を考えてから選択肢を開きましょう。手順や理由も採点後の解答例と見比べられます。",
+          solutionId: "incident-problem-solution-3"
+        },
+        {
+          context: "バックアップによる回線混雑が受注応答を遅らせる、という仮説を調べます。試験系の設定は全て同じです。",
+          prompt: "比べる2試行と、原因・影響を確かめる測定項目は？（目安55字以内）",
+          options: ["①② ／ 処理別回線使用量・受注応答時間","②③ ／ バックアップの開始・完了時刻","①③ ／ 処理別回線使用量・受注応答時間","②③ ／ 処理別回線使用量・受注応答時間"],
+          answer: 3,
+          explanation: "①②は負荷も変わり、①③は両方ともバックアップなし。作業時刻だけでは混雑と遅延の関係が分かりません。処理別の帯域利用率でも比較できます。①を毎秒120件に変えれば①②も使えます。",
+          thinkFirst: true,
+          contextId: "incident-problem-context-4",
+          thinkFirstPrompt: "答えと根拠を考えてから選択肢を開きましょう。手順や理由も採点後の解答例と見比べられます。",
+          solutionId: "incident-problem-solution-4"
+        },
+        {
+          context: "回避策で照会は復旧。原因は集計による接続枠の占有です。分割案の採用条件はピーク時の照会失敗0件かつ集計が6:00までに終了。再現試験ではXは0件・6:04、Yは0件・6:00でした。問題票を閉じるには承認・適用後の実績で同条件の確認が必要です。",
+          prompt: "採用候補と問題票を閉じる時点は？（目安55字以内）",
+          options: ["Yのみ ／ 本番確認後","両案とも ／ 本番確認後","Xのみ ／ 再現試験後","Yのみ ／ 再現試験後"],
+          answer: 0,
+          explanation: "6:00ちょうどは条件内です。試験合格と本番での効果確認は別。集計期限が6:05なら両案が候補です。",
+          thinkFirst: true,
+          thinkFirstPrompt: "答えと根拠を考えてから選択肢を開きましょう。手順や理由も採点後の解答例と見比べられます。",
+          solutionId: "incident-problem-solution-5"
+        },
+        {
+          context: "恒久策の実施計画に進むには、未解決で、根本原因と恒久策が特定済みであることが必要です。",
+          prompt: "計画に進める票と、将来の障害を予防する活動の組は？",
+          options: ["C ／ 発生傾向を分析して対策を立案","B ／ 発生傾向を分析して対策を立案","D ／ 発生傾向を分析して対策を立案","C ／ 今回の障害に回避策を適用"],
+          answer: 0,
+          explanation: "Bは恒久策が未定、Dは解決済みです。Bも恒久策が決まれば対象です。回避策の適用は今回の復旧に役立ちます。",
+          contextId: "incident-problem-context-6"
+        }
       ],
 
       "service-desk": [
-        {context:"①来週着任する社員の承認済みID発行、②正常に表示される売上画面の絞り込み方法、③昨日まで使えた既存IDで正しい操作でも画面を開けない、という3件を受け付けました。",prompt:"それぞれの区分の組はどれですか。",options:["要求・要求・インシデント","要求・インシデント・インシデント","要求・要求・要求","インシデント・要求・インシデント"],answer:0,explanation:"①は新規発行、②は正常な機能の操作案内という要求です。③は使えていたサービスの計画外の中断です。"},
-        {context:"10:10時点の未着手票です。Aは10:04受付、3店舗の売上集計画面が停止、代替帳票で継続でき締切は15:00。Bは10:02受付、1店舗の決済端末が停止し代替がなく会計を継続できない。Cは10:00受付、1店舗のラベル印刷ができないが手書きで継続でき期限は翌日です。本文の優先順位表を使い、同順位は受付順とします。",prompt:"着手する順はどれですか。",options:["B→A→C","A→B→C","C→B→A","B→C→A"],answer:0,explanation:"Bは小・高でP2、Aは大・低でP2、Cは小・低でP3。P2同士は受付の早いBを先にします。"},
-        {context:"別の事例です。11:00に1店舗で決済停止、代替なし。11:03にデスクが決済運用班へログ調査を依頼。11:08にさらに2店舗で同じ障害を確認し既存票へ追記。11:12の履歴は「運用班が調査中、責任者への報告記録なし」です。",prompt:"P1と判定する時点と、追加すべき対応を60字以内で考えてください。",thinkFirst:true,options:["11:08に複数店舗へ影響が広がり代替もないためP1とし、当番責任者へ直ちに報告する。","11:00にP1と判定し、当番責任者へ報告する。","決済運用班への調査依頼だけでよい。","復旧後に責任者へ報告する。"],answer:0,explanation:"11:08に影響が大、緊急度が高となりP1です。専門班への依頼は済んでいますが、責任者への直ちの報告が必要です。"},
-        {context:"票D-41。12:20に東店で決済エラーE17が発生し代替なし。端末を再起動しても再現し、デスクには決済処理ログの閲覧権限がありません。他店舗の同様の報告はありません。",prompt:"専門担当に何を伝え、どの作業を依頼するか80字以内で考えてください。",thinkFirst:true,options:["決済運用班にD-41の東店で12:20からE17が出て、代替がなく再起動後も再現することを伝え、決済処理ログの調査を依頼する。","当番責任者に決済ログの技術調査を依頼する。","端末故障と断定し交換を依頼する。","票番号と「至急」だけを伝える。"],answer:0,explanation:"決済運用班に対象、症状、影響、確認済みの操作を伝え、閲覧権限の必要なログ調査を依頼します。原因はまだ確定していません。"}
+        {
+          context: "標準の提供・案内をサービス要求、計画外の中断・品質低下をインシデントとして受け付けます。",
+          prompt: "①〜③の区分は？（要＝サービス要求、障＝インシデント）",
+          options: ["要・要・要","要・障・障","要・障・要","要・要・障"],
+          answer: 2,
+          explanation: "①承認済みIDの発行と③正常な画面の操作案内は標準サービス。②は利用者が一人でも、通常より遅いという品質低下です。既存IDかどうかだけでは分けられません。",
+          contextId: "service-desk-context-1"
+        },
+        {
+          context: "10:30現在、全票未着手。複数店なら影響大、1店なら小。代替なしで業務停止、又は代替でも今から30分以内の締切に間に合わない場合は緊急度高、他は低です。大・高はP1、小・低はP3、他はP2。P1優先、同順位は初回受付順です。",
+          prompt: "どの順に対応しますか。",
+          options: ["甲→乙→丙","丙→甲→乙","乙→丙→甲","丙→乙→甲"],
+          answer: 1,
+          explanation: "丙の締切はちょうど30分後なので大・高でP1。甲は大・低、乙は小・高で両方P2です。甲が先に受付済み。受付順だけでも、代替の有無だけでも決まりません。",
+          contextId: "service-desk-context-2"
+        },
+        {
+          context: "規程ではP1は当番責任者へ即報告。P2でも初回受付から60分以内に回復できない見込みと分かった時点で同じ報告が必要です。",
+          prompt: "最初の階層的エスカレーションはいつ、誰に必要ですか。理由も考えてください。（目安55字以内）",
+          options: ["10:25 ／ 当番責任者","10:40 ／ 専門調査班","10:25 ／ 専門調査班","10:40 ／ 当番責任者"],
+          answer: 0,
+          explanation: "期限超過を予測した時点が報告時刻です。10:10の専門班への調査依頼は機能的エスカレーション。回復見込みが11:00ちょうどなら、最初の報告はP1になる10:40です。",
+          thinkFirst: true,
+          contextId: "service-desk-context-3",
+          thinkFirstPrompt: "答えと根拠を考えてから選択肢を開きましょう。手順や理由も採点後の解答例と見比べられます。",
+          solutionId: "service-desk-solution-3"
+        },
+        {
+          context: "南店の受付D52、P2。14:05からE24で会計が停止。代替なし、端末再起動後も再現し、原因は不明です。規程では原因不明ならまず決済結果を調べます。記録の確認は決済班だけ、端末交換は機器班、利用者への進捗連絡は窓口の担当です。",
+          prompt: "誰に何を伝えて調査を頼み、誰が店舗に進捗を伝えますか。（目安90字以内）",
+          options: ["決済班に依頼 ／ 調査先が連絡","決済班に依頼 ／ 窓口側が連絡","機器班に依頼 ／ 調査先が連絡","機器班に依頼 ／ 窓口側が連絡"],
+          answer: 1,
+          explanation: "端末での再現だけで機器故障とは断定できません。担当に加え、票・優先度・症状・実施済みの確認・依頼作業を解答例と照合しましょう。「決済の処理記録で結果を確認する」でも同じです。",
+          thinkFirst: true,
+          thinkFirstPrompt: "答えと根拠を考えてから選択肢を開きましょう。手順や理由も採点後の解答例と見比べられます。",
+          solutionId: "service-desk-solution-4"
+        }
       ],
 
       "service-level": [
         {
-          context: "サービスカタログは24時間対応です。顧客とのSLAでは営業日8:00〜18:00を提供時間とし、計画停止はありません。ある営業日に7:45〜8:20に停止しました。",
-          prompt: "この顧客の月次評価に計上する停止時間は何分ですか。",
-          options: ["0分", "15分", "20分", "35分"],
+          context: "カタログは24時間対応。個別SLAでは営業日9:00〜17:00を評価し、除外はありません。ある営業日に8:50〜9:15と16:50〜17:20に停止しました。",
+          prompt: "この顧客の停止時間は？",
+          options: ["45分","55分","25分","35分"],
           answer: 2,
-          explanation: "個別に合意した提供時間と重なる8:00〜8:20の20分だけを計上します。",
-          solutionId: "sla-overlap"
+          explanation: "個別SLAと重なるのは9:00〜9:15と16:50〜17:00。15＋10＝25分です。35分は開始前の10分、45分は終了後の20分、55分は両方を含んでいます。"
         },
         {
-          context: "営業日20日、毎日8:00〜18:00の提供で、月間稼働率の目標は99.5％以上です。合意済みの計画停止枠は評価対象時間と停止時間の両方から外します。枠を超えた停止は計上し、同じサービスの停止記録が重なる時間は一度だけ数えます。表の日付はすべて営業日です。",
-          contextId: "sla-log",
-          prompt: "評価対象時間、停止時間、稼働率と達成判定の組はどれですか。",
-          options: ["12,000分・80分・約99.33％で未達", "11,940分・90分・約99.25％で未達", "11,940分・70分・約99.41％で未達", "11,940分・80分・約99.33％で未達"],
-          answer: 3,
-          explanation: "評価対象は20×10×60−60＝11,940分です。停止は20＋35＋10＋15＝80分。稼働率は約99.33％で、99.5％には届きません。",
-          solutionId: "sla-log-solution"
-        },
-        {
-          context: "評価対象時間11,940分、停止80分、目標99.5％以上です。対象時間を固定し、停止の削減は整数分で行います。合否は稼働率を丸める前に判定します。",
-          prompt: "目標を満たすには、停止を最低何分減らせばよいですか。",
-          thinkFirst: true,
-          options: ["20分", "21分", "59分", "60分"],
-          answer: 1,
-          explanation: "許容値は11,940×0.005＝59.7分。整数分なら59分までなので、最低80−59＝21分の削減が必要です。",
-          solutionId: "sla-threshold"
-        },
-        {
-          context: "SLAでは、営業時間中の在庫照会の95％以上で、検索ボタンの押下から一覧表示までが2秒以内と合意しています。提供者は「サーバ内部の平均処理時間は0.5秒なので達成」と報告しました。",
-          prompt: "達成を判断するために、どこを測り、何を集計しますか。",
-          thinkFirst: true,
-          options: ["対象操作の押下から表示までを測り、2秒以内の件数を対象件数で割って95％以上か確かめる。", "サーバ内部の処理時間だけを測り、2秒以内の割合が95％以上か確かめる。", "対象操作の押下から表示までを測り、平均が2秒以内か確かめる。", "応答時間の代わりに、月間稼働率が95％以上か確かめる。"],
+          context: "月20営業日、8:00〜18:00提供。3日10:00〜10:40だけを対象時間と停止時間の両方から除外します。表は同じサービスの全停止記録で、全て営業日です。重複は一度だけ数え、目標99.5％以上を丸めずに判定します。",
+          prompt: "対象時間・停止時間・月間稼働率の判定は？",
+          options: ["11,960分・60分・未達","12,000分・60分・達成","11,960分・45分・達成","11,960分・70分・未達"],
           answer: 0,
-          explanation: "計測区間は利用者の操作開始から表示までです。合意した集計方法は平均ではなく、2秒以内に完了した操作の割合です。",
-          solutionId: "sla-response"
+          explanation: "対象は20×600−40＝11,960分。3日の超過分15分に、5日の重複10分を除いた45分を足します。許容停止は11,960×0.005＝59.8分。60分停止では約99.4983％です。表示が99.50％でも未達で、あと1分減らせば達成します。",
+          contextId: "service-level-context-2"
+        },
+        {
+          context: "月22日、毎日7:30〜20:00提供。除外はなく、稼働率の実績99.2％は丸め前の値です。対象時間を変えず、目標99.5％以上を満たします。",
+          prompt: "最低何分の停止短縮が必要ですか。整数分で、根拠も考えてください。（目安50字以内）",
+          options: ["132分","50分","82分","49分"],
+          answer: 1,
+          explanation: "22×750＝16,500分。実停止132分から許容停止82.5分を引く方法でも49.5分です。49分減では83分が残り、上限を超えます。82分は残せる整数分、132分は短縮前の停止です。",
+          thinkFirst: true,
+          thinkFirstPrompt: "答えと根拠を考えてから選択肢を開きましょう。手順や理由も採点後の解答例と見比べられます。",
+          solutionId: "service-level-solution-3"
+        },
+        {
+          context: "営業時間中の全照会の95％以上で、押下から一覧の表示完了まで2秒以内が目標です。タイムアウトは未達扱い。対象200件中、表示まで2秒以内188件、超過8件、タイムアウト4件。サーバ内部の処理は192件が2秒以内でした。",
+          prompt: "測定区間・達成割合・合否を説明してください。（目安55字以内）",
+          options: ["サーバ内部処理 ／ 94％・未達","押下〜表示完了 ／ 94％・未達","サーバ内部処理 ／ 96％・達成","押下〜表示完了 ／ 96％・達成"],
+          answer: 1,
+          explanation: "合意した区間で190件必要なのに2件不足、と説明しても構いません。内部処理だけなら96％。タイムアウトを除くと188÷196≒95.9％となり、どちらも判定が逆転します。",
+          thinkFirst: true,
+          thinkFirstPrompt: "答えと根拠を考えてから選択肢を開きましょう。手順や理由も採点後の解答例と見比べられます。",
+          solutionId: "service-level-solution-4"
+        },
+        {
+          context: "甲・乙の月の対象時間は各20,000分。甲は90分の停止が1回、乙は15分の停止が独立に6回です。他に停止はなく、全て対象内で回復までの時間を計っています。",
+          prompt: "月間稼働率99.5％以上、かつ各回30分以内に回復という条件を満たすのは？",
+          options: ["該当なし","甲のみ","乙のみ","両方とも"],
+          answer: 2,
+          explanation: "合計は両方90分で、(20,000−90)÷20,000＝99.55％。最大は甲90分・乙15分です。月次条件だけなら両方達成します。評価から除く計画停止でも、実務では勤務や処理時刻の調整が必要なことがあります。"
+        },
+        {
+          context: "提供者は全利用者に同じ方式を一つだけ適用します。利用量はどの方式でも毎月同じ。年間費用420万円で、他の収支はありません。",
+          prompt: "提供者の年間利益は最大でいくらですか。",
+          options: ["600万円","156万円","120万円","180万円"],
+          answer: 3,
+          explanation: "月売上は時間48万円、件数50万円、ID45万円。各々12倍して420万円を引くと156・180・120万円です。600万円は件数方式の年売上。月末IDだけが520に増えれば、ID方式が年利益204万円で最大になります。",
+          contextId: "service-level-context-6"
         }
       ],
       "pseudocode-trace": [
@@ -23955,41 +24256,46 @@ WHERE p.点検月 = :対象月</code></pre></div>
       ],
       audit: [
         {
-          prompt: "未申請の変更も調査対象に入れるには、どの記録から調べますか。",
-          options: ["申請台帳。承認欄がある変更を選ぶ。", "本番反映履歴。実際に反映された変更を選ぶ。", "両方にIDがある変更。確実に対応が取れるものだけを選ぶ。"],
-          answer: 1,
-          explanation: "本番反映履歴から始めると、申請の有無にかかわらず実施された変更を対象にできます。"
+          context: "変更IDは共通で一意。履歴には実施全件と反映日時、台帳には未実施を含む全申請と日時・期限・状態があります。①先月反映した変更の未申請、②先月末が期限の承認済み申請で期限までに反映されなかったものを探します。",
+          prompt: "①②でそれぞれ、どちらの全件を起点に照合しますか。",
+          options: ["①台帳 ／ ②履歴","①台帳 ／ ②台帳","①履歴 ／ ②履歴","①履歴 ／ ②台帳"],
+          answer: 3,
+          explanation: "①は先月の履歴から過去分も含む台帳を探します。②は該当する申請から期限までの履歴を探します。共通IDだけを取り出すと、どちらの欠落も消えます。"
         },
         {
-          prompt: "木曜日の本番反映のうち、事前承認を確認できなかった変更とその理由は？",
-          options: ["W31は当日の承認なし。W32は事後承認。", "W33は申請なし。W34は反映なし。", "W32は事後承認。W33は申請なし。"],
-          answer: 2,
-          explanation: "W32は11:20の反映後、11:35に承認されました。W33は申請台帳にありません。W31は前日承認で条件を満たし、W34は木曜の反映履歴にないため対象外です。"
+          context: "反映開始前に責任者の承認が必要です。例外も代理権限もありません。表は同じ時計による木曜の全反映と、未承認・過去分も含む木曜末の台帳全件です。",
+          prompt: "木曜の実施分のうち、規程どおりの承認がない変更を過不足なく挙げた組合せは？",
+          options: ["W52・W53・W55","W51・W52・W53","W52・W54・W55","W52・W53"],
+          answer: 0,
+          explanation: "W52は開始10分後の承認、W53は申請なし、W55は権限外です。W51は前日の承認が有効。W54は反映されていません。担当者に有効な代理権限があればW52・W53だけです。",
+          contextId: "audit-context-2"
         },
         {
-          context: "決済システムでは、緊急パッチも含め、本番反映の開始前に運用責任者の承認が必要です。保守計画表には作業予定日と変更番号が載ります。配信サーバの「配信実績ログ」には、予定外の作業も含めて、実際に本番反映を開始したすべての変更の変更番号と開始日時が残ります。申請ワークフローの「変更受付台帳」には、変更番号、承認者、承認日時が残ります。月次報告書には、担当者の聞き取りを基に「対象月の変更は全件承認済み」と記載されています。",
-          prompt: "対象月に実際に反映された変更が事前承認を受けていたか、未申請の変更も含めて確認します。どの資料を起点に、どの資料と何をキーに照合し、何を確認しますか。",
+          context: "緊急を含め責任者の承認は反映開始前に必要。経路は自動と手動だけです。配信ログは自動全件、作業記録は手動全件の変更番号・開始・終了日時を保持。受付台帳には全期間の申請と承認者・承認日時があり、変更番号は共通で一意、時計も共通です。",
+          prompt: "今月開始分を未申請も含めて検証する手順は？ どの案でも不一致は残します。（目安70字以内）",
+          options: ["自動分のみ ／ 開始前を確認","自動・手動 ／ 終了前を確認","自動分のみ ／ 終了前を確認","自動・手動 ／ 開始前を確認"],
+          answer: 3,
+          explanation: "両経路を別々に照合して結果をまとめても構いません。配信ログだけなら手動分が漏れ、終了時刻と比べると作業中の承認を見逃します。開始と同時刻の記録だけでは開始前と確認できません。",
           thinkFirst: true,
-          options: [
-            "保守計画表を起点に、変更番号で変更受付台帳と照合し、承認日時が作業予定日前かを確認する。",
-            "対象月の配信実績ログを起点に、変更番号で変更受付台帳と照合し、運用責任者が反映開始より前に承認したかを確認する。",
-            "変更受付台帳を起点に、変更番号で配信実績ログと照合し、運用責任者が反映開始より前に承認したかを確認する。"
-          ],
-          answer: 1,
-          explanation: "頭の中で作った答えに、①起点は配信実績ログ、②変更受付台帳と変更番号で照合、③運用責任者の承認日時が反映開始日時より前、の三つが入っていたか確認しましょう。ログに対応する申請がなければ未申請、承認日時が後なら事後承認です。予定表には予定外の変更が載らず、台帳から始めると未申請分が漏れます。"
+          thinkFirstPrompt: "答えと根拠を考えてから選択肢を開きましょう。手順や理由も採点後の解答例と見比べられます。",
+          solutionId: "audit-solution-3"
         },
         {
-          context: "各拠点の月間支払2,400件が、手入力分も含めて全て元帳に載っています。目的①は月全体の承認状況の把握、目的②は担当者が振込先を当日に変えた支払の重点点検です。各目的で30件ずつ調べます。該当する支払は80件あります。",
-          prompt: "①と②の抽出元を選んでください。どちらの30件にも承認漏れが見つからなかった場合、何が言えますか。",
-          thinkFirst: true,
-          options: [
-            "①は全件から無作為、②は当日変更分から抽出する。両方で漏れが0件なら、全2,400件の遵守を確認できた。",
-            "①は当日変更分から抽出、②は全件から無作為に選ぶ。漏れが見つからなかったと確認できるのは調べた範囲である。",
-            "①は全件から無作為、②は当日変更分から抽出する。漏れが見つからなかったと確認できるのは調べた範囲である。",
-            "①も②も全件から無作為に選ぶ。目的②の30件に当日変更分が入らなくても、その80件の点検を終えたと判断する。"
-          ],
+          context: "元帳は手入力を含む今月の全支払2,400件。うち振込先の当日変更は80件です。①月全体を偏りなく調べる、②当日変更を重点点検するために各30件抽出。各標本内に重複はなく、両標本に共通の支払は4件。承認漏れは0件でした。",
+          prompt: "①②の抽出元、直接確かめた異なる件数と、結論の限界は？（目安70字以内）",
+          options: ["①80件から・②全件から無作為 ／ 56件","①全件から無作為・②80件から ／ 60件","①全件から無作為・②80件から ／ 56件","①80件から・②全件から無作為 ／ 60件"],
           answer: 2,
-          explanation: "①では月全体の各支払に選ばれる機会を与えます。②では当日変更の80件に絞ってそのリスクを調べます。抽出した30件ずつに例外がなくても、未調査の支払が全て承認済みだとは断定できません。"
+          explanation: "30＋30−4＝56件。共通が0なら60件です。重点点検を混ぜた56件全体を単純無作為標本とは扱えません。未調査分に漏れがある可能性は残ります。",
+          thinkFirst: true,
+          thinkFirstPrompt: "答えと根拠を考えてから選択肢を開きましょう。手順や理由も採点後の解答例と見比べられます。",
+          solutionId: "audit-solution-4"
+        },
+        {
+          context: "予備調査で経費精算の手順書を入手。①実際の申請1件を入力から仕訳の利用まで追い、途中の承認・確認を画面と記録で確かめました。②先月経理が行った元帳と振込明細の照合を、同じ原資料で監査人が独立にやり直しました。",
+          prompt: "①②の手続全体を表す監査技法は？",
+          options: ["①テストデータ法 ／ ②観察","①テストデータ法 ／ ②再実施","①ウォークスルー ／ ②観察","①ウォークスルー ／ ②再実施"],
+          answer: 3,
+          explanation: "①は実取引の追跡。架空の異常値を入力して処理結果を調べるならテストデータ法です。②が経理の照合作業をその場で見るだけなら観察。①の1件で全期間の遵守は証明できません。"
         }
       ],
       "business-strategy": [
