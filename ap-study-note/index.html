@@ -468,6 +468,8 @@
         <a href="#tcp-udp">A-5-8　TCP・UDPと通信の信頼性</a>
         <a href="#dns-resolution">A-5-9　DNSと名前解決</a>
         <a href="#web-mail">A-5-10　Web・メールとアプリケーションプロトコル</a>
+        <a href="#network-monitoring">A-5-11　ネットワークの監視と障害切分け</a>
+        <a href="#transmission-errors">A-5-12　誤り検出・再送と誤り率</a>
       </details>
       <details><summary>A-6　情報セキュリティ</summary>
         <a href="#message-authentication">A-6-3　ハッシュ・メッセージ認証・デジタル署名</a>
@@ -7229,8 +7231,221 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
         </table></div></template>
         <h2>確認問題</h2>
         <div data-practice></div>
-        <div class="lesson-links"><a href="#dns-resolution">A-5-9　DNSと名前解決</a></div>
+        <div class="lesson-links"><a href="#dns-resolution">A-5-9　DNSと名前解決</a><a href="#network-monitoring">A-5-11　ネットワークの監視と障害切分け</a></div>
         <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=17">IPA 令和7年秋・午前 問31</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=18">IPA 令和7年春・午前 問34</a></footer>
+      </article>
+      <article id="network-monitoring" data-lesson>
+        <p class="context">A-5　ネットワークと通信</p>
+        <h1 tabindex="-1">A-5-11　ネットワークの監視と障害切分け</h1>
+        <p class="lead"><strong>障害を切り分けるには、観測結果から確認できた範囲を押さえ、残った候補で結果が分かれる確認を選びます。</strong></p>
+        <h2>サイトが開かない。どこまで届いた？</h2>
+        <p>社内端末PはDNSサーバDでサイト名を調べ、ルータGを通って公開側の代理Rに接続します。Rは別の接続で業務サーバSに要求します。PとRは本文をキャッシュしません。</p>
+        <svg class="packet-topology" viewBox="0 0 310 112" role="img" aria-label="名前解決はPとDの間。Webの接続はPからG経由でRまでと、RからSまでの二つ。">
+          <path d="M32 75V19H118 M32 75H277"/>
+          <rect x="82" y="7" width="72" height="24"/><text x="118" y="23">DNS D</text>
+          <text x="64" y="48">名前解決</text>
+          <rect x="3" y="63" width="58" height="24"/><text x="32" y="79">端末P</text>
+          <rect x="78" y="63" width="62" height="24"/><text x="109" y="79">ルータG</text>
+          <rect x="160" y="63" width="60" height="24"/><text x="190" y="79">代理R</text>
+          <rect x="237" y="63" width="70" height="24"/><text x="272" y="79">サーバS</text>
+          <text x="110" y="105">P ↔ R</text><text x="232" y="105">R ↔ S</text>
+        </svg>
+        <div class="table-wrap"><table>
+          <caption>同じサイト・要求・経路での比較</caption>
+          <thead><tr><th scope="col">観測点</th><th scope="col">正常時</th><th scope="col">障害時</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">DがPに返したIP</th><td>Rの現行IP</td><td>Rの現行IP</td></tr>
+            <tr><th scope="row">PとRのTCP・TLS</th><td>確立</td><td>確立</td></tr>
+            <tr><th scope="row">Rの記録</th><td>要求を受信</td><td>要求を受信</td></tr>
+            <tr><th scope="row">Pの画面</th><td>期待した本文</td><td>Rが期限超過を通知</td></tr>
+          </tbody>
+        </table></div>
+        <p>名前解決、Rとの接続、Rによる要求の受信まで確認できました。Rがエラーを返せたことからは、Sが要求を受け付けたかまでは分かりません。</p>
+        <details><summary>「Sに未到達」と「Sで処理中」を分けるには？</summary><p>RとSの時計が合い、Sが全要求の受付・完了を記録するとします。同じ要求IDでSの記録を探し、Rが待つのをやめた時刻と比べます。</p><div class="table-wrap"><table>
+          <caption>Rの期限時点でSの記録を読む</caption>
+          <thead><tr><th scope="col">記録</th><th scope="col">次に調べる範囲</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">受付なし</th><td>RからSの受付まで</td></tr>
+            <tr><th scope="row">受付済み・未完了</th><td>Sでの処理や待ち時間</td></tr>
+            <tr><th scope="row">完了済み</th><td>SからRへの応答</td></tr>
+          </tbody>
+        </table></div><p>記録漏れがあり得る場合は、受付記録がないだけで未到達とは決められません。</p></details>
+        <h2>エコー応答がないときに分かること</h2>
+        <p>ICMPはIPの到達不能などを送信元に知らせる制御用のプロトコルです。疎通確認（ping）ではエコー要求と応答を使います。成功すればその時点の往復を確認できます。無応答なら、途中での損失、相手が応答しない設定、期限を超える遅延などが候補に残ります。</p>
+        <p>5回中4回返れば無応答率は1÷5＝20%。成功分の平均往復時間は4回の時間の合計を4で割ります。この記録だけでは、片道の損失率は求められません。</p>
+        <h2>現在の状態と、途中で起きた変化を集める</h2>
+        <p>SNMPでは監視側のマネージャが機器側のエージェントに定期的に問い合わせます。管理項目と意味を定義するのがMIBです。機器から状態変化を知らせる通知を<strong>トラップ</strong>と呼びます。定期取得の合間に停止・復旧しても、両方の通知が届けば変化を記録できます。</p>
+        <p>ポート統計では、受信エラーは受信中に検出した誤り、送信側の破棄は送信前に捨てたパケットを数えます。混雑を調べるときは、遅延が起きた時刻と同じポートの送信待ち量や破棄数を照合します。</p>
+        <h2>累積値の差から片方向の利用率を出す</h2>
+        <p>全二重の100 Mbit/sのポートで、累積送信量が20秒の間に150 MBから250 MBに増えました。1 MB＝10⁶ Bとします。</p>
+        <p>差の100 MBをビットに直して20秒で割ると、平均40 Mbit/s。送信方向の利用率は40÷100＝<strong>40%</strong>です。全二重では送受信を別々に数えます。</p>
+        <p>同じポート・方向で比較し、途中にカウンタの初期化や桁あふれがあれば補正が必要です。平均値に埋もれる短時間の混雑は、短い区間ごとの最大送信待ち量で確かめられます。</p>
+        <template id="monitor-request"><div class="table-wrap"><table>
+          <caption>要求IDがKとMの記録（時刻順）</caption>
+          <thead><tr><th scope="col">時刻</th><th scope="col">機器</th><th scope="col">出来事</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">14:00:00</th><td>R</td><td>Kを受信</td></tr>
+            <tr><th scope="row">14:00:00</th><td>S</td><td>Mの処理開始</td></tr>
+            <tr><th scope="row">14:00:01</th><td>S</td><td>Kの処理開始</td></tr>
+            <tr><th scope="row">14:00:02</th><td>S</td><td>Mの処理完了</td></tr>
+            <tr><th scope="row">14:00:03</th><td>R</td><td>Kの待機終了</td></tr>
+            <tr><th scope="row">14:00:05</th><td>S</td><td>Kの処理完了</td></tr>
+          </tbody>
+        </table></div></template>
+        <template id="monitor-counts"><div class="table-wrap"><table>
+          <caption>同じポートの累積値</caption>
+          <thead><tr><th scope="col">時点</th><th scope="col">送信量</th><th scope="col">受信量</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">開始時</th><td>120 MB</td><td>40 MB</td></tr>
+            <tr><th scope="row">30秒後</th><td>345 MB</td><td>115 MB</td></tr>
+          </tbody>
+        </table></div></template>
+        <h2>確認問題</h2>
+        <div data-practice></div>
+        <div class="lesson-links"><a href="#web-mail">A-5-10　Web・メールとアプリケーションプロトコル</a><a href="#transmission-errors">A-5-12　誤り検出・再送と誤り率</a></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=18">IPA 令和6年秋・午前 問34</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_qs.pdf#page=33">IPA 令和7年春・午後 問5</a></footer>
+      </article>
+      <article id="transmission-errors" data-lesson>
+        <p class="context">A-5　ネットワークと通信</p>
+        <h1 tabindex="-1">A-5-12　誤り検出・再送と誤り率</h1>
+        <p class="lead"><strong>誤りを含むパケットは、中で何ビット反転しても1個と数えます。</strong></p>
+        <h2>誤りの存在と位置は、どこまで分かる？</h2>
+        <p>偶数パリティでは、検査用の1ビットを含めて1の個数を偶数にします。1011には1が3個あるので1を付けます。奇数個のビットが反転すると偶奇が変わりますが、偶数個の反転は見逃します。一つの検査結果だけでは反転位置は決まりません。</p>
+        <p>データを表に並べ、行ごと、列ごとに検査ビットを付けてみましょう。次の例は検査ビットが正常で、データの反転は1か所だけです。</p>
+        <div class="table-wrap"><table>
+          <caption>受信したデータと偶数パリティ</caption>
+          <thead><tr><th scope="col">行＼列</th><th scope="col">1</th><th scope="col">2</th><th scope="col">検査</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1</th><td>1</td><td>1</td><td>1</td></tr>
+            <tr><th scope="row">2</th><td>1</td><td>1</td><td>0</td></tr>
+            <tr><th scope="row">検査</th><td>0</td><td>1</td><td>―</td></tr>
+          </tbody>
+        </table></div>
+        <details><summary>どのビットを戻せば、行と列の両方が偶数になる？</summary><p>検査ビットを含めて1が奇数個あるのは1行目と2列目です。交点の1を0に戻します。複数反転でも同じように直せるとは限りません。長方形の四隅を反転すると各行・列に2か所ずつ反転が生じ、全ての検査を通ります。</p></details>
+        <h2>CRCで検出したら、誰が再送する？</h2>
+        <p>CRC（巡回冗長検査）は、生成多項式を使った割り算の余りを基に検査値を作る方式です。連続したビットの誤りの検出にも使います。全ての誤りを検出できるわけではなく、不一致だけでは訂正位置も決まりません。</p>
+        <div class="table-wrap"><table>
+          <caption>検査と再送を組み合わせた通信例</caption>
+          <thead><tr><th scope="col">担当</th><th scope="col">動作</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">送信側 → 受信側</th><td>データにCRCの検査値を付けて送る</td></tr>
+            <tr><th scope="row">受信側</th><td>同じ生成多項式で検査。不一致なら破棄</td></tr>
+            <tr><th scope="row">受信側 → 送信側</th><td>検査を通れば確認応答（ACK）を返す</td></tr>
+            <tr><th scope="row">送信側</th><td>期限までにACKが届かなければ同じ番号で再送</td></tr>
+          </tbody>
+        </table></div>
+        <p>この例ではACKだけが失われても再送します。再送を決めるのは確認応答と期限の規則です。受信側は番号を使って、同じデータをアプリへ二重に渡すのを防ぎます。</p>
+        <h2>誤ったビットが4個でも、パケットは2個</h2>
+        <p>4個のパケットで、誤ったビット数が順に0・3・0・1なら、誤りを含むのは2個目と4個目だけです。実際に誤った個数、検査で検出した個数、再送回数はそれぞれ数え方が違います。</p>
+        <p>1ビットが誤る確率をp、1個の対象ビット数をLとします。各ビットの誤りが独立なら、全て正常な確率は1−pをL回掛けた値です。</p>
+        <div class="table-wrap"><table>
+          <caption>長さが同じN個を送る場合</caption>
+          <thead><tr><th scope="col">求めるもの</th><th scope="col">式</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1個の全ビットが正常</th><td>(1−p)<sup>L</sup></td></tr>
+            <tr><th scope="row">1個に一つ以上の誤り</th><td>1−(1−p)<sup>L</sup></td></tr>
+            <tr><th scope="row">誤りを含む個数の期待値</th><td>N×{1−(1−p)<sup>L</sup>}</td></tr>
+          </tbody>
+        </table></div>
+        <p>期待値は同じ条件で繰り返したときの平均なので、小数でも構いません。長さが違うパケットは、長さごとに期待個数を求めて足します。</p>
+        <h2>ビット数から概算できる条件</h2>
+        <p>付加情報込み500 Bを5,000個送り、全ビットが独立に0.0002%の確率で誤るとします。L＝500×8＝4,000、p＝0.000002。1個当たりの誤りビット数の期待値Lpは0.008です。</p>
+        <p><strong>Lpが1に比べて十分小さい</strong>と、1個に複数の誤りが重なることはまれです。誤りを含む個数も約5,000×0.008＝40個と見積もれます。厳密な式では約39.84個です。</p>
+        <p>NLpで求めているのは誤ったビット数の期待値です。1個で3ビット誤ると、これを個数として使う計算では2個分多く数えます。誤りを含む個数は最大でもN個です。</p>
+        <template id="parity-received"><div class="table-wrap"><table>
+          <caption>受信データ（検査ビットは全て0）</caption>
+          <thead><tr><th scope="col">行＼列</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1</th><td>1</td><td>0</td><td>1</td></tr>
+            <tr><th scope="row">2</th><td>0</td><td>1</td><td>0</td></tr>
+            <tr><th scope="row">3</th><td>1</td><td>1</td><td>0</td></tr>
+          </tbody>
+        </table></div></template>
+        <template id="parity-intersection"><div class="table-wrap"><table>
+          <caption>1の個数を縦横で集計</caption>
+          <thead><tr><th scope="col">番号</th><th scope="col">行</th><th scope="col">列</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1</th><td>2（偶）</td><td>2（偶）</td></tr>
+            <tr><th scope="row">2</th><td>1（奇）</td><td>2（偶）</td></tr>
+            <tr><th scope="row">3</th><td>2（偶）</td><td>1（奇）</td></tr>
+          </tbody>
+        </table></div></template>
+        <template id="parity-corners"><div class="table-wrap"><table>
+          <caption>×は反転、―は変化なし</caption>
+          <thead><tr><th scope="col">行＼列</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1</th><td>×</td><td>―</td><td>×</td></tr>
+            <tr><th scope="row">2</th><td>―</td><td>―</td><td>―</td></tr>
+            <tr><th scope="row">3</th><td>×</td><td>―</td><td>×</td></tr>
+          </tbody>
+        </table></div></template>
+        <template id="parity-corners-key"><div class="table-wrap"><table>
+          <caption>① 四隅を全て反転した場合の反転数</caption>
+          <thead><tr><th scope="col">番号</th><th scope="col">行</th><th scope="col">列</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1</th><td>2（偶）</td><td>2（偶）</td></tr>
+            <tr><th scope="row">2</th><td>0（偶）</td><td>0（偶）</td></tr>
+            <tr><th scope="row">3</th><td>2（偶）</td><td>2（偶）</td></tr>
+          </tbody>
+        </table></div></template>
+        <template id="crc-retries"><div class="table-wrap"><table>
+          <caption>番号7の送信記録</caption>
+          <thead><tr><th scope="col">送信</th><th scope="col">CRC検査</th><th scope="col">ACK</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">初回</th><td>不一致</td><td>送らず</td></tr>
+            <tr><th scope="row">2回目</th><td>一致</td><td>途中で紛失</td></tr>
+            <tr><th scope="row">3回目</th><td>一致</td><td>期限内に到着</td></tr>
+          </tbody>
+        </table></div></template>
+        <template id="crc-retries-key"><div class="table-wrap"><table>
+          <caption>番号7を受け取るたびに起きたこと</caption>
+          <thead><tr><th scope="col">送信</th><th scope="col">検査・ACK</th><th scope="col">アプリへ</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">初回</th><td>不一致・無応答</td><td>渡さない</td></tr>
+            <tr><th scope="row">再送①</th><td>一致・紛失</td><td>渡す</td></tr>
+            <tr><th scope="row">再送②</th><td>一致・到着</td><td>重複で渡さない</td></tr>
+          </tbody>
+        </table></div></template>
+        <template id="packet-rare"><div class="table-wrap"><table>
+          <caption>1個の確率から全体の期待値へ</caption>
+          <thead><tr><th scope="col">求めるもの</th><th scope="col">計算</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">全ビット正常</th><td>(1−0.000001)<sup>6400</sup></td></tr>
+            <tr><th scope="row">一つ以上誤り</th><td>約0.00638</td></tr>
+            <tr><th scope="row">期待個数</th><td>5,000×0.00638 ≒ 31.90個</td></tr>
+          </tbody>
+        </table></div></template>
+        <template id="packet-many"><div class="table-wrap"><table>
+          <caption>1個の確率から全体の期待値へ</caption>
+          <thead><tr><th scope="col">求めるもの</th><th scope="col">計算</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">全ビット正常</th><td>0.999<sup>1000</sup> ≒ 0.368</td></tr>
+            <tr><th scope="row">一つ以上誤り</th><td>1−0.368＝0.632</td></tr>
+            <tr><th scope="row">期待個数</th><td>200×0.632＝126.4個</td></tr>
+          </tbody>
+        </table></div></template>
+        <template id="packet-double"><div class="table-wrap"><table>
+          <caption>1個の確率から全体の期待値へ</caption>
+          <thead><tr><th scope="col">求めるもの</th><th scope="col">計算</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">全ビット正常</th><td>0.96×0.96＝0.9216</td></tr>
+            <tr><th scope="row">一つ以上誤り</th><td>1−0.9216＝0.0784</td></tr>
+            <tr><th scope="row">期待個数</th><td>1,000×0.0784＝78.4個</td></tr>
+          </tbody>
+        </table></div></template>
+        <template id="packet-mixed"><div class="table-wrap"><table>
+          <caption>1個の確率から全体の期待値へ</caption>
+          <thead><tr><th scope="col">求めるもの</th><th scope="col">計算</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">全ビット正常</th><td>短い方0.98、長い方0.90</td></tr>
+            <tr><th scope="row">一つ以上誤り</th><td>短い方0.02、長い方0.10</td></tr>
+            <tr><th scope="row">期待個数</th><td>300×0.02＋100×0.10＝16個</td></tr>
+          </tbody>
+        </table></div></template>
+        <h2>確認問題</h2>
+        <div data-practice></div>
+        <div class="lesson-links"><a href="#network-monitoring">A-5-11　ネットワークの監視と障害切分け</a></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf#page=5">IPA 令和5年秋・午前 問4</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=5">IPA 令和7年秋・午前 問4</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=18">IPA 令和7年秋・午前 問35</a></footer>
       </article>
       <article id="message-authentication" data-lesson>
         <p class="context">A-6　情報セキュリティ</p>
@@ -21913,6 +22128,141 @@ WHERE p.点検月 = :対象月</code></pre></div>
           options: ["4,004 B", "3,001 B", "4,000 B", "4,002 B"],
           answer: 0,
           explanation: "3,000 Bが1,000組で4,000文字。残る1 Bも補充文字を含む4文字で表すため、合計4,004 Bです。組数を切り上げてから4倍します。"
+        }
+      ],
+      "network-monitoring": [
+        {
+          context: "① IPv4ルータが送信元へ到達不能を通知する。② 監視装置が機器のポート統計を定期取得する。",
+          prompt: "①／②で使うプロトコルは？",
+          options: ["SNMP／ICMP", "ARP／SNMP", "ICMP／SNMP", "ICMP／DHCP"],
+          answer: 2,
+          explanation: "IPの制御メッセージにはICMPを使います。管理項目の取得にはSNMPを使います。ARPはMACアドレスの解決、DHCPはIP設定の配付を担います。"
+        },
+        {
+          context: "端末PからサーバSへのエコーは5回とも無応答でした。同じ時間帯、同じIPへの新規HTTPS接続でSが生成した最新の本文を取得しました。代理・キャッシュは使っていません。",
+          prompt: "① HTTPSの要求と応答がPとSの間を往復した。② エコー要求がSに届いた。この観測で確認できたのは？",
+          options: ["①だけ", "②だけ", "①と②の両方", "どちらも未確認"],
+          answer: 0,
+          explanation: "最新の本文が届いたのでPとSのHTTPSの往復は確認済みです。エコーについては、Sが要求を受けたか、応答を返したかも未確認です。"
+        },
+        {
+          context: "あるサイトだけ開けません。端末はDNSからIPを取得しました。候補は「旧IPが返った」「現行IPが返ったがその先で失敗」の二つです。管理台帳に現行IPが一つだけ載っています。",
+          prompt: "この二つを区別できる比較は？",
+          options: ["端末からDNSへの往復時間と平常時の往復時間", "DNSの今日の応答件数と昨日の応答件数", "端末のゲートウェイのIPと台帳の現行IP", "今回端末が得たIPと台帳の現行IP"],
+          answer: 3,
+          explanation: "DNSが回答したことは確認済みです。回答値が現行IPかは未確認です。今回の回答が台帳と一致すれば、旧IPが返ったという候補を除けます。"
+        },
+        {
+          context: "端末→代理R→業務サーバSの構成です。Sは要求を並行処理します。時計は同期しており、再試行はありません。",
+          contextId: "monitor-request",
+          prompt: "要求Kについて、Sの処理時間と、Rが待機を終了した時点のSの状態は？",
+          options: ["5秒／処理中", "4秒／処理中", "2秒／完了済み", "1秒／完了済み"],
+          answer: 1,
+          explanation: "02秒に完了したのは別の要求Mです。IDがKの行だけを読むと、Sの処理は01秒から05秒までの4秒間です。Rが待機を終えた03秒はこの間に入ります。Sに届いたことは確認できますが、Sで時間を要した内部原因は分かりません。"
+        },
+        {
+          context: "5分おきに現在のリンク状態を取得しています。合間に1分停止して復旧し、前後の取得値はともに正常でした。機器の通知には発生時刻が付き、確実に届きます。",
+          prompt: "定期取得の間隔を変えず、次回の停止・復旧の両時刻を残すには何を保存しますか。",
+          options: ["過去1年分の定期取得値", "停止と復旧の両トラップ", "各取得時の累積停止回数", "復旧直後に取得した状態"],
+          answer: 1,
+          explanation: "機器が状態変化のたびに送るトラップなら、停止と復旧の発生時刻を残せます。現在値や累積回数からは両時刻を復元できません。"
+        },
+        {
+          context: "全二重ポートの速度は片方向100 Mbit/sです。1 MB＝100万B。カウンタの初期化・桁あふれはなく、付加情報は無視します。",
+          contextId: "monitor-counts",
+          prompt: "送信方向の30秒間の平均利用率は？",
+          options: ["20%", "80%", "92%", "60%"],
+          answer: 3,
+          explanation: "送信量の増分は345−120＝225 MB。225×8÷30＝60 Mbit/sなので利用率は60%。80%は受信分も加えた値、92%は開始時の値を引き忘れた値です。"
+        },
+        {
+          context: "同じ宛先への5回のエコー試行は、順に12 ms、18 ms、無応答、30 ms、無応答でした。無応答は期限内に返信が届かなかった試行です。",
+          prompt: "成功分の平均往復時間と、全試行の無応答率は？",
+          options: ["20 ms／40%", "12 ms／40%", "20 ms／60%", "12 ms／60%"],
+          answer: 0,
+          explanation: "往復時間が分かったのは3回なので、(12＋18＋30)÷3＝20 ms。無応答は全5回のうち2回なので40%です。無応答を0 msとして平均に含めません。"
+        },
+        {
+          context: "ポートAの送信利用率は5分平均で25%でしたが、転送に数秒の遅延が生じました。候補は「その間にAの送信待ちが集中」「その間もAの送信待ちはほぼゼロ」です。",
+          prompt: "遅延の時刻と照合して二つを区別できる記録は？",
+          options: ["Aの5分区間ごとの平均受信量", "Aの1日区間ごとの累積送信量", "Aの1秒区間ごとの最大送信待ち量", "隣のポートの1秒区間ごとの受信エラー数"],
+          answer: 2,
+          explanation: "5分平均では短時間の集中が見えません。Aの送信待ち量を1秒区間ごとの最大値で見れば、途中のピークも残ります。対象・方向・時間幅の三つを合わせます。"
+        }
+      ],
+      "transmission-errors": [
+        {
+          context: "データ110101に偶数パリティを1ビット付けます。送信中にデータ内の異なる2ビットだけが反転しました。",
+          prompt: "付けるビットの値と、この反転の検出可否は？",
+          options: ["0／検出できる", "0／検出できない", "1／検出できる", "1／検出できない"],
+          answer: 1,
+          explanation: "元の1は4個なので0を付けます。2か所の反転では1の個数が2増えるか、2減るか、変わらないかのいずれかで、偶数のままです。"
+        },
+        {
+          context: "各行・各列に偶数パリティを付けました。検査ビットは全て0で誤りはなく、データ部でちょうど1ビットだけ反転しました。",
+          contextId: "parity-received",
+          prompt: "元に戻すのは上から何行目・左から何列目ですか。",
+          options: ["3行2列", "2行1列", "1行3列", "2行3列"],
+          answer: 3,
+          explanation: "1が奇数個あるのは2行目と3列目です。交点の0を1に戻せば、行と列の両方で偶数になります。",
+          solutionId: "parity-intersection"
+        },
+        {
+          context: "各行・各列に偶数パリティを付け、検査ビットは正常です。①表の×を全て反転した場合と、②右下（3行3列）を除く三つの×だけを反転した場合を比べます。",
+          contextId: "parity-corners",
+          prompt: "①の検出可否と、②で検査が不一致になる行・列の交点は？",
+          options: ["検出できない／3行3列", "検出できる／3行3列", "検出できない／1行1列", "検出できる／1行1列"],
+          answer: 0,
+          explanation: "①は各行・列の反転数が偶数なので見逃します。②では3行目と3列目だけが1回ずつ反転します。交点の3行3列は元から正常です。1ビットだけの誤りと決めつけて交点を反転すると、誤りを増やします。",
+          solutionId: "parity-corners-key"
+        },
+        {
+          context: "CRCで伝送誤りを検査します。",
+          prompt: "検査値を付ける側、送受で使う生成多項式の関係、不一致だけから分かることの組は？",
+          options: ["受信側／同じ／誤りあり", "送信側／異なる／誤りあり", "送信側／同じ／誤りあり", "送信側／同じ／訂正位置"],
+          answer: 2,
+          explanation: "送信側が検査値を付け、受信側が同じ生成多項式を使って検査します。不一致は誤りの存在を示しますが、どのビットを直すかまでは決まりません。"
+        },
+        {
+          context: "1個ずつ送り、期限までにACKがなければ再送します。受信側はCRC不一致なら破棄し、一致なら毎回ACKを送ります。同じ番号をアプリへ渡すのは最初に検査を通った1回だけです。",
+          contextId: "crc-retries",
+          prompt: "番号7の再送回数と、アプリへの引渡し回数は？",
+          options: ["1回／1回", "2回／2回", "2回／1回", "3回／1回"],
+          answer: 2,
+          explanation: "初回の検査不一致と2回目のACK紛失で再送は計2回。2回目でアプリに渡したので、3回目はACKだけを返します。",
+          solutionId: "crc-retries-key"
+        },
+        {
+          context: "有効データ760 Bと付加情報40 Bを合わせたパケットを5,000個送ります。全ビットが独立に確率0.0001%で誤ります。",
+          prompt: "初回送信で誤りを含むパケット数の期待値に最も近いのは？",
+          options: ["32個", "4個", "30個", "3,200個"],
+          answer: 0,
+          explanation: "1個は800×8＝6,400ビット、0.0001%＝0.000001です。Lp＝0.0064は小さいので約5,000×0.0064＝32個。付加情報も誤りの対象です。",
+          solutionId: "packet-rare"
+        },
+        {
+          context: "全長1,000ビットのパケットを200個送ります。各ビットは独立に確率0.001で誤ります。0.999の1,000乗を0.368として計算してください。",
+          prompt: "初回送信で誤りを含むパケット数／誤ったビット数の期待値を整数に四捨五入した組は？",
+          options: ["74個／200ビット", "200個／200ビット", "126個／126ビット", "126個／200ビット"],
+          answer: 3,
+          explanation: "誤ったビット数の期待値は200×1,000×0.001＝200ビットです。同じパケットで何ビット誤っても1個と数えるため、個数の期待値は約126個です。",
+          solutionId: "packet-many"
+        },
+        {
+          context: "ある長さのパケットは、全ビットが正常な確率が0.96です。各ビットの誤りは独立で確率は一定です。全長を2倍にしたパケットを1,000個送ります。",
+          prompt: "初回送信で誤りを含む個数の期待値は？ 端数は丸めません。",
+          options: ["40個", "78.4個", "80個", "921.6個"],
+          answer: 1,
+          explanation: "前半と後半が両方とも正常な確率は0.96の2乗です。元の誤り確率を単純に2倍すると、両半分に誤りがあるパケットを二重に数えてしまいます。",
+          solutionId: "packet-double"
+        },
+        {
+          context: "短いパケットを300個、長いパケットを100個送ります。1個の全ビットが正常な確率は、短い方が0.98、長い方が0.90です。",
+          prompt: "初回送信で誤りを含む合計個数の期待値は？",
+          options: ["24個", "32個", "16個", "384個"],
+          answer: 2,
+          explanation: "短い方は6個、長い方は10個です。送信個数が違うので、二つの誤り確率を単純平均して400個に掛けると24個と過大に見積もります。",
+          solutionId: "packet-mixed"
         }
       ],
       "test-case-design": [
