@@ -465,6 +465,9 @@
         <a href="#ip-subnets">A-5-5　IPアドレスとサブネット</a>
         <a href="#routing-tables">A-5-6　経路表とルータの転送判断</a>
         <a href="#arp-napt">A-5-7　IP設定・アドレス解決・アドレス変換</a>
+        <a href="#tcp-udp">A-5-8　TCP・UDPと通信の信頼性</a>
+        <a href="#dns-resolution">A-5-9　DNSと名前解決</a>
+        <a href="#web-mail">A-5-10　Web・メールとアプリケーションプロトコル</a>
       </details>
       <details><summary>A-6　情報セキュリティ</summary>
         <a href="#message-authentication">A-6-3　ハッシュ・メッセージ認証・デジタル署名</a>
@@ -6960,8 +6963,274 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
         </table></div></template>
         <h2>確認問題</h2>
         <div data-practice></div>
-        <div class="lesson-links"><a href="#routing-tables">A-5-6　経路表とルータの転送判断</a></div>
+        <div class="lesson-links"><a href="#routing-tables">A-5-6　経路表とルータの転送判断</a><a href="#tcp-udp">A-5-8　TCP・UDPと通信の信頼性</a></div>
         <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_am_qs.pdf#page=16">IPA 令和4年秋・午前 問31</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf#page=19">IPA 令和5年秋・午前 問32</a></footer>
+      </article>
+      <article id="tcp-udp" data-lesson>
+        <p class="context">A-5　ネットワークと通信</p>
+        <h1 tabindex="-1">A-5-8　TCP・UDPと通信の信頼性</h1>
+        <p class="lead"><strong>TCPの確認応答番号は、連続して受信できた最後のバイトの次の番号です。</strong> 途中に空きがあれば、そこより先のデータが届いても番号は進みません。</p>
+        <h2>受取口と、データの順番を分ける</h2>
+        <p>TCPにもUDPにも送信元・宛先ポート番号とチェックサム欄があります。ポート番号は端末の中の受取口を、チェックサムは伝送中の誤りを検出するための値を示します。</p>
+        <p>TCPは接続を確立し、バイトに番号を付けて、欠落したデータの再送と順序の復元を行います。UDPはひとまとまりのデータ（データグラム）を個別に送り、再送や順序の復元をアプリ側に任せます。古い報告が欠けても最新の位置を表示したい場合などに使えます。UDPでも到着時刻の保証はありません。</p>
+        <h2>接続の開始時に、左右の番号を一つずつ進める</h2>
+        <p>Seq（シーケンス番号）は自分が送る側の番号、Ack（確認応答番号）は相手から次に受け取りたい番号です。端末とサーバは別々の番号を使います。</p>
+        <div class="table-wrap"><table>
+          <caption>TCPの接続確立（上から時刻順、データなし）</caption>
+          <thead><tr><th scope="col">方向・制御</th><th scope="col">Seq</th><th scope="col">Ack</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">端末 → サーバ　SYN</th><td>300</td><td>―</td></tr>
+            <tr><th scope="row">サーバ → 端末　SYN＋ACK</th><td>900</td><td>301</td></tr>
+            <tr><th scope="row">端末 → サーバ　ACK</th><td>301</td><td>901</td></tr>
+          </tbody>
+        </table></div>
+        <p>接続開始を知らせるSYNは番号を一つ使います。最後のACKは受信確認だけなので番号を使いません。次に端末が送るデータは301から、サーバが送るデータは901から始まります。</p>
+        <h2>分割したデータが①③②の順で届いたら？</h2>
+        <p>MTUはここではこの回線で分割せずに運べるIPパケットの最大長です。MTU 1,240 B、IPv4とTCPのヘッダーが各20 Bなら、1個に載るデータは最大1,200 B。2,650 Bを先頭から最大長で詰めると、次の3個になります。</p>
+        <div class="table-wrap"><table>
+          <caption>端末 → サーバのデータ番号</caption>
+          <thead><tr><th scope="col">送出順</th><th scope="col">データ長</th><th scope="col">先頭〜末尾</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">①</th><td>1,200 B</td><td>301〜1,500</td></tr>
+            <tr><th scope="row">②</th><td>1,200 B</td><td>1,501〜2,700</td></tr>
+            <tr><th scope="row">③</th><td>250 B</td><td>2,701〜2,950</td></tr>
+          </tbody>
+        </table></div>
+        <p>末尾は「先頭＋データ長−1」。番号を数えるときにヘッダーは含めません。サーバは順不同で届いたデータを保持し、続きがそろえば順にアプリに渡します。</p>
+        <details><summary>③が先に届いた直後と、②が届いた直後のAckを比べる</summary><div class="table-wrap"><table>
+          <caption>サーバが端末に返す累積確認応答</caption>
+          <thead><tr><th scope="col">到着</th><th scope="col">受信状況</th><th scope="col">Ack</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">①</th><td>1,500まで連続</td><td>1,501</td></tr>
+            <tr><th scope="row">③</th><td>②の範囲が空き。③を保持</td><td>1,501</td></tr>
+            <tr><th scope="row">②</th><td>2,950まで連続</td><td>2,951</td></tr>
+          </tbody>
+        </table></div><p>再送にも元と同じ番号を使います。②がもう一度届いても、新しく埋まる範囲がないのでAckは2,951のままです。</p></details>
+        <h2>確認を待たずにあと何バイト送れる？</h2>
+        <p>受信側は、Ackを先頭に受け入れられる幅を<strong>受信ウィンドウ</strong>として通知します。Ackが1,501、幅が1,000 Bなら上端は2,500。すでに2,200まで送ったとき、未送信は2,201〜2,500の300 Bです。新しい通知が届いたら「新しいAck＋新しい幅−1」で上端を計算し直します。</p>
+        <p>このように受信側の空きに合わせるのがフロー制御です。実際には回線の混雑に合わせる輻輳（ふくそう）制御でも送信量が制限されます。</p>
+        <template id="tcp-gap"><div class="table-wrap"><table>
+          <caption>受信側に届いた順序</caption>
+          <thead><tr><th scope="col">到着順</th><th scope="col">先頭番号</th><th scope="col">長さ</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">①</th><td>500</td><td>120 B</td></tr>
+            <tr><th scope="row">②</th><td>700</td><td>60 B</td></tr>
+            <tr><th scope="row">③</th><td>620</td><td>80 B</td></tr>
+          </tbody>
+        </table></div></template>
+        <template id="tcp-gap-answer"><div class="table-wrap"><table>
+          <caption>受信済みの範囲と空き</caption>
+          <thead><tr><th scope="col">時点</th><th scope="col">受信済み</th><th scope="col">欠落</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">②の後</th><td>500〜619、700〜759</td><td>620〜699</td></tr>
+            <tr><th scope="row">③の後</th><td>500〜759</td><td>範囲内に空きなし</td></tr>
+          </tbody>
+        </table></div></template>
+        <template id="tcp-repeat"><div class="table-wrap"><table>
+          <caption>受信側に届いた順序</caption>
+          <thead><tr><th scope="col">到着順</th><th scope="col">先頭番号</th><th scope="col">長さ</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">①</th><td>1,100</td><td>100 B</td></tr>
+            <tr><th scope="row">②</th><td>1,000</td><td>100 B</td></tr>
+            <tr><th scope="row">③</th><td>1,100</td><td>100 B</td></tr>
+          </tbody>
+        </table></div></template>
+        <template id="tcp-repeat-answer"><div class="table-wrap"><table>
+          <caption>順に並べ直した結果</caption>
+          <thead><tr><th scope="col">到着</th><th scope="col">受信状況</th><th scope="col">Ack</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">①</th><td>1,000〜1,099が欠落</td><td>1,000</td></tr>
+            <tr><th scope="row">②</th><td>1,000〜1,199が連続</td><td>1,200</td></tr>
+            <tr><th scope="row">③</th><td>①と同じ範囲が重複</td><td>1,200</td></tr>
+          </tbody>
+        </table></div></template>
+        <h2>確認問題</h2>
+        <div data-practice></div>
+        <div class="lesson-links"><a href="#arp-napt">A-5-7　IP設定・アドレス解決・アドレス変換</a><a href="#dns-resolution">A-5-9　DNSと名前解決</a></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=17">IPA 令和7年秋・午前 問33</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=17">IPA 令和7年春・午前 問30</a></footer>
+      </article>
+      <article id="dns-resolution" data-lesson>
+        <p class="context">A-5　ネットワークと通信</p>
+        <h1 tabindex="-1">A-5-9　DNSと名前解決</h1>
+        <p class="lead"><strong>DNSの問題では、誰が次に問い合わせるかと、手元の回答をいつまで使えるかを追います。</strong></p>
+        <h2>紹介を受けたら、次は誰が尋ねる？</h2>
+        <p>DNSは名前とIPアドレスなどの情報を対応付ける仕組みです。www.example.net. を右から読むと、末尾の点が表すルート、net、example.net、wwwの順に範囲が狭まります。</p>
+        <p>端末はキャッシュDNSサーバCに最終回答を依頼します（再帰問い合わせ）。Cに有効な情報がなければ、Cが紹介先に順々に尋ねます（反復問い合わせ）。名前の問い合わせを行うソフトウェアをリゾルバ、担当範囲の元の情報を管理するサーバを権威DNSサーバと呼びます。</p>
+        <div class="table-wrap"><table>
+          <caption>端末がwww.example.netのIPv4を調べる例</caption>
+          <thead><tr><th scope="col">通信の向き</th><th scope="col">内容</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">端末 → C</th><td>最終回答を依頼</td></tr>
+            <tr><th scope="row">C → ルート → C</th><td>net担当のTを紹介</td></tr>
+            <tr><th scope="row">C → T → C</th><td>example.net担当のNを紹介</td></tr>
+            <tr><th scope="row">C → N → C</th><td>Nが登録済みIPv4を回答</td></tr>
+            <tr><th scope="row">C → 端末</th><td>最終回答を返す</td></tr>
+          </tbody>
+        </table></div>
+        <p>CがNへの委任情報とNのIPを有効な状態で持っていれば、Nから問い合わせを始められます。社内DNSが外部名の問い合わせをCに転送する構成では、端末に直接返すのは社内DNSです。</p>
+        <h2>欲しい答えからレコードを選ぶ</h2>
+        <div class="table-wrap"><table>
+          <caption>DNSに登録する情報</caption>
+          <thead><tr><th scope="col">種類</th><th scope="col">何を調べるか</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">A／AAAA</th><td>名前に対応するIPv4／IPv6</td></tr>
+            <tr><th scope="row">PTR</th><td>IPに対応するホスト名（逆引き）</td></tr>
+            <tr><th scope="row">CNAME</th><td>別名が指す正式名</td></tr>
+            <tr><th scope="row">NS</th><td>担当範囲（ゾーン）の権威DNSサーバ名</td></tr>
+            <tr><th scope="row">MX</th><td>メール配送先のサーバ名と優先度</td></tr>
+          </tbody>
+        </table></div>
+        <p>逆引きではIPから逆引き用の名前を作ってPTRを調べます。メールを届けるときは、宛先ドメインのMXのうち優先度の値が小さい配送先から試します。名前だけ分かったら、その配送先のAやAAAAを調べます。</p>
+        <h2>古いIPが返るのは何時まで？</h2>
+        <p>TTLは、取得した情報をキャッシュに保存して使える秒数です。9:00にTTL 300秒で取得したAレコードは、9:05になると失効します。途中で同じ値を参照しても期限は延びません。</p>
+        <div class="table-wrap"><table>
+          <caption>権威サーバの更新とCのキャッシュ</caption>
+          <thead><tr><th scope="col">時刻</th><th scope="col">出来事</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">9:00</th><td>Cが旧IPを取得（TTL 300秒）</td></tr>
+            <tr><th scope="row">9:02</th><td>権威サーバで新IPに変更</td></tr>
+            <tr><th scope="row">9:04</th><td>Cは旧IPを回答。残り60秒</td></tr>
+            <tr><th scope="row">9:05</th><td>Cへの問い合わせ時に再取得。新IPを回答</td></tr>
+          </tbody>
+        </table></div>
+        <p>新しい値のTTLを短く設定しても、すでに保存した旧値には取得時のTTLが適用されます。サーバごとに取得時刻が違えば、同じ時刻でも回答が異なり得ます。</p>
+        <details><summary>別名と正式名の期限が異なる場合は？</summary><p>別名→正式名のCNAMEがまだ有効で、正式名→IPv4のAだけが失効したなら、正式名のAだけを再取得します。逆にCNAMEが失効したら、まず別名の指す先を確かめます。指す先が変われば、新しい名前に対応するAが必要です。キャッシュの期限はレコードごとに確かめます。</p></details>
+        <template id="dns-ttl-lookup"><div class="table-wrap"><table>
+          <caption>問い合わせ時点の判定</caption>
+          <thead><tr><th scope="col">時刻</th><th scope="col">Cの旧A</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">10:02</th><td>取得。420秒＝7分</td></tr>
+            <tr><th scope="row">10:08</th><td>取得から6分。残り60秒</td></tr>
+            <tr><th scope="row">10:09</th><td>失効。新Aを取得</td></tr>
+          </tbody>
+        </table></div></template>
+        <template id="dns-times"><div class="table-wrap"><table>
+          <caption>旧Aを取得した時刻</caption>
+          <thead><tr><th scope="col">サーバ</th><th scope="col">取得</th><th scope="col">TTL</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">C1</th><td>11:00</td><td>300秒</td></tr>
+            <tr><th scope="row">C2</th><td>11:03</td><td>300秒</td></tr>
+          </tbody>
+        </table></div></template>
+        <template id="dns-times-key"><div class="table-wrap"><table>
+          <caption>11:06の回答を比べる</caption>
+          <thead><tr><th scope="col">サーバ</th><th scope="col">取得 → 失効</th><th scope="col">判定</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">C1</th><td>11:00 → 11:05</td><td>再取得して新IP</td></tr>
+            <tr><th scope="row">C2</th><td>11:03 → 11:08</td><td>旧IPが有効</td></tr>
+          </tbody>
+        </table></div></template>
+        <template id="dns-alias"><div class="table-wrap"><table>
+          <caption>12:00に取得した情報（両名ともexample.net内）</caption>
+          <thead><tr><th scope="col">種類</th><th scope="col">対応</th><th scope="col">TTL</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">CNAME</th><td>store → app</td><td>180秒</td></tr>
+            <tr><th scope="row">A</th><td>app → IPv4</td><td>600秒</td></tr>
+          </tbody>
+        </table></div></template>
+        <template id="dns-alias-key"><div class="table-wrap"><table>
+          <caption>12:04のキャッシュ</caption>
+          <thead><tr><th scope="col">種類</th><th scope="col">取得 → 失効</th><th scope="col">判定</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">CNAME</th><td>12:00 → 12:03</td><td>再取得</td></tr>
+            <tr><th scope="row">appのA</th><td>12:00 → 12:10</td><td>有効だが旧名用</td></tr>
+          </tbody>
+        </table></div></template>
+        <h2>確認問題</h2>
+        <div data-practice></div>
+        <div class="lesson-links"><a href="#tcp-udp">A-5-8　TCP・UDPと通信の信頼性</a><a href="#web-mail">A-5-10　Web・メールとアプリケーションプロトコル</a></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=18">IPA 令和6年秋・午前 問33</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_qs.pdf#page=31">IPA 令和7年秋・午後 問5</a></footer>
+      </article>
+      <article id="web-mail" data-lesson>
+        <p class="context">A-5　ネットワークと通信</p>
+        <h1 tabindex="-1">A-5-10　Web・メールとアプリケーションプロトコル</h1>
+        <p class="lead"><strong>通信図に代理サーバがあるときは、接続の相手、応答を返す機器、本文の出どころを区間ごとに確認します。</strong></p>
+        <h2>URLを開いてから画面が表示されるまで</h2>
+        <p>https://<wbr>shop.example.net<wbr>:8443<wbr>/items?id=7 を、TCP上のHTTP/1.1で初めて開きます。代理サーバやキャッシュを使わず、端末とサーバが直接通信する例です。</p>
+        <div class="table-wrap"><table>
+          <caption>URLのどの部分をいつ使うか</caption>
+          <thead><tr><th scope="col">順序</th><th scope="col">処理</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">① DNS</th><td>shop.example.netのIPを調べる</td></tr>
+            <tr><th scope="row">② TCP接続</th><td>そのIPの8443番へ接続。HTTPSの既定値443より明示した番号を優先</td></tr>
+            <tr><th scope="row">③ TLS確立</th><td>HTTPSなので通信を保護する準備をする</td></tr>
+            <tr><th scope="row">④ HTTP要求</th><td>端末 → サーバ　GET /items?id=7</td></tr>
+            <tr><th scope="row">⑤ HTTP応答</th><td>サーバ → 端末　200とページ本文</td></tr>
+          </tbody>
+        </table></div>
+        <p>TCPのACKが示すのはバイトの受信状況です。どの処理を依頼したかはHTTPメソッド、処理の結果はHTTPの状態コードで読みます。</p>
+        <div class="table-wrap"><table>
+          <caption>HTTPの要求と応答の例</caption>
+          <thead><tr><th scope="col">要求</th><th scope="col">返る内容</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">GETで取得</th><td>200（成功）と本文</td></tr>
+            <tr><th scope="row">HEADで情報を確認</th><td>200とヘッダー。本文は付かない</td></tr>
+            <tr><th scope="row">条件付きGETで再確認</th><td>変更がなければ304。保存した本文を使える</td></tr>
+            <tr><th scope="row">POSTで処理を依頼</th><td>フォームの値などを送り、処理結果を受け取る</td></tr>
+          </tbody>
+        </table></div>
+        <p>302は一時的な転送先の案内、404は対象が見つからないことを表します。</p>
+        <h2>リバースプロキシは誰の代理？</h2>
+        <p>平文HTTPの例です。利用者側の代理F（フォワードプロキシ）と、公開サーバ側の窓口R（リバースプロキシ）が、隣の機器と別々にTCP接続します。元のWebサーバをOとします。</p>
+        <div class="table-wrap"><table>
+          <caption>本文がどこにも保存されていない場合</caption>
+          <thead><tr><th scope="col">区間</th><th scope="col">GETの向き</th><th scope="col">応答の向き</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">端末PとF</th><td>P → F</td><td>F → P</td></tr>
+            <tr><th scope="row">FとR</th><td>F → R</td><td>R → F</td></tr>
+            <tr><th scope="row">RとO</th><td>R → O</td><td>O → R</td></tr>
+          </tbody>
+        </table></div>
+        <p>Fが保存せず中継し、Rにそのまま使える本文があれば、通信はRで折り返します。Pに直接返すのはF、本文をキャッシュから供給するのはRです。DNSキャッシュが保存するのは名前に対応する情報です。</p>
+        <details><summary>Rの本文が期限切れなら、Oから全文を取り直す？</summary><p>Rは保存した版の識別子を条件付きGETに添え、変更の有無をOに確かめられます。Oから304が返れば、Rは保存済み本文を再利用します。Pが通常のGETを送っていれば、Pは200と本文を受け取ります。</p></details>
+        <h2>サーバへの配送と、利用者の閲覧を分ける</h2>
+        <div class="table-wrap"><table>
+          <caption>メールソフトを使う場合</caption>
+          <thead><tr><th scope="col">区間</th><th scope="col">目的・プロトコル</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">送信者 → サーバA</th><td>投稿　SMTP</td></tr>
+            <tr><th scope="row">A → サーバB</th><td>相手組織へ配送　SMTP</td></tr>
+            <tr><th scope="row">受信者 ↔ サーバB</th><td>メールボックスにアクセス　IMAPまたはPOP3</td></tr>
+          </tbody>
+        </table></div>
+        <p>AはDNSのMXで配送先を調べます。IMAPならサーバ上のフォルダや既読状態を複数端末で共有できます。POP3はメールを取り出す方式で、サーバに残すかは設定によります。Webメールの場合、ブラウザからサービスを操作する区間には通常HTTPSを使います。</p>
+        <h2>添付ファイルは何バイトになる？</h2>
+        <p>MIMEのBase64は3 B（24ビット）を6ビットずつに分け、4文字で表します。末尾が1 Bや2 Bでも、補充文字「=」を含めて4文字です。改行・ヘッダーを除けば、<strong>3 Bずつの組数を切り上げてから4倍</strong>します。</p>
+        <p>8 Bは3＋3＋2の3組で12 B。大きなファイルなら約4/3倍で概算できます。Base64は文字で表すための符号化で、内容を秘密にする機能はありません。</p>
+        <template id="web-url"><p>https://<wbr>docs.example.net<wbr>:9443<wbr>/help?v=2</p></template>
+        <template id="web-proxies"><div class="table-wrap"><table>
+          <caption>隣同士で別々に接続する平文HTTPの構成</caption>
+          <thead><tr><th scope="col">機器</th><th scope="col">役割</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">P</th><td>利用者の端末</td></tr>
+            <tr><th scope="row">F</th><td>社内端末に代わって外部に要求</td></tr>
+            <tr><th scope="row">R</th><td>公開側で要求を受け内部に振り分け</td></tr>
+            <tr><th scope="row">O</th><td>内部のWebサーバ</td></tr>
+          </tbody>
+        </table></div></template>
+        <template id="web-cache-key"><div class="table-wrap"><table>
+          <caption>各ファイルでGETが進む範囲と本文の出どころ</caption>
+          <thead><tr><th scope="col">対象</th><th scope="col">GETの経路</th><th scope="col">本文の供給元</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">X</th><td>P → F</td><td>F</td></tr>
+            <tr><th scope="row">Y</th><td>P → F → R</td><td>R</td></tr>
+            <tr><th scope="row">Z</th><td>P → F → R → O</td><td>O</td></tr>
+          </tbody>
+        </table></div></template>
+        <template id="web-validation-key"><div class="table-wrap"><table>
+          <caption>Rが保存した版を再検証する場合</caption>
+          <thead><tr><th scope="col">区間</th><th scope="col">メッセージ</th><th scope="col">本文</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">P → R</th><td>通常のGET</td><td>なし</td></tr>
+            <tr><th scope="row">R → O</th><td>条件付きGET</td><td>なし</td></tr>
+            <tr><th scope="row">O → R</th><td>304</td><td>なし</td></tr>
+            <tr><th scope="row">R → P</th><td>200</td><td>あり</td></tr>
+          </tbody>
+        </table></div></template>
+        <h2>確認問題</h2>
+        <div data-practice></div>
+        <div class="lesson-links"><a href="#dns-resolution">A-5-9　DNSと名前解決</a></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=17">IPA 令和7年秋・午前 問31</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=18">IPA 令和7年春・午前 問34</a></footer>
       </article>
       <article id="message-authentication" data-lesson>
         <p class="context">A-6　情報セキュリティ</p>
@@ -21457,6 +21726,193 @@ WHERE p.点検月 = :対象月</code></pre></div>
           options: ["198.51.100.53:53 → 10.3.0.9:53002", "10.3.0.8:53001 → 198.51.100.53:53", "198.51.100.53:53 → 10.3.0.8:41000", "198.51.100.53:53 → 10.3.0.8:53001"],
           answer: 3,
           explanation: "外側のIPと番号は2行とも同じですが、UDPに一致するのは1行目です。返信元はサーバのまま、宛先はその行の内側IP・ポート10.3.0.8:53001になります。"
+        }
+      ],
+      "tcp-udp": [
+        {
+          context: "受信アプリを識別する宛先ポート番号と、データの位置を示すシーケンス番号を比較します。",
+          prompt: "順に、TCP・UDPのどちらのヘッダーにありますか。",
+          options: ["TCPだけ／両方", "両方／TCPだけ", "両方／両方", "TCPだけ／TCPだけ"],
+          answer: 1,
+          explanation: "UDPでも宛先ポートを使って受取口を指定します。TCPのシーケンス番号は、データを順に並べたり欠落を補ったりするために使います。"
+        },
+        {
+          context: "TCP接続を確立します。A→BのSYNはSeq=480、B→AのSYN＋ACKはSeq=730。データはまだ送っていません。",
+          prompt: "Aが返すACKのSeq／Ackは？",
+          options: ["480／730", "731／481", "482／731", "481／731"],
+          answer: 3,
+          explanation: "AはSYNで480を使い、次のSeqは481です。BもSYNで730を使ったので、AがBから次に期待する番号は731です。"
+        },
+        {
+          context: "MTU 1,280 B、IPv4ヘッダー20 B、TCPヘッダー32 Bです。2,500 Bのデータを先頭から最大長で詰めて送ります。IPでの分割はありません。",
+          prompt: "最後のデータ長と、それを載せたIPパケットの長さは？",
+          options: ["44 B／96 B", "44 B／44 B", "20 B／60 B", "96 B／148 B"],
+          answer: 0,
+          explanation: "データ上限は1,280−20−32＝1,228 B。2個に詰めて残るのは2,500−2×1,228＝44 Bです。最後のパケットにも52 Bのヘッダーが付くので96 Bです。"
+        },
+        {
+          context: "TCP接続は確立済みで、受信側は順不同のデータを保持します。次に期待する番号が500の時点から、表の順にデータが届きました。",
+          contextId: "tcp-gap",
+          prompt: "②の直後、③の直後の順に、累積確認応答番号は？",
+          options: ["760／760", "619／759", "620／760", "620／700"],
+          answer: 2,
+          explanation: "②が届いても620からの空きが残ります。③でその空きが埋まると、保持していた759まで一続きになり、次に期待する番号は760になります。",
+          solutionId: "tcp-gap-answer"
+        },
+        {
+          context: "TCP接続は確立済みで、受信側は順不同のデータを保持します。次に期待する番号は1,000です。同じ番号のデータが再び届く場合もあります。",
+          contextId: "tcp-repeat",
+          prompt: "②の直後、③の直後の順に、累積確認応答番号は？",
+          options: ["1,100／1,200", "1,200／1,300", "1,200／1,200", "1,199／1,199"],
+          answer: 2,
+          explanation: "②を受信した時点で1,199までそろいます。③の100 Bは①と同じ番号なので、次に期待する1,200は変わりません。",
+          solutionId: "tcp-repeat-answer"
+        },
+        {
+          context: "TCPで4,700番まで連続して送信しました。受信側からの通知がAck=4,201・幅800 Bから、Ack=4,501・幅650 Bに更新されました。その間の追加送信はなく、輻輳などほかの制限もありません。",
+          prompt: "次の確認応答を待たずに追加送信できる最大量は？",
+          options: ["300 B", "450 B", "600 B", "650 B"],
+          answer: 1,
+          explanation: "更新後の上端は4,501＋650−1＝5,150。4,701〜5,150の450 Bを追加できます。幅は150 B縮んでも、先頭が300進んだので、上端は以前の5,000から150進みます。"
+        },
+        {
+          context: "BはAからSeq=2,000のデータ90 Bを欠落なく受信しました。それ以前に欠落も、後続の受信もありません。B→Aの次の送信番号は6,500です。",
+          prompt: "Bがデータ40 Bと確認応答を一緒に送るとき、今回のSeq／Ackは？",
+          options: ["6,500／2,090", "6,540／2,090", "2,090／6,500", "6,500／2,040"],
+          answer: 0,
+          explanation: "Aからは2,089まで届いたのでAckは2,090。Bが今送る40 Bは6,500から始まります。6,540はこの40 Bを送った後の次の番号です。"
+        },
+        {
+          context: "甲は更新履歴の欠落を再送で補い、順序の復元も通信層に任せます。乙は古い位置情報の欠落を許し、古い報告の再送待ちで最新の報告が止まるのを避けます。",
+          prompt: "各用途に一つのTCP接続かUDPを使うなら、甲／乙の組は？",
+          options: ["UDP／TCP", "TCP／TCP", "UDP／UDP", "TCP／UDP"],
+          answer: 3,
+          explanation: "甲はTCPの再送と順序制御を使います。乙はUDPで報告を個別に送り、アプリで報告番号を比べて古いものを捨てられます。"
+        }
+      ],
+      "dns-resolution": [
+        {
+          context: "端末PはCにwww.example.netのAレコードを再帰問い合わせしました。Cはルートからnet担当のTとそのIPの紹介を受けました。ほかに有効な情報はありません。",
+          prompt: "次の問い合わせの送り手 → 受け手は？",
+          options: ["P → T", "ルート → T", "C → T", "T → C"],
+          answer: 2,
+          explanation: "Pから最終回答を依頼されたCが、紹介されたTに問い合わせます。ルートは紹介をCへ返した時点でこの問い合わせへの役割を終えます。"
+        },
+        {
+          context: "Cはexample.netを担当する権威サーバNへの委任情報とNのIPを有効な状態で持っています。host.example.netのIPv6は未取得です。",
+          prompt: "委任情報を使って問い合わせを進めるCが、最初に尋ねる相手と種類は？",
+          options: ["N／AAAA", "ルート／AAAA", "N／A", "net担当／NS"],
+          answer: 0,
+          explanation: "担当するNの所在まで分かっているので、Nから始められます。IPv6を求める種類はAAAAです。"
+        },
+        {
+          context: "ログに残るIPv4から登録済みのホスト名を調べ、次にその名前に登録されたIPv6を調べます。",
+          prompt: "レコードを使う順序は？",
+          options: ["A → AAAA", "PTR → A", "CNAME → AAAA", "PTR → AAAA"],
+          answer: 3,
+          explanation: "IPから名前を求める逆引きはPTR、その名前からIPv6を求める正引きはAAAAです。"
+        },
+        {
+          context: "example.netのMXには、優先度30のmx-aと優先度10のmx-bが登録されています。両方とも利用でき、IPの情報はまだありません。",
+          prompt: "IPv4で最初の配送を試すため、次に調べる名前と種類は？",
+          options: ["mx-aのA", "mx-bのA", "mx-bのNS", "example.netのA"],
+          answer: 1,
+          explanation: "優先度の値が小さい10のmx-bを先に選びます。必要なのは配送先mx-b自身のIPv4なので、そのAを調べます。"
+        },
+        {
+          context: "10:02にCが旧IPのAをTTL 420秒で取得し、10:05に権威側で新IPに変更しました。先読みや端末側の保存はなく、期限に達した後は問い合わせ時に即座に再取得します。",
+          prompt: "10:08の回答と残り時間、10:09の回答の組は？",
+          options: ["旧・60秒／旧", "旧・240秒／旧", "旧・60秒／新", "新・420秒／新"],
+          answer: 2,
+          explanation: "期限は取得から7分後の10:09です。権威側の変更時刻からは数えず、10:08の参照でも期限は延びません。",
+          solutionId: "dns-ttl-lookup"
+        },
+        {
+          context: "11:04に権威側でAを新IPに変更し、新しいTTLを30秒にしました。先読みや端末側の保存はなく、期限に達した後は問い合わせ時に即座に再取得します。",
+          contextId: "dns-times",
+          prompt: "11:06に問い合わせたとき、C1／C2の回答は？",
+          options: ["旧／新", "旧／旧", "新／新", "新／旧"],
+          answer: 3,
+          explanation: "新しいTTLは旧IPを保存済みのC2の期限を縮めません。C1だけが期限を過ぎ、新IPを取得します。",
+          solutionId: "dns-times-key"
+        },
+        {
+          context: "Cは12:00に表の2件を取得。12:02に権威側でstoreの別名参照先をappからedgeへ変更しました。3名ともexample.net内です。Cにほかのキャッシュはなく、期限切れの値は使いません。",
+          contextId: "dns-alias",
+          prompt: "12:04にstore.example.netのIPv4を調べます。Cが新たに取得する必要のあるレコードの組は？",
+          options: ["storeのCNAMEとedgeのA", "storeのCNAMEとappのA", "appのAとedgeのA", "storeのCNAMEだけ"],
+          answer: 0,
+          explanation: "storeのCNAMEは12:03に失効。取得し直すと参照先がedgeに変わっています。appのAは12:10まで有効でもedgeには使えないので、edgeのAも必要です。",
+          solutionId: "dns-alias-key"
+        },
+        {
+          context: "端末が使う社内DNSのDはcorp.example.netを管理し、外部名はCに転送します。pc.corp.example.netはDに登録済みです。www.example.orgの有効なAはCだけが保存しています。",
+          prompt: "社内名、外部名の順に、問い合わせ前から回答の値を持っていた装置は？",
+          options: ["C／D", "D／C", "D／D", "C／C"],
+          answer: 1,
+          explanation: "社内名はDが持つ登録情報、外部名はCのキャッシュが出どころです。端末に直接回答するのは、どちらもDです。"
+        }
+      ],
+      "web-mail": [
+        {
+          context: "次のURLをTCP上のHTTP/1.1で直接開きます。名前解決結果や既存の接続は再利用しません。",
+          contextId: "web-url",
+          prompt: "DNSで調べる名前、TCPの宛先ポート、TLS確立とGETの順序は？",
+          options: ["docs.example.net:9443／9443／TLS→GET", "docs.example.net／443／TLS→GET", "docs.example.net／9443／GET→TLS", "docs.example.net／9443／TLS→GET"],
+          answer: 3,
+          explanation: "DNSで調べるのはホスト名だけです。明示された9443番に接続し、TLSを確立した後にGETで /help?v=2 を要求します。"
+        },
+        {
+          context: "①既存ファイルのヘッダー情報だけを確認する。②フォームの値を要求本文に入れて処理を依頼する。",
+          prompt: "①／②に使うHTTPメソッドは？",
+          options: ["GET／POST", "HEAD／POST", "HEAD／GET", "POST／HEAD"],
+          answer: 1,
+          explanation: "HEADなら成功時も応答本文の転送を省けます。フォームの値を本文で渡して処理を依頼する②にはPOSTを使います。"
+        },
+        {
+          context: "要求はP→F→R→Oの順に進みます。本文のキャッシュはありません。",
+          contextId: "web-proxies",
+          prompt: "リバースプロキシと、PがTCP接続する相手は？",
+          options: ["R／F", "F／R", "R／O", "F／O"],
+          answer: 0,
+          explanation: "公開サーバ側に立つ代理はRです。Pが直接接続するのは自社側の代理Fで、Fから先は別々の接続です。"
+        },
+        {
+          context: "平文HTTPの構成は端末P―利用者側の代理F―公開側の代理R―元のサーバOです。Pが別々のファイルX・Y・Zに通常のGETを1回ずつ送ります。FはXだけ、RはXとYを保存中です。保存済みなら再検証せず応答し、なければ次へ転送します。",
+          prompt: "RとOがそれぞれ受けるGETの回数と、Xの本文を供給する装置の組は？",
+          options: ["Rは3回・Oは1回／R", "Rは2回・Oは1回／R", "Rは2回・Oは1回／F", "Rは2回・Oは2回／F"],
+          answer: 2,
+          explanation: "Xは手前のFで折り返すため、RにXがあっても使いません。Rへ進むのはYとZの2件。YはRで折り返し、Oへ進むのはZの1件です。",
+          solutionId: "web-cache-key"
+        },
+        {
+          context: "端末Pは本文を持たず、代理Rに通常のGETを送りました。Rは期限切れの本文と識別子を保存しています。Rの条件付きGETに元のサーバOは304を返し、RはPに200を返しました。",
+          prompt: "O→R、R→Pの順に、応答本文はありますか。",
+          options: ["あり／なし", "なし／あり", "なし／なし", "あり／あり"],
+          answer: 1,
+          explanation: "304に本文は付きません。Rは保存済みの版が使えると分かったので、その本文を200の応答に付けてPに送ります。",
+          solutionId: "web-validation-key"
+        },
+        {
+          context: "メールソフトからサーバAに投稿し、Aが相手のサーバBへ配送します。受信者はPCとスマホのメールソフトでB上のフォルダと既読状態を同期します。",
+          prompt: "投稿／サーバ間配送／メールボックスへのアクセスの順に使うプロトコルは？",
+          options: ["SMTP／IMAP／IMAP", "SMTP／SMTP／POP3", "IMAP／SMTP／POP3", "SMTP／SMTP／IMAP"],
+          answer: 3,
+          explanation: "Bが相手サーバから配送を受ける区間もSMTPです。B上のフォルダと既読状態を複数端末で共有する区間にIMAPを使います。"
+        },
+        {
+          context: "送信者はブラウザからHTTPSでWebメールを使います。サービスのメールサーバは相手組織のMXを調べ、直接配送します。",
+          prompt: "ブラウザの送信操作／配送先名の問い合わせ／サーバ間配送の組は？",
+          options: ["SMTP／DNS／SMTP", "HTTPS／SMTP／DNS", "HTTPS／DNS／SMTP", "HTTPS／DNS／IMAP"],
+          answer: 2,
+          explanation: "ブラウザはHTTPSでサービスを操作します。その後、メールサーバがDNSでMXを調べ、相手組織のサーバにSMTPで配送します。"
+        },
+        {
+          context: "3,001 Bの添付ファイルをMIME Base64で符号化します。補充文字を含め、改行とヘッダーは除きます。",
+          prompt: "符号化した部分の大きさは？",
+          options: ["4,004 B", "3,001 B", "4,000 B", "4,002 B"],
+          answer: 0,
+          explanation: "3,000 Bが1,000組で4,000文字。残る1 Bも補充文字を含む4文字で表すため、合計4,004 Bです。組数を切り上げてから4倍します。"
         }
       ],
       "test-case-design": [
