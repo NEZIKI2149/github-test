@@ -462,6 +462,9 @@
         <a href="#transmission-time">A-5-2　回線速度と伝送時間</a>
         <a href="#ethernet-vlan">A-5-3　イーサネット・スイッチ・VLAN</a>
         <a href="#wireless-lan">A-5-4　無線LANと無線方式の選択</a>
+        <a href="#ip-subnets">A-5-5　IPアドレスとサブネット</a>
+        <a href="#routing-tables">A-5-6　経路表とルータの転送判断</a>
+        <a href="#arp-napt">A-5-7　IP設定・アドレス解決・アドレス変換</a>
       </details>
       <details><summary>A-6　情報セキュリティ</summary>
         <a href="#message-authentication">A-6-3　ハッシュ・メッセージ認証・デジタル署名</a>
@@ -6700,8 +6703,265 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
         </table></div></template>
         <h2>確認問題</h2>
         <div data-practice></div>
-        <div class="lesson-links"><a href="#ethernet-vlan">A-5-3　イーサネット・スイッチ・VLAN</a></div>
+        <div class="lesson-links"><a href="#ethernet-vlan">A-5-3　イーサネット・スイッチ・VLAN</a><a href="#ip-subnets">A-5-5　IPアドレスとサブネット</a></div>
         <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=34">IPA 令和7年度秋期・午前 問73</a></footer>
+      </article>
+      <article id="ip-subnets" data-lesson>
+        <p class="context">A-5　ネットワークと通信</p>
+        <h1 tabindex="-1">A-5-5　IPアドレスとサブネット</h1>
+        <p class="lead"><strong>同じサブネットかどうかは、アドレスの先頭から指定されたビット数を比べて決めます。</strong> 末尾の数字が近くても、境界をまたげば別のネットワークです。</p>
+        <h2>192.0.2.75/26 の「/26」はどこまで？</h2>
+        <p>IPv4アドレスは8ビットずつ4区画、計32ビットです。CIDR（サイダー）ではネットワーク部の長さを1ビット単位で指定できます。 /26 は、先頭26ビットが共通のネットワーク部、残る6ビットがその中の機器を識別するホスト部という意味です。最初の3区画で24ビットなので、最後の区画では上位2ビットまでが固定されます。</p>
+        <div class="table-wrap"><table>
+          <caption>最後の8ビットをネットワーク部｜ホスト部に分ける</caption>
+          <thead><tr><th scope="col">項目</th><th scope="col">ビット列</th><th scope="col">末尾の値</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">端末</th><td>01｜001011</td><td>75</td></tr>
+            <tr><th scope="row">マスク</th><td>11｜000000</td><td>192</td></tr>
+            <tr><th scope="row">先頭</th><td>01｜000000</td><td>64</td></tr>
+            <tr><th scope="row">末尾</th><td>01｜111111</td><td>127</td></tr>
+          </tbody>
+        </table></div>
+        <p>マスクとのビットごとのAND（両方が1の桁だけ1）を取ると、先頭26ビットを残してホスト部を0にできます。これがネットワークアドレスです。逆にホスト部を全て1にした末尾127は、このサブネット全体に送るブロードキャストアドレスです。</p>
+        <h2>境界の両側を比べる</h2>
+        <svg class="packet-topology" viewBox="0 0 320 88" role="img" aria-label="192.0.2の末尾64から127が一つの/26、128から191が次の/26。.126と.129は境界の両側。">
+          <rect x="8" y="18" width="152" height="27"/><rect x="160" y="18" width="152" height="27"/>
+          <text x="84" y="36">.64 〜 .127</text><text x="236" y="36">.128 〜 .191</text>
+          <path d="M156 46L128 58H103 M164 46L192 58H217"/>
+          <text x="92" y="75">端末 .126</text><text x="228" y="75">端末 .129</text>
+        </svg>
+        <p>192.0.2.126と192.0.2.129は、/26ならネットワークの先頭がそれぞれ.64と.128です。両方を/24にすると先頭はともに192.0.2.0です。マスクが255.255.252.0のように第3区画で切れる場合は、その区画が4刻み（256−252）になり、第4区画は丸ごとホスト部になります。</p>
+        <p>/22をマスクに直すと、最初の2区画で16ビット、次の区画は上位6ビットが1です。第3区画は11111100（252）で下位2ビットが変わるため、0〜3、4〜7、8〜11…と区切れます。/23なら下位1ビットだけが変わり、2刻みになります。</p>
+        <h2>端末とルータが収まる大きさを選ぶ</h2>
+        <p>通常のIPv4 LANでホスト部がhビットなら、割当てに使える数は2<sup>h</sup>−2です。この章の台数問題では両端を予約します。端末50台とルータ1台なら51個必要なので、32個幅では足りず、64個幅の/26を選びます。</p>
+        <div class="table-wrap"><table>
+          <caption>192.0.2.0/24を二つのLANに割り当てる例</caption>
+          <thead><tr><th scope="col">必要数</th><th scope="col">確保する範囲</th><th scope="col">機器に使える範囲</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">51個</th><td>.0〜.63（/26）</td><td>.1〜.62</td></tr>
+            <tr><th scope="row">26個</th><td>.64〜.95（/27）</td><td>.65〜.94</td></tr>
+          </tbody>
+        </table></div>
+        <p>二つ目のLANは26個必要なので/27で足ります。/27のブロックは末尾0、32、64、96…から始まります。空いている番地から自由に32個切り取ることはできません。</p>
+        <h2>IPv6の /64 では何を比べる？</h2>
+        <p>IPv6は128ビット。コロンで区切る16進数の1区画は16ビットです。区画の先頭の0は省け、連続するゼロ区画は一か所を「::」と縮められます。省略を戻すと全部で8区画です。</p>
+        <p>2001:db8:4:12::8 と 2001:db8:4:12::beef は、先頭4区画が同じなので同じ/64です。IPv6にブロードキャストはありません。</p>
+        <template id="subnet-host-range"><div class="table-wrap"><table>
+          <caption>192.0.2.158/27 の境界（共通部分は192.0.2）</caption>
+          <thead><tr><th scope="col">先頭</th><th scope="col">機器用</th><th scope="col">末尾</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">.128</th><td>.129〜.158</td><td>.159</td></tr>
+          </tbody>
+        </table></div></template>
+        <template id="subnet-free-blocks"><div class="table-wrap"><table>
+          <caption>192.0.2.0/24の先頭から順に調べる</caption>
+          <thead><tr><th scope="col">範囲（末尾）</th><th scope="col">判定</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">.0〜.63</th><td>使用済み</td></tr>
+            <tr><th scope="row">.64〜.95</th><td>最初の空き /27</td></tr>
+            <tr><th scope="row">.96〜.127</th><td>使用済み</td></tr>
+            <tr><th scope="row">.128〜.159</th><td>次の空き /27</td></tr>
+          </tbody>
+        </table></div></template>
+        <h2>確認問題</h2>
+        <div data-practice></div>
+        <div class="lesson-links"><a href="#wireless-lan">A-5-4　無線LANと無線方式の選択</a><a href="#routing-tables">A-5-6　経路表とルータの転送判断</a></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf#page=19">IPA 令和5年秋・午前 問34</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=17">IPA 令和7年秋・午前 問32</a></footer>
+      </article>
+      <article id="routing-tables" data-lesson>
+        <p class="context">A-5　ネットワークと通信</p>
+        <h1 tabindex="-1">A-5-6　経路表とルータの転送判断</h1>
+        <p class="lead"><strong>ルータは、宛先IPに一致する行の中から、ネットワーク部が最も長い行を使います。</strong> 返信では宛先が変わるので、返信を受けたルータの表から読み直します。</p>
+        <h2>表の上から順に使うと、何を見落とす？</h2>
+        <p>端末P（192.0.2.75/26）がルータR1にパケットを渡しました。経路表の「次ホップ」は今回渡す隣のルータです。「直接接続」なら、出力先のLANで宛先の機器に届けられます。</p>
+        <div class="table-wrap"><table>
+          <caption>端末Pから受信するR1の経路表</caption>
+          <thead><tr><th scope="col">宛先ネットワーク</th><th scope="col">次ホップ</th><th scope="col">出力先</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">0.0.0.0/0</th><td>U</td><td>上流側</td></tr>
+            <tr><th scope="row">198.51.100.128/25</th><td>R3</td><td>R3側</td></tr>
+            <tr><th scope="row">192.0.2.64/26</th><td>直接接続</td><td>端末LAN</td></tr>
+            <tr><th scope="row">198.51.100.0/24</th><td>R2</td><td>R2側</td></tr>
+          </tbody>
+        </table></div>
+        <p>宛先が198.51.100.150なら、/0、198.51.100.0/24、198.51.100.128/25に一致します。最も狭い範囲まで指定した/25を選び、R3に渡します。これが<strong>最長プレフィックス一致</strong>です。/0は全宛先に一致するデフォルト経路で、より長い一致がない場合に使います。</p>
+        <details><summary>宛先が198.51.100.127なら？</summary><p>/25が指す末尾128〜255から外れ、/24と/0が残ります。長い方の/24を採用し、R2に渡します。どちらの例も、次のルータは同じ最終宛先IPを使って自分の表を引きます。</p></details>
+        <h2>往路が通ったとき、返信はどこを通る？</h2>
+        <svg class="packet-topology" viewBox="0 0 320 105" role="img" aria-label="PはR1、SはR3に接続。R1・R2・R3は三角形に接続し、R1には上流Uも接続。">
+          <path d="M24 69H296 M83 69L160 21L237 69 M83 69V91"/>
+          <rect x="8" y="58" width="32" height="22"/><text x="24" y="73">P</text>
+          <rect x="65" y="58" width="36" height="22"/><text x="83" y="73">R1</text>
+          <rect x="142" y="10" width="36" height="22"/><text x="160" y="25">R2</text>
+          <rect x="219" y="58" width="36" height="22"/><text x="237" y="73">R3</text>
+          <rect x="280" y="58" width="32" height="22"/><text x="296" y="73">S</text>
+          <text x="83" y="103">上流U</text>
+        </svg>
+        <p>サーバS（198.51.100.150）のLANはR3に直接接続されています。往路はP→R1→R3→S。返信の宛先はPなので、R3から次の表をたどります。この例ではアドレス変換はありません。</p>
+        <div class="table-wrap"><table>
+          <caption>返信先P（192.0.2.75）への各ルータの経路</caption>
+          <thead><tr><th scope="col">装置</th><th scope="col">宛先ネットワーク</th><th scope="col">転送先</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">R3</th><td>192.0.2.64/26</td><td>R2</td></tr>
+            <tr><th scope="row">R2</th><td>192.0.2.64/26</td><td>R1</td></tr>
+            <tr><th scope="row">R1</th><td>192.0.2.64/26</td><td>端末LAN直結</td></tr>
+          </tbody>
+        </table></div>
+        <p>復路はS→R3→R2→R1→Pです。もしR2からPのLANへの行を削除し、ほかに一致する経路もなければ、返信はR2で転送できなくなります。R1からSに届いた事実だけでは、返信が届くかは分かりません。</p>
+        <h2>経路が消えた後は、残った行で選び直す</h2>
+        <p><strong>静的経路</strong>は管理者が設定し、<strong>動的経路</strong>はルータ間の情報交換で学習・更新します。障害の問題では「更新前」「撤回が反映された後」のどの表を使うかを確認します。専用の経路が消えても、デフォルト経路が残っていればそこへ転送します。</p>
+        <template id="route-prefix-set"><div class="table-wrap"><table>
+          <caption>Rの経路表</caption>
+          <thead><tr><th scope="col">宛先ネットワーク</th><th scope="col">転送先</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">0.0.0.0/0</th><td>U</td></tr>
+            <tr><th scope="row">10.4.0.0/16</th><td>A</td></tr>
+            <tr><th scope="row">10.4.16.0/20</th><td>B</td></tr>
+            <tr><th scope="row">10.4.24.0/24</th><td>C</td></tr>
+          </tbody>
+        </table></div></template>
+        <template id="route-edge-set"><div class="table-wrap"><table>
+          <caption>Rの経路表</caption>
+          <thead><tr><th scope="col">宛先ネットワーク</th><th scope="col">転送先</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">198.51.100.0/24</th><td>A</td></tr>
+            <tr><th scope="row">198.51.100.64/26</th><td>B</td></tr>
+            <tr><th scope="row">0.0.0.0/0</th><td>U</td></tr>
+          </tbody>
+        </table></div></template>
+        <template id="route-two-routers"><div class="table-wrap"><table>
+          <caption>R1の経路表</caption>
+          <thead><tr><th scope="col">宛先ネットワーク</th><th scope="col">転送先</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">203.0.113.0/24</th><td>R2</td></tr>
+            <tr><th scope="row">0.0.0.0/0</th><td>U</td></tr>
+          </tbody>
+        </table></div><div class="table-wrap"><table>
+          <caption>R2の経路表</caption>
+          <thead><tr><th scope="col">宛先ネットワーク</th><th scope="col">転送先</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">203.0.113.128/25</th><td>サーバLAN直結</td></tr>
+            <tr><th scope="row">0.0.0.0/0</th><td>R1</td></tr>
+          </tbody>
+        </table></div></template>
+        <template id="route-reply-set"><div class="table-wrap"><table>
+          <caption>R3の経路表</caption>
+          <thead><tr><th scope="col">宛先ネットワーク</th><th scope="col">転送先</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">10.20.0.0/16</th><td>R1</td></tr>
+            <tr><th scope="row">10.20.1.0/25</th><td>R2</td></tr>
+          </tbody>
+        </table></div><div class="table-wrap"><table>
+          <caption>R2の経路表</caption>
+          <thead><tr><th scope="col">宛先ネットワーク</th><th scope="col">転送先</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">10.20.0.0/16</th><td>R1</td></tr>
+          </tbody>
+        </table></div><div class="table-wrap"><table>
+          <caption>R1の経路表</caption>
+          <thead><tr><th scope="col">宛先ネットワーク</th><th scope="col">転送先</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">10.20.1.0/24</th><td>P・QのLAN直結</td></tr>
+          </tbody>
+        </table></div></template>
+        <template id="route-missing-set"><div class="table-wrap"><table>
+          <caption>R1の経路表</caption>
+          <thead><tr><th scope="col">宛先ネットワーク</th><th scope="col">転送先</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">192.0.2.64/26</th><td>PのLAN直結</td></tr>
+            <tr><th scope="row">10.0.0.0/30</th><td>中継LAN直結</td></tr>
+            <tr><th scope="row">198.51.100.0/24</th><td>R2</td></tr>
+          </tbody>
+        </table></div><div class="table-wrap"><table>
+          <caption>R2の経路表</caption>
+          <thead><tr><th scope="col">宛先ネットワーク</th><th scope="col">転送先</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">10.0.0.0/30</th><td>中継LAN直結</td></tr>
+            <tr><th scope="row">198.51.100.0/24</th><td>SのLAN直結</td></tr>
+          </tbody>
+        </table></div></template>
+        <template id="route-match-key"><div class="table-wrap"><table>
+          <caption>宛先10.4.25.9との照合</caption>
+          <thead><tr><th scope="col">経路</th><th scope="col">結果</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">/0・10.4.0.0/16</th><td>一致するが短い</td></tr>
+            <tr><th scope="row">10.4.16.0/20</th><td>一致する中で最長。Bを採用</td></tr>
+            <tr><th scope="row">10.4.24.0/24</th><td>一致しない</td></tr>
+          </tbody>
+        </table></div></template>
+        <h2>確認問題</h2>
+        <div data-practice></div>
+        <div class="lesson-links"><a href="#ip-subnets">A-5-5　IPアドレスとサブネット</a><a href="#arp-napt">A-5-7　IP設定・アドレス解決・アドレス変換</a></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_pm_qs.pdf#page=29">IPA 令和5年春・午後 問5</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_qs.pdf#page=33">IPA 令和7年秋・午後 問5</a></footer>
+      </article>
+      <article id="arp-napt" data-lesson>
+        <p class="context">A-5　ネットワークと通信</p>
+        <h1 tabindex="-1">A-5-7　IP設定・アドレス解決・アドレス変換</h1>
+        <p class="lead"><strong>端末はIP設定から次の受取先を決め、ARPでその相手のMACを調べます。</strong> アドレス変換を行うルータを通るときは、内側と外側で見えるIP・ポートの組を変換表で追います。</p>
+        <h2>DHCPで何を受け取ったか</h2>
+        <p>DHCPはIPアドレスを一定期間貸し出し、マスクやゲートウェイなどの設定も配る仕組みです。Pが外部サイトを名前で指定したら、まずDNSサーバに名前に対応するIPを問い合わせます。</p>
+        <div class="table-wrap"><table>
+          <caption>DHCPで端末Pに配られた設定</caption>
+          <thead><tr><th scope="col">項目</th><th scope="col">設定値</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">端末IPとプレフィックス</th><td>192.0.2.75/26</td></tr>
+            <tr><th scope="row">デフォルトゲートウェイG</th><td>192.0.2.65</td></tr>
+            <tr><th scope="row">DNSサーバ</th><td>192.0.2.90</td></tr>
+          </tbody>
+        </table></div>
+        <p>DNSサーバの.90はPと同じ.64〜.127の範囲です。Pは問い合わせを.90へ直接届けます。一方、名前解決で分かった外部サーバ198.51.100.150へのデータは、ほかに個別経路がなければGに渡します。</p>
+        <h2>ARPで尋ねるIPと、データの宛先IPを分ける</h2>
+        <p>ARPは、同じイーサネットLAN上でIPv4アドレスに対応するMACアドレスを調べる仕組みです。Pが外部サーバへ送る時点でGのMACをまだ知らない場合を追います。</p>
+        <div class="table-wrap"><table>
+          <caption>PのLAN側で観測する順序</caption>
+          <thead><tr><th scope="col">フレーム</th><th scope="col">何を届けるか</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">① Pから全端末へ</th><td>ARP要求「192.0.2.65のMACは？」</td></tr>
+            <tr><th scope="row">② GからPへ</th><td>ARP応答「.65のMACはMAC-G」</td></tr>
+            <tr><th scope="row">③ PからMAC-Gへ</th><td>宛先IPが198.51.100.150のデータ</td></tr>
+          </tbody>
+        </table></div>
+        <p>最初の要求はLAN全体に届きますが、質問の対象はGのIPです。③のフレームでは宛先MACをGにしても、内側のパケットの宛先IPは外部サーバのままです。以前の回答がARPキャッシュに有効な間は、①②を省けます。</p>
+        <h2>要求と返信で、変換表を読む向きが変わる</h2>
+        <p>基本NATは内側と外側のIPを対応付けます。NAPTはポート番号も使うため、複数の端末が一つの外側IPを共有できます。「IP:ポート」は一つの通信の端点を表します。</p>
+        <div class="table-wrap"><table>
+          <caption>Gの有効な変換表（通信相手 198.51.100.150:443）</caption>
+          <thead><tr><th scope="col">種類</th><th scope="col">内側IP・ポート</th><th scope="col">外側IP・ポート</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">TCP</th><td>192.0.2.75:<wbr>51000</td><td>203.0.113.8:<wbr>61001</td></tr>
+            <tr><th scope="row">TCP</th><td>192.0.2.76:<wbr>51000</td><td>203.0.113.8:<wbr>61002</td></tr>
+          </tbody>
+        </table></div>
+        <p>内側でP（.75）とQ（.76）が同じ送信元ポート51000から同じサーバへ接続しました。G外側で要求を観測すると、送信元はPなら203.0.113.8:61001、Qなら203.0.113.8:61002です。宛先はどちらもサーバの198.51.100.150:443です。</p>
+        <details><summary>サーバから61002番への返信は、内側の誰に届く？</summary><p>G外側の返信は、送信元が198.51.100.150:443、宛先が203.0.113.8:61002です。TCPの行を外側の列から探すと2行目が一致します。G内側での宛先はQの192.0.2.76:51000。返信の送信元はサーバのままです。</p></details>
+        <p>変換番号は表の値を使います。TCPとUDPは別々のプロトコルなので、同じ外側IP・同じ番号でも別の行を使う場合があります。通信相手、プロトコル、観測している側を確認してから照合します。</p>
+        <template id="napt-one"><div class="table-wrap"><table>
+          <caption>Gの変換表（通信相手 198.51.100.9:443）</caption>
+          <thead><tr><th scope="col">種類</th><th scope="col">内側IP・ポート</th><th scope="col">外側IP・ポート</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">TCP</th><td>10.3.0.6:<wbr>52000</td><td>203.0.113.6:<wbr>40021</td></tr>
+          </tbody>
+        </table></div></template>
+        <template id="napt-shared"><div class="table-wrap"><table>
+          <caption>Gの変換表（通信相手 198.51.100.9:443）</caption>
+          <thead><tr><th scope="col">種類</th><th scope="col">内側IP・ポート</th><th scope="col">外側IP・ポート</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">TCP</th><td>10.3.0.6:<wbr>52000</td><td>203.0.113.6:<wbr>40021</td></tr>
+            <tr><th scope="row">TCP</th><td>10.3.0.7:<wbr>52000</td><td>203.0.113.6:<wbr>40022</td></tr>
+            <tr><th scope="row">TCP</th><td>10.3.0.7:<wbr>52001</td><td>203.0.113.6:<wbr>40019</td></tr>
+          </tbody>
+        </table></div></template>
+        <template id="napt-protocol"><div class="table-wrap"><table>
+          <caption>Gの変換表（通信相手 198.51.100.53:53）</caption>
+          <thead><tr><th scope="col">種類</th><th scope="col">内側IP・ポート</th><th scope="col">外側IP・ポート</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">UDP</th><td>10.3.0.8:<wbr>53001</td><td>203.0.113.6:<wbr>41000</td></tr>
+            <tr><th scope="row">TCP</th><td>10.3.0.9:<wbr>53002</td><td>203.0.113.6:<wbr>41000</td></tr>
+          </tbody>
+        </table></div></template>
+        <h2>確認問題</h2>
+        <div data-practice></div>
+        <div class="lesson-links"><a href="#routing-tables">A-5-6　経路表とルータの転送判断</a></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_am_qs.pdf#page=16">IPA 令和4年秋・午前 問31</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf#page=19">IPA 令和5年秋・午前 問32</a></footer>
       </article>
       <article id="message-authentication" data-lesson>
         <p class="context">A-6　情報セキュリティ</p>
@@ -21033,6 +21293,170 @@ WHERE p.点検月 = :対象月</code></pre></div>
           options: ["2 Mbit/s・無線LAN", "4 Mbit/s・LPWA", "4 Mbit/s・無線LAN", "2 Mbit/s・LPWA"],
           answer: 2,
           explanation: "同時に2台が送るため必要量は合計4 Mbit/sです。LPWAは0.020 Mbit/s、無線LANは6 Mbit/sなので、この条件で映像を運べるのは無線LANです。"
+        }
+      ],
+      "ip-subnets": [
+        {
+          context: "端末のIPv4アドレスは10.22.53.198、サブネットマスクは255.255.252.0です。",
+          prompt: "この端末が属するネットワークのアドレスは？",
+          options: ["10.22.53.0", "10.22.52.0", "10.22.52.198", "10.22.55.255"],
+          answer: 1,
+          explanation: "第3区画は4刻みで、53を含むブロックは52〜55です。第4区画は全てホスト部なので、先頭は10.22.52.0、末尾は10.22.55.255です。"
+        },
+        {
+          context: "192.0.2.158/27の端末があるLANに、機器を1台追加します。端末に割当て済みなのは192.0.2.158だけです。",
+          prompt: "同じLANで新しい機器に割り当てられるアドレスは？",
+          options: ["192.0.2.127", "192.0.2.128", "192.0.2.159", "192.0.2.129"],
+          answer: 3,
+          explanation: "ホスト部は5ビットなので32個刻み。158は128〜159の範囲にあり、先頭128と末尾159は予約されています。候補で使えるのは129だけです。",
+          solutionId: "subnet-host-range"
+        },
+        {
+          context: "端末Xは10.6.13.230、端末Yは10.6.14.8です。両方に同じプレフィックス長を設定します。",
+          prompt: "両方を/22にした場合、両方を/23にした場合の順に、同じサブネットに属するかを答えてください。",
+          options: ["同じ／別", "別／同じ", "同じ／同じ", "別／別"],
+          answer: 0,
+          explanation: "/22の第3区画は4刻みで、13と14はともに12〜15に入ります。/23では2刻みになり、Xは12〜13、Yは14〜15です。どちらの長さでも第4区画は全てホスト部です。"
+        },
+        {
+          context: "一つのIPv4 LANに端末30台とルータのインタフェース1個を置きます。ネットワークとブロードキャストに両端を予約します。",
+          prompt: "全てを収容でき、余りが最も少ないプレフィックス長は？",
+          options: ["/28", "/27", "/26", "/25"],
+          answer: 2,
+          explanation: "必要なのは31個です。/27は32個幅でも利用可能なのは30個。/26は62個を使えて条件を満たし、/25より余りが少なくなります。"
+        },
+        {
+          context: "192.0.2.0/24の中で192.0.2.0/26と192.0.2.96/27を使用中です。新しいLANに端末25台とルータ1台を置き、両端のアドレスは予約します。",
+          prompt: "最小サイズの空きブロックを開始アドレスの小さい順に確保するとき、最初の「ネットワークアドレス/長さ」は？",
+          options: ["192.0.2.32/27", "192.0.2.80/27", "192.0.2.64/27", "192.0.2.128/27"],
+          answer: 2,
+          explanation: "26個を収容できる最小サイズは/27です。.32は使用済みの範囲内、.80は32刻みの先頭ではありません。.64〜.95は全て空いており、.128より先に選べます。",
+          solutionId: "subnet-free-blocks"
+        },
+        {
+          context: "10.8.12.0/24を同じ大きさのLANに分けます。各LANにルータを含め14台を収容し、両端のアドレスは予約します。",
+          prompt: "作れるLAN数の最大値は？",
+          options: ["8", "16", "14", "32"],
+          answer: 1,
+          explanation: "14台には16個幅の/28が必要です。/24の256アドレスを16個ずつに分けると16区画。14は一区画に置ける台数です。"
+        },
+        {
+          context: "IPv6端末のアドレスが2001:db8:7:a::15/64です。",
+          prompt: "この端末と同じ/64に属するユニキャストアドレスは？",
+          options: ["2001:0db8:0007:00a0:1::9", "2001:0db8:0007::000a", "2001:0db8:0008:000a:1::9", "2001:0db8:0007:000a:1::9"],
+          answer: 3,
+          explanation: "/64なので先頭4区画を比較します。0db8、0007、000aはdb8、7、aと同じ値です。2001:0db8:0007::000aの第4区画は0で、末尾のaは第8区画です。"
+        }
+      ],
+      "routing-tables": [
+        {
+          context: "ルータRが宛先10.4.25.9のパケットを受信しました。表には使用中の経路を全て示します。",
+          contextId: "route-prefix-set",
+          prompt: "Rが選ぶ次ホップは？",
+          options: ["A", "C", "B", "U"],
+          answer: 2,
+          explanation: "第3区画25は10.4.16.0/20の16〜31に入ります。/16と/0も一致しますが短く、/24の第3区画24には一致しません。最長の一致はBです。",
+          solutionId: "route-match-key"
+        },
+        {
+          context: "ルータRが二つのパケットを受信しました。宛先は順に198.51.100.126と198.51.100.129です。",
+          contextId: "route-edge-set",
+          prompt: "それぞれの次ホップは？",
+          options: ["B／A", "A／B", "B／B", "A／U"],
+          answer: 0,
+          explanation: "/26の範囲は末尾64〜127なので、.126にはBが選ばれます。.129でも/24には一致するためAへ進み、デフォルトのUには渡しません。"
+        },
+        {
+          context: "Rには192.0.2.64/26の端末LANへの直接接続と、上流ルータUへのデフォルト経路だけがあります。端末192.0.2.90と外部サーバ203.0.113.9が稼働中です。",
+          prompt: "それぞれに向かうパケットを、Rが今回の区間で渡す相手は？",
+          options: ["U／U", "端末192.0.2.90／サーバ203.0.113.9", "U／サーバ203.0.113.9", "端末192.0.2.90／U"],
+          answer: 3,
+          explanation: ".90は直接接続された.64〜.127に含まれるので端末へ届けます。外部サーバには/0だけが一致し、この区間ではUに渡します。"
+        },
+        {
+          context: "サーバS（203.0.113.140）宛てのパケットがR1に届きました。アドレス変換は行いません。",
+          contextId: "route-two-routers",
+          prompt: "R1から受け取ったR2が経路検索に使う宛先と、R2が渡す相手は？",
+          options: ["R2のIP／S", "SのIP／S", "SのIP／R1", "R1のIP／R1"],
+          answer: 1,
+          explanation: "R1がR2を次ホップに選んでも、パケットの最終宛先はSです。R2では.140が.128/25に一致するので、/0より直結LANが優先されます。"
+        },
+        {
+          context: "R1・R2・R3は三角形に接続されています。P（10.20.1.126）とQ（10.20.1.129）の要求はどちらもR1→R3でサーバに到着しました。アドレス変換はありません。返信先に関係する経路を表に示します。",
+          contextId: "route-reply-set",
+          prompt: "P宛ての返信、Q宛ての返信の順に、R3からR1までの経路は？",
+          options: ["両方ともR1へ直行", "P宛ては直行／Q宛てはR2経由", "P宛てはR2経由／Q宛ては直行", "両方ともR2を経由"],
+          answer: 2,
+          explanation: "R3の10.20.1.0/25は末尾0〜127です。Pの.126には/16と/25が一致し、長い/25でR2へ、R2の/16でR1へ進みます。Qの.129には/16だけが一致してR1へ直行します。R1ではどちらも直結LANに届きます。"
+        },
+        {
+          context: "PのLANは192.0.2.64/26、SのLANは198.51.100.0/24。P―R1―R2―Sで要求は届きました。各端末は自分側のルータへ返信を渡します。経路表は全行を示し、中継リンクは正常です。",
+          contextId: "route-missing-set",
+          prompt: "P側のLAN全体へ返信を届けるには、どのルータにどの経路を追加しますか。",
+          options: ["R1に192.0.2.64/26 → R2", "R2に198.51.100.0/24 → R1", "R2に192.0.2.0/26 → R1", "R2に192.0.2.64/26 → R1"],
+          answer: 3,
+          explanation: "返信を最初に受けるR2にはP側への行もデフォルト経路もありません。R2にP側の範囲をR1経由で追加すると、R1からは直接接続で届きます。.0/26は別の範囲です。"
+        },
+        {
+          context: "Rは静的なデフォルト経路（次ホップU）と、動的に学習した10.9.0.0/16（次ホップB）を使っていました。障害後に/16の撤回が反映され、デフォルト経路だけが残りました。Uへの接続は正常です。",
+          prompt: "宛先10.9.2.8に対してRが選ぶ次ホップは、変更前と更新後の順でどうなりますか。",
+          options: ["B／U", "U／U", "B／B", "B／転送不能"],
+          answer: 0,
+          explanation: "変更前は/16、更新後は残った/0が最長の一致です。RがUに渡すことまでは決まりますが、Uから先に届くかはU側の表も必要です。"
+        }
+      ],
+      "arp-napt": [
+        {
+          context: "端末はDHCPで10.1.3.20/24、ゲートウェイ10.1.3.1、DNSサーバ10.1.3.53を取得しました。外部サイトを名前で開きます。名前は未解決で、外部向けの個別経路はありません。",
+          prompt: "名前を問い合わせる宛先IPと、解決後に外部サイトへ送るデータの次ホップIPの組は？",
+          options: ["10.1.3.1／10.1.3.53", "10.1.3.53／10.1.3.1", "10.1.3.53／10.1.3.53", "10.1.3.1／10.1.3.1"],
+          answer: 1,
+          explanation: "名前の問い合わせは設定されたDNSサーバ.53へ。解決した外部IPへのデータはデフォルトゲートウェイ.1に渡します。"
+        },
+        {
+          context: "Pは192.0.2.75/26で、別LANへはG（192.0.2.65）を使います。宛先①は192.0.2.126、②は192.0.2.130です。どちらもARPキャッシュが空の状態から始めます。",
+          prompt: "①、②の順に、PがARPでMACアドレスを尋ねる対象IPは？",
+          options: ["192.0.2.65／192.0.2.130", "192.0.2.126／192.0.2.130", "192.0.2.65／192.0.2.65", "192.0.2.126／192.0.2.65"],
+          answer: 3,
+          explanation: "PのLANは末尾64〜127です。.126は直接渡せるので本人に尋ねます。.130は別LANなので、PがいるLANに接続されたGの.65について尋ねます。"
+        },
+        {
+          context: "端末が別LANのサーバSへ送ります。次ホップはルータGで、端末のARPキャッシュは空です。IPv4・イーサネットを使います。",
+          prompt: "最初のARP要求と、回答後のデータで、各フレームの宛先MACは？",
+          options: ["ブロードキャスト／GのLAN側", "GのLAN側／GのLAN側", "ブロードキャスト／S", "S／GのLAN側"],
+          answer: 0,
+          explanation: "GのMACがまだ分からないので要求はLAN全体へ送ります。回答で分かったGのLAN側MACを、その後のデータフレームの宛先に使います。パケットの宛先IPはSです。"
+        },
+        {
+          context: "方式甲は端末2台に異なる外側IPを割り当て、IPだけを変換します。方式乙は外側IPを1個にまとめ、同じTCPサーバへの同時接続を異なる外側ポートで区別します。",
+          prompt: "甲と乙の方式名の組は？",
+          options: ["NAPT／基本NAT", "NAPT／NAPT", "基本NAT／NAPT", "基本NAT／基本NAT"],
+          answer: 2,
+          explanation: "甲はIP同士を対応付ける基本NATです。乙では同一の外側IPでも、返信の宛先ポートから元の通信を区別できるのでNAPTです。"
+        },
+        {
+          context: "Pから198.51.100.9:443へTCPで要求を送ります。G内側での送信元は10.3.0.6:52000です。",
+          contextId: "napt-one",
+          prompt: "G外側に出た要求の「送信元 → 宛先」は？",
+          options: ["203.0.113.6:52000 → 198.51.100.9:443", "203.0.113.6:40021 → 198.51.100.9:443", "203.0.113.6:40021 → 198.51.100.9:40021", "10.3.0.6:40021 → 198.51.100.9:443"],
+          answer: 1,
+          explanation: "要求では送信元を内側から外側の対応へ置き換えます。表にある外側IPと外側ポートは203.0.113.6:40021。通信相手のIPと443番は保たれます。"
+        },
+        {
+          context: "2台が同じサーバと計3本のTCP接続を使用中です。198.51.100.9:443から203.0.113.6:40019へ返信が届きました。",
+          contextId: "napt-shared",
+          prompt: "Gが内側に出す返信の宛先は？",
+          options: ["10.3.0.6:52000", "10.3.0.7:52000", "10.3.0.7:52001", "10.3.0.7:40019"],
+          answer: 2,
+          explanation: "外側の宛先203.0.113.6:40019に一致するのは3行目です。同じ行の内側IPとポートに戻すと10.3.0.7:52001です。2行目の52000は同じ端末の別の接続に使われています。"
+        },
+        {
+          context: "198.51.100.53:53から203.0.113.6:41000へ、UDPで返信が届きました。表の二つの対応は両方とも有効です。",
+          contextId: "napt-protocol",
+          prompt: "G内側で観測する返信の「送信元 → 宛先」は？",
+          options: ["198.51.100.53:53 → 10.3.0.9:53002", "10.3.0.8:53001 → 198.51.100.53:53", "198.51.100.53:53 → 10.3.0.8:41000", "198.51.100.53:53 → 10.3.0.8:53001"],
+          answer: 3,
+          explanation: "外側のIPと番号は2行とも同じですが、UDPに一致するのは1行目です。返信元はサーバのまま、宛先はその行の内側IP・ポート10.3.0.8:53001になります。"
         }
       ],
       "test-case-design": [
