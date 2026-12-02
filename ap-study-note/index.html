@@ -508,6 +508,11 @@
         <a href="#access-control-duties">A-7-6　アクセス権と職務分離</a>
         <a href="#network-boundaries">A-7-7　ネットワークの境界と防御</a>
         <a href="#secure-web-design">A-7-8　Webアプリケーションの安全な設計</a>
+        <a href="#endpoint-data-protection">A-7-9　端末・ソフトウェア・データの保護</a>
+        <a href="#security-log-analysis">A-7-10　ログ監視と異常の検知</a>
+        <a href="#incident-response">A-7-11　インシデント発生時の対応</a>
+        <a href="#security-risk-management">A-7-12　リスク評価と情報セキュリティ管理</a>
+        <a href="#mail-domain-authentication">A-7-13　メールの送信元ドメイン認証</a>
       </details>
       <details><summary>A-8　システム設計・開発・テスト</summary>
         <a href="#interface-design">A-8-3　システム構成とインタフェース設計</a>
@@ -7730,6 +7735,117 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
         <template id="sec-question-requests"><div class="table-wrap" tabindex="0" role="region" aria-label="取消要求と予約の記録"><table><caption>取消要求と予約の記録</caption><tr><th scope="col">要求</th><th scope="col">所有者</th><th scope="col">期限</th><th scope="col">トークン</th></tr><tr><th scope="row">①</th><td>甲</td><td>14日</td><td>有効</td></tr><tr><th scope="row">②</th><td>甲</td><td>15日</td><td>有効</td></tr><tr><th scope="row">③</th><td>乙</td><td>17日</td><td>有効</td></tr><tr><th scope="row">④</th><td>甲</td><td>18日</td><td>無効</td></tr><tr><th scope="row">⑤</th><td>甲</td><td>16日</td><td>有効</td></tr></table></div></template>
         <div data-practice></div>
         <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=22">IPA 応用情報 令和7年春・午前問42</a></footer>
+      </article>
+      <article id="endpoint-data-protection" data-lesson>
+        <p class="context">A-7　情報セキュリティ</p>
+        <h1 tabindex="-1">A-7-9　端末・ソフトウェア・データの保護</h1>
+        <p class="lead"><strong>更新対象は部品・版・設定から、復元候補は被害の範囲と試験結果から絞ります。</strong></p>
+        <h2>更新通知から自社の端末を探す</h2>
+        <p>物流会社では端末T4から共有領域Fの出荷台帳を更新し、保管庫Bに世代別のコピーを残しています。製品の更新通知が届きました。まず資料の役割を分けます。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="資料と分かること"><table><caption>資料と分かること</caption><tr><th scope="col">資料</th><th scope="col">何を調べるか</th></tr><tr><th scope="row">CVE識別子</th><td>別々の通知が同じ脆弱性を指すか</td></tr><tr><th scope="row">CVSS</th><td>脆弱性の深刻度</td></tr><tr><th scope="row">SBOM</th><td>製品に含まれる部品・版・依存関係</td></tr><tr><th scope="row">資産台帳</th><td>自社の設置先・稼働版・業務・担当</td></tr></table></div>
+        <p>通知の条件は「部品Kが版2で、該当機能が有効」。SBOM（ソフトウェア部品表）で製品XはKの版2、製品Yは版3と分かりました。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="資産台帳に製品と設定を照合"><table><caption>資産台帳に製品と設定を照合</caption><tr><th scope="col">端末</th><th scope="col">製品</th><th scope="col">機能</th></tr><tr><th scope="row">T4</th><td>X</td><td>有効</td></tr><tr><th scope="row">T5</th><td>X</td><td>無効</td></tr><tr><th scope="row">T6</th><td>Y</td><td>有効</td></tr></table></div>
+        <p>両条件を満たすのはT4。設定不明の端末があれば、対象外にせず確認します。対象を絞った後で、外部との接続や停止時の業務影響から優先順位を決めます。更新後は実機の版・設定と業務動作も確かめます。</p>
+        <h2>何を監視する仕組みか</h2>
+        <p>マルウェア対策には既知の特徴と照合する方法があります。EDRは端末で起きた動作を記録し、調査や隔離を支援します。警報が出なかったことだけで安全とはいえません。</p>
+        <p>CSPMはクラウドの設定を継続的に点検し、不備の修正を支援します。保管庫の公開設定を検出したら、台帳で公開を認めているか、誰が設定を直すかを確認します。</p>
+        <h2>同期できていても復元に使えない？</h2>
+        <figure class="panel">T4 → 共有領域F → 同期先<br>F → 分離した保管庫B（世代別）</figure>
+        <p>T4とFで異常な書換えが起き、同期先にも同じ変更が反映されました。先の更新通知が原因かはまだ分かりません。</p>
+        <p>例えば通常の端末や共有領域から書き換えられない場所にコピーを保管します。分離は被害がコピーにも及ぶのを防ぐ備え、世代管理は過去の状態を残す備えです。Bに残る被害前の世代でも、内容が正常か、必要な鍵や一連の世代がそろうか、検証環境で実際に復元できるかを確認してから選びます。</p>
+        <template id="a7-evidence-versions"><div class="table-wrap" tabindex="0" role="region" aria-label="端末の構成"><table><caption>端末の構成</caption><tr><th scope="col">端末</th><th scope="col">Kの版</th><th scope="col">機能</th></tr><tr><th scope="row">P</th><td>2</td><td>有効</td></tr><tr><th scope="row">Q</th><td>2</td><td>不明</td></tr><tr><th scope="row">R</th><td>3</td><td>有効</td></tr><tr><th scope="row">S</th><td>2</td><td>無効</td></tr></table></div></template>
+        <template id="a7-evidence-priority"><div class="table-wrap" tabindex="0" role="region" aria-label="更新対象"><table><caption>更新対象</caption><tr><th scope="col">端末</th><th scope="col">外部接続</th><th scope="col">停止影響</th></tr><tr><th scope="row">甲</th><td>なし</td><td>大</td></tr><tr><th scope="row">乙</th><td>あり</td><td>小</td></tr><tr><th scope="row">丙</th><td>あり</td><td>大</td></tr></table></div></template>
+        <template id="a7-evidence-cloud"><div class="table-wrap" tabindex="0" role="region" aria-label="資産台帳"><table><caption>資産台帳</caption><tr><th scope="col">保管庫</th><th scope="col">方針</th><th scope="col">担当</th></tr><tr><th scope="row">A</th><td>公開可</td><td>広報</td></tr><tr><th scope="row">B</th><td>社内限定</td><td>物流</td></tr></table></div></template>
+        <template id="a7-evidence-backup"><div class="table-wrap" tabindex="0" role="region" aria-label="同日のコピー"><table><caption>同日のコピー</caption><tr><th scope="col">世代</th><th scope="col">内容</th><th scope="col">復元試験</th></tr><tr><th scope="row">6時</th><td>正常</td><td>成功</td></tr><tr><th scope="row">7時</th><td>正常</td><td>成功</td></tr><tr><th scope="row">8時</th><td>正常</td><td>未確認</td></tr><tr><th scope="row">9時</th><td>異常を同期</td><td>成功</td></tr></table></div></template>
+        <div data-practice></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=22">IPA 応用情報 令和6年秋・午前問41・43</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=21">IPA 応用情報 令和7年秋・午前問42</a></footer>
+      </article>
+      <article id="security-log-analysis" data-lesson>
+        <p class="context">A-7　情報セキュリティ</p>
+        <h1 tabindex="-1">A-7-10　ログ監視と異常の検知</h1>
+        <p class="lead"><strong>ログは時刻をそろえ、共通の番号で結びます。時刻が近いだけでは、同じ人の操作とも、一方が他方の原因ともいえません。</strong></p>
+        <h2>どの記録に何が残る？</h2>
+        <p>SIEMは複数の機器のログを集め、関連する事象を照合して異常の検知を支援します。認証ログには利用IDや成否、端末ログには処理、ファイル操作ログには対象と結果、通信ログには接続先や通信量などが残ります。</p>
+        <p>機器間の時刻同期にはNTPなどを使います。ログの収集時刻と、事象の発生時刻は区別します。時計にずれがあれば原記録を残し、別の欄で補正します。</p>
+        <h2>出荷台帳の更新は認証より先？</h2>
+        <p>物流会社の記録は同日・同じタイムゾーンです。ずれは「機器の時計 − 基準時刻」で一定。<strong>基準時刻＝記録時刻 − ずれ</strong>です。</p>
+        <figure class="panel">認証　09:03（＋3分）<br>ID U・端末T4・セッションS7で認証成功<br><br>共有領域F　08:59（−2分）<br>S7で出荷台帳の更新成功<br><br>通信　09:02（ずれなし）<br>T4から外部への接続成立</figure>
+        <details><summary>時刻を補正して並べる</summary><p>認証は09:03から3分引いて09:00。更新は08:59に2分足して09:01。外部接続は09:02。認証 → 更新 → 外部接続の順です。</p></details>
+        <p>認証とFの記録でS7が共通かつ当日一意なら、更新はID Uのセッションに結び付きます。外部接続で一致するのは端末だけです。実際の操作者や送信したファイルは特定できません。台帳の送信を確かめるには、対象・送信先・処理結果を結ぶアプリの記録を探します。記録の欠落は操作がなかった証拠にはなりません。</p>
+        <h2>警報を数えるときの分母</h2>
+        <p>監視ルールでは「何ごとに」「いつからいつまで」「境界を含むか」「何回以上か」を先に読みます。例えば同じIDの失敗3回が条件なら、別IDの失敗は足しません。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="事象ごとに1回判定した結果"><table><caption>事象ごとに1回判定した結果</caption><tr><th scope="col">実際</th><th scope="col">警報あり</th><th scope="col">警報なし</th></tr><tr><th scope="row">正常</th><td>4</td><td>76</td></tr><tr><th scope="row">異常</th><td>16</td><td>4</td></tr></table></div>
+        <p>正常なのに警報を出した4件が誤検知、異常なのに警報なしの4件が未検知です。正常事象の誤検知率は4÷80＝5%。警報のうち誤警報の割合は4÷20＝20%。同じ4件でも分母が変わります。</p>
+        <template id="a7-evidence-clock"><div class="table-wrap" tabindex="0" role="region" aria-label="機器の記録"><table><caption>機器の記録</caption><tr><th scope="col">事象</th><th scope="col">時刻</th><th scope="col">ずれ</th></tr><tr><th scope="row">A</th><td>10:02</td><td>＋4分</td></tr><tr><th scope="row">B</th><td>09:59</td><td>−2分</td></tr><tr><th scope="row">C</th><td>10:00</td><td>0分</td></tr></table></div></template>
+        <template id="a7-evidence-window"><div class="table-wrap" tabindex="0" role="region" aria-label="同日の認証失敗（補正済み）"><table><caption>同日の認証失敗（補正済み）</caption><tr><th scope="col">ID</th><th scope="col">時刻</th></tr><tr><th scope="row">U</th><td>10:00、10:03、10:05</td></tr><tr><th scope="row">V</th><td>09:59、10:02、10:04</td></tr></table></div></template>
+        <template id="a7-evidence-alerts"><div class="table-wrap" tabindex="0" role="region" aria-label="1事象につき1回判定"><table><caption>1事象につき1回判定</caption><tr><th scope="col">実際</th><th scope="col">総数</th><th scope="col">警報あり</th></tr><tr><th scope="row">正常</th><td>180</td><td>9</td></tr><tr><th scope="row">異常</th><td>20</td><td>15</td></tr></table></div></template>
+        <div data-practice></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=22">IPA 応用情報 令和7年秋・午前問44</a></footer>
+      </article>
+      <article id="incident-response" data-lesson>
+        <p class="context">A-7　情報セキュリティ</p>
+        <h1 tabindex="-1">A-7-11　インシデント発生時の対応</h1>
+        <p class="lead"><strong>初動では被害の継続と証拠の消失を考え、復旧では業務を再開する条件がそろったかを確かめます。</strong></p>
+        <h2>出荷台帳の書換えが続いている</h2>
+        <p>物流会社の端末T4から共有領域Fへの異常な更新が継続中です。人身・設備への危険はなく、当番は電源を維持したままT4をネットワークから隔離できます。規程は即時隔離と通報を認めています。</p>
+        <figure class="panel">当番　T4を隔離し、通報する。時刻・現象・行った操作を記録する。<br><br>調査担当　消えやすいメモリ上の情報やログを保全し、他端末とFへの影響を調べる。</figure>
+        <p>隔離すればT4からFへの更新を止められます。再起動するとメモリ上の情報が失われるおそれがあります。通報・封じ込め・保全・範囲調査は並行できます。安全上の危険や権限が違えば初動も変わります。</p>
+        <p>隔離後もT4内の処理や他端末からの更新は続き得ます。被害を広げない<strong>封じ込め</strong>と、再発要因を取り除く<strong>原因除去</strong>は別の判断です。</p>
+        <h2>証拠の内容と来歴を分ける</h2>
+        <p>デジタルフォレンジックスは、事故の証拠を収集・検査・分析して報告する活動です。原本を保護し、複製で調査します。ログを時刻順に並べる場合も、取得時のデータは変更せず、補正値は分析用の別欄に記します。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="裏付けたいことと必要な記録"><table><caption>裏付けたいことと必要な記録</caption><tr><th scope="col">対象</th><th scope="col">照合するもの</th></tr><tr><th scope="row">内容の一致</th><td>信頼できる取得時のハッシュ値と検査時の計算値</td></tr><tr><th scope="row">来歴の連続性</th><td>取得元・対象ID・取得時刻・担当者と、各引渡しの相手・時刻</td></tr></table></div>
+        <p>ハッシュ値が一致しても、誰が保管したか、取得前から内容が正しかったかまでは分かりません。</p>
+        <h2>誰と連携し、いつ再開する？</h2>
+        <p>CSIRTは組織の事故対応を調整し、PSIRTは提供する製品のセキュリティ問題に対応します。社内で使う自社製品に問題が見つかれば、社内運用と販売先への影響を両者で確認します。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="本番再接続の条件（全て必須）"><table><caption>本番再接続の条件（全て必須）</caption><tr><th scope="col">確認項目</th><th scope="col">状態</th></tr><tr><th scope="row">原因への対処</th><td>未完了</td></tr><tr><th scope="row">正常な7時の世代を復元し業務試験</th><td>合格</td></tr><tr><th scope="row">監視再開</th><td>完了</td></tr><tr><th scope="row">責任者の承認</th><td>待ち</td></tr></table></div>
+        <p>復元成功だけでは再接続できません。原因に対処し承認を得てから業務を再開します。再開後も監視を続け、対応を振り返って手順や管理策を改善します。</p>
+        <div data-practice></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=22">IPA 応用情報 令和6年春・午前問39</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=20">IPA 応用情報 令和7年秋・午前問40・44</a></footer>
+      </article>
+      <article id="security-risk-management" data-lesson>
+        <p class="context">A-7　情報セキュリティ</p>
+        <h1 tabindex="-1">A-7-12　リスク評価と情報セキュリティ管理</h1>
+        <p class="lead"><strong>リスクの大きさを見積もったら、組織の基準と比べます。対策後も残ったリスクについて判断が必要です。</strong></p>
+        <h2>特定・分析・評価の違い</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="リスクアセスメントの3段階"><table><caption>リスクアセスメントの3段階</caption><tr><th scope="col">段階</th><th scope="col">出荷業務で考えること</th></tr><tr><th scope="row">特定</th><td>台帳は重要な資産。利用停止で出荷が遅れる</td></tr><tr><th scope="row">分析</th><td>今の対策の下で停止の可能性と影響を見積もる</td></tr><tr><th scope="row">評価</th><td>基準と比べ、対応の要否や優先順位を決める</td></tr></table></div>
+        <p>特定では資産の性質・価値や起こり得る事象を洗い出します。数値を出すのは分析の一例。基準との比較が評価です。</p>
+        <h2>対策後、優先順位は変わる？</h2>
+        <p>物流会社の例では点数＝可能性×影響。高得点から対応し、8点以上なら追加対応、8点未満ならリスクの管理責任を持つ人（リスク所有者）の承認を得て受容できます。点数式と境界はこの会社の規則です。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="復元手段の導入で停止の影響だけ低下"><table><caption>復元手段の導入で停止の影響だけ低下</caption><tr><th scope="col">事象</th><th scope="col">導入前</th><th scope="col">導入後</th></tr><tr><th scope="row">台帳停止</th><td>3×4＝12</td><td>3×2＝6</td></tr><tr><th scope="row">誤配送</th><td>2×4＝8</td><td>2×4＝8</td></tr></table></div>
+        <p>導入前は台帳停止、導入後は誤配送が先です。対策後に残るリスクを<strong>残留リスク</strong>といいます。停止の6点も自動で受容できません。</p>
+        <h2>四つの対応を目的で選ぶ</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="対応の違い"><table><caption>対応の違い</caption><tr><th scope="col">対応</th><th scope="col">例</th></tr><tr><th scope="row">回避</th><td>原因となるサービスを廃止する</td></tr><tr><th scope="row">低減</th><td>復元を早めて停止の影響を小さくする</td></tr><tr><th scope="row">移転・共有</th><td>保険で損失の一部を分担する</td></tr><tr><th scope="row">受容</th><td>残る危険を把握し、承認を得て引き受ける</td></tr></table></div>
+        <h2>委託後に確かめること</h2>
+        <p>ISMS（情報セキュリティマネジメントシステム）は方針・目標に沿って管理策を選び、運用し、効果を評価して改善する仕組みです。委託しても自社の監督・判断は残ります。</p>
+        <p>契約に「毎日バックアップ」とあっても、目標時間内に戻せるかは別です。復元試験の実測時間と失われたデータの範囲を目標に照らします。未達なら是正・再試験を行い、残留リスクを評価し直します。</p>
+        <template id="a7-evidence-risk"><div class="table-wrap" tabindex="0" role="region" aria-label="対策前の評価"><table><caption>対策前の評価</caption><tr><th scope="col">事象</th><th scope="col">可能性</th><th scope="col">影響</th></tr><tr><th scope="row">A</th><td>4</td><td>3</td></tr><tr><th scope="row">B</th><td>2</td><td>5</td></tr><tr><th scope="row">C</th><td>3</td><td>3</td></tr></table></div></template>
+        <div data-practice></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=22">IPA 応用情報 令和6年春・午前問40</a></footer>
+      </article>
+      <article id="mail-domain-authentication" data-lesson>
+        <p class="context">A-7　情報セキュリティ</p>
+        <h1 tabindex="-1">A-7-13　メールの送信元ドメイン認証</h1>
+        <p class="lead"><strong>DMARCでは、SPFかDKIMの少なくとも一方で「認証成功」と「表示上の差出人との整合」がそろうかを見ます。</strong></p>
+        <h2>配送用の差出人と、画面の差出人</h2>
+        <figure class="panel">送信サーバA<br>↓ 配送用の差出人を指定<br>転送サーバB<br>↓ 最後に接続するのはB<br>受信サーバC</figure>
+        <p>ここでは配送用の差出人は空でなく、転送でも変わりません。画面の差出人はヘッダFromのアドレスです。判定に使うのは表示名ではなく、アドレスの@より後ろのドメインです。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Cが確認するもの"><table><caption>Cが確認するもの</caption><tr><th scope="col">方式</th><th scope="col">確認内容</th></tr><tr><th scope="row">SPF</th><td>配送用差出人（エンベロープFrom）のドメインが、接続元BのIPからの送信を許しているか</td></tr><tr><th scope="row">DKIM</th><td>署名ドメイン（d=）の公開鍵で、署名対象のヘッダや本文を検証できるか</td></tr></table></div>
+        <p>例えば配送用のドメインがAのIPだけを許可し、ほかのIPは不許可とします。AとBのIPが異なる場合、Cへ直接送ればSPFは成功しますが、Bを経由すると失敗します。署名対象が保たれていればDKIMは成功し得ます。利用者側でメールに署名したり暗号化したりするS/MIMEとは区別します。</p>
+        <h2>DMARCは方式ごとに判定する</h2>
+        <figure class="panel">① SPF成功 ＋ 配送用差出人のドメインがヘッダFromと整合<br><br>② DKIM成功 ＋ その署名ドメインがヘッダFromと整合</figure>
+        <p>①か②のどちらかが成立すれば成功です。SPF側の成功とDKIM側の整合をつなぎ合わせることはできません。</p>
+        <p><strong>厳密整合</strong>はドメインそのものの一致。<strong>緩和整合</strong>は組織ドメインが同じなら認めます。例えば mail.shop.example と shop.example の組織ドメインがともに shop.example なら、緩和でのみ整合します。末尾の2要素だけで決めません。</p>
+        <h2>3通の判定を比べる</h2>
+        <p>有効なDMARC方針があり、評価エラーはありません。ヘッダFromは全て shop.example。両方式とも厳密整合です。</p>
+        <figure class="panel">① 直接配送<br>SPF 成功・shop.example<br>DKIM 署名なし<br><br>② 転送後<br>SPF 失敗・shop.example<br>DKIM 成功・shop.example<br><br>③ 外部サービス経由<br>SPF 成功・relay.example<br>DKIM 失敗・shop.example</figure>
+        <details><summary>3通の判定と根拠を見る</summary><p>①はSPFで成功・整合、②はDKIMで成功・整合するので両方ともDMARC成功。③はSPFが不整合、DKIMは検証失敗。どちらも条件がそろわずDMARC失敗です。</p></details>
+        <h2>認証結果と配達結果は別</h2>
+        <p>不成功時の公開方針は、none（特別な処置を求めない）、quarantine（隔離扱いを求める）、reject（拒否を求める）です。実際の処置は受信側が決めます。</p>
+        <p>成功しても配達、差出人個人の身元、本文の主張の正しさ、内容の秘匿は保証しません。DKIMによる改変検知は署名対象に限られ、SPFだけでは本文を検証しません。</p>
+        <template id="a7-evidence-relay"><figure class="panel">送信サーバA<br>↓<br>転送サーバB<br>↓<br>受信サーバC</figure></template>
+        <template id="a7-evidence-align"><figure class="panel">配送用差出人　mail.shop.example<br>ヘッダFrom　shop.example<br>組織ドメイン　どちらも shop.example</figure></template>
+        <div data-practice></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=22">IPA 応用情報 令和7年秋・午前問45</a> <a href="https://www.rfc-editor.org/rfc/rfc9989.html">仕様 RFC 9989</a></footer>
       </article>
       <article id="interface-design" data-lesson>
         <p class="context">A-8　システム設計・開発・テスト</p>
@@ -22689,6 +22805,47 @@ WHERE p.点検月 = :対象月</code></pre></div>
         {"prompt":"本人の予約で期限内。Cookieによるログインは有効だが、取消しに必須のCSRFトークンが届かなかった。拒否する根拠は？","options":["利用者の認証が完了していない","要求の正当性を確認できない","予約の所有者が一致していない","取消しの期限を確認できない"],"answer":1,"explanation":"Cookieは自動送信される場合があります。認証・所有者・期限は条件を満たしても、要求に必要なトークンの検証ができません。"},
         {"contextId":"sec-question-requests","prompt":"今日は15日。甲がログイン中。期限は全て今月で当日を含む。各行は別々の予約で、所有者はDBの記録。本人の予約・期限内・有効なトークンの全条件を満たす要求をすべて選んだ組は？","options":["②と⑤","①と⑤","②と③","③と④"],"answer":0,"explanation":"期限当日の②と翌日が期限の⑤は3条件を満たします。①は期限外、③は他人の予約、④はトークン無効です。③の所有者が甲に変われば③も許可できます。"},
         {"prompt":"帳票の圧縮処理で、利用者の入力をOSコマンドとして解釈させない設計は？","options":["帳票の検索条件をSQLの値にバインドする","シェルを使わず圧縮ライブラリで処理する","帳票の表示名をHTML本文用に変換する","圧縮要求のCSRFトークンを照合する"],"answer":1,"explanation":"圧縮を専用機能で完結させ、シェルに入力を渡さない設計です。他の対策はDB、ブラウザ、要求の正当性に作用します。"}
+      ],
+      "endpoint-data-protection": [
+        {"prompt":"別々の通知が同じ脆弱性を指すかを確認し、次に製品に対象部品が含まれるか調べる。順に使うのは？","options":["CVSS・SBOM","CVE識別子・設置先一覧","CVE識別子・SBOM","CVSS・設置先一覧"],"answer":2,"explanation":"識別にはCVE、構成部品の確認にはSBOMを使います。CVSSは深刻度の指標、設置先は製品を絞った後に調べます。"},
+        {"contextId":"a7-evidence-versions","prompt":"更新対象は部品Kが版2で該当機能が有効な端末。対象確定・設定の追加確認が必要な端末は順に？","options":["P・S","P・Q","Q・P","R・Q"],"answer":1,"explanation":"Pは両条件を満たします。Qは有効と分かれば追加します。Rは版が違い、Sは無効と確認済みです。"},
+        {"contextId":"a7-evidence-priority","prompt":"全て更新可能。外部接続ありを先に、同条件なら停止の影響が大きい順に更新する。順序は？","options":["丙→甲→乙","乙→丙→甲","甲→丙→乙","丙→乙→甲"],"answer":3,"explanation":"先に外部接続のある乙・丙を選び、影響の大きい丙を先にします。影響だけで甲を先にすると規則に反します。"},
+        {"contextId":"a7-evidence-cloud","prompt":"CSPMが保管庫A・Bともに外部公開中と報告した。台帳の方針に照らし、是正する保管庫と担当は？","options":["B・物流","A・物流","A・広報","B・広報"],"answer":0,"explanation":"社内限定なのに公開されているBを物流が是正します。公開可のAは今回の報告だけでは方針違反になりません。"},
+        {"prompt":"端末上の処理の履歴を調べ、必要時にその端末をネットワークから隔離したい。適した仕組みは？","options":["EDR","CSPM","SBOM","世代管理"],"answer":0,"explanation":"端末の挙動調査と対応を支援するのはEDRです。CSPMはクラウド設定、SBOMは部品、世代管理は過去のコピーを扱います。"},
+        {"contextId":"a7-evidence-backup","prompt":"共有領域で異常な書換えが発生した。内容が正常で復元試験にも成功した最新の世代を選ぶと？","options":["6時","8時","9時","7時"],"answer":3,"explanation":"9時は異常を同期済み、8時は復元未確認。条件を満たす6時と7時では7時が最新です。8時の試験も成功すれば8時を選べます。","context":"表の「成功」は保存した状態を再現できたことを示す。内容の正常性は別に検査した。"}
+      ],
+      "security-log-analysis": [
+        {"contextId":"a7-evidence-clock","prompt":"同日・同じタイムゾーン。ずれは「機器の時計−基準時刻」で一定。事象の発生順は？","options":["B→C→A","A→C→B","A→B→C","C→B→A"],"answer":1,"explanation":"Aは10:02から4分引いて09:58。Bは09:59に2分足して10:01。Cは10:00なので間に入ります。"},
+        {"prompt":"同じ端末でID UはセッションS1、ID VはS2で認証成功。当日一意のS2で台帳を更新した。記録に結び付くIDと、実際に操作した人を特定できるかの組は？","options":["U・特定不可","V・特定可能","V・特定不可","U・特定可能"],"answer":2,"explanation":"端末だけでは区別できませんが、S2はVに対応します。IDを使った人まで示す記録はありません。"},
+        {"prompt":"台帳更新直後に外部接続が成立した。台帳の送信が成功したか調べるのに最も直接的な追加記録は？","options":["対象ファイル・送信先・送信結果","利用ID・認証時刻・認証結果","接続元・接続先・総通信量","問合せ元・ドメイン名・応答IP"],"answer":0,"explanation":"通信量や接続先だけでは送信内容が分かりません。対象ファイルと送信先、送信の成否を同じ処理に結び付けます。"},
+        {"contextId":"a7-evidence-window","prompt":"10:05時点で直近5分の両端を含め、同じIDの認証失敗が3回以上なら警報を出す。対象は？","options":["Vのみ","UとV","対象なし","Uのみ"],"answer":3,"explanation":"10:00〜10:05でUは3回、Vは09:59を除き2回です。開始時刻を含めなければUも2回です。"},
+        {"contextId":"a7-evidence-alerts","prompt":"正常事象のうち誤検知した割合と、警報のうち誤警報だった割合は順に？","options":["37.5%・5%","4.5%・37.5%","5%・37.5%","5%・45%"],"answer":2,"explanation":"誤警報は9件。正常180件を分母にすると9÷180＝5%。警報全24件なら9÷24＝37.5%。異常20件のうち未検知は5件です。"},
+        {"prompt":"同じ事象を1件ずつ判定し、警報条件だけを回数3以上から5以上に変える。分布に関係なくいえるのは？","options":["誤検知は減らず、未検知は増えない","誤検知は増えず、未検知は減らない","誤検知は増えず、未検知も増えない","誤検知は減らず、未検知も減らない"],"answer":1,"explanation":"3・4回の事象が警報対象から外れます。正常なら誤検知が減り、異常なら未検知が増えます。該当事象がなければ不変です。"}
+      ],
+      "incident-response": [
+        {"prompt":"端末から共有領域への異常な更新が続く。安全上の危険はなく、当番の権限で即時隔離すれば更新を止められる。メモリの情報も保全したい。通報・記録と並行する処置は？","options":["端末を再起動してから隔離する","電源を維持して端末を隔離する","接続を維持して調査完了を待つ","端末を初期化してから隔離する"],"answer":1,"explanation":"隔離で被害拡大を抑え、電源維持で揮発情報の消失を避けます。再起動や初期化で証拠を失うおそれがあり、調査待ちでは更新が続きます。"},
+        {"prompt":"端末T4を隔離した後も共有領域Fの更新が続いた。別端末による更新かを調べるために照合する記録は？","options":["T4の隔離完了と担当者の記録","Fの最終更新時刻と容量の記録","Fの利用者一覧と所属部署の記録","Fの更新成功と接続元端末の記録"],"answer":3,"explanation":"成功した更新ごとに接続元をたどります。隔離の記録や利用資格の一覧だけでは、更新した端末を特定できません。"},
+        {"prompt":"信頼できる取得時のハッシュ値と検査時の計算値が一致した。保管者交代の記録は欠落。内容の一致・来歴の連続性をそれぞれ裏付けられるか？","options":["可能・不可","不可・可能","可能・可能","不可・不可"],"answer":0,"explanation":"ハッシュの一致は内容の同一性を支えます。引渡しの相手や時刻は値から復元できません。来歴がそろっていても内容の一致は別途確認します。","context":"安全なハッシュ関数を使用。引渡しを裏付ける資料は保管記録だけとする。"},
+        {"prompt":"保全した媒体の複製から消失した履歴を復元し、事故の経緯を再構成して報告した。活動の目的に合うものは？","options":["ログのリアルタイム相関監視","業務データのバックアップ復元","デジタルフォレンジックス","クラウドの構成設定の継続点検"],"answer":2,"explanation":"事故の証拠を検査・分析して報告しています。復元の目的は証拠調査です。業務を再開するための復元や常時監視とは区別します。"},
+        {"prompt":"社内の受注システムで事故が起き、販売済みの自社製品にも共通の問題が疑われる。社内の封じ込め調整・顧客向け製品対応の主担当は順に？","options":["CSIRT・PSIRT","PSIRT・CSIRT","CSIRT・CSIRT","PSIRT・PSIRT"],"answer":0,"explanation":"社内運用はCSIRT、提供製品はPSIRTが担当します。共通の問題なら両者が影響範囲の情報を共有します。"},
+        {"prompt":"Xは監視再開済みで責任者に報告したが回答待ち。Yは承認済みだが監視停止中。Zは監視再開済みで承認も得た。今、再接続できる業務は？","options":["XとZ","YとZ","Zのみ","全業務"],"answer":2,"explanation":"Xの報告は承認を意味しません。Yは承認を得ても監視が未再開です。4条件がそろったZだけ再接続できます。Xにも承認が下りればXとZになります。","context":"本番再接続の条件は原因対処・復元試験合格・監視再開・責任者承認の4点。X、Y、Zは独立した業務で、全て原因対処と復元試験を完了した。"}
+      ],
+      "security-risk-management": [
+        {"prompt":"①資産の価値と停止事象を洗い出す ②既存対策の下で発生可能性と影響を見積もる ③組織の基準と比較する。リスク管理の段階は順に？","options":["分析→特定→評価","特定→評価→分析","特定→分析→対応","特定→分析→評価"],"answer":3,"explanation":"①は対象や事象の特定、②は大きさの分析、③は基準に照らす評価です。管理策を実施するのは対応の段階です。"},
+        {"contextId":"a7-evidence-risk","prompt":"可能性×影響が最大の事象を優先する。対策でAの可能性だけを2に下げた。最優先の事象は対策前→後の順で？","options":["A→A","A→B","B→B","A→C"],"answer":1,"explanation":"Aは4×3＝12から2×3＝6に低下。Bは10、Cは9のままなので最優先はAからBに変わります。"},
+        {"prompt":"対策後の点数は可能性×影響。8点以上は追加対応、未満は所有者の承認で受容する。承認前のX＝2×4、Y＝3×2の扱いは？","options":["Xは承認待ち・Yは承認待ち","Xは追加対応・Yは承認待ち","Xは追加対応・Yは受容済み","Xは承認待ち・Yは受容済み"],"answer":1,"explanation":"8点ちょうどのXは追加対応。6点のYも自動受容ではありません。追加対応の条件が8点超ならXも承認対象です。"},
+        {"prompt":"①危険の原因となる機能を廃止する ②保険で事故の損失の一部を補填する。対応の組は？","options":["低減・移転（共有）","回避・受容","回避・移転（共有）","低減・受容"],"answer":2,"explanation":"①は活動自体をやめる回避。②は損失を分担する移転・共有です。保険で事故の発生可能性が下がるわけではありません。"},
+        {"prompt":"委託先の復元目標は2時間以内。契約と設計書は2時間、コピーは計画どおり取得、復元試験の実測は3時間。効果の判定に使う資料と結論は？","options":["取得記録・目標達成","設計資料・目標達成","契約資料・目標未達","試験記録・目標未達"],"answer":3,"explanation":"実測3時間は目標を超えています。契約や設計は予定、取得件数はコピーの実績です。委託元も是正と再試験を確認します。"},
+        {"prompt":"ISMSで誤処理の原因に合わせて手順を改訂した。月ごとに処理件数が大きく違う。誤処理を減らす効果を比較する指標は？","options":["全処理に占める誤処理の割合","改訂した手順を周知した人数","各月に報告された誤処理の総数","各月に改訂した手順書の総数"],"answer":0,"explanation":"処理件数の違いを考慮し、同じ定義の誤処理率で前後を比べます。処理量が減るだけでも件数は減り、周知人数だけでは効果は分かりません。"}
+      ],
+      "mail-domain-authentication": [
+        {"prompt":"送信側サーバがメールに署名を付け、受信側が署名ドメインの公開鍵で検証する方式は？","options":["SPF","DMARC","S/MIME","DKIM"],"answer":3,"explanation":"DKIMは署名対象の内容を検証します。SPFは送信元IP、DMARCは認証結果と整合を見ます。S/MIMEは利用者側の署名・暗号化に使われます。"},
+        {"contextId":"a7-evidence-relay","prompt":"配送用差出人のドメインはMのまま、ヘッダFromのドメインはH。CがSPFで照合する接続元IPとドメインは？","options":["AのIP・M","BのIP・H","BのIP・M","AのIP・H"],"answer":2,"explanation":"Cに接続したBのIPと、配送用のMを使います。Aから直接届けばAのIPです。表示用のHとの整合はDMARCで判定します。"},
+        {"context":"有効なDMARC方針があり、評価エラーはない。署名は記載したものだけとする。","prompt":"ヘッダFromはH。厳密整合で、SPFは別ドメインRで成功、DKIMはHで検証失敗。DMARCの判定と理由の正しい組は？","options":["失敗・同じ方式で成功と整合がそろわない","成功・SPFが成功すれば整合は不要になる","成功・署名ドメインがHなら検証結果は問わない","失敗・両方の方式で成功と整合が必要になる"],"answer":0,"explanation":"SPF側は不整合、DKIM側は検証失敗です。一方の成功を他方の整合と組み合わせられません。条件を満たす方式は一つあれば十分です。"},
+        {"context":"有効なDMARC方針があり、評価エラーはない。署名は記載したものだけとする。","prompt":"転送後の2通ともSPFは失敗。ヘッダFromと署名ドメインは全てHで、整合モードは厳密。①署名が有効 ②署名が無効。各メールのDMARCの結果は順に？","options":["失敗・成功","成功・失敗","成功・成功","失敗・失敗"],"answer":1,"explanation":"①はDKIMで成功と整合がそろいます。②はどちらも認証失敗です。転送によるSPFの失敗だけでは結果を決められません。"},
+        {"context":"有効なDMARC方針があり、評価エラーはない。署名は記載したものだけとする。","contextId":"a7-evidence-align","prompt":"SPFは成功、DKIM署名はない。SPFの厳密整合・緩和整合でのDMARCの結果は順に？","options":["成功・失敗","成功・成功","失敗・失敗","失敗・成功"],"answer":3,"explanation":"ドメイン自体は異なるため厳密では不整合。指定された組織ドメインは一致するため緩和では整合します。組織ドメインも異なれば両方失敗です。"},
+        {"prompt":"DMARCは失敗、公開方針はquarantine。受信側の処置記録はない。求められる扱いと、その実施を断定できるかの組は？","options":["隔離・断定不可","拒否・断定不可","隔離・断定可能","拒否・断定可能"],"answer":0,"explanation":"quarantineは隔離扱いを求め、rejectは拒否を求めます。実際の扱いは受信側が決めるので、方針だけでは断定できません。"},
+        {"prompt":"SPFが成功し、ヘッダFromと厳密に整合した。署名はない。①Fromドメインが接続元IPからの送信を許可 ②本文の改変検知 ③差出人個人の本人確認。裏付けられるのは？","options":["②のみ","③のみ","①のみ","①②③"],"answer":2,"explanation":"許可された送信元IPで、配送用と表示用のドメインが一致しています。本文を対象とする署名検証や個人の認証は行っていません。同じドメイン内のどの利用者が送信したかも判定できません。"}
       ],
       "interface-design": [
         {
