@@ -16,7 +16,7 @@
     :root {
       color-scheme: light;
       --ink: #202d39;
-      --muted: #4f6070;
+      --muted: #394b5b;
       --accent: #174f85;
       --line: #d4dee8;
       --paper: #fff;
@@ -297,7 +297,7 @@
     .progress-dialog h2 { margin: 0; }
     .progress-dialog textarea { display: block; box-sizing: border-box; width: 100%; font: inherit; margin-block: .35rem; }
     #study-png-preview { display: block; width: min(100%, 32rem); height: auto; margin-block: .75rem; border: 1px solid var(--line); }
-    :root { --on-accent: white; --diagram-line: #526b82; --focus: #93611c; }
+    :root { --on-accent: white; --diagram-line: #526b82; --focus: #a53800; }
     :root[data-theme="dark"] {
       color-scheme: dark;
       --background: #151b22;
@@ -366,6 +366,23 @@
       .masthead .brand { display: none; }
       .masthead button { padding-inline: .35rem; font-size: .78rem; }
     }
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 2px var(--paper), 0 0 0 6px var(--paper);
+    }
+    :is(main, #toc, .table-wrap):focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+    h1:focus-visible { box-shadow: none; }
+    #toc, main { scroll-padding-block: .6rem; }
+    .chapter-jump { display: block; text-align: left; color: var(--accent); background: transparent; border: 0; padding: .35rem 0; font-size: .9rem; text-decoration: underline; text-underline-offset: .2em; }
+    .lesson-pager { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .75rem; margin-top: 1.5rem; }
+    .lesson-pager a { padding: .7rem .9rem; border: 1px solid var(--line); border-radius: .5rem; font-size: .94rem; text-decoration: none; overflow-wrap: anywhere; }
+    .lesson-pager a:hover { background: var(--wash); }
+    .lesson-pager strong { display: block; }
+    .lesson-pager [rel="next"] { text-align: right; }
+    .external-kind { display: inline-block; color: var(--muted); font-size: .82rem; white-space: nowrap; }
+    .copy-code { display: block; margin: .65rem 0 .4rem auto; font-size: .85rem; }
+    .copy-code + pre { margin-top: 0; }
   </style>
 </head>
 <body>
@@ -11534,6 +11551,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
       const current = sections.find(section => section.id === hash) ?? byId("intro");
       for (const section of sections) section.hidden = section !== current;
       notePageId = notePages.has(current.id) ? current.id : "";
+      if (notePageId) addLessonNavigation(current);
       tocToggle.hidden = narrowScreen.matches && !notePageId;
       if (narrowScreen.matches) {
         setTocOpen(hash === "subject-a" || hash === "subject-b");
@@ -11555,6 +11573,96 @@ WHERE p.点検月 = :対象月</code></pre></div>
       const entry = history.state;
       byId("main").scrollTop = notePageId && entry?.lesson === notePageId ? entry.readerTop : 0;
     }
+
+    // Use the published TOC order, including gaps in partially published chapters.
+    const lessonEntries = new Map(Array.from(navLinks).map(link => [link.hash.slice(1), link]));
+    function addLessonNavigation(page) {
+      if (page.dataset.navigationReady) return;
+      page.dataset.navigationReady = "true";
+      const isA = page.hasAttribute("data-lesson");
+      const pages = isA ? lessons : subjectBLessons;
+      const index = pages.indexOf(page);
+      const entry = lessonEntries.get(page.id);
+      const chapter = entry.closest("details");
+      const title = chapter.querySelector("summary").textContent.trim();
+      const jump = document.createElement("button");
+      jump.type = "button";
+      jump.className = "chapter-jump";
+      jump.textContent = title + " › 目次";
+      jump.setAttribute("aria-controls", "toc");
+      jump.addEventListener("click", () => {
+        rememberReaderPosition();
+        setTocOpen(true);
+        chapter.open = true;
+        entry.focus({ preventScroll: true });
+        entry.scrollIntoView({ block: "center" });
+      });
+      if (isA) page.querySelector(":scope > .context").remove();
+      page.prepend(jump);
+
+      const neighbors = [pages[index - 1], pages[index + 1]];
+      for (const old of page.querySelectorAll(".lesson-links")) {
+        for (const link of old.querySelectorAll("a")) {
+          if (link.hash === "#intro" || neighbors.some(item => item && link.hash === "#" + item.id)) link.remove();
+        }
+        if (!old.querySelector("a")) old.remove();
+        else old.prepend("関連単元　");
+      }
+      const row = document.createElement("div");
+      row.className = "lesson-pager";
+      row.setAttribute("role", "navigation");
+      row.setAttribute("aria-label", "前後の単元");
+      neighbors.forEach((item, side) => {
+        if (!item) return;
+        const link = document.createElement("a");
+        link.href = "#" + item.id;
+        link.rel = side ? "next" : "prev";
+        const label = document.createElement("strong");
+        const adjacent = lessonEntries.get(item.id);
+        const other = adjacent.closest("details") !== chapter;
+        label.textContent = side ? (other ? "次の章へ →" : "次の単元 →") : (other ? "← 前の章へ" : "← 前の単元");
+        link.append(label, item.querySelector("h1").textContent.trim());
+        row.append(link);
+      });
+      page.querySelector("[data-practice]").after(row);
+    }
+
+    function enhanceResources(root) {
+      for (const link of root.querySelectorAll('a[href^="https://"], a[href^="http://"]')) {
+        const url = new URL(link.href);
+        if (url.origin === location.origin) continue;
+        const badge = document.createElement("span");
+        badge.className = "external-kind";
+        badge.textContent = /\.pdf$/i.test(url.pathname) ? "外部PDF ↗" : "外部 ↗";
+        link.append(" ", badge);
+      }
+      for (const pre of root.querySelectorAll("pre")) {
+        if (!pre.querySelector("code")) continue;
+        const copy = document.createElement("button");
+        copy.type = "button";
+        copy.className = "copy-code";
+        copy.textContent = "コードをコピー";
+        copy.setAttribute("aria-live", "polite");
+        pre.before(copy);
+      }
+    }
+    enhanceResources(byId("main"));
+    for (const template of document.querySelectorAll("template")) enhanceResources(template.content);
+    byId("main").addEventListener("click", async event => {
+      const button = event.target.closest(".copy-code");
+      if (!button) return;
+      const pre = button.nextElementSibling;
+      clearTimeout(button.resetLabel);
+      try {
+        await navigator.clipboard.writeText(pre.textContent);
+        button.textContent = "コピーしました";
+      } catch {
+        const selection = window.getSelection();
+        selection.selectAllChildren(pre);
+        button.textContent = "選択したコードを手動でコピー";
+      }
+      button.resetLabel = setTimeout(() => { button.textContent = "コードをコピー"; }, 3500);
+    });
 
     showSection(Boolean(location.hash));
     window.addEventListener("hashchange", () => showSection(true));
