@@ -57,6 +57,8 @@
     nav h2 { font-size: 1rem; margin: 0 0 .4rem; }
     nav a, nav summary { display: block; padding: .45rem .6rem; border-radius: .4rem; font-size: .94rem; }
     nav summary { display: list-item; cursor: pointer; }
+    .chapter-field-note { margin: 0 0 .45rem; color: var(--muted); font-size: .8125rem; }
+    .chapter-field { display: inline-block; white-space: nowrap; padding: .05em .45em; border-radius: .3rem; background: var(--wash); color: var(--muted); font-size: .8125rem; font-weight: 400; line-height: 1.55; }
     nav a { text-decoration: none; }
     nav details a { margin-left: .8rem; }
     nav a:hover, nav a[aria-current="page"] { background: var(--wash); }
@@ -403,8 +405,9 @@
   <div class="layout">
     <nav id="toc" aria-label="学習の目次" tabindex="-1">
       <h2>目次</h2>
+      <p class="chapter-field-note">各章の主な分野を表示しています。</p>
       <details open>
-        <summary>A-1　数・論理・データ表現</summary>
+        <summary>A-1　数・論理・データ表現 <span class="chapter-field">テクノロジ系</span></summary>
         <a href="#binary">A-1-1　ビットと桁の重み</a>
         <a href="#radix">A-1-2　2進数・10進数・16進数の変換</a>
         <a href="#signed-integers">A-1-3　符号付き整数とオーバーフロー</a>
@@ -415,7 +418,7 @@
         <a href="#media-data-size">A-1-8　画像・音声・動画のデータ量</a>
         <a href="#image-representation">A-1-9　画像表現と圧縮方式の選択</a>
       </details>
-      <details><summary>A-2　アルゴリズムとプログラミング</summary>
+      <details><summary>A-2　アルゴリズムとプログラミング <span class="chapter-field">テクノロジ系</span></summary>
         <a href="#pseudocode-trace">A-2-1　擬似コードの読み方とトレース</a>
         <a href="#arrays-and-lists">A-2-2　配列と連結リスト</a>
         <a href="#stack-and-queue">A-2-3　スタックとキュー</a>
@@ -429,7 +432,7 @@
         <a href="#formal-languages">A-2-11　形式言語とオートマトン</a>
         <a href="#language-processors">A-2-12　プログラム言語と処理系</a>
       </details>
-      <details><summary>A-3　ハードウェアとOS</summary>
+      <details><summary>A-3　ハードウェアとOS <span class="chapter-field">テクノロジ系</span></summary>
         <a href="#cpu-instructions">A-3-1　CPUと命令の実行</a>
         <a href="#cpu-performance">A-3-2　CPUの処理時間と高速化</a>
         <a href="#memory-cache">A-3-3　主記憶とキャッシュ</a>
@@ -442,7 +445,7 @@
         <a href="#embedded-control">A-3-10　組込みシステムの計測と制御</a>
         <a href="#circuit-power">A-3-11　電子回路と消費電力</a>
       </details>
-      <details><summary>A-4　データベース</summary>
+      <details><summary>A-4　データベース <span class="chapter-field">テクノロジ系</span></summary>
         <a href="#er-model">A-4-1　データモデルとE-R図</a>
         <a href="#relational-keys">A-4-2　キーと整合性制約</a>
         <a href="#normalization">A-4-3　関数従属と正規化</a>
@@ -457,7 +460,7 @@
         <a href="#db-analytics">A-4-12　分析用データの蓄積と活用</a>
         <a href="#db-distribution">A-4-13　分散データベースと整合性</a>
       </details>
-      <details><summary>A-5　ネットワークと通信</summary>
+      <details><summary>A-5　ネットワークと通信 <span class="chapter-field">テクノロジ系</span></summary>
         <a href="#packet-delivery">A-5-1　パケットが届くまで</a>
         <a href="#transmission-time">A-5-2　回線速度と伝送時間</a>
         <a href="#ethernet-vlan">A-5-3　イーサネット・スイッチ・VLAN</a>
@@ -471,20 +474,20 @@
         <a href="#network-monitoring">A-5-11　ネットワークの監視と障害切分け</a>
         <a href="#transmission-errors">A-5-12　誤り検出・再送と誤り率</a>
       </details>
-      <details><summary>A-6　情報セキュリティ</summary>
+      <details><summary>A-6　情報セキュリティ <span class="chapter-field">テクノロジ系</span></summary>
         <a href="#message-authentication">A-6-3　ハッシュ・メッセージ認証・デジタル署名</a>
       </details>
-      <details><summary>A-7　システム設計・開発・テスト</summary>
+      <details><summary>A-7　システム設計・開発・テスト <span class="chapter-field">テクノロジ系</span></summary>
         <a href="#interface-design">A-7-3　システム構成とインタフェース設計</a>
         <a href="#test-case-design">A-7-8　仕様から作るテストケース</a>
       </details>
-      <details><summary>A-8　プロジェクトマネジメント</summary>
+      <details><summary>A-8　プロジェクトマネジメント <span class="chapter-field">マネジメント系</span></summary>
         <a href="#critical-path">A-8-4　作業の依存関係とクリティカルパス</a>
       </details>
-      <details><summary>A-9　システム構成・性能・信頼性</summary>
+      <details><summary>A-9　システム構成・性能・信頼性 <span class="chapter-field">テクノロジ系</span></summary>
         <a href="#availability">A-9-8　直列・並列構成の稼働率</a>
       </details>
-      <details><summary>A-10　ITサービス運用と監査</summary>
+      <details><summary>A-10　ITサービス運用と監査 <span class="chapter-field">マネジメント系</span></summary>
         <a href="#service-level">A-10-1　サービス水準の合意と評価</a>
         <a href="#service-desk">A-10-2　サービスデスクと問い合わせの受付</a>
         <a href="#incident-problem">A-10-3　インシデント管理と問題管理</a>
@@ -497,7 +500,7 @@
         <a href="#audit">A-10-10　システム監査の計画と証拠</a>
         <a href="#audit-followup">A-10-11　監査報告とフォローアップ</a>
       </details>
-      <details><summary>A-11　経営戦略・情報戦略・調達</summary>
+      <details><summary>A-11　経営戦略・情報戦略・調達 <span class="chapter-field">ストラテジ系</span></summary>
         <a href="#business-strategy">A-11-1　経営環境の分析と競争戦略</a>
         <a href="#business-portfolio">A-11-2　事業ポートフォリオと成長戦略</a>
         <a href="#customer-marketing">A-11-3　顧客の選択とマーケティング</a>
@@ -510,7 +513,7 @@
         <a href="#procurement-planning">A-11-10　調達方針と提案依頼</a>
         <a href="#procurement-selection">A-11-11　提案の評価と調達先の選定</a>
       </details>
-      <details><summary>A-12　企業活動・会計・法務</summary>
+      <details><summary>A-12　企業活動・会計・法務 <span class="chapter-field">ストラテジ系</span></summary>
         <a href="#organization-decisions">A-12-1　組織の形と意思決定</a>
         <a href="#production-planning">A-12-2　制約から生産計画を決める</a>
         <a href="#inventory-ordering">A-12-3　発注量と在庫費用</a>
@@ -525,7 +528,7 @@
         <a href="#professional-ethics">A-12-12　企業の説明責任と技術者倫理</a>
         <a href="#standards-conformity">A-12-13　標準化と適合性の確認</a>
       </details>
-      <details><summary>A-13　確率・統計・AI</summary>
+      <details><summary>A-13　確率・統計・AI <span class="chapter-field">テクノロジ系</span></summary>
         <a href="#classification">A-13-12　判定結果の表から分類性能を読む</a>
       </details>
       <p id="progress" class="note" aria-live="polite"></p>
