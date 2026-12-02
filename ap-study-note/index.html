@@ -132,6 +132,13 @@
     .weights td { text-align: center; }
     .panel { border: 1px solid var(--line); border-radius: .75rem; padding: .8rem 1rem 1rem; margin-top: 1rem; }
     .panel h3 { margin-top: 0; }
+    .strategy-diagram { margin-inline: 0; overflow-wrap: anywhere; }
+    .strategy-numbers :is(thead th, td) { white-space: nowrap; }
+    .strategy-matrix tr > :first-child { width: 25%; }
+    @media (max-width: 600px) {
+      .table-wrap :is(.strategy-numbers, .strategy-compact) :is(th, td) { padding-inline: .18rem; }
+      .strategy-compact tr > :first-child { min-width: 2.5em; }
+    }
     .controls { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .65rem; }
     button, .action {
       display: inline-block; border: 1px solid #9fb4c7; border-radius: .45rem; padding: .4rem .75rem;
@@ -8424,25 +8431,32 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
 <p>承認がない場合に実際に止まるかは拒否ログや安全に実施した試験結果で確認します。対象期間、抽出範囲、例外と確認結果を記録します。期限超過や例外があれば管理担当役員に報告し、必要に応じて是正後に再確認します。</p>
 <div data-practice></div><footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf">IPA 令和7年度秋期 午前問59</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf">IPA 令和6年度秋期 午前問60</a></footer>
 </article>
-      <article id="business-strategy" data-lesson>
+      <article id="business-strategy" data-lesson data-shuffle-options>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-1　経営環境の分析と競争戦略</h1>
         <p class="lead"><strong>自社の強みと市場の変化を結び付け、顧客に選ばれる施策を考えます。</strong></p>
         <h2>自社の事情と外部の変化を分ける</h2>
         <p>SWOT分析は、自社内部の強み（S）と弱み（W）、外部環境の機会（O）と脅威（T）を整理する方法です。何を強みや機会とみなすかは、分析する企業や事業の目的に照らして判断します。</p>
         <p>地方の食品工場向けに設備の保守サービスを提供するM社について考えます。</p>
-        <div class="table-wrap"><table><caption>M社を取り巻く状況</caption><thead><tr><th>事実</th><th>分類と理由</th></tr></thead><tbody><tr><td>複数メーカーの設備を診断できる技術者と、故障履歴を診断手順に反映する仕組みを持つ。主要競合は自社製品中心。</td><td>強み。競合と差がある社内能力</td></tr><tr><td>夜間の現地出動は1班のみで、広域で同時に対応できない。</td><td>弱み。対応範囲を制約する社内資源</td></tr><tr><td>小規模食品工場では保守人員が不足し、複数メーカーの設備をまとめて点検する需要が増加している。</td><td>機会。市場の需要変化</td></tr><tr><td>全国業者が単一メーカー向けの定型点検を低価格で提供し始めた。</td><td>脅威。競合の行動</td></tr></tbody></table></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="M社を取り巻く状況"><table><caption>M社を取り巻く状況</caption><thead><tr><th>事実</th><th>分類と理由</th></tr></thead><tbody><tr><td>複数メーカーの設備を診断できる技術者と、故障履歴を診断手順に反映する仕組みを持つ。主要競合は自社製品中心。</td><td>強み。競合と差がある社内能力</td></tr><tr><td>夜間の現地出動は1班のみで、広域で同時に対応できない。</td><td>弱み。対応範囲を制約する社内資源</td></tr><tr><td>小規模食品工場では保守人員が不足し、複数メーカーの設備をまとめて点検する需要が増加している。</td><td>機会。市場の需要変化</td></tr><tr><td>全国業者が単一メーカー向けの定型点検を低価格で提供し始めた。</td><td>脅威。競合の行動</td></tr></tbody></table></div>
         <p>顧客価値を生む中核能力を<strong>コアコンピタンス</strong>といいます。M社では診断技術と故障履歴を活用する仕組みの組合せが候補です。顧客が得る価値や、競合による模倣の難しさを確かめます。全社が同じ条件で使える補助制度は機会になり得ますが、制度への対応経験や申請支援力に差があれば、その能力は別に評価します。</p>
         <h2>競争の要因と戦略を読む</h2>
-        <p>業界の競争要因には、既存競合、新規参入、代替品、買い手の交渉力、売り手の交渉力があります。既存業者の値下げは競合間の競争、工場が保守を内製して外注をやめる動きは代替、少数の大口顧客が値下げを要求できる状況は買い手の交渉力です。</p>
+        <p>ファイブフォース分析で見る業界の競争要因には、既存競合、新規参入、代替品、買い手の交渉力、売り手の交渉力があります。既存業者の値下げは競合間の競争、工場が保守を内製して外注をやめる動きは代替、少数の大口顧客が値下げを要求できる状況は買い手の交渉力です。</p>
         <p>競合より低い提供原価で優位に立つのがコスト優位、顧客が価値を認める独自性で選ばれるのが差別化です。特定の顧客層や地域に資源を寄せる戦略を集中といいます。地域の小規模工場に絞り、安さより複数メーカーの一括診断による窓口一本化で選ばれる案は差別化集中です。</p>
+        <h2>何を分析するための手法？</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="分析の対象から選ぶ"><table><caption>分析の対象から選ぶ</caption><thead><tr><th scope="col">手法</th><th scope="col">見るもの</th></tr></thead><tbody><tr><th scope="row">ファイブフォース分析</th><td>五つの競争要因から業界の収益性を考える</td></tr><tr><th scope="row">PEST分析</th><td>政治・経済・社会・技術など、広い外部環境の変化</td></tr><tr><th scope="row">VRIO分析</th><td>自社の資源に価値と希少性があり、模倣しにくく、組織で活用できるか</td></tr><tr><th scope="row">バリューチェーン分析</th><td>調達・製造・販売など、どの活動で価値や費用が生まれるか</td></tr></tbody></table></div>
+        <p>例えば、部品を1社からしか買えなくなったら、その供給者の交渉力が強まります。売り手と買い手は、分析する業界から見てどちらかを決めます。</p>
         <h2>強みと機会を組み合わせる</h2>
         <p>クロスSWOTでは、内部と外部の要因を組み合わせて施策を考えます。S×Oは強みで機会を取り込み、S×Tは強みで脅威の影響を抑えます。W×Oは弱みを補って機会を取り込み、W×Tは弱みと脅威が重なる損失を抑えます。</p>
         <p>M社のS×Oでは、複数メーカーを診断する技術者と故障履歴を活用し、点検需要が増えた小規模食品工場向けに、複数業者に分かれていた点検を一括で引き受けます。資料にある能力、需要、具体的な行動を結び付けます。</p>
         <div data-practice></div>
-        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_qs.pdf">IPA 令和7年度春期 午後問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_cmnt.pdf">IPA 採点講評</a></footer>
+        <footer class="sources">
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=36">IPA 令和6年春 午前 問68</a>
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_qs.pdf">IPA 令和7年度春期 午後問題</a>
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_cmnt.pdf">IPA 採点講評</a>
+        </footer>
       </article>
-      <article id="business-portfolio" data-lesson>
+      <article id="business-portfolio" data-lesson data-shuffle-options>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-2　事業ポートフォリオと成長戦略</h1>
         <p class="lead"><strong>事業の成長性と競争上の位置を調べ、資源配分と成長の方向を考えます。</strong></p>
@@ -8450,53 +8464,78 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <p>プロダクトポートフォリオマネジメント（PPM）は、複数の事業を市場の成長性と自社の競争上の位置から整理し、資源配分を考える手法です。</p>
         <p>市場成長率＝（当期市場売上−前期市場売上）÷前期市場売上×100。相対的市場占有率＝当期の自社売上÷同じ市場の最大競合の売上です。自社が首位なら、分母は次点の競合です。市場全体を分母にすると自社の市場占有率になり、相対的市場占有率とは異なります。</p>
         <p>次は架空の設備メーカーの売上です。単位は億円で、各市場の範囲と集計期間をそろえています。ここでは成長率10％以上、相対的市場占有率1.0以上をそれぞれ「高」とします。境界値は問題文の指定に従います。</p>
-        <div class="table-wrap"><table><caption>事業別の市場と売上</caption><thead><tr><th>事業</th><th>前期市場</th><th>当期市場</th><th>当期自社</th><th>最大競合</th><th>成長率</th><th>相対比</th><th>分類</th></tr></thead><tbody><tr><th>A 冷却装置</th><td>100</td><td>120</td><td>30</td><td>25</td><td>20％</td><td>1.20</td><td>花形</td></tr><tr><th>B 温度計</th><td>200</td><td>210</td><td>60</td><td>40</td><td>5％</td><td>1.50</td><td>金のなる木</td></tr><tr><th>C 省エネ制御器</th><td>80</td><td>88</td><td>12</td><td>24</td><td>10％</td><td>0.50</td><td>問題児</td></tr><tr><th>D 旧式記録計</th><td>100</td><td>95</td><td>8</td><td>20</td><td>−5％</td><td>0.40</td><td>負け犬</td></tr></tbody></table></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="事業別の売上（億円）"><table class="strategy-numbers"><caption>事業別の売上（億円）</caption><thead><tr><th scope="col">事業</th><th scope="col">前期<br>市場</th><th scope="col">当期<br>市場</th><th scope="col">当期<br>自社</th><th scope="col">当期<br>最大競合</th></tr></thead><tbody><tr><th scope="row">A 冷却装置</th><td>100</td><td>120</td><td>30</td><td>25</td></tr><tr><th scope="row">B 温度計</th><td>200</td><td>210</td><td>60</td><td>40</td></tr><tr><th scope="row">C 省エネ制御器</th><td>80</td><td>88</td><td>12</td><td>24</td></tr><tr><th scope="row">D 旧式記録計</th><td>100</td><td>95</td><td>8</td><td>20</td></tr></tbody></table></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="成長率と相対比による分類"><table class="strategy-numbers"><caption>成長率と相対比による分類</caption><thead><tr><th scope="col">事業</th><th scope="col">成長率</th><th scope="col">相対比</th><th scope="col">分類</th></tr></thead><tbody><tr><th scope="row">A</th><td>20％</td><td>1.20</td><td>花形</td></tr><tr><th scope="row">B</th><td>5％</td><td>1.50</td><td>金のなる木</td></tr><tr><th scope="row">C</th><td>10％</td><td>0.50</td><td>問題児</td></tr><tr><th scope="row">D</th><td>−5％</td><td>0.40</td><td>負け犬</td></tr></tbody></table></div>
+        <p>例えばCは（88−80）÷80＝10%で成長率は高く、12÷24＝0.50で相対比は低いので問題児です。</p>
         <p>花形は成長率・相対比とも高く、競争力の維持に資金が必要なことがあります。金のなる木は成長率が低く相対比が高い事業で、他事業の資金源になり得ます。問題児は成長率が高く相対比が低いため、勝ち筋を見極めて投資します。負け犬は両方が低く、保守契約なども確認して縮小や維持を判断します。資金を出せるかは実際のキャッシュと維持費で確かめます。</p>
-        <h2>製品と市場の組合せで成長戦略を分ける</h2>
+        <h2>製品と市場で分けるアンゾフの成長マトリクス</h2>
         <p>製品と市場が既存か新規かは、自社の現在の事業を基準に考えます。市場の範囲は問題文に従います。</p>
-        <div class="table-wrap"><table><thead><tr><th>自社にとって</th><th>既存市場</th><th>新市場</th></tr></thead><tbody><tr><th>既存製品</th><td>市場浸透。既存食品工場向けに現行温度計の更新販売を増やす。</td><td>市場開拓（市場拡大）。現行温度計を未参入の医薬品倉庫に販売する。</td></tr><tr><th>新製品</th><td>製品開発。既存食品工場向けに新しい結露検知器を開発する。</td><td>多角化。新しい結露検知器で未参入の医薬品倉庫市場に入る。</td></tr></tbody></table></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="アンゾフの成長マトリクス"><table class="strategy-matrix"><thead><tr><th>自社から見て</th><th>既存市場</th><th>新市場</th></tr></thead><tbody><tr><th>既存製品</th><td>市場浸透。既存食品工場向けに現行温度計の更新販売を増やす。</td><td>市場開拓（市場拡大）。現行温度計を未参入の医薬品倉庫に販売する。</td></tr><tr><th>新製品</th><td>製品開発。既存食品工場向けに新しい結露検知器を開発する。</td><td>多角化。新しい結露検知器で未参入の医薬品倉庫市場に入る。</td></tr></tbody></table></div>
         <p>多角化で利益の変動が和らぐのは、既存事業と新規事業の需要が同じ要因で落ちにくい場合です。技術や販売網を共用して費用を減らせることは、別の効果です。</p>
+        <template id="strategy-2-3"><div class="table-wrap" tabindex="0" role="region" aria-label="各案の必要資源"><table><caption>各案の必要資源</caption><thead><tr><th scope="col">案</th><th scope="col">千万円</th><th scope="col">人</th></tr></thead><tbody><tr><th scope="row">A維持</th><td>4</td><td>1</td></tr><tr><th scope="row">C試験</th><td>2</td><td>1</td></tr><tr><th scope="row">C全量</th><td>5</td><td>2</td></tr></tbody></table></div></template>
         <div data-practice></div>
-        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf">IPA 令和7年度秋期 午前問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_cmnt.pdf">IPA 令和7年度春期 午後採点講評</a></footer>
+        <footer class="sources">
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=35">IPA 令和6年春 午前 問67</a>
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=33">IPA 令和7年秋 午前 問70</a>
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_cmnt.pdf">IPA 令和7年度春期 午後採点講評</a>
+        </footer>
       </article>
-      <article id="customer-marketing" data-lesson>
+      <article id="customer-marketing" data-lesson data-shuffle-options>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-3　顧客の選択とマーケティング</h1>
         <p class="lead"><strong>顧客層を比べ、選んだ層の購買行動に合う施策と効果指標を考えます。</strong></p>
         <h2>顧客層を分けて価値を比べる</h2>
         <p>浄水器本体と交換フィルターを扱う架空のメーカーが、交換フィルターの新規購入者に向けた施策を考えます。利用状況や購買行動で市場を分けることを市場細分化、狙う層を選ぶことをターゲティングといいます。選んだ層に競合品と比べてどんな価値で選ばれるかを定めることがポジショニングです。</p>
-        <div class="table-wrap"><table><caption>交換フィルターの顧客層</caption><thead><tr><th>顧客層</th><th>1回の粗利</th><th>年間購入回数</th><th>平均継続期間</th><th>購入時の行動</th></tr></thead><tbody><tr><th>A 自分で交換する家庭</th><td>1,500円</td><td>3回</td><td>24か月</td><td>型番を検索し、適合を確認してネットで買う</td></tr><tr><th>B 初めて交換する家庭</th><td>2,200円</td><td>2回</td><td>36か月</td><td>誤購入を心配し、専門店で店員に型番を確認して買う</td></tr><tr><th>C 短期利用の家庭</th><td>3,000円</td><td>4回</td><td>6か月</td><td>近所の店で当日購入する</td></tr></tbody></table></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="交換フィルターの顧客層"><table><caption>交換フィルターの顧客層</caption><thead><tr><th scope="col">顧客層</th><th scope="col">購入時の行動</th></tr></thead><tbody><tr><th scope="row">A 自分で交換する家庭</th><td>型番を検索し、適合を確認してネットで買う</td></tr><tr><th scope="row">B 初めて交換する家庭</th><td>誤購入を心配し、専門店で店員に型番を確認して買う</td></tr><tr><th scope="row">C 短期利用の家庭</th><td>近所の店で当日購入する</td></tr></tbody></table></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="顧客1人当たりの条件"><table class="strategy-numbers"><caption>顧客1人当たりの条件</caption><thead><tr><th scope="col">層</th><th scope="col">1回の粗利</th><th scope="col">年の回数</th><th scope="col">平均継続</th></tr></thead><tbody><tr><th scope="row">A</th><td>1,500円</td><td>3回</td><td>24か月</td></tr><tr><th scope="row">B</th><td>2,200円</td><td>2回</td><td>36か月</td></tr><tr><th scope="row">C</th><td>3,000円</td><td>4回</td><td>6か月</td></tr></tbody></table></div>
         <p>顧客生涯価値（LTV）は、顧客との取引期間全体で得られる価値です。この事例では粗利ベースの簡易式「1回の粗利×年間購入回数×継続年数」を使い、割引や追加費用は考えません。</p>
         <p>Aは1,500円×3回×2年＝9,000円、Bは2,200円×2回×3年＝13,200円、Cは3,000円×4回×0.5年＝6,000円です。1人当たりではBが最大です。施策全体の採算を比べるときは顧客数や費用も必要です。獲得費や販路ごとの費用を差し引くかは問題文の条件に従います。</p>
         <h2>購買行動に合わせて4Pを組み合わせる</h2>
         <p>4Pは製品・価格・流通・販促の四つです。製品は機能や付属の案内、価格は購入金額、流通はどこで買えるか、販促は情報をどう伝えるかを考えます。買い手にとっての購入のしやすさや、間違って買う負担も考えます。</p>
         <p>B層に「自宅の型番に合う品を確かめて買える」と位置付ける例では、製品に型番別の適合表示と交換案内を付け、価格は現行を維持します。専門店の店頭で販売し、メーカーの適合表を店員が使って確認方法を伝えます。誤購入を心配して店員に尋ねるという購買行動に合わせた組合せです。</p>
+        <h2>同じ施策を買い手の側から見る</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="売り手の4Pと買い手の4C"><table class="strategy-compact"><caption>売り手の4Pと買い手の4C</caption><thead><tr><th scope="col">4P</th><th scope="col">4Cと着眼点</th></tr></thead><tbody><tr><th scope="row">製品</th><td>顧客価値（Customer Value）。自分の困り事が解決するか</td></tr><tr><th scope="row">価格</th><td>顧客コスト（Cost）。代金や交換の手間をどれだけ負担するか</td></tr><tr><th scope="row">流通</th><td>利便性（Convenience）。必要な場所・時間に入手できるか</td></tr><tr><th scope="row">販促</th><td>コミュニケーション（Communication）。相談し、回答を得られるか</td></tr></tbody></table></div>
+        <p>同じ店舗でも、受取拠点として見れば流通、質問に答える場として見れば販促です。</p>
+        <p>普及・標準・上位など複数の価格帯を用意して選びやすくするのが<strong>プライスライニング</strong>です。本体を安くし消耗品で利益を得る方法や、発売時の高価格で早期回収を狙う方法・低価格で普及を狙う方法とは目的が違います。</p>
+        <h2>広告の売上効果と利益を分ける</h2>
+        <p>ROAS（広告費用対効果）＝広告経由の売上÷広告費×100%。売上30万円、広告費10万円なら300%です。広告費を引く前の粗利が8万円なら、広告費を引いた後は2万円の赤字です。</p>
         <h2>目的に合う割合で効果を測る</h2>
-        <p>目的を「適合確認を行ったB層の購入を増やす」とした場合、主指標は<strong>適合確認後に購入したB層の客数÷適合確認を受けたB層の客数</strong>です。同一店舗、同じ曜日構成と集計期間で比較し、同一客は期間内に一度数えます。</p>
+        <p>目的を「適合確認を受けたB層の購入率を上げる」とした場合、主指標は<strong>適合確認後に購入したB層の客数÷適合確認を受けたB層の客数</strong>です。同一店舗、同じ曜日構成と集計期間で比較し、同一客は期間内に一度数えます。</p>
         <p>補助指標は「B層の誤購入による返品件数÷B層の購入件数」です。来店者数やセールの条件が大きく異なる場合は、条件別に比較するか、同等の条件で測り直します。</p>
+        <template id="strategy-3-1"><div class="table-wrap" tabindex="0" role="region" aria-label="新規顧客1人当たりの条件"><table><caption>新規顧客1人当たりの条件</caption><thead><tr><th scope="col">項目</th><th scope="col">A</th><th scope="col">B</th></tr></thead><tbody><tr><th scope="row">粗利（円）</th><td>2,000</td><td>2,500</td></tr><tr><th scope="row">回数／年</th><td>3</td><td>2</td></tr><tr><th scope="row">継続月数</th><td>18</td><td>24</td></tr><tr><th scope="row">獲得費（円）</th><td>1,000</td><td>3,000</td></tr></tbody></table></div></template>
+        <template id="strategy-3-4"><div class="table-wrap" tabindex="0" role="region" aria-label="施策前後の集計"><table><caption>施策前後の集計</caption><thead><tr><th scope="col">項目</th><th scope="col">前</th><th scope="col">後</th></tr></thead><tbody><tr><th scope="row">確認者</th><td>80人</td><td>160人</td></tr><tr><th scope="row">購入者</th><td>32人</td><td>56人</td></tr><tr><th scope="row">返品</th><td>4件</td><td>7件</td></tr></tbody></table></div></template>
         <div data-practice></div>
-        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf">IPA 令和7年度秋期 午前問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_cmnt.pdf">IPA 令和7年度秋期 午後採点講評</a></footer>
+        <footer class="sources">
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=31">IPA 令和7年秋 午前 問67</a>
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=34">IPA 令和7年春 午前 問68</a>
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf#page=34">IPA 令和5年春 午前 問67</a>
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_cmnt.pdf">IPA 令和7年度秋期 午後採点講評</a>
+        </footer>
       </article>
-      <article id="business-goals" data-lesson>
+      <article id="business-goals" data-lesson data-shuffle-options>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-4　事業目標と成果指標</h1>
         <p class="lead"><strong>目指す成果から必要な行動を考え、途中の指標と結果をつないで改善します。</strong></p>
         <h2>目標から成功要因と施策を決める</h2>
         <p>法人向け保守会社が、年度内に満了し更新した契約について、更新後1年分の契約金額の合計を前年の1億円から1億1,000万円以上に増やすとします。この最終成果を測る金額がKGI（重要目標達成指標）です。</p>
-        <p>重要成功要因（CSF）は「契約満了前に顧客が保守の必要性と見積内容を確認し、社内承認できること」と考えました。施策として担当者を訓練し、満了30日前までに利用実績を添えた見積りを届けます。</p>
+        <p>重要成功要因（CSF）は「契約満了前に顧客が保守の必要性と見積内容を確認し、社内承認できること」と考えました。施策として担当者を訓練し、満了30日前までに利用実績を添えた見積りを届けます。ここでは送付日に顧客が受け取るものとします。</p>
         <p>KPI（重要業績評価指標）は、施策や中間成果の進み具合を測る指標です。この事例では期限内の見積送付率や契約更新率を、契約金額の目標に至る途中の指標として使います。</p>
         <h2>四つの視点をつなぐ</h2>
         <p>バランススコアカード（BSC）は、財務・顧客・内部ビジネスプロセス・学習と成長の四つの視点で戦略を評価します。戦略マップは、それぞれの目標がどうつながるかを示します。</p>
-        <div class="table-wrap"><table><caption>保守会社の目標と指標</caption><thead><tr><th>視点</th><th>測るもの</th><th>目標</th></tr></thead><tbody><tr><th>学習と成長</th><td>実務確認に合格した担当者÷対象担当者</td><td>90％以上</td></tr><tr><th>内部ビジネスプロセス</th><td>満了30日前までに見積りを届けた契約÷当月満了の全対象契約</td><td>90％以上</td></tr><tr><th>顧客</th><td>満了日までに更新した契約÷当月満了の全対象契約</td><td>85％以上</td></tr><tr><th>財務</th><td>年度内に満了し更新した契約の更新後1年分の金額合計</td><td>1億1,000万円以上</td></tr></tbody></table></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="保守会社の目標と指標"><table><caption>保守会社の目標と指標</caption><thead><tr><th>視点</th><th>測るもの</th><th>目標</th></tr></thead><tbody><tr><th>学習と成長</th><td>実務確認に合格した担当者÷対象担当者</td><td>90％以上</td></tr><tr><th>内部ビジネスプロセス</th><td>満了30日前までに見積りを届けた契約÷当月満了の全対象契約</td><td>90％以上</td></tr><tr><th>顧客</th><td>満了日までに更新した契約÷当月満了の全対象契約</td><td>85％以上</td></tr><tr><th>財務</th><td>年度内に満了し更新した契約の更新後1年分の金額合計</td><td>1億1,000万円以上</td></tr></tbody></table></div>
         <p>この事例のつながりは、担当者の能力を整える → 見積りを早く届ける → 顧客の更新を増やす → 更新契約金額を伸ばす、です。矢印は検証する因果関係の仮説であり、実際につながっているかを資料で確かめます。</p>
         <p>見積りを送っていない契約も分母に含め、契約IDごとに1件と数えます。月次比較では対象範囲、集計時点、件数を併記します。年度の金額と月次の契約件数の割合は別々の単位です。</p>
         <h2>途中の達成と最終成果を照らす</h2>
         <p>当月の実務確認合格率は95％、期限内の見積送付は94件／100件、更新は76件／100件でした。送付率94％は目標を達成していますが、更新率76％は目標の85％に届いていません。更新の内訳は小口70件／85件、大口6件／15件です。</p>
         <p>見積送付と更新を契約IDで照合し、期限の遵守状況や失注理由を契約規模別に確認します。例えば大口では社内承認に45日かかると分かった場合、見積りを満了60日前までに届ける施策を試し、大口の更新件数と対象件数、契約金額を追います。件数が少ない月は実数も併記し、複数月で傾向を確認します。</p>
         <div data-practice></div>
-        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf">IPA 令和7年度秋期 午前問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fzx1-att/2017h29h_ap_am_qs.pdf">IPA 平成29年度春期 午前問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fzx1-att/2017h29h_ap_pm_ans.pdf">IPA 平成29年度春期 午後解答例・出題趣旨</a></footer>
+        <footer class="sources">
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=32">IPA 令和7年秋 午前 問68</a>
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fzx1-att/2017h29h_ap_am_qs.pdf">IPA 平成29年度春期 午前問題</a>
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fzx1-att/2017h29h_ap_pm_ans.pdf">IPA 平成29年度春期 午後解答例・出題趣旨</a>
+        </footer>
       </article>
-      <article id="technology-strategy" data-lesson>
+      <article id="technology-strategy" data-lesson data-shuffle-options>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-5　技術戦略と新事業の立上げ</h1>
         <p class="lead"><strong>サービス開始から技術の準備期限を逆算し、技術と需要の両方を確かめます。</strong></p>
@@ -8504,7 +8543,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <p>冷蔵設備の保守会社が、小規模食品倉庫向けに温度異常の通知サービスを始めます。既存の保守網と温度センサーは使えますが、通信が途切れがちな倉庫でも現地で異常を判定できる技術が不足しています。</p>
         <p>技術ロードマップは、市場の要求、製品やサービスの提供時期、必要な技術の準備時期を対応させるものです。研究開発で技術課題を解き、その成果を事業にするには、顧客の損失低減などの価値に結び付け、提供方法と収益の仕組みも確かめます。</p>
         <p>4月初めに着手し、12月初めに提供を開始します。統合・現場試験に連続2か月、その後の導入準備に連続1か月が必要で、作業は重複できません。12月から3か月戻ると、試作品が統合可能になる期限は<strong>9月初め</strong>です。技術獲得予算は900万円で、将来は通信なしでも判定条件を自社で調整できることが必須です。</p>
-        <div class="table-wrap"><table><caption>技術の獲得方式</caption><thead><tr><th>方式</th><th>技術準備期間</th><th>技術獲得費</th><th>条件</th></tr></thead><tbody><tr><th>自社開発</th><td>7か月</td><td>850万円</td><td>判定条件を自社で変更可能</td></tr><tr><th>外部調達</th><td>2か月</td><td>500万円</td><td>判定条件は供給者だけが変更可能</td></tr><tr><th>共同開発</th><td>5か月</td><td>900万円</td><td>契約で自社の変更権と保守に必要な資料の引渡しを確保できる</td></tr></tbody></table></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="技術の獲得方式"><table class="strategy-compact"><caption>技術の獲得方式</caption><thead><tr><th>方式</th><th>準備期間</th><th>獲得費</th><th>条件</th></tr></thead><tbody><tr><th>自社開発</th><td>7か月</td><td>850万円</td><td>判定条件を自社で変更可能</td></tr><tr><th>外部調達</th><td>2か月</td><td>500万円</td><td>判定条件を変更できるのは供給者のみ</td></tr><tr><th>共同開発</th><td>5か月</td><td>900万円</td><td>契約で自社の変更権と保守に必要な資料の引渡しを確保できる</td></tr></tbody></table></div>
         <p>共同開発は4月初めから5か月で9月初めに間に合い、予算にも収まります。契約前に自社の変更権と保守資料の引渡しを確認します。自社開発は11月初めまでかかり、外部調達は自社で条件を変更する要件を満たしません。仕様や期限が変われば判断も見直します。</p>
         <h2>試作で技術の実現性を確かめる</h2>
         <p>PoC（概念実証）は、実現できるか不確かな構想を小規模な試作や実験で確かめることです。通信を遮断した試験環境で、既知の異常100件と正常100件を流し、次の両方を合格条件とします。</p>
@@ -8513,17 +8552,32 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <h2>顧客の支払意思と採算を確かめる</h2>
         <p>事業モデルは、倉庫の在庫廃棄リスクを減らし、既存の保守網で導入とサポートを行い、倉庫ごとの月額契約から収益を得る仕組みです。想定月額は2万円とします。</p>
         <p>対象倉庫10社に有償試験を提案し、同じ月額で3社以上が継続契約に同意することを、この事例の需要検証の基準とします。運用費や保守工数も別途確かめ、技術・需要・採算の結果をそろえて事業化を判断します。</p>
+        <h2>試作の成功から投資の判断へ</h2>
+        <p><strong>フィージビリティスタディ（FS）</strong>は、計画を実行に移せるかを投資前に調べることです。今回の技術PoCの結果はFSの資料になります。需要や費用、保守体制まで含めた事業の実現性は、検出試験だけでは分かりません。</p>
+        <figure class="panel strategy-diagram">研究<br>↓ 魔の川（成果を開発に移せるか）<br>開発<br>↓ 死の谷（資金などを確保し事業化できるか）<br>事業化<br>↓ ダーウィンの海（競争を生き抜けるか）<br>産業化</figure>
+        <p>購入者に目を向けると、先進的な顧客が試しても、実績を重視する多数の顧客には広がらないことがあります。初期市場と主流市場の間にあるこの普及の溝を<strong>キャズム</strong>と呼びます。</p>
+        <h2>事業の仕組みを9要素に分ける</h2>
+        <p>ビジネスモデルキャンバスでは、顧客の便益、それを実現するための資源、事業者の収入を別の欄に置きます。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="冷蔵倉庫の監視サービス"><table><caption>冷蔵倉庫の監視サービス</caption><thead><tr><th scope="col">要素</th><th scope="col">この例での内容</th></tr></thead><tbody><tr><th scope="row">顧客セグメント（CS）</th><td>冷蔵倉庫の運営会社</td></tr><tr><th scope="row">価値提案（VP）</th><td>温度異常に早く気付き、廃棄損失を減らせる</td></tr><tr><th scope="row">チャネル</th><td>営業担当による直接販売</td></tr><tr><th scope="row">顧客との関係</th><td>導入後も個別に相談を受ける</td></tr><tr><th scope="row">収益の流れ（R$）</th><td>倉庫ごとの月額利用料</td></tr><tr><th scope="row">主要資源（KR）</th><td>全国の保守網、異常検出技術</td></tr><tr><th scope="row">主要活動</th><td>機器の設置・監視・保守</td></tr><tr><th scope="row">主要パートナー</th><td>センサの供給会社</td></tr><tr><th scope="row">コスト構造</th><td>機器調達費、通信費、保守人件費</td></tr></tbody></table></div>
+        <template id="strategy-methods"><div class="table-wrap" tabindex="0" role="region" aria-label="着手から技術を使えるまで"><table class="strategy-compact"><caption>着手から技術を使えるまで</caption><thead><tr><th scope="col">方式</th><th scope="col">期間</th><th scope="col">費用</th><th scope="col">自社変更</th></tr></thead><tbody><tr><th scope="row">自社開発</th><td>7か月</td><td>850万円</td><td>可</td></tr><tr><th scope="row">外部調達</th><td>2か月</td><td>500万円</td><td>不可</td></tr><tr><th scope="row">共同開発</th><td>5か月</td><td>900万円</td><td>可</td></tr></tbody></table></div></template>
+        <template id="strategy-5-6"><figure class="panel strategy-diagram">主要資源（KR）　保守網<br>価値提案（VP）　［　］<br>収益の流れ（R$）　月額料</figure></template>
         <div data-practice></div>
-        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_qs.pdf">IPA 令和7年度秋期 午後問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_cmnt.pdf">IPA 令和7年度秋期 午後採点講評</a></footer>
+        <footer class="sources">
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=32">IPA 令和7年秋 午前 問69</a>
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=35">IPA 令和7年春 午前 問69</a>
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=34">IPA 令和6年秋 午前 問70</a>
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_qs.pdf">IPA 令和7年度秋期 午後問題</a>
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_cmnt.pdf">IPA 令和7年度秋期 午後採点講評</a>
+        </footer>
       </article>
-      <article id="business-process" data-lesson>
+      <article id="business-process" data-lesson data-shuffle-options>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-6　業務プロセスの分析と改善</h1>
         <p class="lead"><strong>作業・待ち・手戻りを分け、必要な承認を保ちながら業務を改善します。</strong></p>
         <h2>受注から出荷指示までの時間を分ける</h2>
         <p>卸売会社の業務は、営業が受注登録し、承認者が取引条件を確認した後、倉庫が同じ情報を再入力して出荷指示を確定します。承認時に単価が不一致なら営業へ差し戻し、訂正後に再申請します。</p>
         <p>次は差戻しのない1件の記録です。各工程は直列に行います。</p>
-        <div class="table-wrap"><table><caption>現状の受注から出荷指示まで</caption><thead><tr><th>担当・工程</th><th>作業時間</th><th>待ち時間</th></tr></thead><tbody><tr><th>営業が受注登録</th><td>4分</td><td>0分</td></tr><tr><th>承認者がまとめて確認する時刻まで待つ</th><td>0分</td><td>40分</td></tr><tr><th>承認者が取引条件を確認</th><td>3分</td><td>0分</td></tr><tr><th>倉庫が受注情報を再入力</th><td>6分</td><td>0分</td></tr><tr><th>倉庫が出荷指示を確定</th><td>2分</td><td>0分</td></tr></tbody></table></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="現状の受注から出荷指示まで"><table><caption>現状の受注から出荷指示まで</caption><thead><tr><th>担当・工程</th><th>作業時間</th><th>待ち時間</th></tr></thead><tbody><tr><th>営業が受注登録</th><td>4分</td><td>0分</td></tr><tr><th>承認者がまとめて確認する時刻まで待つ</th><td>0分</td><td>40分</td></tr><tr><th>承認者が取引条件を確認</th><td>3分</td><td>0分</td></tr><tr><th>倉庫が受注情報を再入力</th><td>6分</td><td>0分</td></tr><tr><th>倉庫が出荷指示を確定</th><td>2分</td><td>0分</td></tr></tbody></table></div>
         <p>受付から出荷指示までの経過時間をリードタイムといいます。この案件では作業15分と待ち40分を合わせて55分です。差戻し案件には訂正作業と再承認待ちが加わるため、通常案件と分けて集計します。</p>
         <p>差戻し20件中12件は古い単価表の参照が原因でした。受注登録時に有効日付きの契約単価を参照し、不一致をその場で訂正できるようにすると、単価誤りによる手戻りを減らせる可能性があります。</p>
         <h2>自動化と業務の再設計を比べる</h2>
@@ -8532,89 +8586,144 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <p>10万円を超える注文または契約単価と不一致の注文は承認者へ回します。単価を訂正する場合は再申請し、承認が記録されるまで倉庫へ出荷指示を渡しません。標準・例外の両経路で判断根拠と時刻を記録します。</p>
         <h2>導入後も効果と統制を測る</h2>
         <p>BPRは業務プロセスや役割を抜本的に設計し直す取組です。BPMは分析・設計・実行・測定・評価を繰り返して業務を改善する管理です。案Bの導入後は、標準・例外別のリードタイム、差戻し率、未承認の例外が倉庫へ渡った件数を追います。担当者の実作業時間を評価するときは、システムの実行時間と分けて数えます。</p>
+        <h2>工程をどう変えたか</h2>
+        <p>改善の着眼点をECRSと呼びます。同じ「作業が速くなった」という結果でも、変えた対象を確かめます。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="ECRSの四つの着眼点"><table><caption>ECRSの四つの着眼点</caption><thead><tr><th scope="col">着眼点</th><th scope="col">受注処理の例</th></tr></thead><tbody><tr><th scope="row">排除（E）</th><td>不要な控えの作成をやめる</td></tr><tr><th scope="row">結合（C）</th><td>別々の2回の点検を一度に行う</td></tr><tr><th scope="row">順序変更（R）</th><td>単価の確認を承認依頼の前に移す</td></tr><tr><th scope="row">簡素化（S）</th><td>手入力を候補からの選択に変える</td></tr></tbody></table></div>
+        <p>4月20日に5月1日適用の単価を登録した場合、4月25日の受注に使うのはどの単価でしょうか。受注日基準なら旧単価です。登録順と有効期間を区別します。</p>
+        <h2>時間を部門の利益に換算する</h2>
+        <figure class="panel strategy-diagram">① BPR後の総作業 − 外部委託分 ＝ 社内で必要な時間<br>② 残る人員の能力 − 社内で必要な時間 ＝ 余剰時間<br>③ 余剰で得る利益 ＋ 部門の人件費減 − 委託料 ＝ 部門の純効果</figure>
+        <p>②が負なら、その人員と時間では実行できません。異動した人の時間は部門の余剰に含めません。委託分の仕事は外部で続くので、委託料も計上します。</p>
+        <p>例えば人員据置きで年間の能力が3,000時間、委託後の社内作業が2,700時間。余剰を全て1時間2千円の利益に変え、年40万円を委託先に払うなら、年間の純効果は300時間×2千円−40万円＝20万円です。</p>
+        <template id="strategy-6-2"><div class="table-wrap" tabindex="0" role="region" aria-label="入力から確定までに挟む処理"><table><caption>入力から確定までに挟む処理</caption><thead><tr><th scope="col">案・案件</th><th scope="col">所要時間</th></tr></thead><tbody><tr><th scope="row">A・全件</th><td>待ち20分＋確認3分＋自動転記1分</td></tr><tr><th scope="row">B・標準</th><td>自動処理2分</td></tr><tr><th scope="row">B・例外</th><td>待ち20分＋確認3分＋連携2分</td></tr></tbody></table></div></template>
+        <template id="strategy-6-3"><div class="table-wrap" tabindex="0" role="region" aria-label="受注内容"><table><caption>受注内容</caption><thead><tr><th scope="col">注文</th><th scope="col">単価</th><th scope="col">金額</th></tr></thead><tbody><tr><th scope="row">甲</th><td>一致</td><td>10万円</td></tr><tr><th scope="row">乙</th><td>不一致</td><td>8万円</td></tr><tr><th scope="row">丙</th><td>一致</td><td>9万円</td></tr></tbody></table></div></template>
+        <template id="strategy-6-6"><div class="table-wrap" tabindex="0" role="region" aria-label="年間の比較条件"><table><caption>年間の比較条件</caption><thead><tr><th scope="col">項目</th><th scope="col">値</th></tr></thead><tbody><tr><th scope="row">1人の能力</th><td>1,500時間</td></tr><tr><th scope="row">BPR後の全作業</th><td>4,200時間</td></tr><tr><th scope="row">一部委託</th><td>900時間を220万円で委託</td></tr><tr><th scope="row">1人を異動</th><td>部門の人件費400万円減</td></tr><tr><th scope="row">余剰1時間</th><td>利益2千円</td></tr></tbody></table></div></template>
+        <template id="strategy-6-6-solution"><div class="table-wrap" tabindex="0" role="region" aria-label="人員と委託を変えた結果"><table class="strategy-numbers"><caption>作業時間と利益増（万円）</caption><thead><tr><th scope="col">案</th><th scope="col">社内</th><th scope="col">余剰</th><th scope="col">利益増</th></tr></thead><tbody><tr><th scope="row">4人内製</th><td>4,200</td><td>1,800</td><td>360</td></tr><tr><th scope="row">4人委託</th><td>3,300</td><td>2,700</td><td>320</td></tr><tr><th scope="row">3人内製</th><td>4,200</td><td>300</td><td>460</td></tr><tr><th scope="row">3人委託</th><td>3,300</td><td>1,200</td><td>420</td></tr></tbody></table></div><p>委託すれば社内作業は4,200−900＝3,300時間。4人の利益増は540−220＝320万円、3人なら240＋400−220＝420万円です。</p></template>
         <div data-practice></div>
-        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf">IPA 令和6年度秋期 午前問題</a><a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf">IPA 応用情報技術者試験シラバス</a></footer>
+        <footer class="sources">
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=30">IPA 令和6年秋 午前 問63・64</a>
+          <a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf">IPA 応用情報技術者試験シラバス</a>
+        </footer>
       </article>
-      <article id="business-integration" data-lesson>
+      <article id="business-integration" data-lesson data-shuffle-options>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-7　業務システムと企業間の情報連携</h1>
         <p class="lead"><strong>必要な情報を、必要な時点で担当者に共有し、補充や顧客対応の判断につなげます。</strong></p>
         <h2>業務ごとに必要な情報をつなぐ</h2>
         <p>家具小売会社の店舗、EC（電子商取引）、委託倉庫、製造元を例にします。店頭の販売は会計時に記録し、ECの確定注文には在庫を引き当てます。配送は委託倉庫が担当します。</p>
-        <div class="table-wrap"><table><caption>情報を扱う仕組みと用途</caption><thead><tr><th>仕組み</th><th>この事例で扱う情報と用途</th></tr></thead><tbody><tr><th>POS（販売時点情報管理）</th><td>店舗・商品・販売時刻・数量を会計時に記録し、補充や需要予測に使う実績を得る。</td></tr><tr><th>ERP（企業資源計画）</th><td>社内の受注・在庫・会計などを共通データで管理し、営業と倉庫が同じ商品コード・在庫定義・基準時点で照会する。</td></tr><tr><th>SCM（供給連鎖管理）</th><td>店舗の販売・在庫、倉庫の出荷予定、製造元の生産・納入予定をつなぎ、補充や生産を調整する。</td></tr><tr><th>CRM（顧客関係管理）</th><td>店頭・EC・窓口の購入や問合せ履歴を顧客IDと注文番号で関連付け、担当者が対応経緯を確認する。</td></tr></tbody></table></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="情報を扱う仕組みと用途"><table><caption>情報を扱う仕組みと用途</caption><thead><tr><th>仕組み</th><th>この事例で扱う情報と用途</th></tr></thead><tbody><tr><th>POS（販売時点情報管理）</th><td>店舗・商品・販売時刻・数量を会計時に記録し、補充や需要予測に使う実績を得る。</td></tr><tr><th>ERP（企業資源計画）</th><td>社内の受注・在庫・会計などを共通データで管理し、営業と倉庫が同じ商品コード・在庫定義・基準時点で照会する。</td></tr><tr><th>SCM（供給連鎖管理）</th><td>店舗の販売・在庫、倉庫の出荷予定、製造元の生産・納入予定をつなぎ、補充や生産を調整する。</td></tr><tr><th>CRM（顧客関係管理）</th><td>店頭・EC・窓口の購入や問合せの履歴を共通顧客IDでまとめる。注文番号が販路間で重なる場合は、販路と注文番号の組で注文を特定する。</td></tr></tbody></table></div>
         <p>POSは取引を記録し、そのデータはERPやSCMでも使えます。倉庫のIoTセンサーが棚の重量などから現物の差異を検知した場合は、入出庫記録や棚卸しと照合します。販売、観測、引当、出荷はそれぞれ別の出来事です。</p>
         <h2>在庫の意味と時点をそろえる</h2>
         <p>商品Xの倉庫現物は40台で、確定注文に引当済み・未出荷の分が25台あります。入荷予定の20台はまだ到着していません。この事例の即時販売可能数は40−25＝<strong>15台</strong>です。未着の20台は将来の補充判断に使います。</p>
         <p>同じ商品・拠点・時点であっても、現物40台と販売可能15台は意味が異なる数値です。定義をそろえても差が残るときは、入出庫実績、引当、取消しの反映漏れを取引IDで追います。</p>
         <h2>欠品の発生順から共有を設計する</h2>
-        <p>店舗Aの特売は10:00に始まり、12:00に欠品しました。同日便の出荷指示は14:00が締切ですが、従来の販売実績共有は22:00です。12:00時点で委託倉庫には他の注文を除いた販売可能在庫が15台あり、同日便で10台を補充できました。店舗の在庫減少が締切前に補充担当へ届いていませんでした。</p>
-        <p>改善案では、店舗が商品・店舗別の販売数量と販売可能在庫を1時間ごとに共有します。補充担当は締切前に店舗と倉庫の販売可能在庫を照合し、必要量を委託倉庫へ指示します。特売予定は事前に製造元へ共有し、生産・納入可能数の回答を受けて発注量を調整します。当日の補充と、次回に備える生産調整をそれぞれの時点で行います。</p>
+        <p>店舗Aの特売は10:00に始まり、12:00に欠品しました。同日便の出荷指示は14:00が締切ですが、従来の販売実績共有は22:00です。12:00時点で委託倉庫には他の注文を除いた販売可能在庫が15台あり、締切までに指示が届けば同日便で10台を発送できる状況でした。補充担当は締切までに店舗の在庫減少を把握できませんでした。</p>
+        <p>改善案では、店舗が商品・店舗別の販売数量と販売可能在庫を1時間ごとに共有します。補充担当は締切前に店舗と倉庫の販売可能在庫を照合し、必要量を委託倉庫へ指示します。特売予定は事前に製造元へ共有し、生産・納入可能数の回答を受けて発注量を調整します。欠品後の発送指示は、欠品の予防や店舗への当日到着を保証しません。当日の発送手配と、次回に備える生産調整をそれぞれの時点で行います。</p>
+        <h2>生産計画と現場の実績を結ぶ</h2>
+        <figure class="panel strategy-diagram">計画の層（ERPなど）<br>何をいつまでに何個作るか<br>↓ 計画　↑ 実績<br>実行の層（MES・製造実行システム）<br>工程の順序を指示し、ロットごとの使用部品・完成数を記録<br>↓ 指示　↑ 稼働データ<br>制御の層（制御装置）<br>機械を動かす</figure>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="同じ部品でも、知りたいことが違う"><table><caption>同じ部品でも、知りたいことが違う</caption><thead><tr><th scope="col">仕組み</th><th scope="col">判断に使う情報</th></tr></thead><tbody><tr><th scope="row">MRP（資材所要量計画）</th><td>生産計画・部品表・在庫から、必要な数量と手配時期を求める</td></tr><tr><th scope="row">SCM</th><td>部品メーカーと納入量・時期を調整する</td></tr><tr><th scope="row">PLM（製品ライフサイクル管理）</th><td>設計・製造・販売・保守・廃棄を通じて製品の版や構成を管理する</td></tr></tbody></table></div>
+        <p>改訂前の設計で指定した部品はPLMで追えます。代替品を使った製品だけを点検するなら、製造番号とロットをたどり、現場の使用実績も照合します。</p>
+        <template id="strategy-7-1"><figure class="panel strategy-diagram">① 店舗・窓口 → 顧客ごとに問合せ履歴を統合<br>② レジ → 販売時点の品目・数量を記録<br>③ 仕入先 ⇄ 自社で供給量を調整<br>④ 会計・在庫部門 → 社内で取引情報を統合</figure></template>
+        <template id="strategy-7-5"><figure class="panel strategy-diagram">月間の生産数量を決定<br>↓ 計画　↑ 完了数<br>［　］<br>↓ 指示　↑ 稼働データ<br>機械の動作を制御</figure></template>
         <div data-practice></div>
-        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_pm_cmnt.pdf">IPA 令和6年度春期 午後採点講評</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_pm_cmnt.pdf">IPA 令和4年度春期 午後採点講評</a></footer>
+        <footer class="sources">
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=33">IPA 令和7年秋 午前 問71・72</a>
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=32">IPA 令和6年秋 午前 問67</a>
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_pm_cmnt.pdf">IPA 令和6年度春期 午後採点講評</a>
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_pm_cmnt.pdf">IPA 令和4年度春期 午後採点講評</a>
+        </footer>
       </article>
-      <article id="information-planning" data-lesson>
+      <article id="information-planning" data-lesson data-shuffle-options>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-8　情報戦略とシステム化計画</h1>
         <p class="lead"><strong>経営目標から必要な業務とデータの変更を考え、依存関係に沿って導入します。</strong></p>
         <h2>全社の目標から現状と目標像を整理する</h2>
         <p>卸売会社は、店舗とECの商品別純売上を統合し、翌営業日の午前中に仕入判断に使うことを目指します。現在は担当者が部門別に月末集計しています。同じ商品でも店舗とECのコードが異なり、同じ文字列でも別商品を指す場合があります。個数とケース、売上と返品の計上日もそろえる必要があります。</p>
         <p>基幹システムには翌朝までに取り込める日次出力があります。この出力を活用し、段階的に導入します。EA（エンタープライズアーキテクチャ）は、全社の業務とシステムの現状と目標像を同じ観点で整理する設計・管理手法です。</p>
-        <div class="table-wrap"><table><caption>EAの四つの体系</caption><thead><tr><th>体系</th><th>現状</th><th>目標</th></tr></thead><tbody><tr><th>ビジネス</th><td>部門別に月末集計</td><td>仕入担当が翌営業日午前に全社実績を確認</td></tr><tr><th>データ</th><td>部門別コード、販売単位と返品計上日の差</td><td>共通商品ID、数量換算、純売上の計上規則</td></tr><tr><th>アプリケーション</th><td>店舗・ECが別々に日次データを出力</td><td>既存出力を変換・統合し、共通画面で照会</td></tr><tr><th>テクノロジ</th><td>部門ごとに異なる実行環境</td><td>共通の集計基盤、接続方式、実行監視</td></tr></tbody></table></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="EAの四つの体系"><table class="strategy-compact"><caption>EAの四つの体系</caption><thead><tr><th>体系</th><th>現状</th><th>目標</th></tr></thead><tbody><tr><th>ビジネス</th><td>部門別に月末集計</td><td>仕入担当が翌営業日午前に全社実績を確認</td></tr><tr><th>データ</th><td>部門別コード、販売単位と返品計上日の差</td><td>共通商品ID、数量換算、純売上の計上規則</td></tr><tr><th>アプリケーション</th><td>店舗・ECが別々に日次データを出力</td><td>既存出力を変換・統合し、共通画面で照会</td></tr><tr><th>テクノロジ</th><td>部門ごとに異なる実行環境</td><td>共通の集計基盤、接続方式、実行監視</td></tr></tbody></table></div>
         <p>ITガバナンスは、経営側がITの方針を定め、価値・リスク・進捗を監督する仕組みです。この事例では経営会議が全社目標と投資順位を承認し、商品管理部が共通商品IDと対応表に責任を持ち、IT部門が構築と運用を担います。</p>
         <h2>商品と数量の対応を確かめる</h2>
         <p>商品コードの対応表は「販売元システム＋元の商品コード」をキーにします。店舗のA01とECのB77は共通商品P100、ECのA01は別商品P200です。コード文字列だけでまとめると、ECのA01を店舗のA01と誤って同じ商品にしてしまいます。</p>
-        <p>ケース売りは個数に換算し、純売上の計上規則をそろえます。未知のコードは推測せず、例外として商品管理部に回します。統合後は部門別の純売上合計と元明細を照合し、未対応件数、二重計上、返品の扱いを確認します。</p>
+        <p>ケース売りは個数に換算し、純売上の計上規則をそろえます。未知のコードは推測せず、例外として商品管理部に回します。統合後は部門別・商品別に純売上を元明細と照合し、未対応件数、二重計上、返品の扱いを確認します。</p>
         <h2>前提と期限から着手順を決める</h2>
         <p>作業は1班で並行できず、全社試行の期限は着手から5週です。</p>
-        <div class="table-wrap"><table><caption>導入案件</caption><thead><tr><th>案件</th><th>内容</th><th>期間</th><th>前提</th></tr></thead><tbody><tr><th>A</th><td>商品コード対応表と集計規則を整備</td><td>2週</td><td>なし</td></tr><tr><th>B</th><td>日次出力の変換・統合を構築して検証</td><td>2週</td><td>A完了</td></tr><tr><th>C</th><td>全社画面と仕入業務での試行</td><td>1週</td><td>B完了</td></tr><tr><th>D</th><td>店舗単独の売上画面を刷新</td><td>2週</td><td>なし</td></tr></tbody></table></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="導入案件"><table class="strategy-compact"><caption>導入案件</caption><thead><tr><th>案件</th><th>内容</th><th>期間</th><th>前提</th></tr></thead><tbody><tr><th>A</th><td>商品コード対応表と集計規則を整備</td><td>2週</td><td>なし</td></tr><tr><th>B</th><td>日次出力の変換・統合を構築して検証</td><td>2週</td><td>A完了</td></tr><tr><th>C</th><td>全社画面と仕入業務での試行</td><td>1週</td><td>B完了</td></tr><tr><th>D</th><td>店舗単独の売上画面を刷新</td><td>2週</td><td>なし</td></tr></tbody></table></div>
         <p>A→B→Cなら5週で試行できます。Dを先に進めるとA→B→Cまで合計7週かかります。試行完了の条件は、画面が表示されるだけでなく、翌営業日午前に商品別純売上を利用でき、元明細と一致し、未対応コードを確認できることです。</p>
+        <h2>並行できる作業は、遅い方を待つ</h2>
+        <figure class="panel strategy-diagram">開始 → 商品コード整理（1週）<br>開始 → 基盤の構築（3週）<br>↓ 両方が完了してから<br>統合（2週）</figure>
+        <p>独立した2作業を別班で同時に始めれば、統合の開始は3週後、完了は5週後です。1班しか使えず同時に進められないなら、1＋3＋2＝6週です。</p>
+        <h2>部門ごとに違う呼び名をそろえる</h2>
+        <p>EAでは現状と目標を業務・データ・アプリケーション・技術の四つの面から記述し、差を埋める移行計画を立てます。業務を見渡す共通の分類・モデルが<strong>ビジネス参照モデル（BRM）</strong>です。</p>
+        <p>店舗の「返品受付」とECの「返送申請」を返品管理という業務に位置付けると、手順の重複を探せます。次に、返品日の定義はデータ、返金処理はアプリケーション、実行基盤は技術として検討します。</p>
+        <template id="strategy-8-2"><div class="table-wrap" tabindex="0" role="region" aria-label="作業と前提"><table><caption>作業と前提</caption><thead><tr><th scope="col">作業</th><th scope="col">期間</th><th scope="col">前提</th></tr></thead><tbody><tr><th scope="row">A コード整備</th><td>2週</td><td>なし</td></tr><tr><th scope="row">B 基盤構築</th><td>3週</td><td>なし</td></tr><tr><th scope="row">C 統合</th><td>2週</td><td>AとB</td></tr><tr><th scope="row">D 試行</th><td>1週</td><td>C</td></tr></tbody></table></div></template>
+        <template id="strategy-8-3"><div class="table-wrap" tabindex="0" role="region" aria-label="販路とコードごとの対応"><table><caption>販路とコードごとの対応</caption><thead><tr><th scope="col">販路</th><th scope="col">元コード</th><th scope="col">共通ID</th><th scope="col">数量</th></tr></thead><tbody><tr><th scope="row">店舗</th><td>A01</td><td>P1</td><td>2ケース</td></tr><tr><th scope="row">EC</th><td>B77</td><td>P1</td><td>3個</td></tr><tr><th scope="row">EC</th><td>A01</td><td>P2</td><td>4個</td></tr><tr><th scope="row">EC</th><td>C99</td><td>未対応</td><td>1個</td></tr></tbody></table></div></template>
         <div data-practice></div>
-        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_am_qs.pdf">IPA 令和4年度秋期 午前問題</a><a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf">IPA 応用情報技術者試験シラバス</a></footer>
+        <footer class="sources">
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=33">IPA 令和6年春 午前 問61</a>
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_am_qs.pdf">IPA 令和4年度秋期 午前問題</a>
+          <a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf">IPA 応用情報技術者試験シラバス</a>
+        </footer>
       </article>
-      <article id="investment-evaluation" data-lesson>
+      <article id="investment-evaluation" data-lesson data-shuffle-options>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-9　IT投資の費用対効果</h1>
         <p class="lead"><strong>費用と便益の期間をそろえ、予算と採用基準に沿って投資案を比較します。</strong></p>
         <h2>費用と便益を同じ条件で並べる</h2>
         <p>卸売会社が受注照合を支援する二つの案を比較します。金額の単位は万円、評価期間は導入後3年です。初期費用は導入時、運用費と便益は各年末に発生し、残存価値・税・終了費はありません。便益には金額で確かめられる再処理費の削減を含みます。</p>
-        <div class="table-wrap"><table><caption>投資案の費用と便益（万円）</caption><thead><tr><th>案</th><th>初期費用</th><th>年間運用費</th><th>年間便益</th></tr></thead><tbody><tr><th>A クラウド利用</th><td>120</td><td>60</td><td>120</td></tr><tr><th>B 自社環境に導入</th><td>240</td><td>30</td><td>150</td></tr></tbody></table></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="投資案の費用と便益（万円）"><table><caption>投資案の費用と便益（万円）</caption><thead><tr><th>案</th><th>初期費用</th><th>年間運用費</th><th>年間便益</th></tr></thead><tbody><tr><th>A クラウド利用</th><td>120</td><td>60</td><td>120</td></tr><tr><th>B 自社環境に導入</th><td>240</td><td>30</td><td>150</td></tr></tbody></table></div>
         <p>作業時間の短縮を金額に換算する場合は、実際に削減される残業代などの根拠を確かめ、同じ効果を二重に計上しないようにします。</p>
         <h2>指標ごとに比較する</h2>
-        <p>この事例のROIは「（3年の総便益−TCO）÷TCO×100」で計算します。ROIの分母は問題文の定義に従います。</p>
-        <div class="table-wrap"><table><caption>3年間の評価結果</caption><thead><tr><th>指標</th><th>計算・意味</th><th>A</th><th>B</th></tr></thead><tbody><tr><th>TCO（総保有コスト）</th><td>初期費用＋3年分の運用費</td><td>300万円</td><td>330万円</td></tr><tr><th>ROI（投資利益率）</th><td>（3年の総便益−TCO）÷TCO×100</td><td>20％</td><td>約36.4％</td></tr><tr><th>単純回収期間</th><td>累積の純キャッシュフローが初めて0以上になる年</td><td>2年</td><td>2年</td></tr><tr><th>NPV（正味現在価値）</th><td>将来の純キャッシュフローを現在価値に直して合計し、初期費用を引く</td><td>約34.6万円</td><td>約69.2万円</td></tr></tbody></table></div>
+        <p>ROI（投資利益率）は利益を投資額で割った割合です。ここでは3年間の総保有コスト（TCO）を投資額と定義します。この事例のROIは「（3年の総便益−TCO）÷TCO×100」で計算します。ROIの分母は問題文の定義に従います。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="3年間の評価結果"><table class="strategy-compact"><caption>3年間の評価結果</caption><thead><tr><th>指標</th><th>計算・意味</th><th>A</th><th>B</th></tr></thead><tbody><tr><th>TCO（総保有コスト）</th><td>初期費用＋3年分の運用費</td><td>300万円</td><td>330万円</td></tr><tr><th>ROI（投資利益率）</th><td>（3年の総便益−TCO）÷TCO×100</td><td>20％</td><td>約36.4％</td></tr><tr><th>単純回収期間</th><td>累積の純キャッシュフローが初めて0以上になる年</td><td>2年</td><td>2年</td></tr><tr><th>NPV（正味現在価値）</th><td>将来の純キャッシュフローを現在価値に直して合計し、初期費用を引く</td><td>約34.6万円</td><td>約69.2万円</td></tr></tbody></table></div>
         <p>各年の純キャッシュフローは便益から運用費を引いた額です。Aは120−60＝60万円、Bは150−30＝120万円です。導入時の初期費用を含め、累積額を年末ごとに追います。</p>
-        <div class="table-wrap"><table><caption>累積の純キャッシュフロー（万円）</caption><thead><tr><th>案</th><th>導入時</th><th>1年末</th><th>2年末</th><th>3年末</th></tr></thead><tbody><tr><th>A</th><td>−120</td><td>−60</td><td>0</td><td>60</td></tr><tr><th>B</th><td>−240</td><td>−120</td><td>0</td><td>120</td></tr></tbody></table></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="累積の純キャッシュフロー（万円）"><table><caption>累積の純キャッシュフロー（万円）</caption><thead><tr><th>案</th><th>導入時</th><th>1年末</th><th>2年末</th><th>3年末</th></tr></thead><tbody><tr><th>A</th><td>−120</td><td>−60</td><td>0</td><td>60</td></tr><tr><th>B</th><td>−240</td><td>−120</td><td>0</td><td>120</td></tr></tbody></table></div>
         <p>両案とも初めて0以上になるのは2年末です。この事例では入出金が年末に起こるため、年の途中で回収したとは扱いません。</p>
         <h2>将来の金額を現在価値に直す</h2>
         <p>NPVでは、将来の金額を割引率に応じて現在の価値に換算します。割引率8％なら、各年末の純額をそれぞれ1.08の年数乗で割ります。ここでは1〜3年目の割引係数を0.926、0.857、0.794とし、加算後に小数第1位まで丸めます。</p>
         <p>係数の合計は2.577です。Aは60×2.577−120＝34.62万円で約34.6万円、Bは120×2.577−240＝69.24万円で約69.2万円です。初期予算が250万円で3年のNPV最大を優先するなら、両案が予算内で、NPVの高いBを選びます。予算が200万円ならBは候補外です。</p>
+        <h2>回収の速さと総額で順位は変わる</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="投資評価で何を優先するか"><table><caption>投資評価で何を優先するか</caption><thead><tr><th scope="col">指標</th><th scope="col">評価するもの</th></tr></thead><tbody><tr><th scope="row">単純回収期間（PBP）</th><td>割引前の累積額が初めて0以上になるまでの短さ</td></tr><tr><th scope="row">正味現在価値（NPV）</th><td>評価期間の全ての収支を現在の価値に換算した純額</td></tr></tbody></table></div>
+        <p>PBPは回収後の入金額や、同じ金額でも受取りが遅いほど現在の価値が下がることを直接は評価しません。上の2案はどちらも2年で回収しますが、3年目の純入金も含めて割り引くとBが上回ります。</p>
+        <template id="strategy-9-3"><div class="table-wrap" tabindex="0" role="region" aria-label="投資案の支出と純入金（万円）"><table><caption>投資案の支出と純入金（万円）</caption><thead><tr><th scope="col">案</th><th scope="col">初期支出</th><th scope="col">1年末</th><th scope="col">2年末</th></tr></thead><tbody><tr><th scope="row">X</th><td>100</td><td>70</td><td>65</td></tr><tr><th scope="row">Y</th><td>140</td><td>20</td><td>180</td></tr></tbody></table></div></template>
+        <template id="strategy-9-3-solution"><figure class="panel strategy-diagram">X　−100＋70×0.909＋65×0.826＝17.32万円<br>Y　−140＋20×0.909＋180×0.826＝26.86万円</figure><p>もしYの2年末の入金が166万円なら、割引前の純額はYが46万円、Xが35万円です。ところがYのNPVは−140＋20×0.909＋166×0.826≒15.3万円。入金が遅いYの方が割引の影響を強く受け、どちらの予算でもXが有利になります。</p></template>
+        <template id="strategy-9-5"><div class="table-wrap" tabindex="0" role="region" aria-label="純入金（万円）"><table><caption>純入金（万円）</caption><thead><tr><th scope="col">案</th><th scope="col">1年末</th><th scope="col">2年末</th><th scope="col">3年末</th></tr></thead><tbody><tr><th scope="row">P</th><td>60</td><td>40</td><td>10</td></tr><tr><th scope="row">Q</th><td>30</td><td>60</td><td>80</td></tr></tbody></table></div></template>
+        <template id="strategy-9-5-solution"><div class="table-wrap" tabindex="0" role="region" aria-label="初期支出を含む累積額（万円）"><table><caption>初期支出を含む累積額（万円）</caption><thead><tr><th scope="col">案</th><th scope="col">1年末</th><th scope="col">2年末</th><th scope="col">3年末</th></tr></thead><tbody><tr><th scope="row">P</th><td>−40</td><td>0</td><td>＋10</td></tr><tr><th scope="row">Q</th><td>−70</td><td>−10</td><td>＋70</td></tr></tbody></table></div></template>
         <div data-practice></div>
-        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf">IPA 令和5年度秋期 午前問題</a><a href="https://www.ipa.go.jp/shiken/syllabus/nl10bi0000007tge-att/syllabus_ap_ver7_1.pdf">IPA 応用情報技術者試験シラバス</a></footer>
+        <footer class="sources">
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf#page=31">IPA 令和5年春 午前 問61</a>
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=34">IPA 令和6年春 午前 問64</a>
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=30">IPA 令和7年秋 午前 問64</a>
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf">IPA 令和5年度秋期 午前問題</a>
+          <a href="https://www.ipa.go.jp/shiken/syllabus/nl10bi0000007tge-att/syllabus_ap_ver7_1.pdf">IPA 応用情報技術者試験シラバス</a>
+        </footer>
       </article>
-      <article id="procurement-planning" data-lesson>
+      <article id="procurement-planning" data-lesson data-shuffle-options>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-10　調達方針と提案依頼</h1>
         <p class="lead"><strong>導入の制約から調達方式を選び、各社が同じ前提で回答できる条件を示します。</strong></p>
         <h2>期限と必須条件から方式を選ぶ</h2>
         <p>保守会社が紙の点検票を電子化します。6か月後の繁忙期までに導入し、通信が切れても点検を入力でき、復帰後に同期できることが必須です。社内の開発担当は1人で、画面配置は既製品に合わせられます。下表の期間は移行と現場試験を含む候補調査時の見込みです。</p>
-        <div class="table-wrap"><table><caption>調達方式の候補</caption><thead><tr><th>方式</th><th>導入期間</th><th>条件</th></tr></thead><tbody><tr><th>内製</th><td>8か月</td><td>社内担当2人が必要。要件変更を社内で進めやすい</td></tr><tr><th>外部委託で個別開発</th><td>7か月</td><td>独自手順を実装できる。社内でも要件と受入れを担当する</td></tr><tr><th>既製のクラウドサービス</th><td>5か月</td><td>通信断時の入力・同期を備える候補あり。受入試験で確認する</td></tr></tbody></table></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="調達方式の候補"><table><caption>調達方式の候補</caption><thead><tr><th>方式</th><th>導入期間</th><th>条件</th></tr></thead><tbody><tr><th>内製</th><td>8か月</td><td>社内担当2人が必要。要件変更を社内で進めやすい</td></tr><tr><th>外部委託で個別開発</th><td>7か月</td><td>独自手順を実装できる。社内でも要件と受入れを担当する</td></tr><tr><th>既製のクラウドサービス</th><td>5か月</td><td>通信断中の入力・保存と復帰後の同期に対応する候補あり。受入試験で確認する</td></tr></tbody></table></div>
         <p>期限と人員に照らし、既製サービスを軸に提案を募ります。機能名だけで判断せず、通信断中の入力・保存、復帰後の同期、二重登録がないことを実演や受入試験で確かめます。</p>
         <h2>欲しい回答に合わせて依頼書を選ぶ</h2>
-        <div class="table-wrap"><table><caption>依頼書の目的</caption><thead><tr><th>文書</th><th>知りたいこと</th><th>依頼内容の例</th></tr></thead><tbody><tr><th>RFI（情報提供依頼書）</th><td>市場にどんな方式や製品があるか</td><td>業務の目的を示し、対応機能、導入実績、概算費用、期間を聞く。</td></tr><tr><th>RFP（提案依頼書）</th><td>共通の要件に各社がどう応えるか</td><td>対象範囲、必須条件、導入・移行・支援の提案、回答様式と評価の観点を示す。</td></tr><tr><th>RFQ（見積依頼書）</th><td>特定した仕様・数量・条件の価格はいくらか</td><td>数量、契約期間、納入条件を示し、費用内訳を求める。</td></tr></tbody></table></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="依頼書の目的"><table><caption>依頼書の目的</caption><thead><tr><th>文書</th><th>知りたいこと</th><th>依頼内容の例</th></tr></thead><tbody><tr><th>RFI（情報提供依頼書）</th><td>市場にどんな方式や製品があるか</td><td>業務の目的を示し、対応機能、導入実績、概算費用、期間を聞く。</td></tr><tr><th>RFP（提案依頼書）</th><td>共通の要件に各社がどう応えるか</td><td>対象範囲、必須条件、導入・移行・支援の提案、回答様式と評価の観点を示す。</td></tr><tr><th>RFQ（見積依頼書）</th><td>特定した仕様・数量・条件の価格はいくらか</td><td>数量、契約期間、納入条件を示し、費用内訳を求める。</td></tr></tbody></table></div>
         <p>RFPでも提案の一部として見積りを依頼できます。方式や進め方を含む提案が欲しいか、仕様をそろえた価格が欲しいかで判断します。</p>
         <h2>各社の回答条件をそろえる</h2>
         <p>この事例のRFPでは、5拠点・利用者120人・同時利用40人とし、移行対象を過去3年分の点検票5万件と添付画像と明示します。費用の対象は導入時から本稼働後3年間とし、初期設定、移行、教育、利用料、保守の内訳を求めます。</p>
         <p>標準機能・追加設定・個別開発のどれで対応するか、制約と見積対象外も回答欄に入れます。必須条件は適合の可否で確認し、操作性や支援体制など比較する観点を事前に示します。</p>
+        <template id="strategy-10-2"><div class="table-wrap" tabindex="0" role="region" aria-label="導入方法の比較"><table class="strategy-compact"><caption>導入方法の比較</caption><thead><tr><th scope="col">方法</th><th scope="col">期間</th><th scope="col">社内</th><th scope="col">通信断中の保存</th></tr></thead><tbody><tr><th scope="row">内製</th><td>6か月</td><td>2人</td><td>対応可</td></tr><tr><th scope="row">既製品</th><td>5か月</td><td>1人</td><td>不可</td></tr><tr><th scope="row">個別開発</th><td>7か月</td><td>1人</td><td>対応見込み</td></tr></tbody></table></div></template>
         <div data-practice></div>
-        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf">IPA 令和5年度春期 午前問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_qs.pdf">IPA 令和7年度春期 午後問題</a></footer>
+        <footer class="sources">
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf#page=33">IPA 令和5年春 午前 問65</a>
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_qs.pdf#page=52">IPA 令和7年春 午後 問9</a>
+        </footer>
       </article>
-      <article id="procurement-selection" data-lesson>
+      <article id="procurement-selection" data-lesson data-shuffle-options>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-11　提案の評価と調達先の選定</h1>
         <p class="lead"><strong>まず必須条件で候補を絞り、条件を満たした提案の総合点を比べます。</strong></p>
         <h2>どの会社を採点に進める？</h2>
         <p>受注システムの旧環境は9月末で利用を終えます。新環境への移行は9月30日までに完了することが必須で、当日の完了も条件を満たします。適合した提案は機能点に0.6、費用点に0.4を掛けて合計します。どちらも100点満点で、費用点が高いほど、導入と3年間の運用にかかる費用の評価が有利です。</p>
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="受注システムの移行提案">
           <table>
             <caption>受注システムの移行提案</caption>
             <thead><tr><th scope="col">提案</th><th scope="col">移行完了日</th><th scope="col">機能点</th><th scope="col">費用点</th></tr></thead>
@@ -8648,30 +8757,39 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
           <summary>変更後の選定結果を確かめる</summary>
           <p>C社が候補に入り、98 × 0.6 ＋ 92 × 0.4 ＝ <strong>95.6点</strong>で首位になります。重みと項目別得点が変わっていないので、A社86点とB社88点はそのまま比較に使えます。</p>
         </details>
-        <h2>店舗の問い合わせ窓口を選ぶ</h2>
-        <p>各店舗は週末も営業しており、障害連絡を平日と同じように受け付けたいと考えています。発注側は4社を5項目で評価しました。評価点は1〜5点で、高いほど有利です。休日対応と受付品質を重視し、項目ごとの評価点に表の重みを掛けた合計が最大の会社を選びます。サービス水準を確保するため、評価点が2点以下の項目が一つでもある会社は候補から外します。</p>
-        <div class="table-wrap">
-          <table>
-            <caption>問い合わせ窓口の提案評価</caption>
-            <thead><tr><th scope="col">評価項目</th><th scope="col">重み</th><th scope="col">D社</th><th scope="col">E社</th><th scope="col">F社</th><th scope="col">G社</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">休日対応</th><td>3</td><td>4</td><td>5</td><td>5</td><td>3</td></tr>
-              <tr><th scope="row">受付品質</th><td>2</td><td>4</td><td>5</td><td>3</td><td>4</td></tr>
-              <tr><th scope="row">費用</th><td>1.5</td><td>3</td><td>2</td><td>3</td><td>4</td></tr>
-              <tr><th scope="row">引継ぎ計画</th><td>1</td><td>4</td><td>5</td><td>3</td><td>4</td></tr>
-              <tr><th scope="row">報告内容</th><td>0.5</td><td>4</td><td>5</td><td>3</td><td>4</td></tr>
-            </tbody>
-          </table>
-        </div>
+        <h2>順位を決める点数と目標に対する割合</h2>
+        <figure class="panel strategy-diagram">加重合計 ＝ 各項目の「得点×重み」を足した値<br>達成度（%）＝ 実績の加重合計 ÷ 目標の加重合計 × 100</figure>
+        <p>目標4点・2点、実績3点・1点、重み2・1なら、実績は3×2＋1×1＝7点、目標は4×2＋2×1＝10点。達成度は70%です。分母にも項目ごとの重みを掛けます。</p>
+        <p>全ての重みを同じ正の倍率で変えても、加重合計による順位と達成度は変わりません。一部の重みだけを変えると、項目間の比率が変わり、再計算が必要です。調達では、この比率や必須条件を募集前に決めます。</p>
+        <template id="strategy-11-3-solution"><div class="table-wrap" tabindex="0" role="region" aria-label="休日対応の重みを3から4へ"><table><caption>休日対応の重みを3から4へ</caption><thead><tr><th scope="col">会社</th><th scope="col">変更前</th><th scope="col">増分</th><th scope="col">変更後</th></tr></thead><tbody><tr><th scope="row">D社</th><td>30.5</td><td>4</td><td>34.5</td></tr><tr><th scope="row">E社</th><td>除外</td><td>―</td><td>費用2点で除外</td></tr><tr><th scope="row">F社</th><td>30</td><td>5</td><td>35</td></tr><tr><th scope="row">G社</th><td>29</td><td>3</td><td>32</td></tr></tbody></table></div></template>
+        <template id="strategy-11-4"><div class="table-wrap" tabindex="0" role="region" aria-label="項目別の目標と実績"><table><caption>項目別の目標と実績</caption><thead><tr><th scope="col">項目</th><th scope="col">重み</th><th scope="col">実績点</th><th scope="col">目標点</th></tr></thead><tbody><tr><th scope="row">A</th><td>2</td><td>3</td><td>4</td></tr><tr><th scope="row">B</th><td>3</td><td>2</td><td>4</td></tr><tr><th scope="row">C</th><td>5</td><td>1</td><td>4</td></tr></tbody></table></div></template>
         <div data-practice></div>
-        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_qs.pdf">IPA 令和7年度春期・午後 問9</a></footer>
+        <footer class="sources">
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=30">IPA 令和7年秋 午前 問65</a>
+          <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_qs.pdf#page=52">IPA 令和7年春 午後 問9</a>
+        </footer>
+        <template id="procurement-ratings">
+          <div class="table-wrap" tabindex="0" role="region" aria-label="問い合わせ窓口の提案評価">
+            <table class="strategy-numbers">
+              <caption>窓口の提案評価（D〜G社）</caption>
+              <thead><tr><th scope="col">項目</th><th scope="col">重み</th><th scope="col">D</th><th scope="col">E</th><th scope="col">F</th><th scope="col">G</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">休日対応</th><td>3</td><td>4</td><td>5</td><td>5</td><td>3</td></tr>
+                <tr><th scope="row">受付品質</th><td>2</td><td>4</td><td>5</td><td>3</td><td>4</td></tr>
+                <tr><th scope="row">費用</th><td>1.5</td><td>3</td><td>2</td><td>3</td><td>4</td></tr>
+                <tr><th scope="row">引継ぎ計画</th><td>1</td><td>4</td><td>5</td><td>3</td><td>4</td></tr>
+                <tr><th scope="row">報告内容</th><td>0.5</td><td>4</td><td>5</td><td>3</td><td>4</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </template>
         <template id="procurement-work">
           <label class="answer-note">計算の控え（任意）
             <textarea rows="2" placeholder="適合した各社の名前と総合点"></textarea>
           </label>
         </template>
         <template id="procurement-calculation">
-          <div class="table-wrap">
+          <div class="table-wrap" tabindex="0" role="region" aria-label="各社の判定と計算">
             <table>
               <caption>各社の判定と計算</caption>
               <thead><tr><th scope="col">提案</th><th scope="col">判定と内訳</th></tr></thead>
@@ -23418,337 +23536,475 @@ WHERE p.点検月 = :対象月</code></pre></div>
       ],
       "business-strategy": [
         {
-          prompt: "M社の複数メーカー診断能力、夜間の出動班不足、点検需要の増加、競合の低価格参入を順に分類すると？",
-          options: ["強み・弱み・機会・脅威", "機会・脅威・強み・弱み", "強み・脅威・機会・弱み", "機会・弱み・強み・脅威"],
-          answer: 0,
-          explanation: "能力と出動班はM社内部の事情です。需要の増加と競合の参入は外部環境の変化です。"
-        },
-        {
-          prompt: "M社が地域の小規模工場に絞り、複数メーカーの設備を一括診断し、安さより窓口一本化で評価される場合の戦略は？",
-          options: ["広い市場でのコスト優位", "広い市場での差別化", "低コスト集中", "差別化集中"],
+          context: "①業界の各社が使える補助制度で市場が拡大 ②自社だけが申請を支援できる ③競合の参入で価格が下落 ④自社の担当者不足で受注を見送る。",
+          prompt: "自社のSWOT分析で①〜④を順に分類すると？",
+          options: ["強み・機会・弱み・脅威", "強み・機会・脅威・弱み", "機会・強み・弱み・脅威", "機会・強み・脅威・弱み"],
           answer: 3,
-          explanation: "対象を小規模工場に絞り、顧客が評価する独自の価値で選ばれるため差別化集中です。"
+          explanation: "制度と参入は外部の変化。申請支援力と人員は内部の事情です。共通の制度を使いこなす能力は自社の強みになり得ます。"
         },
         {
-          prompt: "M社の強みと増加する需要を使ったS×Oの施策を、80字以内で考えてください。",
-          thinkFirst: true,
-          options: ["複数メーカーを診断できる技術者を活用し、小規模食品工場向けに点検窓口を一本化する。", "競合の値下げに対抗するため、全サービスを値下げする。", "夜間出動班を増やすため、求人だけを行う。", "現在の1班で全国24時間の現地出動を約束する。"],
+          context: "地域の小規模工場に対象を絞り、手順の標準化で競合より低い原価を実現した。",
+          prompt: "採用した競争戦略を「対象範囲・優位の源泉」で表すと？",
+          options: ["市場限定・独自性", "市場全体・独自性", "市場全体・低原価", "市場限定・低原価"],
+          answer: 3,
+          explanation: "対象を絞り、低原価を優位の源泉とする低コスト集中です。安売りの事実だけでは低原価とはいえません。独自の精度で選ばれるなら差別化集中です。"
+        },
+        {
+          context: "M社は複数機種の診断が得意だが、夜間要員が少ない。小工場の一括点検需要は増え、定型点検の価格競争は激しい。",
+          prompt: "強みを使って機会を取り込む施策（S×O）を考えてください。",
+          options: ["診断技術を使い、小工場の一括点検を請け負う。", "夜間要員を増やし、小工場の一括点検を受ける。", "夜間の受注を絞り、定型点検の採算悪化を防ぐ。", "診断技術を使い、定型点検の価格競争を避ける。"],
           answer: 0,
-          explanation: "模範解答には、複数メーカーを診断できる能力、点検需要の増加した小規模工場、窓口の一本化が入ります。求人だけでは強みと需要を施策に結び付けていません。"
+          explanation: "解答例「複数機種を診断する技術を使い、一括点検を望む小工場の需要を取り込む。」 「多機種を診断できる技術者を生かし、小工場向けに点検窓口を一本化する」も同じ考え方です。価格競争への対抗は脅威への対応、人員不足を補うのは弱みへの対応です。",
+          thinkFirst: true,
+          thinkFirstPrompt: "判断と根拠を45字程度でまとめてから、選択肢を開いてください。"
         },
         {
-          context: "競合も同じメーカー範囲・条件で一括診断を始めました。一方、M社だけが故障履歴を診断に反映し、同種設備の実績では競合より原因特定までの時間が短いと分かりました。",
-          prompt: "差別化に使う能力と、その根拠を80字以内で考えてください。",
+          context: "両社とも一括点検に対応し、料金は同額。M社だけが故障履歴を診断に反映する。同種設備での原因特定は平均でM社2時間、競合4時間だった。",
+          prompt: "差別化に使える能力と、実績で確認できる差を挙げてください。",
+          options: ["一括の受付・点検料金が安い", "一括の受付・原因特定が速い", "履歴の活用・原因特定が速い", "履歴の活用・点検料金が安い"],
+          answer: 2,
+          explanation: "解答例「M社は故障履歴を診断に生かせ、同種設備の原因特定が競合より速い。」 「競合より平均2時間短い」でも同じです。一括受付と料金に差はありません。設備の復旧や停止時間の短縮までは実測していません。",
           thinkFirst: true,
-          options: ["一括診断の可否。同じ範囲で提供できるため。", "故障履歴を診断に反映する能力。同種設備で原因特定が競合より速く、停止時間の短縮につながるため。", "全社共通の補助制度。すべての会社が利用できるため。", "競合と同条件の価格。価格が同じだから。"],
+          thinkFirstPrompt: "判断と根拠を40字程度でまとめてから、選択肢を開いてください。"
+        },
+        {
+          context: "加工業界で原料の供給元が2社に集約され、別の原料への変更も難しい。",
+          prompt: "業界の収益性を競争関係から分析する手法と、強まる力は？",
+          options: ["ファイブフォース・買い手の交渉力", "ファイブフォース・売り手の交渉力", "PEST・買い手の交渉力", "PEST・売り手の交渉力"],
           answer: 1,
-          explanation: "競合も一括診断できるため、その可否だけでは差を示せません。故障履歴の活用と原因特定の速さを結び付け、顧客の停止時間短縮という価値を説明します。"
+          explanation: "加工業界から見ると原料の供給元は売り手です。加工品を買う大口顧客が少数に集中するなら買い手の交渉力が論点です。"
         }
       ],
       "business-portfolio": [
         {
-          context: "市場成長率10％以上、相対的市場占有率1.0以上をそれぞれ高とします。Aの前期市場は100億円、当期市場120億円、自社30億円、最大競合25億円。Cは前期市場80億円、当期市場88億円、自社12億円、最大競合24億円です。",
-          prompt: "AとCの相対的市場占有率とPPM分類はどれですか。",
-          options: ["Aは1.20・花形、Cは0.50・問題児", "Aは1.00・花形、Cは0.50・問題児", "Aは1.20・花形、Cは0.50・負け犬", "Aは1.20・花形、Cは約0.14・問題児"],
-          answer: 0,
-          explanation: "Aの相対比は30÷25＝1.20、成長率は20％です。Cは12÷24＝0.50、成長率は（88−80）÷80×100＝10％で、境界値以上なので高に分類します。市場全体88億円は相対比の分母ではありません。"
+          context: "市場全体の売上は前期200億円、当期216億円。当期の売上は自社60億円、最大の競合他社50億円。相対的市場占有率は1以上を高とする。",
+          prompt: "高成長の境界を①10%以上 ②8%以上としたときのPPM分類は順に？",
+          options: ["負け犬・問題児", "花形・金のなる木", "金のなる木・金のなる木", "金のなる木・花形"],
+          answer: 3,
+          explanation: "成長率は16÷200＝8%、相対的市場占有率は60÷50＝1.2。①では資金源の候補、②では境界を含むので花形です。相対的市場占有率の分母には最大の競合の売上50を使います。市場全体の216で割ると自社の市場占有率になります。"
         },
         {
-          prompt: "既存工場への現行温度計の更新販売、未参入の医薬品倉庫への現行温度計の販売、既存工場向け新型検知器、未参入の倉庫向け新型検知器の順に、成長戦略を選んでください。",
-          options: ["市場浸透・市場開拓・製品開発・多角化", "市場浸透・製品開発・市場開拓・多角化", "市場浸透・市場開拓・多角化・多角化", "市場浸透・製品開発・製品開発・多角化"],
+          context: "市場は地域単位で区分する。①既存の北地区で未購入世帯に現行品を売る ②未進出の南地区で同じ品を売る。",
+          prompt: "アンゾフの成長戦略は①・②の順に？",
+          options: ["市場浸透・市場開拓", "製品開発・多角化", "市場開拓・市場浸透", "市場開拓・多角化"],
           answer: 0,
-          explanation: "製品と顧客層がそれぞれ自社にとって既存か新規かを見ます。新しい市場への既存製品は市場開拓、既存市場への新製品は製品開発です。"
+          explanation: "初購入の人でも北地区は既存市場です。南地区は新市場。同じ2地区に新製品を投入するなら、順に製品開発・多角化です。"
         },
         {
-          context: "Bの維持費確保後の投資余力は6千万円、専任者は2人。Aのシェア維持には4千万円・1人が必須です。Cの全量展開には5千万円・2人、顧客2社による試験導入には2千万円・1人が必要です。Dの保守契約期限までの維持費は確保済みです。",
-          prompt: "今期の資源配分を、資金と人員の制約を踏まえて90字以内で考えてください。",
+          context: "今期の余力は9千万円・専任2人。兼任不可。Aの維持は必須で、残りでCの導入規模を最大にする。",
+          contextId: "strategy-2-3",
+          prompt: "Cの導入案を選び、A維持とC全量の合計資金・人員を根拠に説明してください。",
+          options: ["全量展開／全量には9千万円・2人", "試験導入／全量には5千万円・3人", "試験導入／全量には9千万円・3人", "全量展開／全量には5千万円・2人"],
+          answer: 2,
+          explanation: "解答例「Cは試験導入にする。全量では合計9千万円で資金は足りるが、3人必要になる。」 全量ではAの4千万円・1人とCの5千万円・2人を合算します。試験なら合計6千万円・2人です。「全量にはあと1人必要」ともいえます。3人いれば資金を変えずに全量展開できます。",
           thinkFirst: true,
-          options: ["Aの維持に4千万円・1人、Cの試験導入に2千万円・1人を配分し、Cの採算を確かめてから拡大を判断する。", "Aの維持とCの全量展開を並行して実施する。", "Aへの必須投資を後回しにしてCを全量展開する。", "Dの保守契約を確認せず直ちに終了し、Aの投資も見送る。"],
-          answer: 0,
-          explanation: "Aに必要な4千万円・1人とCの試験導入の2千万円・1人を合わせると、余力の6千万円・2人に収まります。Cの全量展開をAと並行すると9千万円・3人が必要です。"
+          thinkFirstPrompt: "判断と根拠を50字程度でまとめてから、選択肢を開いてください。"
         },
         {
-          context: "既存の冷却装置は食品工場の設備投資に連動します。新しい結露検知器は未参入の医薬品倉庫向けで、需要は品質管理の更新計画に左右されます。",
-          prompt: "成長戦略の区分と、需要の違いが利益変動を抑え得る理由を80字以内で考えてください。",
+          context: "既存事業の設備を共用し、新製品を未参入市場へ投入する。二つの市場で需要の落ち込む時期は異なる。",
+          prompt: "成長戦略の区分と、売上変動を和らげる根拠を説明してください。",
+          options: ["多角化・設備共用による費用減", "多角化・需要低下の時期の差", "製品開発・需要低下の時期の差", "製品開発・設備共用による費用減"],
+          answer: 1,
+          explanation: "解答例「新製品で新市場に入る多角化で、需要の落込みが重なりにくくなる。」 「事業リスクの分散」も需要の違いと結び付けて説明します。設備共用は費用面の相乗効果で、売上減少のタイミングを示しません。利益の増加が保証されるわけではありません。",
           thinkFirst: true,
-          options: ["新製品を新市場に売る多角化。需要が異なる要因で動くため、両事業の売上減少が重なりにくい。", "同じ設備分野なので製品開発。", "多角化すれば需要に関係なく必ず利益が増える。", "多角化。技術を共用できるので、需要変動も必ず一致しなくなる。"],
-          answer: 0,
-          explanation: "新製品と新市場の組合せは多角化です。食品工場の設備投資と倉庫の品質管理の更新計画は異なる需要要因なので、売上減少が重なりにくい可能性があります。技術共用による費用削減は別の効果です。"
+          thinkFirstPrompt: "判断と根拠を40字程度でまとめてから、選択肢を開いてください。"
         }
       ],
       "customer-marketing": [
         {
-          prompt: "本文の簡易式で求めた粗利ベースのLTVが最も大きい顧客層と金額はどれですか。",
-          options: ["B層・13,200円", "C層・12,000円", "B層・4,400円", "A層・9,000円"],
-          answer: 0,
-          explanation: "Aは1,500円×3回×2年＝9,000円、Bは2,200円×2回×3年＝13,200円、Cは3,000円×4回×0.5年＝6,000円です。Cの6か月は0.5年で、12,000円は1年分です。"
+          context: "1人当たりの累計粗利＝1回の粗利×年の購入回数×継続月数÷12。割引なし。獲得費は最初に1回だけ払う。",
+          contextId: "strategy-3-1",
+          prompt: "累計粗利が最大の層と、そこから獲得費を引くと最大になる層は順に？",
+          options: ["A・B", "B・B", "B・A", "A・A"],
+          answer: 2,
+          explanation: "Aは2,000×3×1.5＝9,000円、Bは2,500×2×2＝10,000円。獲得費を引くとAは8,000円、Bは7,000円で逆転します。"
         },
         {
-          prompt: "①型番別の適合表示をパッケージに追加する、②専門店で販売する、③店頭で適合表を使い確認方法を伝える。それぞれ4Pのどの要素ですか。",
-          options: ["製品・流通・販促", "製品・販促・流通", "価格・流通・販促", "販促・販促・販促"],
-          answer: 0,
-          explanation: "パッケージの表示は製品、専門店という購入場所は流通、店頭で確認方法を伝えることは販促です。"
+          context: "①店頭受取の拠点を増やす ②相談窓口で顧客の質問に答える。",
+          prompt: "売り手の4Pと買い手の4Cの対応は？",
+          options: ["①販促・顧客価値　②流通・顧客コスト", "①流通・顧客価値　②販促・顧客コスト", "①流通・利便性　②販促・コミュニケーション", "①販促・利便性　②流通・コミュニケーション"],
+          answer: 2,
+          explanation: "①は入手場所、②は顧客との対話（コミュニケーション）が焦点です。顧客価値は製品、顧客コストは価格に対応します。"
         },
         {
-          context: "B層は初めて交換する家庭で、誤購入を心配し、専門店で店員に型番を確認して買います。",
-          prompt: "B層の不安に対応する販売経路と伝える情報を、80字以内で考えてください。",
+          context: "対象は型番を自分で調べ、専門店の営業時間外にオンラインで適合確認と購入を済ませたい人。",
+          prompt: "販売経路と提供する情報を組み合わせてください。",
+          options: ["ECで販売・商品別の価格表", "対面で販売・商品別の価格表", "対面で販売・型番別の適合表", "ECで販売・型番別の適合表"],
+          answer: 3,
+          explanation: "解答例「ECで販売し、型番別の適合表で営業時間外でも購入前に適合を確認できるようにする。」 型番を入力すると適合品が出る機能でも構いません。店員に直接相談したい人なら専門店での対面支援が合います。",
           thinkFirst: true,
-          options: ["専門店で販売し、メーカーの適合表を使って自宅の型番に合うフィルターを確認できるようにする。", "購入方法を変えず、値引きだけを行う。", "ネット広告だけを増やし、型番の確認方法は示さない。", "出荷量だけを増やす。"],
-          answer: 0,
-          explanation: "B層の購買行動に合う専門店と、型番への適合を確かめられるメーカーの情報を組み合わせます。値引きや出荷量だけでは、誤購入への不安に直接対応できません。"
+          thinkFirstPrompt: "判断と根拠を50字程度でまとめてから、選択肢を開いてください。"
         },
         {
-          context: "同一店舗・同等条件の2期間で、B層の適合確認は施策前80人、施策後120人。確認後の購入は施策前24人、施策後48人でした。同一客は各期間に一度数えています。",
-          prompt: "確認後の購入に関する施策の効果と、誤購入の確認方法をそれぞれ60字以内で考えてください。",
-          thinkFirst: true,
-          options: ["確認後購入者÷適合確認者は30％から40％に上昇。誤購入による返品件数÷B層の購入件数を前後で比べる。", "購入者が24人から48人に増えたので、確認者数を考えず効果を判定し、返品総数だけ比べる。", "全店の売上だけで判定し、返品件数の分母を設けず比べる。"],
+          context: "同じ顧客層・同じ長さの期間。購入者は全員、適合確認後に1人1回だけ購入した。返品件数は、その購入分のうち誤購入で返品した件数。",
+          contextId: "strategy-3-4",
+          prompt: "確認者の購入率と、購入件数当たりの返品率はどう変わりましたか。",
+          options: ["購入率は低下・返品率は不変", "購入率は低下・返品率は上昇", "購入率は上昇・返品率は上昇", "購入率は上昇・返品率は不変"],
           answer: 0,
-          explanation: "施策前は24÷80＝30％、施策後は48÷120＝40％です。誤購入の変化を調べるには、各期間のB層の返品件数と購入件数が別途必要です。購入人数だけでは確認を受けた人数の違いを考慮できません。"
+          explanation: "解答例「購入率は40%から35%へ低下し、返品率はどちらも12.5%で変わらない。」 32÷80と56÷160、4÷32と7÷56を比較します。購入率は5ポイント低下。件数だけから率の変化や施策の因果効果は判断できません。",
+          thinkFirst: true,
+          thinkFirstPrompt: "判断と根拠を50字程度でまとめてから、選択肢を開いてください。"
+        },
+        {
+          context: "広告費20万円、広告経由の売上80万円、その売上の粗利は広告費控除前で16万円。他の費用はない。",
+          prompt: "ROASと広告費を引いた利益は？",
+          options: ["400%・−4万円", "80%・−4万円", "80%・＋60万円", "400%・＋60万円"],
+          answer: 0,
+          explanation: "ROASは売上を使い80÷20×100＝400%。利益は粗利から広告費を引き16−20＝−4万円。売上から広告費だけを引くと原価が抜けます。"
+        },
+        {
+          context: "旅行用品を予算に応じて選びやすくするために、プライスライニングを採用する。",
+          prompt: "目的に合う売り方は？",
+          options: ["本体を安く売り、交換用品の販売で回収する。", "三つの価格帯を設け、各帯に商品をそろえる。", "発売当初は安く売り、利用者を一気に増やす。", "発売当初は高く売り、早期に開発費を回収する。"],
+          answer: 1,
+          explanation: "複数の価格帯を同時に用意するのが特徴です。発売時の価格水準や、本体と消耗品で利益を分ける方法とは別です。"
         }
       ],
       "business-goals": [
         {
-          prompt: "満了30日前までに見積りを届けた契約の割合は、BSCのどの視点に対応しますか。",
-          options: ["内部ビジネスプロセス", "財務", "顧客", "学習と成長"],
-          answer: 0,
-          explanation: "見積りを期限内に送るという社内の業務手順を測るため、内部ビジネスプロセスの視点です。"
+          context: "保守技能の実技合格率 → 期限内訪問率 → 顧客継続率 → 継続売上。",
+          prompt: "戦略マップでこの仮説に対応するBSCの視点を順に選ぶと？",
+          options: ["内部プロセス・学習と成長・顧客・財務", "学習と成長・顧客・内部プロセス・財務", "学習と成長・内部プロセス・財務・顧客", "学習と成長・内部プロセス・顧客・財務"],
+          answer: 3,
+          explanation: "訪問が期限内かは自社の業務遂行、継続は顧客の行動を測ります。この二つを結ぶ矢印は実績で検証する仮説です。"
         },
         {
-          context: "当月満了の全対象契約は100件、見積送付は96件、うち30日前までの送付は94件、満了日までの更新は76件です。期限内送付率の目標は90％以上、更新率の目標は85％以上です。",
-          prompt: "期限内送付率と更新率の達成状況はどれですか。",
-          options: ["期限内送付94％で達成、更新76％で未達", "期限内送付約98％で達成、更新76％で未達", "期限内送付94％で達成、更新約81％で未達", "期限内送付と更新の両方が達成"],
-          answer: 0,
-          explanation: "どちらも分母は当月満了の全対象契約100件です。期限内送付は94÷100＝94％で90％以上、更新は76÷100＝76％で85％未満です。未送付を除いた96件や期限内送付の94件を分母にはしません。"
+          context: "当月満了120件、見積送付110件、うち期限内102件。更新は108件。両率の分母は全満了件数。目標は期限内送付90%以上、更新85%以上。",
+          prompt: "期限内送付率・更新率の達成状況は？ 割合は小数第1位を四捨五入します。",
+          options: ["85%で未達・98%で達成", "93%で達成・90%で達成", "85%で未達・90%で達成", "93%で達成・98%で達成"],
+          answer: 2,
+          explanation: "102÷120＝85%、108÷120＝90%。110で割ると未送付を除いてしまいます。期限内に見積りを送付しなかった契約も、更新されることはあります。"
         },
         {
-          prompt: "担当者の訓練と見積りの改善が、更新契約金額につながる理由を90字以内で考えてください。",
+          context: "訓練 → 見積りの早期送付 → 更新 → 更新金額という仮説。前年と満了件数は同じ。期限内送付率・更新率は上昇したが、大口の更新が減り、更新金額は目標に届かなかった。",
+          prompt: "更新率と金額の食い違いを調べる区間と、照合する指標を挙げてください。",
+          options: ["訓練から送付・規模別の更新件数と単価", "更新から金額・規模別の更新件数と単価", "訓練から送付・担当別の研修時間と回数", "更新から金額・担当別の研修時間と回数"],
+          answer: 1,
+          explanation: "解答例「更新から金額へのつながりを、大口と小口それぞれの更新件数と単価で確かめる。」 規模別の件数と平均単価を掛けて合計する方法でも確かめられます。研修時間だけでは契約の構成変化を捉えられません。",
           thinkFirst: true,
-          options: ["担当者が利用実績を添えた見積りを早く届け、顧客の社内承認に必要な時間を確保して更新を増やし、更新契約金額を伸ばす。", "担当者が研修を受けるだけで、顧客の判断と無関係に契約金額が伸びる。", "更新後に初めて見積りを届け、更新前の承認時間を確保する。", "送付件数を増やせば、内容や顧客の承認にかかわらず更新契約金額が必ず伸びる。"],
-          answer: 0,
-          explanation: "模範解答には、訓練後の業務の変化、顧客が確認・承認できる時間、更新の増加と契約金額へのつながりが含まれます。この因果関係は実績で検証します。"
+          thinkFirstPrompt: "判断と根拠を50字程度でまとめてから、選択肢を開いてください。"
         },
         {
-          context: "大口契約は15件中6件が更新しました。聞取りでは大口顧客の社内承認に45日かかります。現行では大口にも満了30日前に見積りを届けます。",
-          prompt: "施策の変更内容と効果の確認方法を90字以内で考えてください。",
-          thinkFirst: true,
-          options: ["大口への見積りを満了60日前までに届け、同等の大口契約の更新件数÷対象満了件数と更新契約金額を前後で比較する。", "現行の期限内送付率だけを確認し、更新状況は調べない。", "原因の確認や対象の区別をせず、全顧客に一律値引きする。", "対象契約数が異なっても、更新件数だけで前後を比較する。"],
+          context: "大口では見積到着から承認に45日、その後の事務に5日必要。並行不可。到着日の候補は満了45日前か55日前。月ごとの大口満了件数は異なる。",
+          prompt: "到着日を選び、更新のしやすさと金額をどう比較するか答えてください。",
+          options: ["55日前・大口の更新率と更新金額", "55日前・大口の更新数と更新金額", "45日前・大口の更新数と更新金額", "45日前・大口の更新率と更新金額"],
           answer: 0,
-          explanation: "承認に45日必要なら、30日前の送付では時間が不足する可能性があります。60日前に早め、同等の大口契約で更新率の分母と契約金額をそろえて確認します。件数が少ないときは件数を併記し、複数月で傾向を見ます。"
+          explanation: "解答例「必要な50日を確保できる55日前に届け、大口の更新率と更新金額を前後で比べる。」 50日以上確保するのが要点です。更新率は大口の更新件数÷対象の大口満了件数。母数が異なるので件数だけで比べません。",
+          thinkFirst: true,
+          thinkFirstPrompt: "判断と根拠を50字程度でまとめてから、選択肢を開いてください。"
         }
       ],
       "technology-strategy": [
         {
-          context: "4月初めに着手し、12月初めにサービスを開始します。技術の準備後、連続2か月の統合・現場試験と、連続1か月の導入準備が必要で、作業は重複できません。予算は900万円、自社で判定条件を変更できることが必須です。自社開発は7か月・850万円、外部調達は2か月・500万円で供給者のみ変更可能、共同開発は5か月・900万円で自社の変更権を契約で確保できます。",
-          prompt: "試作品が統合可能になる期限と、条件を満たす方式はどれですか。",
-          options: ["9月初め・共同開発", "12月初め・自社開発", "9月初め・外部調達", "10月初め・共同開発"],
-          answer: 0,
-          explanation: "12月初めから後続の3か月を戻すと期限は9月初めです。共同開発は5か月で期限と予算を満たし、契約で変更権を確保できます。自社開発は7か月かかり、外部調達は変更権の要件を満たしません。"
+          context: "4月初めに着手。技術を使えるようになってから、試験2か月、準備1か月の順で進め、11月初めにサービスを開始する。技術の予算は900万円以内、自社変更が必須。",
+          contextId: "strategy-methods",
+          prompt: "期限・予算・変更権の全てを満たすのは？",
+          options: ["共同開発", "該当なし", "外部調達", "自社開発"],
+          answer: 1,
+          explanation: "技術の期限は8月初め。4か月以内の外部調達は変更権を満たしません。開始を12月初めに延ばせば、9月初めに使える共同開発が候補です。"
         },
         {
-          context: "通信を遮断し、異常100件と正常100件を試験します。合格には60秒以内の異常検出95件以上と、正常時の誤警報2件以下の両方が必要です。結果は異常検出96件、誤警報3件でした。",
-          prompt: "PoCの技術基準をどう判定しますか。",
-          options: ["検出は達成、誤警報は未達なので全体は未達", "両方を達成したので全体も達成", "検出と誤警報の両方が未達", "検出を達成したので全体も達成"],
-          answer: 0,
-          explanation: "異常100件中96件の検出は95件以上を満たします。正常100件中の誤警報3件は2件以下を満たさないため、両条件を必要とする技術基準全体は未達です。"
+          context: "異常100件中98件を検出し、うち4件は検出まで60秒超。正常100件では誤警報が2件。合格条件は、異常を60秒以内に95件以上検出し、誤警報が2件以下であること。",
+          prompt: "検出件数と誤警報件数の判定は順に？",
+          options: ["未達・未達", "達成・達成", "未達・達成", "達成・未達"],
+          answer: 2,
+          explanation: "期限内の検出は98−4＝94件。誤警報は上限ちょうどなので達成です。遅れが3件なら期限内95件で両方達成します。"
         },
         {
-          context: "4月初め着手、9月初めに統合可能な試作品が必要で、予算は900万円です。自社開発は7か月・850万円、外部調達は2か月・500万円で供給者だけが条件を変更できます。共同開発は5か月・900万円で、契約により自社の変更権と保守資料を確保できます。",
-          prompt: "共同開発を選ぶ理由と、契約で確保する条件を90字以内で考えてください。",
+          context: "4月初めに着手し、11月初めまでに技術を使えることが条件。試験・準備はその後に行う。自社変更権と保守資料が必須で、自社開発・共同開発は両方を確保できる。予算は900万円。",
+          contextId: "strategy-methods",
+          prompt: "条件に合う最安の方式と、その理由を答えてください。",
+          options: ["自社開発・850万円", "期限に合う方式はない", "共同開発・900万円", "外部調達・500万円"],
+          answer: 0,
+          explanation: "解答例「自社開発を選ぶ。7か月で期限に間に合い、権利と資料を確保できる案で最安の850万円。」 「期限当日に間に合い、共同開発より50万円安い」でも同じです。外部調達は変更権を満たしません。期限を9月初めに早めて共同開発を選ぶなら、変更権と資料の引渡しを契約に明記します。",
           thinkFirst: true,
-          options: ["共同開発は9月初めの期限と900万円の予算を満たす。判定条件を自社で変更する権利と保守資料の引渡しを契約で確保する。", "外部調達は最安なので、自社が条件を変更できなくても採用する。", "自社開発なら技術を保有できるので、9月の期限を超えても採用する。", "共同開発は予算内なので、変更権や保守資料の確認は省く。"],
-          answer: 0,
-          explanation: "5か月の共同開発は9月初めに間に合い、900万円の予算内です。将来の自社変更と保守に必要な権利・資料は、契約で確保できることを確認します。"
+          thinkFirstPrompt: "判断と根拠を55字程度でまとめてから、選択肢を開いてください。"
         },
         {
-          context: "別の試作では技術基準を達成しました。無料説明会では対象倉庫10社中8社が関心を示しました。想定月額は2万円です。",
-          prompt: "次に確かめる需要と、その合格基準を80字以内で考えてください。",
+          context: "技術基準は達成。需要基準は月額2万円で10社中3社以上が継続に同意すること。月額2万円で同意したのは2社、無料なら同意するのは5社、残りは未回答。採算は未調査。",
+          prompt: "需要基準の判定と、投資判断のために残る調査を答えてください。",
+          options: ["達成・有償の継続需要と運用費を調べる", "未達・検出率と試作費で採算を判断する", "達成・検出率と試作費で採算を判断する", "未達・有償の継続需要と運用費を調べる"],
+          answer: 3,
+          explanation: "解答例「月額2万円での同意は2社で未達。この価格での継続需要と運用費を調べる。」 「想定価格での契約見込みと保守費を調べる」も同じ趣旨です。無料の5社は価格条件を満たしません。さらに1社が月額2万円で同意しても、採算の確認は残ります。",
           thinkFirst: true,
-          options: ["対象倉庫10社に月額2万円で有償試験を提案し、同価格で3社以上が継続契約に同意するか確認する。", "無料説明会で8社が関心を示したため、それだけで事業化する。", "同じ技術試験だけを繰り返して、支払意思を確認する。", "無料利用数だけを数え、価格や継続の意思は確かめない。"],
+          thinkFirstPrompt: "判断と根拠を45字程度でまとめてから、選択肢を開いてください。"
+        },
+        {
+          context: "新製品の販売を始めた。競合品との競争を乗り越え、産業として定着させる段階にある。",
+          prompt: "この段階の障壁を表す言葉は？",
+          options: ["ダーウィンの海", "キャズム", "死の谷", "魔の川"],
           answer: 0,
-          explanation: "関心だけでは月額2万円で継続する意思は分かりません。対象、価格、継続契約への同意、3社以上という基準をそろえて需要を検証します。事業化には採算の確認も必要です。"
+          explanation: "事業化から産業化への壁です。研究から開発は魔の川、開発から事業化は死の谷。先進的な購入者から主流層に広がるかを問うならキャズムです。"
+        },
+        {
+          context: "冷蔵倉庫の監視サービスをビジネスモデルキャンバスに整理した。",
+          contextId: "strategy-5-6",
+          prompt: "空欄VPに入るものは？",
+          options: ["機器保守を支える全国の拠点網", "早期検知による廃棄損失の軽減", "倉庫単位で受け取る月額利用料", "冷蔵設備を持つ倉庫の運営会社"],
+          answer: 1,
+          explanation: "VPは顧客にとっての価値。拠点網は資源、利用料は収益、運営会社は顧客層です。"
         }
       ],
       "business-process": [
         {
-          context: "差戻しのない1件で、営業の受注登録4分、承認待ち40分、承認者の確認3分、倉庫の再入力6分、出荷指示の確定2分が直列に行われます。",
-          prompt: "受付から出荷指示までの経過時間、人の作業時間、承認待ちの組合せはどれですか。",
-          options: ["55分・15分・40分", "15分・15分・40分", "55分・55分・0分", "52分・12分・40分"],
+          context: "人の入力5分 → 承認待ち20分 → 人の確認3分 → 無人処理2分 → 人の確定1分。全て直列で手戻りはない。",
+          prompt: "経過時間・人の作業時間・承認待ち時間は順に何分？",
+          options: ["31・9・20", "31・11・20", "29・11・20", "29・9・20"],
           answer: 0,
-          explanation: "人の作業は4＋3＋6＋2＝15分、承認待ちは40分です。受付からの経過時間は合わせて55分です。承認者による確認の3分も作業時間に含めます。"
+          explanation: "人は5＋3＋1＝9分。無人の2分は人の作業に含めませんが、処理の完了までに経過します。9＋2＋20＝31分です。"
         },
         {
-          context: "案Aは倉庫の再入力を6分から自動処理1分にし、承認待ち40分と確認3分は残ります。案Bは契約単価に一致し10万円以下の標準案件を自動判定して倉庫に連携し、両処理で1分です。受注登録4分と出荷指示確定2分は両案で残ります。",
-          prompt: "差戻しのない標準案件のリードタイムは、案Aと案Bでそれぞれ何分ですか。",
-          options: ["案A 50分、案B 7分", "案A 15分、案B 7分", "案A 50分、案B 47分", "案A 49分、案B 6分"],
-          answer: 0,
-          explanation: "案Aは4＋40＋3＋1＋2＝50分で、承認待ちは残ります。案Bは4＋1＋2＝7分です。自動処理も受付から完了までの経過時間に含めます。"
+          context: "どの案件も入力5分 → 表の処理 → 確定1分の順に進む。全て直列で手戻りはない。",
+          contextId: "strategy-6-2",
+          prompt: "例外案件の経過時間は案A、案Bの順に何分？",
+          options: ["30分・8分", "30分・31分", "24分・25分", "24分・31分"],
+          answer: 1,
+          explanation: "共通6分を加え、Aは6＋20＋3＋1＝30分、Bは6＋20＋3＋2＝31分。Bの標準案件なら8分です。"
         },
         {
-          context: "契約単価に一致し10万円以下なら自動判定し、それ以外は承認者へ回します。甲は単価一致で10万円、乙は単価不一致で8万円、丙は単価一致で12万円です。",
-          prompt: "甲・乙・丙を倉庫に連携する条件を90字以内で考えてください。",
+          context: "単価が契約と一致し、かつ金額が10万円未満なら倉庫へ自動連携する。例外は承認記録後のみ連携可。全件まだ未承認。",
+          contextId: "strategy-6-3",
+          prompt: "今すぐ連携する注文と、残りの扱いを理由とともに答えてください。",
+          options: ["甲・丙を連携、乙は承認待ち", "丙を連携、甲・乙は承認待ち", "甲・乙・丙を連携、保留なし", "乙・丙を連携、甲は承認待ち"],
+          answer: 1,
+          explanation: "解答例「丙だけが両条件を満たす。甲は10万円ちょうど、乙は単価不一致なので承認を待つ。」 「甲・乙は承認記録まで出荷指示を止める」も同じです。条件が10万円以下なら甲・丙を連携します。",
           thinkFirst: true,
-          options: ["甲は自動判定を記録して連携する。乙・丙は承認者へ回し、訂正が必要なら再申請し、承認後に連携する。", "乙は10万円以下なので、単価不一致でも直ちに連携する。", "丙は単価が一致するので、12万円でも直ちに連携する。", "乙と丙は承認待ちのまま倉庫へ出荷指示を渡す。"],
-          answer: 0,
-          explanation: "甲は両条件を満たします。乙は単価不一致、丙は10万円超のため例外です。訂正が必要な場合は再申請し、承認の記録後に倉庫へ渡します。"
+          thinkFirstPrompt: "判断と根拠を50字程度でまとめてから、選択肢を開いてください。"
         },
         {
-          context: "古い単価表の参照が差戻しの原因です。同等の対象・期間で、単価誤りによる差戻しは導入前12件／受注100件、導入後9件／受注120件でした。",
-          prompt: "対策、効果を測る指標と改善の判定を90字以内で考えてください。",
+          context: "旧単価の誤使用が原因で差戻しが発生。将来適用する単価も事前登録し、受注日基準で価格を決める。単価誤りの差戻しは受注1件につき最大1回で、改善前100件中12件、後150件中15件。",
+          prompt: "参照すべき単価と差戻し率の変化を答えてください。",
+          options: ["受注日に有効な単価・上昇", "最後に登録した単価・上昇", "受注日に有効な単価・低下", "最後に登録した単価・低下"],
+          answer: 2,
+          explanation: "解答例「受注日に有効な単価を使う。受注に占める差戻しの割合は12%から10%に下がった。」 「受注日を含む有効期間で検索し、率は2ポイント低下」も同じです。登録順だけでは将来の単価を拾います。件数は増えても15÷150＝10%です。",
           thinkFirst: true,
-          options: ["登録時に有効日の契約単価を参照させ、単価誤りの差戻し件数÷全受注件数を比較する。12％から7.5％に改善した。", "承認者を増やすだけで、単価誤りの原因は調べない。", "差戻し件数が12件から9件なので、受注件数を考えずに判定する。", "導入後も導入前の受注100件を分母にして9％とする。"],
-          answer: 0,
-          explanation: "各期間の全受注件数を分母にすると、導入前は12÷100＝12％、導入後は9÷120＝7.5％です。有効日の単価を参照する対策を評価するとともに、未承認の例外が倉庫へ渡っていないかも確認します。"
+          thinkFirstPrompt: "判断と根拠を50字程度でまとめてから、選択肢を開いてください。"
+        },
+        {
+          context: "確認の内容と回数を変えず、梱包後に行っていた品番の確認を梱包前に移した。",
+          prompt: "ECRSのどの着眼点を使ったか？",
+          options: ["確認作業の排除", "点検作業の結合", "確認手順の簡素化", "工程の順序変更"],
+          answer: 3,
+          explanation: "順序変更（R）です。変えたのは確認と梱包の順序です。確認の廃止は排除、二つの確認の統合は結合、確認操作を容易にするのは簡素化です。"
+        },
+        {
+          context: "現状は4人の能力を全て使っている。BPR後は内製か一部委託を選び、人員は4人のままか、1人を異動させた3人とする。部門の余剰時間は全て他の業務で利益に変えられ、表以外の増減はない。",
+          contextId: "strategy-6-6",
+          prompt: "現状に比べ、当部門の年間の利益増が最大になる案は？",
+          options: ["4人・一部委託", "4人・全て内製", "3人・全て内製", "3人・一部委託"],
+          answer: 2,
+          explanation: "3人内製なら余剰300時間の利益60万円＋部門費用減400万円＝460万円。同じ人員なら、委託で空く900時間から得る利益180万円は委託料220万円を下回ります。委託料が120万円なら3人委託が520万円で首位です。",
+          solutionId: "strategy-6-6-solution"
         }
       ],
       "business-integration": [
         {
-          prompt: "店頭売上の記録、社内の在庫・会計の統合、製造元との補充調整、顧客の対応履歴の一元化に対応する仕組みは、順にどれですか。",
-          options: ["POS・ERP・SCM・CRM", "CRM・ERP・SCM・POS", "POS・SCM・ERP・CRM", "POS・CRM・SCM・ERP"],
-          answer: 0,
-          explanation: "POSは販売時点の記録、ERPは社内資源の統合管理、SCMは供給全体の調整、CRMは顧客との関係や対応履歴の管理に使います。POSの販売データをERPやSCMで利用することもできます。"
+          context: "次の連携図で①〜④の目的に対応する代表的な仕組みを考える。",
+          contextId: "strategy-7-1",
+          prompt: "①〜④に当たるものは順に？",
+          options: ["POS・CRM・ERP・SCM", "CRM・POS・SCM・ERP", "POS・CRM・SCM・ERP", "CRM・POS・ERP・SCM"],
+          answer: 1,
+          explanation: "顧客との関係はCRM、販売時点の記録はPOS、企業間の供給調整はSCM、社内の資源の統合はERPです。一つの製品が複数の機能を持つ場合も、連携の目的で判断します。"
         },
         {
-          context: "商品Xの倉庫現物は40台、確定注文への引当済みで未出荷の分は25台、入荷予定で未着の分は20台です。即時販売可能数は現物から未出荷の引当を引いて求めます。",
-          prompt: "即時販売可能数は何台ですか。",
-          options: ["15台", "35台", "40台", "60台"],
+          context: "倉庫の現物50台のうち、引当済み・未出荷は30台。入荷予定の20台は未着。引当分8台を出荷し、別の5台の引当を取り消した。他の変動はない。",
+          prompt: "新たな注文に今すぐ販売できるのは？",
+          options: ["25台", "17台", "45台", "20台"],
           answer: 0,
-          explanation: "現物40台から引当済みの25台を引いた15台です。未着の20台はまだ即時販売には使えず、将来の補充判断に使います。"
+          explanation: "現物は50−8＝42台、引当残は30−8−5＝17台。差は25台です。引当分の出荷では両方が同数減り、販売可能数は変わりません。取消しで5台増え、入荷予定はまだ使えません。"
         },
         {
-          context: "店舗Aの特売は10:00開始、12:00に欠品しました。従来の販売実績共有は22:00で、同日便の出荷指示締切は14:00です。12:00時点で委託倉庫には他の注文を除いた販売可能在庫が15台あり、同日便で10台を補充できました。",
-          prompt: "欠品への対応として、誰が何をいつ共有し、補充担当が何をするかを90字以内で考えてください。",
+          context: "欠品した店舗に10台必要。倉庫の現物24台のうち18台は他店向けの未出荷引当。分割発送可、在庫変動なし。店舗の販売数・在庫の共有から出荷指示まで20分かかり、当日便の指示は14時ちょうどまで受け付ける。",
+          prompt: "最も遅い共有時刻と当日便に指示できる最大数を、根拠とともに答えてください。",
+          options: ["14時00分・6台", "14時00分・10台", "13時40分・10台", "13時40分・6台"],
+          answer: 3,
+          explanation: "解答例「14時の20分前の13時40分までに共有し、24台から引当18台を除いた6台を指示する。」 「締切の20分前までに共有し、引当を除く6台を手配」でも同じです。残り4台は別途手配します。発送の指示だけでは店舗への到着時刻は分かりません。",
           thinkFirst: true,
-          options: ["店舗が商品・店舗別の販売数量と販売可能在庫を1時間ごとに共有し、補充担当が倉庫の販売可能在庫を確認して14時までに補充を指示する。", "従来どおり22時に販売実績を共有し、同日便の補充を指示する。", "販売実績を製造元だけに送れば、補充担当への情報共有は不要になる。", "倉庫の現物全数を、他の注文への引当を確認せず店舗に送る。"],
-          answer: 0,
-          explanation: "締切前に店舗の販売と販売可能在庫を補充担当へ届け、倉庫側の販売可能数と照合して指示します。22時の共有では14時の締切に間に合いません。"
+          thinkFirstPrompt: "判断と根拠を55字程度でまとめてから、選択肢を開いてください。"
         },
         {
-          context: "窓口が店頭購入商品の配送問合せを受けましたが、ECの履歴しか参照できず、注文と以前の対応を再調査しています。",
-          prompt: "必要な履歴の連携方法と、その使い方を80字以内で考えてください。",
+          context: "注文番号は店頭とECで重複するが、各販路内では一意。同じ顧客が同じ商品を再購入する。窓口履歴と注文には販路・注文番号・共通顧客ID・共通商品IDがある。",
+          prompt: "問合せを個々の注文に結ぶキーと、販路をまたいで同じ人の購入をまとめるキーを答えてください。",
+          options: ["注文番号単独／共通商品ID", "注文番号単独／共通顧客ID", "販路＋注文番号／共通顧客ID", "販路＋注文番号／共通商品ID"],
+          answer: 2,
+          explanation: "解答例「注文番号は販路と組み合わせて一意にし、同じ人の注文は共通顧客IDでまとめる。」 「販路と番号から全社で一意な注文IDに変換する」方法も有効です。商品IDでは他の人の注文も混ざり、顧客IDと商品IDの組でも再購入を区別できません。",
           thinkFirst: true,
-          options: ["店頭・ECの購入と窓口の対応履歴を顧客ID・注文番号で関連付け、担当者が該当注文と対応経緯を参照できるようにする。", "商品IDだけで履歴を照合し、注文や顧客を区別しない。", "売上の集計額だけを窓口に共有する。", "対応履歴は各窓口に残し、別の担当者には共有しない。"],
-          answer: 0,
-          explanation: "顧客IDと注文番号を使って店頭・ECの購入と窓口対応を結び付けると、該当注文の経緯を確認できます。商品IDだけでは同じ商品の別注文を区別できません。"
+          thinkFirstPrompt: "判断と根拠を50字程度でまとめてから、選択肢を開いてください。"
+        },
+        {
+          context: "図の空欄では計画数量を受けて当日の作業順を指示し、工程別の完了数を集める。",
+          contextId: "strategy-7-5",
+          prompt: "空欄の層と代表的な仕組みは？",
+          options: ["制御層・制御装置", "計画層・ERP", "実行層・MES", "実行層・MRP"],
+          answer: 2,
+          explanation: "工程ごとの指示と実績収集はMESです。MRPは資材の手配計画、制御装置は機械の直接制御を担います。"
+        },
+        {
+          context: "①旧設計の部品構成を版ごとに保守部門へ引き継ぐ。②生産計画から必要な資材の量と手配時期を求める。",
+          prompt: "①、②に対応する仕組みは順に？",
+          options: ["PLM・SCM", "PLM・MRP", "MES・MRP", "MES・SCM"],
+          answer: 1,
+          explanation: "PLMは製品の版や構成を引き継ぎ、MRPは所要量を計算します。実際にどのロットで使ったかはMESなどの実績、企業間の納入調整はSCMで扱います。"
         }
       ],
       "information-planning": [
         {
-          prompt: "共通商品IDと返品の計上規則を定める作業は、EAのどの体系に対応しますか。",
-          options: ["データアーキテクチャ", "ビジネスアーキテクチャ", "アプリケーションアーキテクチャ", "テクノロジアーキテクチャ"],
+          context: "EAの四つの体系で、①部門間で商品コードの定義を統一する ②日次ファイルを変換する機能を設計する。",
+          prompt: "①、②を主に扱う体系は順に？",
+          options: ["データ・アプリケーション", "ビジネス・アプリケーション", "ビジネス・テクノロジ", "データ・テクノロジ"],
           answer: 0,
-          explanation: "商品IDや計上規則はデータの定義です。仕入判断の業務はビジネス、統合・照会の機能はアプリケーション、実行基盤と接続方式はテクノロジに対応します。"
+          explanation: "何を表すかはデータ、どの機能で変換するかはアプリケーション。仕入手順はビジネス、実行基盤はテクノロジです。"
         },
         {
-          context: "Aは対応表と集計規則の整備に2週、BはA完了後の変換・統合に2週、CはB完了後の全社試行に1週、Dは前提のない店舗単独画面の刷新に2週です。1班で並行不可、全社試行の期限は5週です。",
-          prompt: "前提と期限を満たす順序はどれですか。",
-          options: ["A→B→Cで5週", "B→A→Cで5週", "A→C→Bで5週", "D→A→B→Cで7週"],
-          answer: 0,
-          explanation: "BにはA、CにはBの完了が必要です。A→B→Cは2＋2＋1＝5週。BやCの先行は前提違反で、Dを先に入れると合計7週となり期限を超えます。"
+          context: "2班で進め、各作業は着手から完了まで1班を専有する。前提作業の全てが終わればすぐに着手できる。",
+          contextId: "strategy-8-2",
+          prompt: "試行の完了まで最短で何週？",
+          options: ["8週", "5週", "4週", "6週"],
+          answer: 3,
+          explanation: "並行するA・Bの遅い方を待ち、3＋2＋1＝6週。Aだけで判断したり試行を落としたりすると5週です。両方の誤りを重ねると4週、1班なら8週です。"
         },
         {
-          context: "店舗A01とEC B77は同じ商品P100ですが、EC A01は別商品P200です。ケース売りと個売りが混在し、対応表にないコードも見つかりました。",
-          prompt: "誤集計を防ぐための前提作業を80字以内で考えてください。",
+          context: "1ケースは6個。下の各行は別の販売明細で、対応表は商品管理部が管理する。",
+          contextId: "strategy-8-3",
+          prompt: "商品P1の確定個数と、未対応の明細の扱いを答えてください。",
+          options: ["19個・既存のP2へ統合", "15個・既存のP2へ統合", "19個・未対応のまま照会", "15個・未対応のまま照会"],
+          answer: 3,
+          explanation: "解答例「店舗の12個とECの3個で15個。C99は未対応として商品管理部に照会する。」 「仮置きして商品管理部の回答後に集計」も同じです。2×6＋3＝15個。ECのA01は別商品のP2です。C99がP1と確認されたら16個に更新します。",
           thinkFirst: true,
-          options: ["販売元と元コードの組を共通商品IDに対応付け、ケースを個数に換算する。未対応コードは商品管理部へ確認する。", "コードの文字列だけで統合し、同じA01をすべて同一商品とする。", "商品や単位を確認せず部門別売上を単純合算する。", "未知のコードを任意の商品に割り当てて集計する。"],
-          answer: 0,
-          explanation: "対応表のキーは販売元システムと元コードの組です。数量の単位もそろえ、未対応は推測せず商品管理部に確認します。"
+          thinkFirstPrompt: "判断と根拠を50字程度でまとめてから、選択肢を開いてください。"
         },
         {
-          context: "店舗部門は店舗単独画面の刷新Dを先行したいと要望しています。全社目標は店舗とECの商品別純売上を翌営業日午前に仕入判断へ使うことです。1班で並行できず、全社試行の期限は5週です。Aは2週、A後のBは2週、B後のCは1週、Dは2週です。",
-          prompt: "先に進める案件と、全社試行の結果を判定する条件を90字以内で考えてください。",
+          context: "合格には翌営業日午前の利用、商品別純売上（売上−返品）と元明細の一致、未対応ゼロが全て必須。試行では時刻・未対応とも達成。全体合計は一致したが、元明細に対してP1は1万円過大、P2は1万円過少。",
+          prompt: "合否と、次に優先する作業を答えてください。",
+          options: ["合格・商品別の明細を照合", "合格・部門別の画面を刷新", "不合格・商品別の明細を照合", "不合格・部門別の画面を刷新"],
+          answer: 2,
+          explanation: "解答例「商品別に差があるため不合格。商品コードの対応と返品を含む元明細を照合する。」 「差の出た2商品の集計を取引ごとに追う」も有効です。合計では差が相殺されます。商品の取り違えや返品の集計漏れなどを調べ、原因の断定は照合後にします。",
           thinkFirst: true,
-          options: ["A→B→Cを先行し5週で全社試行する。翌営業日午前に商品別純売上を確認でき、元明細と一致し、未対応コードを把握できるか確かめる。", "Dを先行し、その後A→B→Cを進めて5週以内に完了する。", "全基幹システムの刷新を先行し、既存の日次出力は使わない。", "A→B→Cの画面が表示された時点で、データ照合をせず完了とする。"],
-          answer: 0,
-          explanation: "A→B→Cは5週で全社試行できます。Dを先行すると7週です。画面の表示に加え、翌営業日午前に使えること、元明細との一致、未対応コードの把握を確認します。"
+          thinkFirstPrompt: "判断と根拠を50字程度でまとめてから、選択肢を開いてください。"
+        },
+        {
+          context: "部門によって呼び名が違う業務を共通の枠組みに並べて、重複を探したい。",
+          prompt: "ビジネス参照モデル（BRM）が提供するものは？",
+          options: ["技術標準の体系", "業務の分類とモデル", "サービス部品の分類", "データ項目の定義"],
+          answer: 1,
+          explanation: "BRMは組織を横断して業務を分類・モデル化する枠組みです。業務の重複を調べた後、共通化する情報やサービス、技術を検討できます。"
         }
       ],
       "investment-evaluation": [
         {
-          context: "B案は初期費用240万円、年間運用費30万円、年間便益150万円です。評価期間は3年で、TCOは初期費用と3年分の運用費の合計、ROIは（3年の総便益−TCO）÷TCO×100とします。",
-          prompt: "B案のTCOとROIはどれですか。",
-          options: ["330万円・約36.4％", "330万円・50％", "330万円・約136.4％", "270万円・約66.7％"],
-          answer: 0,
-          explanation: "TCOは240＋30×3＝330万円、3年の便益は150×3＝450万円です。ROIは（450−330）÷330×100＝約36.4％です。設問の定義に従い、分母は初期費用だけでなくTCOを使います。"
+          context: "初期投資100万円、運用費は年20万円、便益は年90万円。2年で評価し、他の費用はない。ROI＝（総便益−TCO）÷初期投資×100（%）。",
+          prompt: "TCOとROIは順に？",
+          options: ["140万円・28.6%", "120万円・40.0%", "120万円・28.6%", "140万円・40.0%"],
+          answer: 3,
+          explanation: "TCO＝100＋20×2＝140万円。利益＝90×2−140＝40万円。本文の例とは分母が変わり、ここでは初期投資100万円で割ります。140で割ると約28.6%です。"
         },
         {
-          context: "別案Cの初期費用は150万円、年末に発生する純キャッシュフローは1年目40万円、2年目60万円、3年目70万円です。",
-          prompt: "累積の純キャッシュフローが初めて0以上になるのはいつですか。",
-          options: ["3年末", "2年末", "2年目と3年目の間の約2.7年", "3年末でも未回収"],
-          answer: 0,
-          explanation: "累積額は導入時−150万円、1年末−110万円、2年末−50万円、3年末20万円です。入出金は年末なので、年内均等に発生すると仮定せず3年末と判定します。"
+          context: "初期支出150万円。純入金は1年末40万円、2年末60万円、3年末70万円だけで、年の途中に入出金はない。",
+          prompt: "割引せずに回収できる最初の時点は？",
+          options: ["2年末", "約2.71年後", "3年末", "3年でも未回収"],
+          answer: 2,
+          explanation: "年末の累積額は−110、−50、＋20万円。未回収の50万円を埋めるのは3年末です。3年目の入金が年内均等なら2＋50÷70≒2.71年です。"
         },
         {
-          context: "初期予算は250万円、3年のNPV最大を優先します。Aは初期費用120万円、年間便益120万円、年間運用費60万円。Bは初期費用240万円、年間便益150万円、年間運用費30万円です。1〜3年目の割引係数は0.926、0.857、0.794です。",
-          prompt: "採用する案と理由を80字以内で考えてください。",
+          context: "2年で評価し、表以外に収支はない。初期支出は時点0。年末の割引係数は順に0.909、0.826を使い、合計後に小数第1位まで丸める。",
+          contextId: "strategy-9-3",
+          prompt: "両案のNPVを求め、初期予算が130万円、150万円の順に、予算内でNPVが最大の案とその理由を答えてください。",
+          options: ["X 22.7万円・Y 41.8万円／Y・Y", "X 17.3万円・Y 26.9万円／X・Y", "X 17.3万円・Y 26.9万円／Y・Y", "X 22.7万円・Y 41.8万円／X・Y"],
+          answer: 1,
+          explanation: "解答例「NPVはXが17.3万円、Yが26.9万円。予算130万円ではYを選べずX、150万円ならYを選ぶ。」 「YのNPVが高くても、予算130万円では初期額が10万円超過」も同じ判断です。予算と比べるのは時点0の支出です。2年末の入金にも1年末の係数を掛けると、22.7万円と41.8万円に過大評価します。",
+          solutionId: "strategy-9-3-solution",
           thinkFirst: true,
-          options: ["両案とも予算内。Bの年間純便益は120万円で、NPV約69.2万円はAの約34.6万円を上回る。", "Aは初期費用が最小なので、NPVにかかわらず採用する。", "AはTCOが最小なので、NPVにかかわらず採用する。", "Bは年間便益150万円を運用費を引かずに割り引き、NPVを比較する。"],
-          answer: 0,
-          explanation: "両案の初期費用は250万円以内です。係数の合計2.577を使うと、Aは60×2.577−120＝34.62万円、Bは120×2.577−240＝69.24万円。BのNPVが高くなります。初期予算が200万円ならBは候補外です。"
+          thinkFirstPrompt: "判断と根拠を65字程度でまとめてから、選択肢を開いてください。"
         },
         {
-          context: "金額に含めていない効果として「照合の結果を担当者間で引き継ぎやすい」が挙がっています。",
-          prompt: "この効果を確かめる方法を80字以内で考えてください。",
-          thinkFirst: true,
-          options: ["試行部署の同種案件で、担当交代後に根拠資料の再確認が必要だった件数を引継ぎ件数で割り、導入前後で比較する。", "利用者数だけを数え、引継ぎの状況は調べない。", "金額の根拠を確かめず、効果を便益に加算する。", "部署ごとの再確認件数だけを、引継ぎ件数を考えず比較する。"],
+          context: "同種案件の引継ぎ後に再確認が必要だったのは導入前70件中14件、後120件中18件。再処理費の削減は計上済み。追加の金額根拠はない。",
+          prompt: "再確認の割合から見た引継ぎのしやすさと、金銭便益の追加計上の可否を答えてください。",
+          options: ["改善・計上不可", "悪化・計上不可", "改善・計上可能", "悪化・計上可能"],
           answer: 0,
-          explanation: "同種案件で、再確認が必要だった割合を引継ぎ件数を分母として比較します。対象や件数の違いを考慮でき、引継ぎのしやすさに関係する変化を確かめられます。"
+          explanation: "解答例「再確認の割合は20%から15%に下がり改善した。追加額の根拠がないので便益に加えない。」 「5ポイント低下し、非金銭指標として残す」も同じです。件数増だけでは悪化といえません。金額に加えるには、既に計上した効果と重ならない根拠が必要です。",
+          thinkFirst: true,
+          thinkFirstPrompt: "判断と根拠を55字程度でまとめてから、選択肢を開いてください。"
+        },
+        {
+          context: "初期支出は両案とも100万円。その後の入出金は表の年末純入金だけ。割引はしない。",
+          contextId: "strategy-9-5",
+          prompt: "単純回収期間が短い案、初期支出を含む3年末の累積純額が大きい案は順に？",
+          options: ["P・Q", "Q・Q", "Q・P", "P・P"],
+          answer: 0,
+          explanation: "Pは2年末でちょうど回収し、Qは3年末に回収します。3年末までの純額はQが60万円上。単純回収期間では回収後に増える額を比べません。",
+          solutionId: "strategy-9-5-solution"
         }
       ],
       "procurement-planning": [
         {
-          prompt: "①対応製品や導入実績を調べる、②共通要件への解決案を募る、③仕様と数量が確定した品目の価格を求める。使う依頼書の組合せはどれですか。",
-          options: ["RFI・RFP・RFQ", "RFP・RFI・RFQ", "RFI・RFQ・RFP", "RFP・RFP・RFP"],
+          context: "①仕様・数量・納期を決めて価格だけを聞く。②市場にどんな方式があるか、概算費用とともに調べる。③要件を示し、移行方法・支援体制と費用を含む提案を募る。",
+          prompt: "使う依頼書は①〜③の順に？",
+          options: ["RFQ・RFI・RFP", "RFP・RFI・RFQ", "RFQ・RFP・RFI", "RFI・RFQ・RFP"],
           answer: 0,
-          explanation: "対応製品などの情報を集めるのがRFI、共通要件への提案を募るのがRFP、特定した仕様・数量で価格を求めるのがRFQです。RFPにも見積りを含められます。"
+          explanation: "目的は①見積り、②情報収集、③提案比較です。価格が登場しても、方式を知りたい段階ならRFI、進め方の提案を求めるならRFPです。"
         },
         {
-          context: "繁忙期の6か月後までに導入し、通信断中の入力と復帰後の同期が必須です。社内開発担当は1人、画面は既製品に合わせられます。内製は8か月・2人、外部委託の個別開発は7か月、既製クラウドサービスは5か月で対応機能を備える候補があります。期間には移行と現場試験を含みます。",
-          prompt: "調達方針として適切なものはどれですか。",
-          options: ["既製サービスを候補とし、通信断時の入力・同期を受入試験で確かめる。", "内製は自由度が高いので、期限と担当人数を考慮せず選ぶ。", "個別開発は独自手順を実装できるので、7か月かかっても期限を満たす。", "既製サービスは機能名にオフライン対応とあれば、動作を確認せず契約する。"],
-          answer: 0,
-          explanation: "内製は期限と人員、個別開発は期限を満たしません。既製サービスは期間内に導入できる見込みがあり、必須の入力・同期を受入試験で確認します。"
+          context: "期限は7か月以内、社内は1人まで。通信断中も点検データを端末に保存できることが必須。期間には移行と試験を含む。",
+          contextId: "strategy-10-2",
+          prompt: "現時点の候補と、受入れ時に端末保存の要件を確認できる試験は？",
+          options: ["個別開発・接続時に保存", "社内で内製・接続時に保存", "既製品導入・切断時に保存", "個別開発・切断時に保存"],
+          answer: 3,
+          explanation: "内製は人員超過、既製品は端末保存に非対応です。個別開発は期限ちょうど。対応見込みの段階なので、受入れ時に通信を切り、保存内容を端末で読み直して確認します。"
         },
         {
-          context: "A社は利用者80人・1年・移行なし、B社は120人・3年・点検票と画像の移行込みで見積りました。実際の対象は5拠点120人、同時利用40人、過去3年の点検票5万件と添付画像です。",
-          prompt: "両社の見積りを比較するために示す共通条件を100字以内で考えてください。",
+          context: "5拠点でそれぞれ24人を登録し、重複登録はない。各拠点で最大8人が同時に利用し、利用のピークは全拠点で重なる。過去2年分の点検票5万件と添付画像を移行する。各社の課金方式が異なり、導入時と稼働後3年間の総額を比較したい。",
+          prompt: "全拠点の登録人数と最大同時利用人数、移行・運用の対象期間、見積りで分ける費用を答えてください。選択肢では人数と期間を照合します。",
+          options: ["登録120・同時120人／移行3年分・運用2年", "登録120・同時40人／移行3年分・運用2年", "登録120・同時40人／移行2年分・運用3年", "登録120・同時120人／移行2年分・運用3年"],
+          answer: 2,
+          explanation: "解答例「登録120人・同時40人で、初期設定・2年分の移行・教育と、稼働後3年間の利用料・保守費を分ける。」 「一時費用と3年分の継続費用を分ける」も同じ趣旨です。登録は5×24＝120人、同時利用はピークが重なるので5×8＝40人です。移行には点検票と画像の両方を含め、対象外の作業も明示させます。人数や期間は共通にし、料金は各社の課金単位に従って算出します。",
           thinkFirst: true,
-          options: ["5拠点120人、同時利用40人、過去3年の点検票5万件と添付画像を対象とし、初期設定・移行・教育と本稼働後3年間の利用料・保守費の内訳を求める。", "利用者数や移行対象を示さず、1年分の利用料だけを求める。", "前提条件をそろえず、各社に総額だけを再提示してもらう。", "画像移行はB社だけに求め、A社には移行なしの条件を維持する。"],
-          answer: 0,
-          explanation: "利用規模、同時利用、移行対象、期間、費用項目を両社でそろえます。内訳と対象外を確認すると、異なる前提による金額差を見分けられます。"
+          thinkFirstPrompt: "判断と根拠を65字程度でまとめてから、選択肢を開いてください。"
         },
         {
-          prompt: "必須条件「オフライン対応が充実していること」を、確認可能な形に書き換え、確認方法も80字以内で考えてください。",
+          context: "点検端末は通信断中の保存、復帰後の同期、同じIDの記録を再送しても重複しないことが必須。",
+          prompt: "三つを確かめる操作と合格基準を答えてください。",
+          options: ["切断中に保存し復帰後に同期・再送／端末に送信完了表示", "切断中に保存し復帰後に同期・再送／サーバに正しい1件", "接続中に保存し切らずに同期・再送／サーバに正しい1件", "接続中に保存し切らずに同期・再送／端末に送信完了表示"],
+          answer: 1,
+          explanation: "解答例「切断中に保存して読み直す。復帰後に同期し、同じIDで再送してもサーバに正しい内容が1件だけ残れば合格。」 「保存・同期・再送の履歴を保存結果と突き合わせる」方法でも確認できます。端末の表示だけではサーバ側の欠落や重複は分かりません。",
           thinkFirst: true,
-          options: ["通信断中も点検を入力・保存でき、復帰後に二重登録なく同期できることを必須とし、一連の操作を実演してもらう。", "オフライン対応という機能名があることだけを必須とする。", "通信が正常な状態での入力だけを実演してもらう。", "通信断への対応は確認せず、価格の加点で代替する。"],
-          answer: 0,
-          explanation: "通信断中の入力・保存、復帰後の同期、二重登録がないことを明示し、一連の操作で確かめます。機能名や正常時の操作だけでは必須条件を検証できません。"
+          thinkFirstPrompt: "判断と根拠を65字程度でまとめてから、選択肢を開いてください。"
         }
       ],
       "procurement-selection": [
         {
-          prompt: "適合した各社の総合点を計算してください。そのうえで、除外した会社の理由と、どの会社がなぜ首位かを一文にしてください。",
-          contextId: "procurement-work",
+          context: "週末も営業する店舗の問合せ窓口を選ぶ。評価は各1〜5点で高いほど良い。1項目でも2点以下なら除外し、残った会社の「得点×重み」の合計を比べる。",
+          prompt: "除外する会社、首位の会社、首位の得点を順に挙げ、選定理由を一文で説明してください。",
+          options: ["E社・F社・30.0点", "なし・E社・35.5点", "E社・G社・29.0点", "E社・D社・30.5点"],
+          answer: 3,
+          explanation: "解答例「費用が2点のE社を除くと、加重合計30.5点でF社を0.5点上回るD社が首位になる。」 「E社は費用の基準を満たさず、適合案ではD社が総合30.5点で最も高い」でも十分です。除外の理由を確認してから、各項目の重みと僅差の内訳を照合しましょう。",
           thinkFirst: true,
-          thinkFirstPrompt: "総合点は会社ごとに控えます。選定理由の一文には、首位以外の点数を列挙しなくても構いません。",
-          options: [
-            "E社。重みを掛けた合計が35.5点で全社の中で最も高い。",
-            "F社。条件に適合し、最も重い休日対応の項目が5点で適合案の中で最も高い。",
-            "D社。E社は費用が2点なので除外し、残った3社のうちD社が30.5点で最も高い。"
-          ],
-          answer: 2,
-          explanation: "計算はD社30.5点、F社30点、G社29点です。理由の一文は「E社は費用2点で除外し、適合案の最高点30.5点を得たD社を選ぶ」で十分です。計算の控えと下の表を照合してください。",
+          thinkFirstPrompt: "判断と根拠を55字程度でまとめてから、選択肢を開いてください。",
+          contextId: ["procurement-ratings", "procurement-work"],
           solutionId: "procurement-calculation"
         },
         {
-          context: "D社の提案には「休日の障害連絡は電話で受け付け、担当者が折り返す」とあります。",
-          prompt: "契約前に確認しておくとよいことはどれですか。",
-          options: [
-            "電話受付後、担当者からの折り返しにかかる目安時間と、遅れた場合の連絡先。",
-            "D社の費用点を引き上げた後の総合点。",
-            "休日対応の重みを下げた後の他社の順位。"
-          ],
+          context: "休日の電話受付時間・費用・受付窓口は合意済み。試行では、障害を受け付けた後、担当者から返答がないまま数時間が経過し、店舗は通常の窓口に何度も電話した。",
+          prompt: "店舗が一次対応の遅れを判断し、対応を求められるように、契約前に明確にする2点は？",
+          options: ["一次回答期限・遅延時の連絡先", "受付開始時刻・通常の受付窓口", "一次回答期限・通常の受付窓口", "受付開始時刻・遅延時の連絡先"],
           answer: 0,
-          explanation: "電話で受け付けることは明記されています。折り返しや連絡の目安を契約前に確認すると、休日にどのような対応を受けられるか具体的になります。"
+          explanation: "受付から最初の回答までの期限と、期限を守れないときの連絡先を決めます。受付開始時刻は既定です。一次回答と復旧完了は別の時点なので、復旧の目標は別に決めます。"
+        },
+        {
+          context: "募集前に架空の4社で評価方針を比較する。1項目でも2点以下なら除外し、残った会社の加重合計が高い順に並べる。下表のうち休日対応の重みだけを3から4に変える。",
+          prompt: "変更後の首位と、次点との差は？",
+          options: ["F社・1.0点", "F社・0.5点", "D社・1.0点", "D社・0.5点"],
+          answer: 1,
+          explanation: "休日対応の重みを1増やすので、元の合計に休日対応の得点を1回分足します。3.5ならD社は30.5＋2、F社は30＋2.5で共に32.5点。重み4では順位が逆転します。",
+          solutionId: "strategy-11-3-solution",
+          contextId: "procurement-ratings"
+        },
+        {
+          context: "三つの項目を評価した。達成度は実績の加重合計を目標の加重合計で割った百分率とする。",
+          contextId: "strategy-11-4",
+          prompt: "全体の達成度は？",
+          options: ["50.0%", "57.5%", "42.5%", "17.0%"],
+          answer: 2,
+          explanation: "実績は3×2＋2×3＋1×5＝17点、目標は4×（2＋3＋5）＝40点。17÷40＝42.5%です。50%は重みを無視した割合、57.5%は未達分です。目標点が項目ごとに違えば、分母も各目標点×重みを足します。"
         }
       ],
       classification: [
@@ -24160,6 +24416,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
     };
 
     function initializeQuiz(practice, questions, { isSubjectB = false } = {}) {
+      const shuffleOptions = isSubjectB || practice.closest("article[data-shuffle-options]") !== null;
       const form = practice.querySelector("form");
       const position = practice.querySelector("[data-quiz-position]");
       const legend = form.querySelector("legend");
@@ -24262,7 +24519,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
         context.hidden = !question.context && contextIds.length === 0;
         // Keep the original option index for grading after shuffling.
         const optionOrder = question.options.map((_, index) => index);
-        if (isSubjectB) {
+        if (shuffleOptions) {
           for (let last = optionOrder.length - 1; last > 0; last--) {
             const randomIndex = Math.floor(Math.random() * (last + 1));
             [optionOrder[last], optionOrder[randomIndex]] = [optionOrder[randomIndex], optionOrder[last]];
