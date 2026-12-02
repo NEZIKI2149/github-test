@@ -504,6 +504,10 @@
         <a href="#encryption-keys">A-7-2　暗号化と鍵の使い分け</a>
         <a href="#message-authentication">A-7-3　ハッシュ・メッセージ認証・デジタル署名</a>
         <a href="#certificates-tls">A-7-4　電子証明書とTLS</a>
+        <a href="#authentication-sessions">A-7-5　本人認証とログイン状態</a>
+        <a href="#access-control-duties">A-7-6　アクセス権と職務分離</a>
+        <a href="#network-boundaries">A-7-7　ネットワークの境界と防御</a>
+        <a href="#secure-web-design">A-7-8　Webアプリケーションの安全な設計</a>
       </details>
       <details><summary>A-8　システム設計・開発・テスト</summary>
         <a href="#interface-design">A-8-3　システム構成とインタフェース設計</a>
@@ -7623,6 +7627,109 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
         <div data-practice></div>
         <div class="lesson-links"><a href="#message-authentication">A-7-3　ハッシュ・メッセージ認証・デジタル署名</a></div>
         <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=18">IPA 令和7年秋・午前問37・39</a></footer>
+      </article>
+      <article id="authentication-sessions" data-lesson>
+        <p class="context">A-7　情報セキュリティ</p>
+        <h1 tabindex="-1">A-7-5　本人認証とログイン状態</h1>
+        <p class="lead"><strong>ログイン時に何を確かめたかと、ログイン後に何を根拠に利用を続けられるかを分けて考えます。</strong></p>
+        <h2>2回確認すれば多要素認証？</h2>
+        <p>多要素認証には、異なる種類の独立した要素が必要です。手順の数より、各手順で何を証明したかに注目します。</p>
+        <ul><li>知識　覚えているパスワード、暗証番号</li><li>所持　登録したカード、専用機器がその場で生成するコード</li><li>生体　指紋、顔の特徴</li></ul>
+        <p>暗証番号と専用機器のコードは両方とも数字ですが、知識と所持を示します。両方を必須にすれば二要素です。どちらか一方で通れるなら二要素を要求していません。</p>
+        <h2>生体照合の基準を厳しくすると？</h2>
+        <p>類似度が基準値以上なら受け入れるとします。他人を通すのが誤受入れ、本人を断るのが誤拒否です。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="同じ得点で基準を変える"><table><caption>同じ得点で基準を変える</caption><tr><th scope="col">得点</th><th scope="col">基準65</th><th scope="col">基準75</th></tr><tr><th scope="row">本人72</th><td>通過</td><td>拒否</td></tr><tr><th scope="row">他人68</th><td>通過</td><td>拒否</td></tr></table></div>
+        <p>基準を上げるほど通過できる得点の範囲は狭まります。同じ測定結果なら誤受入率は増えず、誤拒否率は減りません。境界をまたぐ測定値がなければ率は変わりません。</p>
+        <h2>パスワードの保存と照合</h2>
+        <figure class="panel"><strong>登録時</strong><p>パスワードと利用者ごとに生成したランダムな値（ソルト）<br>↓ 負荷をかけてハッシュ計算<br>ソルト・計算条件・照合値を保存</p><figcaption>ログイン時は入力と保存した条件から再計算し、照合値と比べます。</figcaption></figure>
+        <p>個別のソルトは同じパスワードでも照合値を異ならせます。反復などで計算1回の負荷を増すのがストレッチング。ログイン回数制限はサービスへの試行回数に作用します。</p>
+        <h2>1回の認証で複数のサービスへ</h2>
+        <p>シングルサインオン（SSO）をSAMLで実現する例です。</p>
+        <ol><li>認証基盤（IdP）が利用者を認証する。</li><li>ブラウザがIdPの署名付き認証結果をサービス（SP）へ渡す。</li><li>SPが署名・宛先・有効期間などを検証し、利用を継続するためのセッションを作る。</li></ol>
+        <p>SPにパスワードを渡す必要はありません。以後の要求では、Cookieで届く識別子をサーバが有効なセッションと照合します。</p>
+        <ul><li>Secure　通常のWebサイトでCookieをHTTPS通信に限って送る。</li><li>HttpOnly　ページのスクリプトからCookieを読み出せなくする。</li><li>SameSite　他サイトを起点とするCookieの送信条件を定める。</li></ul>
+        <h2>紛失した端末でまだ使えるのは？</h2>
+        <p>9時に日報と勤怠へログイン。10時に端末を紛失し、新規認証を停止。10時5分に日報のセッションだけ失効させました。二つのSPは状態を独立に管理し、新規認証の停止は既存セッションに連動しません。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="10時5分の状態"><table><caption>10時5分の状態</caption><tr><th scope="col">対象</th><th scope="col">状態</th><th scope="col">利用</th></tr><tr><th scope="row">新規認証</th><td>停止</td><td>不可</td></tr><tr><th scope="row">日報</th><td>失効</td><td>不可</td></tr><tr><th scope="row">勤怠</th><td>有効</td><td>可</td></tr></table></div>
+        <p>勤怠も止めるにはサーバ側でそのセッションを失効させます。Cookieの属性変更では失効しません。基盤の停止が全SPの既存セッションに即時連動する仕様なら、10時に両方止まります。</p>
+        <template id="sec-question-saml"><figure class="panel">IdPで本人認証<br>↓<br>ブラウザ<br>↓ ［渡す情報］<br>サービスSP</figure></template>
+        <div data-practice></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=20">IPA 応用情報 令和6年秋・午前問37</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=22">IPA 応用情報 令和7年春・午前問41・44</a></footer>
+      </article>
+      <article id="access-control-duties" data-lesson>
+        <p class="context">A-7　情報セキュリティ</p>
+        <h1 tabindex="-1">A-7-6　アクセス権と職務分離</h1>
+        <p class="lead"><strong>誰が何をできるかは、全ての付与元を合わせて判断します。承認では、目の前の伝票を誰が申請したかも確認します。</strong></p>
+        <h2>ログインできても、更新できるとは限らない</h2>
+        <p>認証は利用者が誰かを確かめること。認可はその利用者に、対象への操作を許すか決めることです。例えば「東店の担当者が東店の伝票を閲覧できる」という許可だけでは、他店の伝票も更新できるとはいえません。</p>
+        <p>グループは利用者の集まり。ロールは業務上の役割で、役割に権限をまとめる方式をRBACと呼びます。個人やグループにロールを割り当て、対象・操作・期間を必要な範囲に絞るのが最小権限の原則です。</p>
+        <h2>異動した森さんから申請権限を外す</h2>
+        <p>森さんは両班に所属しています。異動後に必要なのは閲覧と承認だけ。表は同じ伝票への許可で、○が一つでもあれば操作できます。—はその行での付与なしです。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="森さんの権限"><table><caption>森さんの権限</caption><tr><th scope="col">付与元</th><th scope="col">閲覧</th><th scope="col">申請</th><th scope="col">承認</th></tr><tr><th scope="row">受付班</th><td>○</td><td>○</td><td>—</td></tr><tr><th scope="row">審査班</th><td>○</td><td>—</td><td>○</td></tr><tr><th scope="row">直接付与</th><td>—</td><td>○</td><td>—</td></tr></table></div>
+        <ol><li>申請の列を縦に読む。受付班と直接付与の2か所に○がある。</li><li>森さんを受付班から外し、直接付与も取り消す。</li><li>残る審査班の行で、閲覧・承認ができ、申請できないと確かめる。</li></ol>
+        <p>職務や期限と、実際に使える権限（実効権限）を照合するのが権限の棚卸しです。上表は許可の和集合です。別の規則で「明示的な拒否を優先」とあれば、許可を集めた後、拒否された操作を除きます。</p>
+        <h2>兼務禁止と自己承認禁止</h2>
+        <ul><li><strong>兼務禁止</strong>　役割を付与するときに、同じ人の全IDを通じて競合する役割がないか確認する。</li><li><strong>兼務可・自己承認禁止</strong>　承認するときに、伝票に記録された申請者と承認者が別人か確認する。</li></ul>
+        <p>森さんが異動前に申請した伝票は、現在の申請権限を外しても本人の申請のままです。自己承認禁止なら他の審査担当者に回します。</p>
+        <h2>所有者が許可しても更新できない場合</h2>
+        <p>任意アクセス制御では所有者が許可を決められます。強制アクセス制御ではOSなどが保護方針を強制し、所有者もその禁止を覆せません。セキュアOSでファイルの更新を制限する例が該当します。ここでのMACは強制アクセス制御の略で、文書の認証に使うMACとは別です。</p>
+        <template id="sec-question-edit"><div class="table-wrap" tabindex="0" role="region" aria-label="○は許可、—は付与なし"><table><caption>○は許可、—は付与なし</caption><tr><th scope="col">付与元</th><th scope="col">閲覧</th><th scope="col">更新</th></tr><tr><th scope="row">閲覧班</th><td>○</td><td>—</td></tr><tr><th scope="row">編集班</th><td>○</td><td>○</td></tr><tr><th scope="row">直接付与</th><td>—</td><td>○</td></tr></table></div></template>
+        <template id="sec-question-approve"><div class="table-wrap" tabindex="0" role="region" aria-label="現在の権限"><table><caption>現在の権限</caption><tr><th scope="col">担当者</th><th scope="col">申請</th><th scope="col">承認</th></tr><tr><th scope="row">甲</th><td>可</td><td>可</td></tr><tr><th scope="row">乙</th><td>不可</td><td>可</td></tr></table></div></template>
+        <div data-practice></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf#page=20">IPA 応用情報 令和5年春・午前問37</a></footer>
+      </article>
+      <article id="network-boundaries" data-lesson>
+        <p class="context">A-7　情報セキュリティ</p>
+        <h1 tabindex="-1">A-7-7　ネットワークの境界と防御</h1>
+        <p class="lead"><strong>通信図では、新しい接続を始める機器、通過する境界、暗号化が終わる地点を順に探します。</strong></p>
+        <h2>区画を分け、間を通る通信を絞る</h2>
+        <p>VLANはネットワークを論理的に分割します。ポート固定方式なら差込口で、認証VLANなら利用者などの認証結果で所属区画を選べます。席が変わっても同じ所属の区画を使わせたい場合は後者が適しています。</p>
+        <p>DMZは外部向けサーバを内部から分けて置く区画です。置くだけで内部が守られるわけではありません。境界のファイアウォール（FW）で必要な通信だけを許可します。</p>
+        <figure class="panel">外部利用者E 又は 業務端末T<br>↓ 新規接続<br>公開WebサーバW（DMZ）<br>↓ 別の新規接続<br>内部DBサーバD</figure>
+        <p>4者は別区画。区画間の通信は同じFWを通ります。新規接続は上から最初に一致した規則で判定します。ポート番号は宛先側のサービスを表します。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="TCPの新規接続規則"><table><caption>TCPの新規接続規則</caption><tr><th scope="col">開始元→宛先</th><th scope="col">TCPポート</th><th scope="col">判定</th></tr><tr><th scope="row">E又はT→W</th><td>宛先443</td><td>許可</td></tr><tr><th scope="row">W→D</th><td>宛先5432</td><td>許可</td></tr><tr><th scope="row">全て</th><td>全て</td><td>拒否</td></tr></table></div>
+        <p>WがDへ接続すると2行目で許可。FWが接続状態を管理し応答を通すので、Dからの返信は戻れます。DがWへ別の接続を始める場合は3行目で拒否。外部からDへの直結も拒否です。</p>
+        <p>「全て→Dを拒否」を2行目の前に置くと、W→Dも先に拒否されます。規則の順序で結果が変わります。</p>
+        <h2>代理と監視の位置</h2>
+        <p>プロキシは代理で接続します。端末側で外へ接続するのがフォワードプロキシ、公開サーバ側で要求を受けて内部へ渡すのがリバースプロキシです。</p>
+        <figure class="panel"><p>端末 → 代理P<br>代理P → 外向きFW → 外部サイト</p><figcaption>別接続でアドレス変換がなければ、外向きFWが見る開始元はP。</figcaption></figure>
+        <p>侵入検知システム（IDS）は、例えば通信の複製を分析して通知します。侵入防止システム（IPS）を通信経路上に置けば、その場で遮断もできます。監視したい通信がそこを通り、見たい情報を読み取れるか確認します。</p>
+        <h2>VPNが終わっても本文は読める？</h2>
+        <p>VPNは離れた拠点や端末を論理的につなぎます。使われる方式を保護・運搬する対象の層で比べると、上位から次の順です。</p>
+        <ol><li>TLS　トランスポート層の上で通信を保護する。</li><li>IPsec　ネットワーク層でIPパケットを保護する。</li><li>L2TP　データリンク層のフレームを運ぶ。単体では暗号化しない。</li></ol>
+        <figure class="panel"><p>端末<br>↓ 暗号化VPNの内側にTLS<br>VPN終端<br>↓ TLSが続く<br>業務サーバ（TLS終端）</p><figcaption>外側の宛先が見えても、復号鍵のない回線監視ではどちらの区間でも本文を読めません。</figcaption></figure>
+        <template id="sec-question-blank"><div class="table-wrap" tabindex="0" role="region" aria-label="TCPの新規接続規則"><table><caption>TCPの新規接続規則</caption><tr><th scope="col">開始元→宛先</th><th scope="col">TCPポート</th><th scope="col">判定</th></tr><tr><th scope="row">E又はT→W</th><td>宛先443</td><td>許可</td></tr><tr><th scope="row">［方向］</th><td>［条件］</td><td>許可</td></tr><tr><th scope="row">全て</th><td>全て</td><td>拒否</td></tr></table></div></template>
+        <template id="sec-question-rules"><div class="table-wrap" tabindex="0" role="region" aria-label="TCPの新規接続規則"><table><caption>TCPの新規接続規則</caption><tr><th scope="col">開始元→宛先</th><th scope="col">TCPポート</th><th scope="col">判定</th></tr><tr><th scope="row">E又はT→W</th><td>宛先443</td><td>許可</td></tr><tr><th scope="row">W→D</th><td>宛先5432</td><td>許可</td></tr><tr><th scope="row">全て</th><td>全て</td><td>拒否</td></tr></table></div></template>
+        <template id="sec-question-tunnel"><figure class="panel">端末<br>↓ 区間①<br>G（VPN終端）<br>↓ 区間②<br>P（TLS終端）<br>↓ 区間③<br>業務サーバ</figure></template>
+        <div data-practice></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf#page=24">IPA 応用情報 令和5年春・午前問45</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=23">IPA 応用情報 令和7年春・午前問43</a></footer>
+      </article>
+      <article id="secure-web-design" data-lesson>
+        <p class="context">A-7　情報セキュリティ</p>
+        <h1 tabindex="-1">A-7-8　Webアプリケーションの安全な設計</h1>
+        <p class="lead"><strong>入力を受け取った後、どの処理がその値を使うかを追います。形式が正しいことと、操作を許してよいことは別です。</strong></p>
+        <h2>予約を検索して備考を表示する</h2>
+        <figure class="panel"><ol>
+        <li>サーバで検索条件の型・長さ・範囲を検査する。画面での入力制限だけに頼らない。</li>
+        <li>DBで検索する。SQLの構造を固定し、検索語は値を入れる場所（プレースホルダ）に別途渡す。</li>
+        <li>保存済みの備考をブラウザに表示する。HTML本文には文字列として出力する。</li></ol></figure>
+        <p>②で値を結び付ける操作をバインドといいます。値をSQLの構文として解釈させず、SQLインジェクションを防ぎます。並べ替えの列名は構造の一部なので、サーバ側で「日付」「金額」など許可した固定候補に対応付けます。</p>
+        <p>③はクロスサイトスクリプティング（XSS）への対策です。文字列として表示するか、HTML本文用に特殊文字を変換（エスケープ）します。DBへの保存だけでは表示時の安全性は決まりません。</p>
+        <p>リンク先URLなら、属性値を安全に出力するほか、サーバでURLを解析します。HTTPSの絶対URLだけを認めるなら、方式がHTTPSでホスト名などの宛先があることを確かめます。HTML本文用の変換をURLやスクリプトにそのまま流用しません。</p>
+        <h2>ログイン済みの人から予約取消しの要求</h2>
+        <p>ブラウザは条件が合うとCookieを自動送信します。他サイトから意図しない操作を要求させるクロスサイトリクエストフォージェリ（CSRF）への対策として、ここではセッションに結び付けた予測困難なトークンを使います。</p>
+        <figure class="panel"><strong>サーバで確認してから更新</strong><ol>
+        <li>要求の正当性　届いたトークンが現在のセッションで有効か。</li>
+        <li>対象への認可　ログイン中の利用者とDBに保存した予約の所有者が同じか。</li>
+        <li>業務条件　取消期限内か。</li></ol></figure>
+        <p>甲がログイン中で、予約番号は全て正しい形式です。次のうち取り消せるのは？</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="予約の取消条件"><table><caption>予約の取消条件</caption><tr><th scope="col">所有者</th><th scope="col">期限</th><th scope="col">トークン</th></tr><tr><th scope="row">乙</th><td>内</td><td>有効</td></tr><tr><th scope="row">甲</th><td>外</td><td>有効</td></tr><tr><th scope="row">甲</th><td>内</td><td>無効</td></tr><tr><th scope="row">甲</th><td>内</td><td>有効</td></tr></table></div>
+        <p>最後の行だけです。トークンが有効でも所有者や本人の意思までは証明しません。画面から送られた所有者名や、ボタンを隠したかどうかでは認可できません。</p>
+        <h2>帳票を圧縮するときは？</h2>
+        <p>OSコマンドインジェクションへの対策には、コマンドを解釈するシェルを呼ばず、圧縮専用ライブラリで処理を完結させる設計があります。SQLやHTMLの対策は、それぞれの処理系で有効です。</p>
+        <template id="sec-question-requests"><div class="table-wrap" tabindex="0" role="region" aria-label="取消要求と予約の記録"><table><caption>取消要求と予約の記録</caption><tr><th scope="col">要求</th><th scope="col">所有者</th><th scope="col">期限</th><th scope="col">トークン</th></tr><tr><th scope="row">①</th><td>甲</td><td>14日</td><td>有効</td></tr><tr><th scope="row">②</th><td>甲</td><td>15日</td><td>有効</td></tr><tr><th scope="row">③</th><td>乙</td><td>17日</td><td>有効</td></tr><tr><th scope="row">④</th><td>甲</td><td>18日</td><td>無効</td></tr><tr><th scope="row">⑤</th><td>甲</td><td>16日</td><td>有効</td></tr></table></div></template>
+        <div data-practice></div>
+        <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=22">IPA 応用情報 令和7年春・午前問42</a></footer>
       </article>
       <article id="interface-design" data-lesson>
         <p class="context">A-8　システム設計・開発・テスト</p>
@@ -22548,6 +22655,40 @@ WHERE p.点検月 = :対象月</code></pre></div>
         {"prompt":"ミラーサイトから保存した更新ファイルにメーカーの署名がある。発行元の検証に使う公開鍵を確かめる証明書は？","options":["ミラーのサーバ証明書","メーカーのコード署名用証明書","利用端末のクライアント証明書","メーカーのWebサーバ証明書"],"answer":1,"explanation":"検証するのは保存したファイルの署名です。接続先や接続元の認証用証明書を確認しても、このファイルの発行元は確かめられません。"},
         {"prompt":"端末 → 受付 → 処理 → 保管。前の2区間は独立したTLS接続、最後は平文HTTP。本文に別の暗号化はない。平文が流れる回線と、受付で本文を読めるかの組は？","options":["なし・読める","処理–保管・読めない","処理–保管・読める","なし・読めない"],"answer":2,"explanation":"処理–保管にTLSはありません。受付は最初の接続で復号して次の接続で暗号化するので、両側の回線が暗号化されても本文を扱えます。"},
         {"prompt":"端末 → 中継機 → 処理サーバ。中継機は透過転送し、端末と処理サーバの間でサーバ認証付きTLSを確立する。端末が認証する相手と、中継機が復号するかの組は？","options":["処理サーバ・しない","中継機・する","処理サーバ・する","中継機・しない"],"answer":0,"explanation":"TLSの端点は端末と処理サーバです。中継機は経路上にあっても接続を終端せず、暗号文を転送します。"}
+      ],
+      "authentication-sessions": [
+        {"prompt":"カードは現物を読み取り、暗証番号と秘密の質問の答えは本人が記憶している。異なる2種類の要素が必須なのは？","options":["暗証番号と秘密の質問の両方","指紋と顔の照合の両方","登録カードと暗証番号の両方","登録カードか暗証番号の一方"],"answer":2,"explanation":"カードは所持、暗証番号は知識です。質問の答えも知識、指紋と顔は両方とも生体です。「一方でよい」なら二要素は必須ではありません。"},
+        {"prompt":"パスワード保存時に①同じ入力でも利用者ごとに照合値を変える ②照合値の計算1回の負荷を増す。①・②の対策は？","options":["個別ソルト・ストレッチング","共通ソルト・ストレッチング","個別ソルト・試行回数制限","ストレッチング・個別ソルト"],"answer":0,"explanation":"共通のソルトでは同じ条件・入力から同じ値が出ます。反復計算は1回の負荷を増し、回数制限はサービスでの試行回数を抑えます。"},
+        {"contextId":"sec-question-saml","prompt":"図のSAML連携で、空欄に入る情報と、それを受け取って検証する主体は？","options":["利用者のパスワード・SP","IdPの認証結果・IdP","利用者のパスワード・IdP","IdPの認証結果・SP"],"answer":3,"explanation":"本人を確認したIdPが結果を発行します。ブラウザは中継し、SPは結果の署名や宛先などを検証します。"},
+        {"prompt":"通常のWebサイトで①平文HTTPでのCookie送信を防ぐ ②ページのスクリプトからの読出しを防ぐ。指定する属性は順に？","options":["HttpOnly・Secure","Secure・HttpOnly","SameSite・HttpOnly","Secure・SameSite"],"answer":1,"explanation":"①は通信の保護、②は読出しの制限です。SameSiteは他サイトを起点とする送信条件を指定します。"},
+        {"prompt":"端末紛失後、新規認証と再発行を停止した。X・Yの既存セッションは独立し、期限内で、パスワード変更には連動しない。Xだけ失効済み。残る利用を止める措置は？","options":["Xで紛失端末のセッションを再度失効させる","手元の別端末でYのCookieを削除する","認証基盤で利用者のパスワードを変える","Yで紛失端末のセッションを失効させる"],"answer":3,"explanation":"紛失端末のYのセッションだけが有効です。別端末のCookieを消してもYのサーバ側の状態は変わりません。"},
+        {"prompt":"基盤で利用者を停止すると、新規認証を拒否し全サービスの既存セッションも即時失効する。通常の有効期限は明日。停止直後の新規ログイン・既存セッションでの利用は？","options":["不可・不可","不可・可能","可能・不可","可能・可能"],"answer":0,"explanation":"期限前でも即時失効が優先されます。停止が新規認証にしか効かない仕様なら、既存セッションでの利用は続く場合があります。"},
+        {"prompt":"生体照合では類似度が基準値以上なら通す。同じ測定結果のまま基準値を上げた。得点分布によらず必ずいえるのは？","options":["誤受入率は減らず、誤拒否率は増えない","誤受入率は増えず、誤拒否率も増えない","誤受入率は増えず、誤拒否率は減らない","誤受入率は減らず、誤拒否率も減らない"],"answer":2,"explanation":"新たに通る人はいません。他人を通す件数は増えず、本人を断る件数は減りません。判定が変わる得点がなければ両方とも不変です。"}
+      ],
+      "access-control-duties": [
+        {"prompt":"ログイン済みの担当者に自店の伝票の閲覧だけを認める。要求ごとに必要な判断は？","options":["利用者の本人認証をやり直す","店舗と操作を照合して認可する","店舗との通信を暗号化する","利用者の操作履歴を記録する"],"answer":1,"explanation":"本人と分かっても他店への権限は決まりません。対象の店舗と操作が許可範囲にあるかを判定します。"},
+        {"contextId":"sec-question-edit","prompt":"両班に所属し、直接付与もある。許可は和集合。閲覧だけを残す最少の取消しは？ 班の権限は変更せず、本人の所属か直接付与を取り消す。","options":["閲覧班所属と編集班所属","編集班所属だけ","編集班所属と直接付与","直接付与だけ"],"answer":2,"explanation":"更新の列に○がある2行を外します。閲覧班を残せば閲覧できます。両班を外しても直接付与の更新が残ります。"},
+        {"prompt":"編集ロールで閲覧・更新を許可され、保留グループで更新を明示的に拒否された。同じ対象で拒否を優先する場合、できる操作は？","options":["閲覧のみ","更新のみ","閲覧と更新","どちらも不可"],"answer":0,"explanation":"拒否の対象は更新だけです。単に保留グループから更新を付与しない場合なら、編集ロールの許可が残ります。"},
+        {"contextId":"sec-question-approve","prompt":"兼務可、自己承認禁止。Pは乙が異動前に、Qは甲が申請した。P・Qの承認者として認められる組は？","options":["乙・甲","甲・甲","乙・乙","甲・乙"],"answer":3,"explanation":"承認権限は両者にあります。Pの申請者は今も乙、Qの申請者は甲なので、それぞれ別人が承認します。"},
+        {"prompt":"同じ人が申請と承認の役割を兼ねること自体を禁止する。1人に複数IDがある。新たな役割を付ける際、何を照合する？","options":["付与先のIDだけが持つ役割","同一人の全IDに付与される役割","同じ伝票を操作したIDの履歴","同じ部署の全員が行った操作"],"answer":1,"explanation":"禁止単位は人です。ID別の確認では別IDでの兼務を見落とし、履歴だけでは未使用の権限を見落とします。"},
+        {"prompt":"ファイル所有者が更新を許可しても、OSの保護方針に反する更新は禁止したい。適した仕組みは？","options":["強制アクセス制御","任意アクセス制御","多要素認証","シングルサインオン"],"answer":0,"explanation":"所有者が覆せない方針をOSが強制します。任意アクセス制御では所有者が許可を決め、認証方式だけでは更新範囲を決められません。"}
+      ],
+      "network-boundaries": [
+        {"contextId":"sec-question-blank","prompt":"EとTはWに検索を依頼する。Wは検索のたびにDから記録を取得する。DはTCP 6200で待ち受ける。新規接続を上から最初の一致で判定するとき、必要最小限の許可規則は？","options":["D→W・宛先6200","W→D・送信元6200","全区画→D・宛先6200","W→D・宛先6200"],"answer":3,"explanation":"接続を始めるのはWで、サービスを待ち受けるのはDです。宛先側のポートを指定し、ほかの区画からの直結は許可しません。"},
+        {"contextId":"sec-question-rules","prompt":"新規接続は最初の一致で判定する。表の先頭に「T→Wを全て拒否」を追加した。宛先TCP 443のE→W・T→Wの判定は？","options":["拒否・許可","許可・許可","許可・拒否","拒否・拒否"],"answer":2,"explanation":"Eは追加行に一致せず元の先頭行で許可、Tは追加行で拒否です。追加行を末尾に置けば両方が先に許可されます。"},
+        {"prompt":"端末→代理P→外向きFW→外部サイト。Pが別接続を開始し、アドレス変換はない。FWは許可済み接続の応答を通す。外向き接続の開始元と、応答用の新規許可規則の要否は？","options":["端末・不要","P・不要","P・必要","端末・必要"],"answer":1,"explanation":"端末の接続先はP。外部へはPが接続します。応答は状態管理で通り、逆向きの新規接続とは区別されます。"},
+        {"contextId":"sec-question-tunnel","prompt":"図の端末からGまで暗号化VPN、端末からPまでTLSを使う。他の暗号化はない。復号鍵なしで各回線の通信の複製から本文を読めるのは？","options":["区間③のみ","区間②のみ","区間②と③","区間①〜③"],"answer":0,"explanation":"GでVPNが終わっても②にはTLSが残ります。PでTLSが終わるので③だけ平文です。③も別のTLS接続なら該当区間はありません。"},
+        {"prompt":"①通信の複製を分析して通知だけする ②経路上で検知した通信をその場で遮断する。外部機器との遮断連携がない場合、構成の組は？","options":["インラインIPS・受動型IDS","受動型IDS・受動型IDS","インラインIPS・インラインIPS","受動型IDS・インラインIPS"],"answer":3,"explanation":"①は複製を受ける経路外の検知装置、②は元の通信が通る経路上の防止装置です。複製を止めても元の通信は止まりません。"},
+        {"prompt":"社員が別の席に移っても、接続時に所属に応じたネットワーク区画を自動で割り当てたい。どの仕組みを使う？","options":["差込口に固定したVLAN割当て","認証結果に基づくVLAN割当て","境界でのIPアドレス変換","スイッチでの通信の複製"],"answer":1,"explanation":"差込口が変わるため、社員の認証結果から所属を判断します。変換や複製では所属に応じた区画を選べません。"},
+        {"prompt":"VPNに使う方式を、フレームを運ぶ方式 → IP層で保護する方式 → その上で通信を保護する方式の順に並べると？","options":["TLS → IPsec → L2TP","IPsec → L2TP → TLS","L2TP → IPsec → TLS","L2TP → TLS → IPsec"],"answer":2,"explanation":"下位からデータリンク層、ネットワーク層、トランスポート層より上の順です。L2TP単体はフレームを運び、暗号化はしません。"}
+      ],
+      "secure-web-design": [
+        {"prompt":"①検索語をSQLの値として渡す ②保存済みの備考をHTML本文に表示する。構文として解釈させない対策の組は？","options":["値をバインド・文字列として出力","HTML用に変換・値をバインド","値をバインド・値をバインド","HTML用に変換・文字列として出力"],"answer":0,"explanation":"①はSQLの構造と値を分けます。②はブラウザに文字列として扱わせます。保存済みでも表示時の対策は必要です。"},
+        {"prompt":"検索語は自由入力、並べ替えの列名は日付か金額に限る。サーバで検索語・列名をどう扱う？","options":["値をバインド・入力をそのまま連結","入力をそのまま連結・固定候補から選ぶ","値をバインド・列名も値としてバインド","値をバインド・固定候補から選ぶ"],"answer":3,"explanation":"検索語は値ですが列名はSQLの構造です。列名を値として渡しても列の指定になりません。画面の選択肢に頼らずサーバで候補を限定します。"},
+        {"prompt":"利用者が登録した参照先をリンクとして表示する。HTTPSの絶対URLだけを許す。HTML属性値を安全に出力する処理に加えて必要なのは？","options":["URLをHTML本文用にも変換する","URLの文字数を上限以内に制限する","URLを解析し方式とホストを確認する","URLを保存時にSQLの値に結び付ける"],"answer":2,"explanation":"サーバで絶対URLとして解析し、ホストがあり方式がHTTPSか確認します。文字数や出力時の変換だけでは方式を限定できません。"},
+        {"prompt":"本人の予約で期限内。Cookieによるログインは有効だが、取消しに必須のCSRFトークンが届かなかった。拒否する根拠は？","options":["利用者の認証が完了していない","要求の正当性を確認できない","予約の所有者が一致していない","取消しの期限を確認できない"],"answer":1,"explanation":"Cookieは自動送信される場合があります。認証・所有者・期限は条件を満たしても、要求に必要なトークンの検証ができません。"},
+        {"contextId":"sec-question-requests","prompt":"今日は15日。甲がログイン中。期限は全て今月で当日を含む。各行は別々の予約で、所有者はDBの記録。本人の予約・期限内・有効なトークンの全条件を満たす要求をすべて選んだ組は？","options":["②と⑤","①と⑤","②と③","③と④"],"answer":0,"explanation":"期限当日の②と翌日が期限の⑤は3条件を満たします。①は期限外、③は他人の予約、④はトークン無効です。③の所有者が甲に変われば③も許可できます。"},
+        {"prompt":"帳票の圧縮処理で、利用者の入力をOSコマンドとして解釈させない設計は？","options":["帳票の検索条件をSQLの値にバインドする","シェルを使わず圧縮ライブラリで処理する","帳票の表示名をHTML本文用に変換する","圧縮要求のCSRFトークンを照合する"],"answer":1,"explanation":"圧縮を専用機能で完結させ、シェルに入力を渡さない設計です。他の対策はDB、ブラウザ、要求の正当性に作用します。"}
       ],
       "interface-design": [
         {
