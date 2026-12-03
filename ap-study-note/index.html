@@ -533,6 +533,10 @@
         <a href="#iterative-development">A-8-6　開発プロセスと反復開発</a>
         <a href="#build-configuration">A-8-7　実装・レビュー・構成管理</a>
         <a href="#test-case-design">A-8-8　仕様から作るテストケース</a>
+        <a href="#code-coverage">A-8-9　コードの分岐とテスト網羅率</a>
+        <a href="#integration-acceptance">A-8-10　結合・システム・受入テスト</a>
+        <a href="#migration-maintenance">A-8-11　システム移行とソフトウェア保守</a>
+        <a href="#residual-defects">A-8-12　テスト結果と残存欠陥の評価</a>
       </details>
       <details><summary>A-9　確率・統計・AI</summary>
         <a href="#classification">A-9-12　判定結果の表から分類性能を読む</a>
@@ -8128,6 +8132,85 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
           <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fqpm-att/2017h29a_ap_pm_qs.pdf#page=38">IPA 平成29年度秋期・午後 問8（境界値テスト）</a>
           <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fqpm-att/2017h29a_ap_pm_ans.pdf">IPA 解答例・出題趣旨</a>
         </footer>
+      </article>
+      <article id="code-coverage" data-lesson data-shuffle-options data-choice-score>
+        <p class="context">A-8　システム設計・開発・テスト</p>
+        <h1 tabindex="-1">A-8-9　コードの分岐とテスト網羅率</h1>
+        <p class="lead">配送料を計算する命令を一度ずつ実行できても、「速達を指定しなかった注文」を試したとは限りません。入力ごとに処理をたどり、まだ通っていない分岐を探しましょう。</p>
+        <h2>命令と判定を分けてたどる</h2><p>内部の処理を見てテストを設計する方法を<strong>ホワイトボックステスト</strong>といいます。下のMは実行する命令、Dは進む先を決める判定です。D1とD2は独立しており、D1でどちらを通ってもD2に進みます。</p>
+        <div class="table-wrap"><table><caption>配送料の制御フロー</caption><thead><tr><th scope="col">現在地</th><th scope="col">処理・判定</th><th scope="col">次の行き先</th></tr></thead><tbody><tr><th scope="row">M1</th><td>料金を100にする</td><td>D1</td></tr><tr><th scope="row">D1</th><td>速達か</td><td>真 → M2、偽 → D2</td></tr><tr><th scope="row">M2</th><td>30を足す</td><td>D2</td></tr><tr><th scope="row">D2</th><td>会員かつ注文額5,000円以上か</td><td>真 → M3、偽 → M4</td></tr><tr><th scope="row">M3</th><td>20を引く</td><td>M4</td></tr><tr><th scope="row">M4</th><td>料金を出力する</td><td>終了</td></tr></tbody></table></div>
+        <p>①速達・会員・5,000円、②速達・非会員・4,000円を通します。どの命令が動き、いくら出力されるでしょうか。</p>
+        <details><summary>2件の経路と出力を照合する</summary><div class="table-wrap"><table><caption>真偽と実行命令</caption><thead><tr><th scope="col">注文</th><th scope="col">D1／D2</th><th scope="col">動いた命令</th><th scope="col">出力</th></tr></thead><tbody><tr><th scope="row">①</th><td>真／真</td><td>M1・M2・M3・M4</td><td>110</td></tr><tr><th scope="row">②</th><td>真／偽</td><td>M1・M2・M4</td><td>130</td></tr></tbody></table></div></details>
+        <h2>何を一度ずつ試せたか</h2><p><strong>命令網羅（C0）</strong>は、指定した実行命令のうち通ったものの割合です。①だけでM1〜M4を通るので4/4。<strong>分岐網羅（C1）</strong>は各判定から出る方向を数えます。2件を合わせてもD1の偽側だけが残り、3/4です。間に処理がない矢印も分母に入ります。</p><p><strong>条件網羅</strong>では「速達」「会員」「5,000円以上」の各条件が真・偽を取ったかを数えます。この例は両辺を毎回評価するものとします。速達だけが真に偏るので5/6。速達を外した1件を加えると、分岐も条件もすべて通ります。途中で評価を打ち切る処理では、各条件が実際に評価されたかも確認します。</p>
+        <p>網羅率は「どこを通ったか」の数字です。「5,000円以上」が誤って「5,000円超」と書かれたら、4,000円と6,000円で両側を通っても検出できません。会員の5,000円を試し、仕様から求めた料金と照合します。</p>
+        <div data-practice></div>
+        <template id="code-coverage-nested"><pre><code>D1  もし n ≧ 1 なら
+      D2  もし n ≧ 3 なら
+            「優先」と表示
+          そうでなければ
+            「受付」と表示
+    そうでなければ
+      「対象外」と表示</code></pre></template>
+        <template id="code-coverage-result-1"><div class="table-wrap"><table><caption>判断の根拠</caption><thead><tr><th scope="col">照合する項目</th><th scope="col">結果</th></tr></thead><tbody><tr><th scope="row">冷蔵の判定</th><td>真・偽を通過</td></tr><tr><th scope="row">割れ物の判定</th><td>真だけ通過</td></tr></tbody></table></div></template>
+        <template id="code-coverage-result-2"><div class="table-wrap"><table><caption>判断の根拠</caption><thead><tr><th scope="col">照合する項目</th><th scope="col">結果</th></tr></thead><tbody><tr><th scope="row">（真,偽）</th><td>全体は偽</td></tr><tr><th scope="row">（偽,真）</th><td>全体は偽</td></tr></tbody></table></div></template>
+        <template id="code-coverage-result-3"><div class="table-wrap"><table><caption>判断の根拠</caption><thead><tr><th scope="col">照合する項目</th><th scope="col">結果</th></tr></thead><tbody><tr><th scope="row">n＝0</th><td>外側は偽、内側は未評価</td></tr><tr><th scope="row">n＝3</th><td>外側・内側とも真</td></tr><tr><th scope="row">n＝1または2</th><td>外側は真、内側は偽</td></tr></tbody></table></div></template>
+        <template id="code-coverage-result-4"><div class="table-wrap"><table><caption>判断の根拠</caption><thead><tr><th scope="col">照合する項目</th><th scope="col">結果</th></tr></thead><tbody><tr><th scope="row">4</th><td>5以上は偽、偶数は真</td></tr><tr><th scope="row">5</th><td>5以上は真、偶数は偽</td></tr><tr><th scope="row">1または3</th><td>両方とも偽</td></tr></tbody></table></div></template>
+        <template id="code-coverage-result-5"><div class="table-wrap"><table><caption>判断の根拠</caption><thead><tr><th scope="col">照合する項目</th><th scope="col">結果</th></tr></thead><tbody><tr><th scope="row">n＝2</th><td>仕様も実装も通常</td></tr><tr><th scope="row">n＝3</th><td>仕様は優先、実装は通常</td></tr><tr><th scope="row">n＝4</th><td>仕様も実装も優先</td></tr></tbody></table></div></template>
+        <footer class="sources">確認問題は本教材の独自問題です。公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_am_qs.pdf#page=23">令和4年秋・午前問48</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_am_ans.pdf">公式解答</a></footer>
+      </article>
+      <article id="integration-acceptance" data-lesson data-shuffle-options data-choice-score>
+        <p class="context">A-8　システム設計・開発・テスト</p>
+        <h1 tabindex="-1">A-8-10　結合・システム・受入テスト</h1>
+        <p class="lead">決済部品がまだ届かなくても、「決済を拒否された注文が確定しないか」は試せます。何を本物にし、どこを代役にするかを呼出しの矢印で決めます。</p>
+        <h2>注文と決済のどちらを試すか</h2><p><strong>画面 → 注文 → 決済</strong>の順に呼び出し、結果は逆向きに戻ります。上位から組み合わせるトップダウンでは、注文が呼ぶ決済の代役を用意できます。この<strong>スタブ</strong>は注文IDと金額を受け取り、こちらが決めた「拒否」を返します。そこで注文状態が未確定なら、拒否応答に対する注文側の処理が確認できます。</p><p>下位から組み合わせるボトムアップでは、先にできた決済を動かすため、注文の代役となる<strong>ドライバ</strong>が入力を渡して戻り値を記録します。本物同士をつないだら、同じ注文IDで送信額と受信額、単位、決済結果、最後の注文状態まで追います。</p>
+        <h2>同じ操作でも、合格の根拠は変わる</h2>
+        <div class="table-wrap"><table><caption>取消し処理の合格を何で確かめるか</caption><thead><tr><th scope="col">テスト</th><th scope="col">確認すること</th><th scope="col">証拠の例</th></tr></thead><tbody><tr><th scope="row">単体</th><td>一つの部品内の動作</td><td>取消しを受け付けると注文状態が「取消済み」になる</td></tr><tr><th scope="row">結合</th><td>実部品の間での受渡し</td><td>同じIDで取消額と通貨が一致</td></tr><tr><th scope="row">システム</th><td>組み合わせた全体が要件を満たすか</td><td>指定した同時利用数で時間・エラー率を達成</td></tr><tr><th scope="row">受入</th><td>利用部門が業務を始められるか</td><td>担当者が取消しを完了し、締め帳票に反映</td></tr></tbody></table></div>
+        <h2>遅い場所を絞って再試験する</h2><p>同時60人という<strong>負荷</strong>は試験条件、応答時間や処理件数は<strong>性能</strong>の観測値です。画面の遅延だけで決済が原因とは決まりません。同一IDをたどって送受信や処理完了の時刻を比べ、疑わしい区間を固定入力で再現します。修正後は同じ負荷・要求の構成で再測定します。</p>
+        <div data-practice></div>
+        <template id="integration-acceptance-result-1"><div class="table-wrap"><table><caption>判断の根拠</caption><thead><tr><th scope="col">照合する項目</th><th scope="col">結果</th></tr></thead><tbody><tr><th scope="row">呼出し</th><td>貸出 → 照会スタブ</td></tr><tr><th scope="row">観測</th><td>利用停止応答の後、貸出が拒否される</td></tr></tbody></table></div></template>
+        <template id="integration-acceptance-result-2"><div class="table-wrap"><table><caption>判断の根拠</caption><thead><tr><th scope="col">照合する項目</th><th scope="col">結果</th></tr></thead><tbody><tr><th scope="row">入力</th><td>在庫5個に対し要求6個</td></tr><tr><th scope="row">観測</th><td>実際の在庫引当から引当不可</td></tr></tbody></table></div></template>
+        <template id="integration-acceptance-result-3"><div class="table-wrap"><table><caption>判断の根拠</caption><thead><tr><th scope="col">照合する項目</th><th scope="col">結果</th></tr></thead><tbody><tr><th scope="row">実行</th><td>利用部門が返品を処理</td></tr><tr><th scope="row">判定</th><td>当日の確定帳票で元伝票と返金が対応</td></tr></tbody></table></div></template>
+        <template id="integration-acceptance-result-4"><div class="table-wrap"><table><caption>判断の根拠</caption><thead><tr><th scope="col">照合する項目</th><th scope="col">結果</th></tr></thead><tbody><tr><th scope="row">時間</th><td>189件、必要なのは190件以上</td></tr><tr><th scope="row">エラー</th><td>0件、基準内</td></tr></tbody></table></div></template>
+        <template id="integration-acceptance-result-5"><div class="table-wrap"><table><caption>判断の根拠</caption><thead><tr><th scope="col">照合する項目</th><th scope="col">結果</th></tr></thead><tbody><tr><th scope="row">P17送信／受信</th><td>ともに1,200円</td></tr><tr><th scope="row">P17変換後</th><td>期待1,200、実測120ポイント</td></tr></tbody></table></div></template>
+        <footer class="sources">確認問題は本教材の独自問題です。公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fqpm-att/2017h29a_ap_am_qs.pdf#page=24">平成29年秋・午前問47</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fqpm-att/2017h29a_ap_am_ans.pdf">公式解答</a></footer>
+      </article>
+      <article id="migration-maintenance" data-lesson data-shuffle-options data-choice-score>
+        <p class="context">A-8　システム設計・開発・テスト</p>
+        <h1 tabindex="-1">A-8-11　システム移行とソフトウェア保守</h1>
+        <p class="lead">移行後も伝票が2件あれば、正しく移せたと言えるでしょうか。営業所の切替え方、伝票ごとの照合、失敗したときに戻れる最終時刻を順に考えます。</p>
+        <h2>旧システムと新システムが共存する期間を読む</h2>
+        <div class="table-wrap"><table><caption>三つの営業所を切り替える場合</caption><thead><tr><th scope="col">方式</th><th scope="col">切り替え方</th><th scope="col">先に確かめること</th></tr></thead><tbody><tr><th scope="row">一斉移行</th><td>全営業所を同時に切替え</td><td>全体停止と復旧に使える時間</td></tr><tr><th scope="row">段階移行</th><td>営業所や機能ごとに順次切替え</td><td>新旧の営業所間で取引が成立するか</td></tr><tr><th scope="row">並行運用</th><td>同じ業務を新旧で処理し結果を比較</td><td>同じ入力を両方に渡す手段と、請求を一度だけ送る手順</td></tr></tbody></table></div>
+        <p>拠点別に切り替え、その際に新旧の計算結果を比較する運用もあります。「いつ切り替えるか」と「同じ業務を二重に処理するか」を別々に読み取ります。</p>
+        <h2>何を照合し、いつ切り戻すか</h2><p>旧IDの先頭にAを付け、金額は円のまま移す仕様です。旧明細は01が500円、02が800円。新明細はA01が500円、A02が80円。どの段階で差に気付けますか。</p><details><summary>照合の順番と差額を見る</summary><p>件数は2件ずつ。旧合計1,300円に対し新合計580円で720円不足します。変換後のIDで突き合わせると02とA02に絞れます。全IDを両方向から照合し、欠落・重複と、対応する金額の違いを分けて確認します。</p></details>
+        <p>切替え前に許容差、判定者、業務再開の期限を決めます。切戻しの最終開始時刻は、期限から復元と再開確認にかかる時間を引いて求めます。新系で取引を受け付けた場合は、その差分を保全して旧系へ反映する手順と時間も必要です。</p>
+        <h2>稼働後の変更を、依頼理由から分類する</h2>
+        <div class="table-wrap"><table><caption>ソフトウェア保守の四分類</caption><thead><tr><th scope="col">種類</th><th scope="col">変更のきっかけ</th></tr></thead><tbody><tr><th scope="row">是正</th><td>現に誤った請求額を出す不具合を訂正</td></tr><tr><th scope="row">適応</th><td>外部OSの変更後も従来の機能を使えるように対応</td></tr><tr><th scope="row">完全化</th><td>利用者の改善要望を受け検索を高速化</td></tr><tr><th scope="row">予防</th><td>将来の障害につながる潜在的な欠陥を先に除去</td></tr></tbody></table></div>
+        <p>元の不具合が直ったかは、再現していた条件で<strong>修正確認</strong>します。続いて、変更した部品の利用先を調べ、従来は正常だった機能への副作用を<strong>回帰テスト</strong>で確かめます。</p>
+        <div data-practice></div>
+        <template id="migration-maintenance-result-1"><div class="table-wrap"><table><caption>判断の根拠</caption><thead><tr><th scope="col">照合する項目</th><th scope="col">結果</th></tr></thead><tbody><tr><th scope="row">新 → 旧</th><td>新拠点発の依頼</td></tr><tr><th scope="row">旧 → 新</th><td>旧拠点発の依頼</td></tr></tbody></table></div></template>
+        <template id="migration-maintenance-result-2"><div class="table-wrap"><table><caption>判断の根拠</caption><thead><tr><th scope="col">照合する項目</th><th scope="col">結果</th></tr></thead><tbody><tr><th scope="row">01 → A01</th><td>期待500円、実際800円</td></tr><tr><th scope="row">02 → A02</th><td>期待800円、実際500円</td></tr></tbody></table></div></template>
+        <template id="migration-maintenance-result-3"><div class="table-wrap"><table><caption>判断の根拠</caption><thead><tr><th scope="col">照合する項目</th><th scope="col">結果</th></tr></thead><tbody><tr><th scope="row">05:30〜05:50</th><td>旧環境の復元</td></tr><tr><th scope="row">05:50〜06:00</th><td>再開確認</td></tr></tbody></table></div></template>
+        <template id="migration-maintenance-result-4"><div class="table-wrap"><table><caption>判断の根拠</caption><thead><tr><th scope="col">照合する項目</th><th scope="col">結果</th></tr></thead><tbody><tr><th scope="row">①／④</th><td>是正／予防</td></tr><tr><th scope="row">②／③</th><td>適応／完全化</td></tr></tbody></table></div></template>
+        <template id="migration-maintenance-result-5"><div class="table-wrap"><table><caption>判断の根拠</caption><thead><tr><th scope="col">照合する項目</th><th scope="col">結果</th></tr></thead><tbody><tr><th scope="row">修正確認</th><td>返品105円 → 手数料10円</td></tr><tr><th scope="row">回帰</th><td>通常請求215円 → 手数料21円</td></tr></tbody></table></div></template>
+        <footer class="sources">確認問題は本教材の独自問題です。公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf#page=26">令和5年秋・午前問48</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_ans.pdf">公式解答</a>　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_pm_ans.pdf#page=5">令和5年春・午後問9の解答例・出題趣旨（移行）</a></footer>
+      </article>
+      <article id="residual-defects" data-lesson data-shuffle-options data-choice-score>
+        <p class="context">A-8　システム設計・開発・テスト</p>
+        <h1 tabindex="-1">A-8-12　テスト結果と残存欠陥の評価</h1>
+        <p class="lead">欠陥が30件見つかったとして、まだ見つかっていない欠陥はいくつあるでしょうか。見つけやすさの目安として、あらかじめ数を知っている欠陥を使います。</p>
+        <h2>既知の欠陥から検出率を見積もる</h2><p><strong>エラー埋込み法</strong>ではテスト用に既知の欠陥を加え、試験で何割見つかったかを測ります。埋込み20件中15件が見つかり、元からあった欠陥は30件見つかりました。同じ範囲・時点で重複を除き、両者の検出率が等しいと仮定します。</p>
+        <details><summary>元からの総数と、まだ見つかっていない数を求める</summary>
+        <div class="table-wrap"><table><caption>出所ごとに分けた件数</caption><thead><tr><th scope="col">出所</th><th scope="col">総数</th><th scope="col">発見済み</th><th scope="col">未発見</th></tr></thead><tbody><tr><th scope="row">埋込み</th><td>20件（既知）</td><td>15件</td><td>5件</td></tr><tr><th scope="row">元から</th><td>40件（推定）</td><td>30件</td><td>10件（推定）</td></tr></tbody></table></div>
+        <p>検出率は15÷20＝75%。30件が75%に当たるので、元の総数は30÷0.75＝40件。そこから発見済み30件を引き、未発見は推定10件です。</p></details>
+        <h2>未発見と未修正を分ける</h2><p>発見した30件のうち28件を修正確認済み、2件を未修正とすると、元からの未解消数は推定10＋2＝12件です。埋込み欠陥は別に管理し、見つからなかった5件も含め全件の除去を確認します。</p>
+        <h2>件数が減った週に何を試したか</h2><p>画面だけに欠陥を埋め込み、返金処理を一度も試していなければ、画面で測った検出率を返金処理にも適用する根拠はありません。週ごとの件数は、実施ケース数と試した機能を添えて比較します。終了の判断では、必須機能の実施状況、重大な未解決欠陥、数値基準を一つずつ確認します。</p>
+        <div data-practice></div>
+        <template id="residual-defects-result-1"><div class="table-wrap"><table><caption>判断の根拠</caption><thead><tr><th scope="col">照合する項目</th><th scope="col">結果</th></tr></thead><tbody><tr><th scope="row">埋込み</th><td>12件中9件発見</td></tr><tr><th scope="row">元から</th><td>32件と推定、24件発見</td></tr></tbody></table></div></template>
+        <template id="residual-defects-result-2"><div class="table-wrap"><table><caption>判断の根拠</caption><thead><tr><th scope="col">照合する項目</th><th scope="col">結果</th></tr></thead><tbody><tr><th scope="row">埋込み</th><td>総24、発見16、未発見8</td></tr><tr><th scope="row">元から</th><td>推定総48、発見32、推定未発見16</td></tr></tbody></table></div></template>
+        <template id="residual-defects-result-3"><div class="table-wrap"><table><caption>判断の根拠</caption><thead><tr><th scope="col">照合する項目</th><th scope="col">結果</th></tr></thead><tbody><tr><th scope="row">甲</th><td>4÷0は定義できない</td></tr><tr><th scope="row">乙</th><td>決済の試験実績なし</td></tr></tbody></table></div></template>
+        <template id="residual-defects-result-4"><div class="table-wrap"><table><caption>判断の根拠</caption><thead><tr><th scope="col">照合する項目</th><th scope="col">結果</th></tr></thead><tbody><tr><th scope="row">前週</th><td>8÷200×100＝4件</td></tr><tr><th scope="row">今週</th><td>3÷50×100＝6件</td></tr></tbody></table></div></template>
+        <template id="residual-defects-result-5"><div class="table-wrap"><table><caption>判断の根拠</caption><thead><tr><th scope="col">照合する項目</th><th scope="col">結果</th></tr></thead><tbody><tr><th scope="row">必須</th><td>9/10、未達</td></tr><tr><th scope="row">重大未解決</th><td>1件、未達</td></tr><tr><th scope="row">未発見推定</th><td>4件、現時点は基準内</td></tr></tbody></table></div></template>
+        <footer class="sources">確認問題は本教材の独自問題です。公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=23">令和7年秋・午前問48</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf">公式解答</a></footer>
       </article>
       <article id="critical-path" data-lesson>
         <p class="context">A-10　プロジェクトマネジメント</p>
@@ -23761,6 +23844,199 @@ WHERE p.点検月 = :対象月</code></pre></div>
           options: ["H8を再配布し、同じ注文の印刷試験が通れば生成手順も再現できたとする。", "P3・D5・I3を当時の手順で再生成し、承認時の印刷試験を行う。", "P3・最新の依存部品・I2で再生成し、同じ注文の期待結果と比較する。", "P3・D5・I2を当時のツール・手順で再生成し、承認時の印刷試験を行う。"],
           answer: 3,
           explanation: "R8にひも付く版をそろえて初めて、当時の構成から生成して試験できます。H8の再配布では生成手順を試していません。印刷結果の一致と、生成物の全バイトの一致も別の検証です。"
+        }
+      ],
+      "code-coverage": [
+        {
+          context: "発送伝票は必ず初期化して最後に印刷する。独立した二つの判定で、冷蔵なら保冷印、割れ物なら注意印を付ける。命令はこの4個。冷蔵・割れ物を（真,真）、（偽,真）で試した。",
+          prompt: "命令網羅率と分岐網羅率は順にどれか。",
+          options: ["4/4、4/4","4/4、3/4","3/4、4/4","4/4、2/4"],
+          answer: 1,
+          explanation: "1件目で4命令をすべて実行します。2件目で初めて通るのは冷蔵の偽側です。割れ物の偽側は一度も通りません。",
+          solutionId: "code-coverage-result-1"
+        },
+        {
+          context: "入場を許可する条件は「許可証あり AND 有効期限内」。両辺を毎回評価する。（真,偽）と（偽,真）を試した。",
+          prompt: "基本条件の真偽と、判定全体の真偽は、それぞれ何通りを試せたか。",
+          options: ["条件2/4、分岐1/2","条件2/4、分岐2/2","条件4/4、分岐2/2","条件4/4、分岐1/2"],
+          answer: 3,
+          explanation: "個別に見ると、許可証も有効期限も真と偽を取ります。しかし同時に真のケースがなく、判定結果はどちらも拒否です。組合せを全て試すことと条件網羅は別です。",
+          solutionId: "code-coverage-result-2"
+        },
+        {
+          context: "下の処理に整数0と3をそれぞれ入力した。D1とD2には真・偽の分岐がある。",
+          contextId: "code-coverage-nested",
+          prompt: "未通過側を埋める追加の入力と、追加前後の分岐網羅率の組はどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "外側を通り、内側で反対側へ進む整数を考えてください。",
+          options: ["n＝2、3/4 → 4/4","n＝−1、3/4 → 4/4","n＝4、2/4 → 3/4","n＝2、2/4 → 3/4"],
+          answer: 0,
+          explanation: "0で外側の偽、3で外側の真と内側の真を通ります。内側に入って偽になる1または2なら不足を埋められます。負数は内側に届かず、4は3と同じ経路です。",
+          solutionId: "code-coverage-result-3"
+        },
+        {
+          context: "非負整数の個数に対して「5以上か」「偶数か」を独立に判定する。試したのは6だけ。",
+          prompt: "あと1件で二つの偽側を通れる入力の条件はどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "不足している二つの条件を同時に満たす値を考えてください。",
+          options: ["5以上の奇数","5未満の偶数","5未満の奇数","5以上の偶数"],
+          answer: 2,
+          explanation: "6は両方とも真です。二つとも偽にするには5未満かつ奇数、すなわち1か3です。4は偶数で、5は5以上なので、各々片側が埋まりません。",
+          solutionId: "code-coverage-result-4"
+        },
+        {
+          context: "仕様は整数nが3以上なら優先、それ以外は通常。実装はnが3を超えたときに優先を返す。0、2、4を試すと全件が期待どおりで、分岐網羅率は100%だった。",
+          prompt: "この誤りを検出できる入力と、仕様上の期待結果はどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "仕様と実装が異なる結果を返す値を探してください。",
+          options: ["2で優先になる","3で優先になる","3で通常になる","4で通常になる"],
+          answer: 1,
+          explanation: "値3だけは「3以上」に含まれ「3を超える」に含まれません。3で通常を期待してしまうと、実装の誤りを見逃します。",
+          solutionId: "code-coverage-result-5"
+        }
+      ],
+      "integration-acceptance": [
+        {
+          context: "貸出部品は会員IDを使って会員照会を呼ぶ。照会部品は未完成だが、利用停止の会員への貸出しを拒否できるか試したい。",
+          prompt: "どの部品を用意し、何をさせるか。",
+          options: ["貸出ドライバから照会を呼び、拒否応答を記録する。","照会スタブから貸出を呼び、会員IDを登録する。","照会スタブでIDを受け取り、利用停止を返す。","貸出ドライバでIDを受け取り、利用停止を返す。"],
+          answer: 2,
+          explanation: "本物の貸出が呼ぶ相手を置き換え、応答を制御します。貸出の外から呼ぶだけでは、未完成の照会部品から必要な応答を得られません。",
+          solutionId: "integration-acceptance-result-1"
+        },
+        {
+          context: "受注から呼ぶ在庫引当部品だけが完成した。在庫5個に対し6個を要求すると引当不可が返るか試したい。",
+          prompt: "この時点で目的を達成できる試験はどれか。",
+          options: ["ドライバが実際の在庫引当を呼び、戻り値を記録する。","在庫スタブに引当不可を設定し、その応答を記録する。","在庫ドライバが受注を呼び、注文画面を確認する。","受注スタブが引当不可を返し、その応答を照合する。"],
+          answer: 0,
+          explanation: "試す対象は在庫引当の計算です。呼出し元を代替すれば、完成した部品の結果を観測できます。対象自体をスタブにすると決めておいた値しか返りません。",
+          solutionId: "integration-acceptance-result-2"
+        },
+        {
+          context: "返品処理は開発側で画面から帳票まで接続試験済み。利用部門との受入条件は「返品した日の確定帳票で元伝票と返金が対応していること」。",
+          prompt: "利用開始の判断に足す証拠として条件を満たすものはどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "誰が、どの時点の何を確認すればよいか考えてください。",
+          options: ["開発側が返品APIを呼び、元伝票IDと返金予定額を取得した記録。","担当者が返品を入力し、画面に返金額が出た記録。","開発側が返金を1件登録し、単体試験を通した記録。","利用部門が返品し、確定帳票で元伝票と返金を照合した記録。"],
+          answer: 3,
+          explanation: "業務を行う人が、締め後の成果物まで照合するのが受入条件です。入力画面やAPIの成功だけでは、その日の確定帳票に載ったかは分かりません。",
+          solutionId: "integration-acceptance-result-3"
+        },
+        {
+          context: "同時60人で200要求を送った。合格条件は「全要求の95%以上が2秒以内に正常終了し、エラー0件」。200件とも正常終了し、189件が2秒以内、残り11件が2秒を超えた。",
+          prompt: "今回の合否と、改善後の確認方法はどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "必要な件数と実績を比べ、何を固定して試すか考えてください。",
+          options: ["合格。同じ負荷で正常終了率が95%以上か再測定する。","不合格。同じ負荷・要求構成で時間とエラーを再測定する。","不合格。負荷を半分にし、2秒以内の割合を再測定する。","合格。同じ要求構成で平均時間が2秒以内か再測定する。"],
+          answer: 1,
+          explanation: "2秒以内は189÷200＝94.5%。200件すべてが正常でも時間条件を満たしません。190件ならちょうど95%です。負荷を変えると同じ要件の再確認になりません。",
+          solutionId: "integration-acceptance-result-4"
+        },
+        {
+          context: "注文P17の送信・決済側の受信は共に「1,200円」。変換後の記録は120ポイント。仕様は1円＝1ポイント。別の注文P18には通信失敗の記録がある。",
+          prompt: "最初に再現する箇所と修正後に照合する記録はどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "どのIDのどこで期待値とずれたかを追ってください。",
+          options: ["P18の通信を再現し、P17の送信回数と照合する。","P17の画面入力を再現し、P18の受信額と照合する。","P17の受信値で変換を再現し、同じIDの送受信額と変換結果を照合する。","P17の送信を再現し、同じIDについて実接続で送信額と受信額が一致することだけを照合する。"],
+          answer: 2,
+          explanation: "同じIDの送受信額は一致し、食い違いは受信後に現れます。変換処理を絞って再現し、実接続でもP17が1,200ポイントになることを確認します。P18のログからP17の原因は決まりません。",
+          solutionId: "integration-acceptance-result-5"
+        }
+      ],
+      "migration-maintenance": [
+        {
+          context: "4拠点は一つずつ切り替える。各取引の手入力は1回だけ。混在期間中も、新旧どちらの拠点からも他拠点へ配送を依頼する。",
+          prompt: "移行案と事前に試す範囲はどれか。",
+          options: ["段階移行とし、新旧拠点間の配送を両方向で試す。","段階移行とし、新拠点から旧拠点への配送だけを試す。","一斉移行とし、全拠点を同時に停止して配送を試す。","並行運用とし、各取引を新旧に手入力して配送を試す。"],
+          answer: 0,
+          explanation: "一つずつ切り替えると新旧が混在します。配送の依頼元はどちらにもなるので片方向だけの成功では不足します。二重手入力は指定条件を満たしません。",
+          solutionId: "migration-maintenance-result-1"
+        },
+        {
+          context: "切替え判定用に、同一時点の新旧明細を全件取り出した。旧明細は01＝500円、02＝800円。新明細はA01＝800円、A02＝500円。IDには先頭にAを付け、各人の金額を保持する仕様。",
+          prompt: "完了と判定できるか。照合の根拠を選ぶ。",
+          thinkFirst: true,
+          thinkFirstPrompt: "変換後のIDに旧金額を対応させてください。",
+          options: ["保留。変換後のA01に対応する旧明細が欠落している。","完了。金額を小さい順に並べると、すべて一致する。","完了。変換後のID一覧と、金額の総合計が一致した。","保留。対応する各IDで、移行前後の金額が異なる。"],
+          answer: 3,
+          explanation: "合計はどちらも1,300円です。件数、合計、金額だけの集合がそろっても、誰の金額かを失うと入替えを見逃します。A01に対応する旧明細01は存在し、誤っているのは金額です。",
+          solutionId: "migration-maintenance-result-2"
+        },
+        {
+          context: "06:00までに業務を再開する。旧環境の復元20分の後、再開確認に10分かかる。取引は停止済みでほかの作業時間はない。05:29に必須照合で不一致が見つかり、再照合には4分かかる。",
+          prompt: "再開期限を守るための判断はどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "期限から必要な作業を逆順に引いてください。",
+          options: ["05:33の再照合結果を待ち、不一致なら直ちに復元する。","今切戻しを決定し、遅くとも05:30に復元を始める。","05:40まで調査を続け、そこで復元を開始する。","05:50まで調査を続け、そこで再開確認を始める。"],
+          answer: 1,
+          explanation: "復元と再開確認は順番に実施するので計30分。05:29に着手してもよく、最終開始は05:30です。05:33開始だと再開は06:03になります。",
+          solutionId: "migration-maintenance-result-3"
+        },
+        {
+          context: "帳票部品への独立した依頼は①現行仕様に反する誤表示の訂正、②外部で廃止される帳票形式への対応、③利用者要望による検索の高速化、④障害発生前に潜在的な桁あふれを除去、の四つ。",
+          prompt: "①〜④の保守の種類は順にどれか。",
+          options: ["予防・適応・完全化・是正","是正・完全化・適応・予防","是正・適応・完全化・予防","予防・完全化・適応・是正"],
+          answer: 2,
+          explanation: "①は既に発生した不具合、④はまだ顕在化していない欠陥です。②は外部環境への追従、③は利用者のための改善と、依頼理由から見分けます。",
+          solutionId: "migration-maintenance-result-4"
+        },
+        {
+          context: "返品・通常請求とも、金額の10%を手数料として1円未満を切り捨てる。返品105円で11円を返した不具合を修正した。変更した共通関数は返品と通常請求が使い、会員検索は使わない。通常請求215円は修正前に仕様どおりだった。",
+          prompt: "修正確認と回帰テストの組はどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "元の不具合を再現する入力と、変更の影響が届く別の利用先を挙げてください。",
+          options: ["返品105円で10円を確認し、通常請求215円で21円を確認する。","返品105円で11円を確認し、通常請求215円で21円を確認する。","返品105円で10円を確認し、通常請求215円で22円を確認する。","返品105円で10円を確認し、回帰では会員検索の既存結果を確認する。"],
+          answer: 0,
+          explanation: "105×0.1＝10.5なので、元の返品で10円になれば修正を確認できます。通常請求は215×0.1＝21.5から従来どおり21円になるかを確認します。会員検索では共通関数を通りません。",
+          solutionId: "migration-maintenance-result-5"
+        }
+      ],
+      "residual-defects": [
+        {
+          context: "テスト用に埋め込んだ12件のうち9件を発見した。元からあった欠陥は24件を発見。二つの集団の検出率は等しいと仮定する。",
+          prompt: "元からの推定総数と、そのうち未発見の件数は順にいくつか。",
+          options: ["24件、6件","32件、11件","32件、8件","44件、11件"],
+          answer: 2,
+          explanation: "検出率は9/12＝0.75。発見済み24件を0.75で割ると元の総数は32件で、残りは8件です。埋込みの未発見3件は元からの欠陥に加えません。",
+          solutionId: "residual-defects-result-1"
+        },
+        {
+          context: "埋込みは24件。重複なしの発見報告は計48件で、そのうち16件が埋込みだった。元からの発見済み欠陥のうち3件が未修正で、ほかは修正確認済み。両群の検出率は等しいとする。",
+          prompt: "元からの未発見数と、未修正も含めた元からの未解消数は順にいくつか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "報告の内訳を分けてから、既知の未修正分をどこに足すか考えてください。",
+          options: ["16件、19件","24件、27件","16件、22件","24件、19件"],
+          answer: 0,
+          explanation: "元からの発見は48−16＝32件。検出率2/3で割ると総数48件、未発見は16件です。発見済み未修正の3件を一度だけ足すと未解消は19件です。",
+          solutionId: "residual-defects-result-2"
+        },
+        {
+          context: "甲では埋込み10件が一つも見つからず、元からの欠陥は4件見つかった。乙では画面だけに欠陥を埋め込み、決済処理は未試験である。",
+          prompt: "それぞれの集計をどう扱うか。",
+          options: ["甲の残存数はゼロ。乙は画面の検出率を全体に適用する。","甲の残存数は無限。乙は決済の欠陥数も画面と同数にする。","甲は通常の式で推定できる。乙は決済に画面の率を使えない。","甲は通常の式で推定できず、乙も全体への適用根拠を欠く。"],
+          answer: 3,
+          explanation: "甲では埋込みの検出率が0で、4をその率で割れません。乙では試験範囲が偏り、画面と決済で同じ見つけやすさを仮定する根拠がありません。",
+          solutionId: "residual-defects-result-3"
+        },
+        {
+          context: "前週は200ケースで新規欠陥8件、今週は50ケースで3件。重複はない。今週は環境の都合で予定していた返金機能を試していない。",
+          prompt: "品質の変化と次のテストをどう判断するか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "実施量で換算した結果と、試せなかった機能を合わせて判断してください。",
+          options: ["8件から3件へ減ったので改善。返金を省いて終了する。","変化は断定できない。返金を試し、同じ対象で実施量当たりの件数を比べる。","100ケース当たりの件数が増えたので悪化。画面の試験だけを増やす。","実施量が減ったので改善。返金の代わりに既試験の画面を再実行する。"],
+          answer: 1,
+          explanation: "100ケース当たりでは4件から6件ですが、試した機能が異なります。件数の減少だけでも比率の上昇だけでも品質変化は確定できません。返金を試せる環境を復旧します。期間を比較するなら、同じ機能の同等なケースを取り出し、100ケース当たりなど共通の単位に換算します。",
+          solutionId: "residual-defects-result-4"
+        },
+        {
+          context: "終了には「全必須シナリオを実施」「重大な未解決欠陥0件」「元からの未発見推定5件以下」の全てが必要。現状は10件中9件実施、重大1件未解決、推定4件。残るシナリオは二重返金の防止。",
+          prompt: "どんな作業を経て終了を再判定するか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "満たした条件と未達の条件を一つずつ挙げてください。",
+          options: ["推定4件で数値基準を達成したので終了し、残りの必須シナリオを運用監視の計画に加える。","重大欠陥の修正を確認し、残りの必須試験は類似ケースの実績で代替する。","重大欠陥の修正確認と二重返金の試験を行い、推定を更新して全条件を照合する。","二重返金の試験を行い、推定が5件以下なら重大欠陥は次版で直す。"],
+          answer: 2,
+          explanation: "現在満たすのは推定値の条件だけです。修正の成否と残りの試験結果を記録し、新たな欠陥が出たら集計も更新します。そこで初めて三条件を再判定できます。",
+          solutionId: "residual-defects-result-5"
         }
       ],
       "test-case-design": [
