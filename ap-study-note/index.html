@@ -545,6 +545,9 @@
         <a href="#conditional-probability">A-9-2　条件付き確率とベイズの定理</a>
         <a href="#expected-value">A-9-3　期待値と確率分布</a>
         <a href="#distribution-spread">A-9-4　分布の中心とばらつき</a>
+        <a href="#scatter-correlation">A-9-5　散布図と相関の読み方</a>
+        <a href="#sample-estimation">A-9-6　標本から母集団を推定する</a>
+        <a href="#hypothesis-testing">A-9-7　仮説検定で差を判断する</a>
         <a href="#classification">A-9-12　判定結果の表から分類性能を読む</a>
       </details>
       <h3 class="toc-field">マネジメント系</h3>
@@ -9879,6 +9882,362 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <template id="distribution-spread-5-figure-3"><svg class="stats-plot" viewBox="0 0 266 115" aria-hidden="true" focusable="false"><polyline points="16,91.60 18.25,91.52 20.5,91.42 22.75,91.31 25,91.18 27.25,91.03 29.5,90.85 31.75,90.65 34,90.42 36.25,90.15 38.5,89.85 40.75,89.52 43,89.14 45.25,88.71 47.5,88.24 49.75,87.71 52,87.13 54.25,86.49 56.5,85.79 58.75,85.03 61,84.21 63.25,83.33 65.5,82.39 67.75,81.38 70,80.31 72.25,79.19 74.5,78.01 76.75,76.79 79,75.52 81.25,74.21 83.5,72.88 85.75,71.53 88,70.16 90.25,68.80 92.5,67.45 94.75,66.12 97,64.83 99.25,63.58 101.5,62.39 103.75,61.27 106,60.23 108.25,59.29 110.5,58.44 112.75,57.72 115,57.11 117.25,56.63 119.5,56.28 121.75,56.07 124,56.00 126.25,56.07 128.5,56.28 130.75,56.63 133,57.11 135.25,57.72 137.5,58.44 139.75,59.29 142,60.23 144.25,61.27 146.5,62.39 148.75,63.58 151,64.83 153.25,66.12 155.5,67.45 157.75,68.80 160,70.16 162.25,71.53 164.5,72.88 166.75,74.21 169,75.52 171.25,76.79 173.5,78.01 175.75,79.19 178,80.31 180.25,81.38 182.5,82.39 184.75,83.33 187,84.21 189.25,85.03 191.5,85.79 193.75,86.49 196,87.13 198.25,87.71 200.5,88.24 202.75,88.71 205,89.14 207.25,89.52 209.5,89.85 211.75,90.15 214,90.42 216.25,90.65 218.5,90.85 220.75,91.03 223,91.18 225.25,91.31 227.5,91.42 229.75,91.52 232,91.60" fill="none" stroke="currentColor" stroke-width="2"/><line x1="88" y1="70.1648962503452" x2="88" y2="92" stroke="currentColor" stroke-dasharray="2 2"/><line x1="124" y1="56" x2="124" y2="92" stroke="currentColor" stroke-dasharray="2 2"/><line x1="160" y1="70.1648962503452" x2="160" y2="92" stroke="currentColor" stroke-dasharray="2 2"/><line x1="16" y1="92" x2="232" y2="92" stroke="currentColor" /><line x1="16" y1="92" x2="16" y2="96" stroke="currentColor" /><text x="16" y="109" text-anchor="middle" fill="currentColor" font-size="12">18</text><line x1="88" y1="92" x2="88" y2="96" stroke="currentColor" /><text x="88" y="109" text-anchor="middle" fill="currentColor" font-size="12">26</text><line x1="124" y1="92" x2="124" y2="96" stroke="currentColor" /><text x="124" y="109" text-anchor="middle" fill="currentColor" font-size="12">30</text><line x1="160" y1="92" x2="160" y2="96" stroke="currentColor" /><text x="160" y="109" text-anchor="middle" fill="currentColor" font-size="12">34</text><line x1="232" y1="92" x2="232" y2="96" stroke="currentColor" /><text x="232" y="109" text-anchor="middle" fill="currentColor" font-size="12">42</text><text x="251" y="109" text-anchor="middle" fill="currentColor" font-size="12">µm</text></svg></template>
         <template id="distribution-spread-5-solution"><div class="table-wrap"><table><caption>根拠を照合する</caption><thead><tr><th scope="col">見ているもの</th><th scope="col">式・結果</th></tr></thead><tbody><tr><th scope="row">Aのz</th><td>(26−20)/4＝1.5</td></tr><tr><th scope="row">Bのz</th><td>(34−30)/2＝2</td></tr></tbody></table></div></template>
         <footer class="sources">確認問題は本教材の独自問題です。公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf#page=3">令和5年春・午前問2</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_ans.pdf">公式解答</a></footer>
+      </article>
+      <article id="scatter-correlation" data-lesson data-shuffle-options data-choice-score>
+        <p class="context">A-9　確率・統計・AI</p>
+        <h1 tabindex="-1">A-9-5　散布図と相関の読み方</h1>
+        <p class="lead">来客数の多い日ほど、冷たい飲料がよく売れていました。この売店で来客を増やせば、飲料の売上も増えると言えるでしょうか。</p>
+        <h2>全体の6日間と、同じ気温帯の3日間を比べる</h2>
+        <p><strong>散布図の1点は、同じ日に測った二つの値の組です。</strong> 右にあるほど来客が多く、上にあるほど売上が高い日です。6日間を一緒に見るとどんな傾向があるか、まず図で確かめてください。</p>
+        <svg class="stats-plot" viewBox="0 0 294 188" role="img" aria-label="横は来客数、縦は売上。6点は(20,30)、(30,28)、(40,26)、(40,56)、(50,54)、(60,52)。" focusable="false">
+        <line x1="31" y1="30" x2="31" y2="143" stroke="currentColor"/>
+        <line x1="31" y1="143" x2="275" y2="143" stroke="currentColor"/>
+        <line x1="31" y1="143" x2="31" y2="146" stroke="currentColor"/>
+        <text x="31" y="161" text-anchor="middle" font-size="12" fill="currentColor">20</text>
+        <line x1="92" y1="143" x2="92" y2="146" stroke="currentColor"/>
+        <text x="92" y="161" text-anchor="middle" font-size="12" fill="currentColor">30</text>
+        <line x1="153" y1="143" x2="153" y2="146" stroke="currentColor"/>
+        <text x="153" y="161" text-anchor="middle" font-size="12" fill="currentColor">40</text>
+        <line x1="214" y1="143" x2="214" y2="146" stroke="currentColor"/>
+        <text x="214" y="161" text-anchor="middle" font-size="12" fill="currentColor">50</text>
+        <line x1="275" y1="143" x2="275" y2="146" stroke="currentColor"/>
+        <text x="275" y="161" text-anchor="middle" font-size="12" fill="currentColor">60</text>
+        <line x1="28" y1="143" x2="31" y2="143" stroke="currentColor"/>
+        <text x="26" y="147" text-anchor="end" font-size="12" fill="currentColor">20</text>
+        <line x1="28" y1="114.75" x2="31" y2="114.75" stroke="currentColor"/>
+        <text x="26" y="118.75" text-anchor="end" font-size="12" fill="currentColor">30</text>
+        <line x1="28" y1="86.5" x2="31" y2="86.5" stroke="currentColor"/>
+        <text x="26" y="90.5" text-anchor="end" font-size="12" fill="currentColor">40</text>
+        <line x1="28" y1="58.25" x2="31" y2="58.25" stroke="currentColor"/>
+        <text x="26" y="62.25" text-anchor="end" font-size="12" fill="currentColor">50</text>
+        <line x1="28" y1="30" x2="31" y2="30" stroke="currentColor"/>
+        <text x="26" y="34" text-anchor="end" font-size="12" fill="currentColor">60</text>
+        <text x="17" y="13" text-anchor="start" font-size="12" fill="currentColor">飲料売上（千円）</text>
+        <text x="275" y="184" text-anchor="end" font-size="12" fill="currentColor">来客数（人）</text>
+        <circle cx="31" cy="114.75" r="4" fill="currentColor"/>
+        <circle cx="92" cy="120.4" r="4" fill="currentColor"/>
+        <circle cx="153" cy="126.05" r="4" fill="currentColor"/>
+        <circle cx="153" cy="41.3" r="4" fill="currentColor"/>
+        <circle cx="214" cy="46.95" r="4" fill="currentColor"/>
+        <circle cx="275" cy="52.6" r="4" fill="currentColor"/>
+        </svg>
+        <details><summary>同じ6点を気温帯別に見る</summary>
+        <p>丸は涼しい日、三角は暑い日です。軸の目盛りと点の位置は先ほどと同じです。</p>
+        <svg class="stats-plot" viewBox="0 0 294 188" role="img" aria-label="丸は涼しい日、三角は暑い日。横は来客数、縦は売上。6点は(20,30)、(30,28)、(40,26)、(40,56)、(50,54)、(60,52)。" focusable="false">
+        <line x1="31" y1="30" x2="31" y2="143" stroke="currentColor"/>
+        <line x1="31" y1="143" x2="275" y2="143" stroke="currentColor"/>
+        <line x1="31" y1="143" x2="31" y2="146" stroke="currentColor"/>
+        <text x="31" y="161" text-anchor="middle" font-size="12" fill="currentColor">20</text>
+        <line x1="92" y1="143" x2="92" y2="146" stroke="currentColor"/>
+        <text x="92" y="161" text-anchor="middle" font-size="12" fill="currentColor">30</text>
+        <line x1="153" y1="143" x2="153" y2="146" stroke="currentColor"/>
+        <text x="153" y="161" text-anchor="middle" font-size="12" fill="currentColor">40</text>
+        <line x1="214" y1="143" x2="214" y2="146" stroke="currentColor"/>
+        <text x="214" y="161" text-anchor="middle" font-size="12" fill="currentColor">50</text>
+        <line x1="275" y1="143" x2="275" y2="146" stroke="currentColor"/>
+        <text x="275" y="161" text-anchor="middle" font-size="12" fill="currentColor">60</text>
+        <line x1="28" y1="143" x2="31" y2="143" stroke="currentColor"/>
+        <text x="26" y="147" text-anchor="end" font-size="12" fill="currentColor">20</text>
+        <line x1="28" y1="114.75" x2="31" y2="114.75" stroke="currentColor"/>
+        <text x="26" y="118.75" text-anchor="end" font-size="12" fill="currentColor">30</text>
+        <line x1="28" y1="86.5" x2="31" y2="86.5" stroke="currentColor"/>
+        <text x="26" y="90.5" text-anchor="end" font-size="12" fill="currentColor">40</text>
+        <line x1="28" y1="58.25" x2="31" y2="58.25" stroke="currentColor"/>
+        <text x="26" y="62.25" text-anchor="end" font-size="12" fill="currentColor">50</text>
+        <line x1="28" y1="30" x2="31" y2="30" stroke="currentColor"/>
+        <text x="26" y="34" text-anchor="end" font-size="12" fill="currentColor">60</text>
+        <text x="17" y="13" text-anchor="start" font-size="12" fill="currentColor">飲料売上（千円）</text>
+        <text x="275" y="184" text-anchor="end" font-size="12" fill="currentColor">来客数（人）</text>
+        <line x1="31" y1="114.75" x2="153" y2="126.05" stroke="currentColor" stroke-width="1.5"/>
+        <line x1="153" y1="41.3" x2="275" y2="52.6" stroke="currentColor" stroke-width="1.5"/>
+        <circle cx="31" cy="114.75" r="4" fill="currentColor"/>
+        <circle cx="92" cy="120.4" r="4" fill="currentColor"/>
+        <circle cx="153" cy="126.05" r="4" fill="currentColor"/>
+        <path d="M153 36.3 l5 9 h-10 z" fill="var(--accent)" stroke="currentColor"/>
+        <path d="M214 41.95 l5 9 h-10 z" fill="var(--accent)" stroke="currentColor"/>
+        <path d="M275 47.6 l5 9 h-10 z" fill="var(--accent)" stroke="currentColor"/>
+        </svg>
+        <div class="table-wrap"><table><caption>各点の座標（来客数［人］、売上［千円］）</caption>
+        <thead><tr><th scope="col">気温帯</th><th scope="col">1点目</th><th scope="col">2点目</th><th scope="col">3点目</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">涼しい日 ○</th><td>(20, 30)</td><td>(30, 28)</td><td>(40, 26)</td></tr>
+        <tr><th scope="row">暑い日 △</th><td>(40, 56)</td><td>(50, 54)</td><td>(60, 52)</td></tr>
+        </tbody></table></div>
+        <p>全体では右上がりで、相関係数は約＋0.69です。一方、どちらの気温帯でも、来客数が10人多い点の売上は2千円低くなっています。同じ40人の日でも売上は26千円と56千円です。</p>
+        </details>
+        <p>気温が来客数と飲料の売上の両方に影響すると、来客数と売上の関係に気温の影響が混ざります。これを<strong>交絡</strong>といいます。気温帯を分けると傾向が逆転したという観測だけでは、来客を増やす施策の効果や、気温だけが原因だということまでは決まりません。</p>
+        <h2>向きは符号、直線への沿い方は絶対値で読む</h2>
+        <p>各点で「xの平均との差」と「yの平均との差」を掛けます。両方とも平均より大きい、または両方とも小さいと積は正、逆向きなら負です。この積の平均が<strong>共分散</strong>です。ここでは分散・共分散をどちらも件数で割ります。</p>
+        <p><strong>相関係数 r ＝ 共分散 ÷（xの標準偏差 × yの標準偏差）</strong>。r は−1から＋1の範囲で、単位はありません。全点が右上がりの直線に乗れば r＝＋1、右下がりなら r＝−1。傾きの急さは関係しません。例えば x の重さをグラムからキログラムに換算すると、共分散も x の標準偏差も元の1/1,000になります。分子と分母が同じ比率で変わるので r は同じです。片方の値がすべて同じなら、分母が0になるため r は定義できません。</p>
+        <p>r が0に近いときは点の形も見ます。U字型なら左右の傾向が相殺されます。ほかから離れた1点で r が大きく変わるときは、原記録や測定条件を調べると、その点を含めた結論がどこまで成り立つか判断できます。</p>
+        <div data-practice></div>
+        <template id="scatter-correlation-1-input">
+        <svg class="stats-plot" viewBox="0 0 300 247" role="img" aria-label="4枚とも横座標は1、2、3、4。順に縦座標はア＝1、3、2、4。イ＝5、4、3、2。ウ＝1、4、4、1。エ＝4、2、3、1。" focusable="false">
+        <g transform="translate(4 0)"><text x="18" y="15" text-anchor="start" font-size="14" fill="currentColor">図ア</text><g transform="translate(0 18)">
+        <line x1="16" y1="7" x2="16" y2="80" stroke="currentColor"/>
+        <line x1="16" y1="80" x2="125" y2="80" stroke="currentColor"/>
+        <line x1="16" y1="80" x2="16" y2="83" stroke="currentColor"/>
+        <text x="16" y="95" text-anchor="middle" font-size="11" fill="currentColor">1</text>
+        <line x1="52.33" y1="80" x2="52.33" y2="83" stroke="currentColor"/>
+        <text x="52.33" y="95" text-anchor="middle" font-size="11" fill="currentColor">2</text>
+        <line x1="88.67" y1="80" x2="88.67" y2="83" stroke="currentColor"/>
+        <text x="88.67" y="95" text-anchor="middle" font-size="11" fill="currentColor">3</text>
+        <line x1="125" y1="80" x2="125" y2="83" stroke="currentColor"/>
+        <text x="125" y="95" text-anchor="middle" font-size="11" fill="currentColor">4</text>
+        <line x1="13" y1="80" x2="16" y2="80" stroke="currentColor"/>
+        <text x="11" y="84" text-anchor="end" font-size="11" fill="currentColor">1</text>
+        <line x1="13" y1="43.5" x2="16" y2="43.5" stroke="currentColor"/>
+        <text x="11" y="47.5" text-anchor="end" font-size="11" fill="currentColor">3</text>
+        <line x1="13" y1="7" x2="16" y2="7" stroke="currentColor"/>
+        <text x="11" y="11" text-anchor="end" font-size="11" fill="currentColor">5</text>
+        <circle cx="16" cy="80" r="3" fill="currentColor"/>
+        <circle cx="52.33" cy="43.5" r="3" fill="currentColor"/>
+        <circle cx="88.67" cy="61.75" r="3" fill="currentColor"/>
+        <circle cx="125" cy="25.25" r="3" fill="currentColor"/>
+        </g></g>
+        <g transform="translate(154 0)"><text x="18" y="15" text-anchor="start" font-size="14" fill="currentColor">図イ</text><g transform="translate(0 18)">
+        <line x1="16" y1="7" x2="16" y2="80" stroke="currentColor"/>
+        <line x1="16" y1="80" x2="125" y2="80" stroke="currentColor"/>
+        <line x1="16" y1="80" x2="16" y2="83" stroke="currentColor"/>
+        <text x="16" y="95" text-anchor="middle" font-size="11" fill="currentColor">1</text>
+        <line x1="52.33" y1="80" x2="52.33" y2="83" stroke="currentColor"/>
+        <text x="52.33" y="95" text-anchor="middle" font-size="11" fill="currentColor">2</text>
+        <line x1="88.67" y1="80" x2="88.67" y2="83" stroke="currentColor"/>
+        <text x="88.67" y="95" text-anchor="middle" font-size="11" fill="currentColor">3</text>
+        <line x1="125" y1="80" x2="125" y2="83" stroke="currentColor"/>
+        <text x="125" y="95" text-anchor="middle" font-size="11" fill="currentColor">4</text>
+        <line x1="13" y1="80" x2="16" y2="80" stroke="currentColor"/>
+        <text x="11" y="84" text-anchor="end" font-size="11" fill="currentColor">1</text>
+        <line x1="13" y1="43.5" x2="16" y2="43.5" stroke="currentColor"/>
+        <text x="11" y="47.5" text-anchor="end" font-size="11" fill="currentColor">3</text>
+        <line x1="13" y1="7" x2="16" y2="7" stroke="currentColor"/>
+        <text x="11" y="11" text-anchor="end" font-size="11" fill="currentColor">5</text>
+        <circle cx="16" cy="7" r="3" fill="currentColor"/>
+        <circle cx="52.33" cy="25.25" r="3" fill="currentColor"/>
+        <circle cx="88.67" cy="43.5" r="3" fill="currentColor"/>
+        <circle cx="125" cy="61.75" r="3" fill="currentColor"/>
+        </g></g>
+        <g transform="translate(4 122)"><text x="18" y="15" text-anchor="start" font-size="14" fill="currentColor">図ウ</text><g transform="translate(0 18)">
+        <line x1="16" y1="7" x2="16" y2="80" stroke="currentColor"/>
+        <line x1="16" y1="80" x2="125" y2="80" stroke="currentColor"/>
+        <line x1="16" y1="80" x2="16" y2="83" stroke="currentColor"/>
+        <text x="16" y="95" text-anchor="middle" font-size="11" fill="currentColor">1</text>
+        <line x1="52.33" y1="80" x2="52.33" y2="83" stroke="currentColor"/>
+        <text x="52.33" y="95" text-anchor="middle" font-size="11" fill="currentColor">2</text>
+        <line x1="88.67" y1="80" x2="88.67" y2="83" stroke="currentColor"/>
+        <text x="88.67" y="95" text-anchor="middle" font-size="11" fill="currentColor">3</text>
+        <line x1="125" y1="80" x2="125" y2="83" stroke="currentColor"/>
+        <text x="125" y="95" text-anchor="middle" font-size="11" fill="currentColor">4</text>
+        <line x1="13" y1="80" x2="16" y2="80" stroke="currentColor"/>
+        <text x="11" y="84" text-anchor="end" font-size="11" fill="currentColor">1</text>
+        <line x1="13" y1="43.5" x2="16" y2="43.5" stroke="currentColor"/>
+        <text x="11" y="47.5" text-anchor="end" font-size="11" fill="currentColor">3</text>
+        <line x1="13" y1="7" x2="16" y2="7" stroke="currentColor"/>
+        <text x="11" y="11" text-anchor="end" font-size="11" fill="currentColor">5</text>
+        <circle cx="16" cy="80" r="3" fill="currentColor"/>
+        <circle cx="52.33" cy="25.25" r="3" fill="currentColor"/>
+        <circle cx="88.67" cy="25.25" r="3" fill="currentColor"/>
+        <circle cx="125" cy="80" r="3" fill="currentColor"/>
+        </g></g>
+        <g transform="translate(154 122)"><text x="18" y="15" text-anchor="start" font-size="14" fill="currentColor">図エ</text><g transform="translate(0 18)">
+        <line x1="16" y1="7" x2="16" y2="80" stroke="currentColor"/>
+        <line x1="16" y1="80" x2="125" y2="80" stroke="currentColor"/>
+        <line x1="16" y1="80" x2="16" y2="83" stroke="currentColor"/>
+        <text x="16" y="95" text-anchor="middle" font-size="11" fill="currentColor">1</text>
+        <line x1="52.33" y1="80" x2="52.33" y2="83" stroke="currentColor"/>
+        <text x="52.33" y="95" text-anchor="middle" font-size="11" fill="currentColor">2</text>
+        <line x1="88.67" y1="80" x2="88.67" y2="83" stroke="currentColor"/>
+        <text x="88.67" y="95" text-anchor="middle" font-size="11" fill="currentColor">3</text>
+        <line x1="125" y1="80" x2="125" y2="83" stroke="currentColor"/>
+        <text x="125" y="95" text-anchor="middle" font-size="11" fill="currentColor">4</text>
+        <line x1="13" y1="80" x2="16" y2="80" stroke="currentColor"/>
+        <text x="11" y="84" text-anchor="end" font-size="11" fill="currentColor">1</text>
+        <line x1="13" y1="43.5" x2="16" y2="43.5" stroke="currentColor"/>
+        <text x="11" y="47.5" text-anchor="end" font-size="11" fill="currentColor">3</text>
+        <line x1="13" y1="7" x2="16" y2="7" stroke="currentColor"/>
+        <text x="11" y="11" text-anchor="end" font-size="11" fill="currentColor">5</text>
+        <circle cx="16" cy="25.25" r="3" fill="currentColor"/>
+        <circle cx="52.33" cy="61.75" r="3" fill="currentColor"/>
+        <circle cx="88.67" cy="43.5" r="3" fill="currentColor"/>
+        <circle cx="125" cy="80" r="3" fill="currentColor"/>
+        </g></g>
+        </svg><details><summary>4枚の座標を数値で読む</summary><div class="table-wrap"><table><caption>横座標 x は全図共通</caption>
+        <thead><tr><th scope="col">図 / x</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">ア</th><td>1</td><td>3</td><td>2</td><td>4</td></tr>
+        <tr><th scope="row">イ</th><td>5</td><td>4</td><td>3</td><td>2</td></tr>
+        <tr><th scope="row">ウ</th><td>1</td><td>4</td><td>4</td><td>1</td></tr>
+        <tr><th scope="row">エ</th><td>4</td><td>2</td><td>3</td><td>1</td></tr>
+        </tbody></table></div></details>
+        </template>
+        <template id="scatter-correlation-3-input">
+        <svg class="stats-plot" viewBox="0 0 258 162" role="img" aria-label="調整値が−2、−1、0、1、2と動くと、誤差は4、1、0、1、4。" focusable="false">
+        <line x1="31" y1="30" x2="31" y2="117" stroke="currentColor"/>
+        <line x1="31" y1="117" x2="239" y2="117" stroke="currentColor"/>
+        <line x1="31" y1="117" x2="31" y2="120" stroke="currentColor"/>
+        <text x="31" y="135" text-anchor="middle" font-size="12" fill="currentColor">-2</text>
+        <line x1="83" y1="117" x2="83" y2="120" stroke="currentColor"/>
+        <text x="83" y="135" text-anchor="middle" font-size="12" fill="currentColor">-1</text>
+        <line x1="135" y1="117" x2="135" y2="120" stroke="currentColor"/>
+        <text x="135" y="135" text-anchor="middle" font-size="12" fill="currentColor">0</text>
+        <line x1="187" y1="117" x2="187" y2="120" stroke="currentColor"/>
+        <text x="187" y="135" text-anchor="middle" font-size="12" fill="currentColor">1</text>
+        <line x1="239" y1="117" x2="239" y2="120" stroke="currentColor"/>
+        <text x="239" y="135" text-anchor="middle" font-size="12" fill="currentColor">2</text>
+        <line x1="28" y1="117" x2="31" y2="117" stroke="currentColor"/>
+        <text x="26" y="121" text-anchor="end" font-size="12" fill="currentColor">0</text>
+        <line x1="28" y1="73.5" x2="31" y2="73.5" stroke="currentColor"/>
+        <text x="26" y="77.5" text-anchor="end" font-size="12" fill="currentColor">2</text>
+        <line x1="28" y1="30" x2="31" y2="30" stroke="currentColor"/>
+        <text x="26" y="34" text-anchor="end" font-size="12" fill="currentColor">4</text>
+        <text x="17" y="13" text-anchor="start" font-size="12" fill="currentColor">誤差の大きさ y</text>
+        <text x="239" y="158" text-anchor="end" font-size="12" fill="currentColor">調整値 x</text>
+        <circle cx="31" cy="30" r="4" fill="currentColor"/>
+        <circle cx="83" cy="95.25" r="4" fill="currentColor"/>
+        <circle cx="135" cy="117" r="4" fill="currentColor"/>
+        <circle cx="187" cy="95.25" r="4" fill="currentColor"/>
+        <circle cx="239" cy="30" r="4" fill="currentColor"/>
+        </svg>
+        </template>
+        <template id="scatter-correlation-3-solution">
+        <div class="table-wrap"><table><caption>左右を組にして偏差積を比べる（平均 x＝0、平均 y＝2）</caption>
+        <thead><tr><th scope="col">x の組</th><th scope="col">左の偏差積</th><th scope="col">右の偏差積</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">−2 と 2</th><td>−2×2＝−4</td><td>2×2＝4</td></tr>
+        <tr><th scope="row">−1 と 1</th><td>−1×(−1)＝1</td><td>1×(−1)＝−1</td></tr>
+        </tbody></table></div>
+        </template>
+        <template id="scatter-correlation-5-input">
+        <div class="table-wrap"><table><caption>各媒体の3日間の組（掲載千回、問合せ件数）</caption>
+        <thead><tr><th scope="col">媒体</th><th scope="col">1日目</th><th scope="col">2日目</th><th scope="col">3日目</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">A</th><td>(1, 60)</td><td>(2, 64)</td><td>(3, 68)</td></tr>
+        <tr><th scope="row">B</th><td>(3, 10)</td><td>(4, 14)</td><td>(5, 18)</td></tr>
+        </tbody></table></div>
+        </template>
+        <footer class="sources">確認問題は本教材の独自問題です。公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ug65p90000003ya2-att/2011h23tokubetsu_ap_am_qs.pdf#page=3">平成23年度特別・午前問3</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ug65p90000003ya2-att/2011h23tokubetsu_ap_am_ans.pdf">公式解答</a></footer>
+      </article>
+      <article id="sample-estimation" data-lesson data-shuffle-options data-choice-score>
+        <p class="context">A-9　確率・統計・AI</p>
+        <h1 tabindex="-1">A-9-6　標本から母集団を推定する</h1>
+        <p class="lead">36件の問合せを調べると、処理時間は平均50秒でした。全件の平均をもっと精度よく推定するには、標本をどれだけ増やすとよいでしょうか。</p>
+        <h2>個々の処理時間と、平均のばらつきを分ける</h2>
+        <p>知りたい対象全体を<strong>母集団</strong>、そこから実際に調べた一部を<strong>標本</strong>といいます。ここでは処理時間は正規分布に従い、母集団の標準偏差 σ は12秒と分かっています。各件を無作為に選び、互いに独立とみなせるとします。</p>
+        <p>標本平均50秒は、全件の平均（母平均）の推定値です。同じ取り方で36件ずつ取り直せば、標本平均は少しずつ動きます。そのばらつきが<strong>標準誤差</strong>で、σ÷√n＝12÷√36＝2秒。個々の処理時間のばらつき12秒より小さくなります。</p>
+        <h2>件数を4倍にすると区間の幅はどうなるか</h2>
+        <p>この条件では、母平均の両側95%信頼区間は <strong>標本平均 ± 1.96 × 標準誤差</strong> です。左右それぞれに足し引きする量を「半幅」と呼びます。比較のため、次の二つの標本はどちらも平均が50秒だったとします。</p>
+        <svg class="stats-plot" viewBox="0 0 294 154" role="img" aria-label="同じ目盛りで36件の区間は46.08〜53.92秒、144件は48.04〜51.96秒。中心はいずれも50秒。" focusable="false">
+        <line x1="150" y1="10" x2="150" y2="107" stroke="currentColor" stroke-dasharray="3 3"/>
+        <text x="4" y="35" text-anchor="start" font-size="12" fill="currentColor">36件</text>
+        <line x1="63.76" y1="31" x2="236.24" y2="31" stroke="currentColor" stroke-width="2.5"/>
+        <line x1="63.76" y1="26" x2="63.76" y2="36" stroke="currentColor"/>
+        <line x1="236.24" y1="26" x2="236.24" y2="36" stroke="currentColor"/>
+        <circle cx="150" cy="31" r="3" fill="currentColor"/>
+        <text x="63.76" y="52" text-anchor="middle" font-size="12" fill="currentColor">46.08</text>
+        <text x="236.24" y="52" text-anchor="middle" font-size="12" fill="currentColor">53.92</text>
+        <text x="4" y="81" text-anchor="start" font-size="12" fill="currentColor">144件</text>
+        <line x1="106.88" y1="77" x2="193.12" y2="77" stroke="currentColor" stroke-width="2.5"/>
+        <line x1="106.88" y1="72" x2="106.88" y2="82" stroke="currentColor"/>
+        <line x1="193.12" y1="72" x2="193.12" y2="82" stroke="currentColor"/>
+        <circle cx="150" cy="77" r="3" fill="currentColor"/>
+        <text x="106.88" y="97" text-anchor="middle" font-size="12" fill="currentColor">48.04</text>
+        <text x="193.12" y="97" text-anchor="middle" font-size="12" fill="currentColor">51.96</text>
+        <line x1="40" y1="110" x2="260" y2="110" stroke="currentColor"/>
+        <text x="40" y="128" text-anchor="middle" font-size="12" fill="currentColor">45</text>
+        <text x="150" y="128" text-anchor="middle" font-size="12" fill="currentColor">50</text>
+        <text x="260" y="128" text-anchor="middle" font-size="12" fill="currentColor">55</text>
+        <text x="283" y="146" text-anchor="end" font-size="12" fill="currentColor">処理時間（秒）</text>
+        </svg>
+        <div class="table-wrap"><table><caption>標本数だけを変えたときの区間</caption>
+        <thead><tr><th scope="col">件数</th><th scope="col">標準誤差</th><th scope="col">半幅</th><th scope="col">全幅</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">36件</th><td>2秒</td><td>3.92秒</td><td>7.84秒</td></tr>
+        <tr><th scope="row">144件</th><td>1秒</td><td>1.96秒</td><td>3.92秒</td></tr>
+        </tbody></table></div>
+        <p>36件の区間は46.08〜53.92秒、144件では48.04〜51.96秒です。√144 は √36 の2倍なので、件数を4倍にすると半幅は半分。別の標本を取れば中心も変わります。正規母集団でも、母標準偏差が未知で標本から推定する場合は、標本数に応じた t 分布の係数を使います。</p>
+        <p><strong>95%は区間を作る方法の性質です。</strong> 同じ条件で標本を繰り返し取り直すと、できた区間のうち母平均を含む割合が長期的に95%になります。個々の処理時間の95%がこの短い区間に収まるという意味ではありません。</p>
+        <h2>件数を増やす前に、誰が標本に入れるかを確かめる</h2>
+        <p>全時間帯を調べたいのに平日昼だけで集めると、夜間の受付には選ばれる機会がありません。昼の件数を4倍にしてもこの偏りは解消しません。全件の台帳から無作為に選ぶか、時間帯別に無作為抽出し、各時間帯が全件に占める割合を掛けて平均します。</p>
+        <details><summary>有効回答が120件必要なら、調査を何人に依頼する？</summary>
+        <p>返信率が80%、返信のうち有効なものが75%なら、依頼1人当たりの期待有効数は0.8×0.75＝0.6件。120÷0.6＝200人に依頼する計画です。実際の回収数は変動し、返信しない人に特徴があれば件数を満たしても偏りは残ります。</p></details>
+        <div data-practice></div>
+        <template id="sample-estimation-5-solution">
+        <svg class="stats-plot" viewBox="0 0 290 155" role="img" aria-label="母平均を20分に固定した4回の例。1回目18〜22分、2回目19〜23分、3回目16〜19分、4回目17〜21分。3回目だけが母平均を含まない。" focusable="false">
+        <line x1="139" y1="19" x2="139" y2="120" stroke="currentColor" stroke-dasharray="3 3"/>
+        <text x="139" y="14" text-anchor="middle" font-size="12" fill="currentColor">母平均20分</text>
+        <text x="1" y="42" text-anchor="start" font-size="12" fill="currentColor">1回目</text>
+        <line x1="101" y1="38" x2="177" y2="38" stroke="currentColor" stroke-width="2.5"/>
+        <line x1="101" y1="33" x2="101" y2="43" stroke="currentColor"/>
+        <line x1="177" y1="33" x2="177" y2="43" stroke="currentColor"/>
+        <circle cx="139" cy="38" r="3" fill="currentColor"/>
+        <text x="1" y="66" text-anchor="start" font-size="12" fill="currentColor">2回目</text>
+        <line x1="120" y1="62" x2="196" y2="62" stroke="currentColor" stroke-width="2.5"/>
+        <line x1="120" y1="57" x2="120" y2="67" stroke="currentColor"/>
+        <line x1="196" y1="57" x2="196" y2="67" stroke="currentColor"/>
+        <circle cx="158" cy="62" r="3" fill="currentColor"/>
+        <text x="1" y="90" text-anchor="start" font-size="12" fill="currentColor">3回目</text>
+        <line x1="63" y1="86" x2="120" y2="86" stroke="currentColor" stroke-width="2.5"/>
+        <line x1="63" y1="81" x2="63" y2="91" stroke="currentColor"/>
+        <line x1="120" y1="81" x2="120" y2="91" stroke="currentColor"/>
+        <circle cx="91.5" cy="86" r="3" fill="currentColor"/>
+        <text x="1" y="114" text-anchor="start" font-size="12" fill="currentColor">4回目</text>
+        <line x1="82" y1="110" x2="158" y2="110" stroke="currentColor" stroke-width="2.5"/>
+        <line x1="82" y1="105" x2="82" y2="115" stroke="currentColor"/>
+        <line x1="158" y1="105" x2="158" y2="115" stroke="currentColor"/>
+        <circle cx="120" cy="110" r="3" fill="currentColor"/>
+        <line x1="44" y1="123" x2="234" y2="123" stroke="currentColor"/>
+        <text x="44" y="140" text-anchor="middle" font-size="12" fill="currentColor">15</text>
+        <text x="139" y="140" text-anchor="middle" font-size="12" fill="currentColor">20</text>
+        <text x="234" y="140" text-anchor="middle" font-size="12" fill="currentColor">25</text>
+        <text x="282" y="140" text-anchor="end" font-size="12" fill="currentColor">分</text>
+        </svg><p>点線は動かず、標本が変わるたびに区間が動きます。図の4回は説明用の例です。4回のうち何本が当たるかは決まっていません。</p>
+        </template>
+        <footer class="sources">確認問題は本教材の独自問題です。アンケートの標本設計に関する公式過去問　平成26年春・午後問2　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ug65p90000001dzu-att/2014h26h_ap_pm_qs.pdf#page=10">調査条件と式（10ページ）</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ug65p90000001dzu-att/2014h26h_ap_pm_qs.pdf#page=12">設問2（12ページ）</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ug65p90000001dzu-att/2014h26h_ap_pm_ans.pdf#page=1">公式解答例</a></footer>
+      </article>
+      <article id="hypothesis-testing" data-lesson data-shuffle-options data-choice-score>
+        <p class="context">A-9　確率・統計・AI</p>
+        <h1 tabindex="-1">A-9-7　仮説検定で差を判断する</h1>
+        <p class="lead">新版の処理時間は旧版より平均3.2ミリ秒短くなりました。新旧の処理時間に平均して差がないとしたら、今回の測定結果はどれくらい珍しいでしょうか。測定前に決めた基準で判断します。</p>
+        <h2>同じ入力の中で差を取り、何を検定するか決める</h2>
+        <p>無作為に選んだ複数の入力を、新旧両方で処理します。環境と負荷をそろえ、実行順は入力ごとに無作為に決めます。重い入力と軽い入力が混ざるので、同じ入力どうしを組にして「新版−旧版」を取り、その母平均を Δ とします。例えば旧版50 ms、新版47 ms なら、その入力の差は−3 msです。</p>
+        <p>短縮と延長の両方を知りたいときは、まず<strong>帰無仮説 H₀ を Δ＝0、対立仮説 H₁ を Δ≠0</strong> とします。差の両方向を調べる<strong>両側検定</strong>です。あらかじめ有意水準 α を5%と定め、p≦α なら H₀ を棄却する（差がないという仮説を退ける）と決めます。</p>
+        <h2>p値を基準と比べ、速くなったかは差の符号を見る</h2>
+        <p>入力ごとの差が互いに独立で正規分布に従うとします。各組の差の平均を調べる「対応のある t 検定」を行うと、平均差は−3.2 ms、両側の<strong>p値</strong>は0.032でした。ここで使う検定統計量は、観測した平均差と仮説の値（0）との差を、標本から求めた標準誤差で割った値です。この例で p＝0.032 とは、H₀ と検定の前提が正しければ、観測された値と同じかそれ以上に0から離れた検定統計量が出る確率が、正負の両側を合わせて3.2%という意味です。H₀ 自体が正しい確率や、処理時間の短縮率を表す数値ではありません。</p>
+        <details><summary>同じ p＝0.032 を、5%と1%の基準で比べる</summary>
+        <p>0.032＝3.2%。事前の水準が5%なら H₀ を棄却でき、観測された向きは短縮です。仮に事前の水準が1%なら棄却できません。結果を見た後に基準を選び直すと、事前に決めた誤判定の確率を保てません。</p></details>
+        <h2>差を誤って宣言する場合と、差を見逃す場合</h2>
+        <div class="table-wrap"><table><caption>真の状態と、検定で出した判断</caption>
+        <thead><tr><th scope="col">真の状態</th><th scope="col">H₀ を棄却する</th><th scope="col">H₀ を棄却しない</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">差がない</th><td>第1種の誤り</td><td>正しい判断</td></tr>
+        <tr><th scope="row">ある大きさの差がある</th><td>正しく検出</td><td>第2種の誤り</td></tr>
+        </tbody></table></div>
+        <p>有意水準 α は、差がないときに誤って差を宣言する確率の上限です。ある大きさの差が本当にあるとき、それを見逃す確率を β、見つける確率 <strong>1−β を検出力</strong>と呼びます。例えば、実際に平均5 msの劣化があるときの検出力が80%なら、その劣化を見逃す確率は20%です。標本数・検定方法をそろえて棄却基準だけを厳しくすると、誤宣言を減らせる反面、同じ大きさの差も見逃しやすくなります。</p>
+        <h2>「差を検出できない」とき、同等と言えるか</h2>
+        <p>差の95%信頼区間が−12〜＋11 msなら、0と大きな差のどちらも資料に整合します。例えば事前に「95%区間全体が±5 ms以内なら業務上同等」と決めた場合、この区間では同等と報告できません。差の検定では0に注目し、実用上の同等性を判断するときは<strong>区間の両端と許容範囲</strong>を比べます。</p>
+        <div data-practice></div>
+        <template id="hypothesis-testing-5-solution">
+        <svg class="stats-plot" viewBox="0 0 300 145" role="img" aria-label="許容帯は−2〜＋2ミリ秒。甲の95%区間は−8〜＋1、乙は−1.5〜＋1.2。点線は差が0の位置。" focusable="false">
+        <rect x="181" y="23" width="84" height="83" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-dasharray="4 3"/>
+        <text x="223" y="16" text-anchor="middle" font-size="12" fill="currentColor">許容帯</text>
+        <line x1="223" y1="23" x2="223" y2="110" stroke="currentColor" stroke-dasharray="2 2"/>
+        <text x="9" y="52" text-anchor="start" font-size="12" fill="currentColor">甲</text>
+        <line x1="55" y1="48" x2="244" y2="48" stroke="currentColor" stroke-width="2.5"/>
+        <line x1="55" y1="43" x2="55" y2="53" stroke="currentColor"/>
+        <line x1="244" y1="43" x2="244" y2="53" stroke="currentColor"/>
+        <text x="9" y="86" text-anchor="start" font-size="12" fill="currentColor">乙</text>
+        <line x1="191.5" y1="82" x2="248.2" y2="82" stroke="currentColor" stroke-width="2.5"/>
+        <line x1="191.5" y1="77" x2="191.5" y2="87" stroke="currentColor"/>
+        <line x1="248.2" y1="77" x2="248.2" y2="87" stroke="currentColor"/>
+        <line x1="55" y1="109" x2="286" y2="109" stroke="currentColor"/>
+        <text x="55" y="124" text-anchor="middle" font-size="12" fill="currentColor">-8</text>
+        <text x="181" y="124" text-anchor="middle" font-size="12" fill="currentColor">-2</text>
+        <text x="223" y="124" text-anchor="middle" font-size="12" fill="currentColor">0</text>
+        <text x="265" y="124" text-anchor="middle" font-size="12" fill="currentColor">+2</text>
+        <text x="292" y="141" text-anchor="end" font-size="12" fill="currentColor">新版−旧版（ms）</text>
+        </svg>
+        </template>
+        <footer class="sources">確認問題は本教材の独自問題です。<a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf#page=8">IPA 応用情報技術者試験シラバス「応用数学」</a> <a href="https://www.ipa.go.jp/digital/software-survey/metrics/hjuojm000000c6it-att/000102171.pdf#page=238">IPA ソフトウェア開発分析データ集「p値」</a></footer>
       </article>
       <article id="classification" data-lesson>
         <p class="context">A-9　確率・統計・AI</p>
@@ -26062,6 +26421,141 @@ WHERE p.点検月 = :対象月</code></pre></div>
           answer: 2,
           explanation: "Bの変曲点は30±2で28と32。生の差はAの6がBの4より大きいものの、各機器の標準偏差で割るとBの方が相対的に上です。",
           solutionId: "distribution-spread-5-solution"
+        }
+      ],
+      "scatter-correlation": [
+        {
+          context: "4枚とも横座標は1、2、3、4で、縦軸も同じ目盛りを使っている。",
+          prompt: "直線的な関係が最も強い図と、その相関係数の符号はどれか。",
+          contextId: "scatter-correlation-1-input",
+          options: ["図アで正","図イで正","図イで負","図エで負"],
+          answer: 2,
+          explanation: "図イだけは4点が右下がりの直線上にあり、r＝−1。強さは絶対値で比べます。図アは＋0.8、図エは−0.8で同じ強さ。図ウは中央だけ高く、r＝0です。"
+        },
+        {
+          context: "設定時間 x は1、2、3分、同じ順に再試行回数 y は4、4、1回だった。共分散は、各組の偏差の積を足して3で割る。今、時間だけを秒に換算する。",
+          prompt: "秒に換算した後の共分散と、換算前と比べた相関係数 r の変化はどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "元の共分散を計算し、秒に直すと r の分子と分母がそれぞれどうなるか考えてください。",
+          options: ["共分散は−60、r は変わらない","共分散は−1、r は変わらない","共分散は−60、r は元の1/60になる","共分散は−1、r は元の1/60になる"],
+          answer: 0,
+          explanation: "分表示の平均は2分と3回。偏差積は−1、0、−2で、共分散は−1です。秒にすると x の偏差は60倍で共分散は−60。標準偏差の積も60倍なので、比である r は約−0.87のままです。"
+        },
+        {
+          context: "調整値 x＝−2、−1、0、1、2で測った誤差の大きさ y は、順に4、1、0、1、4。ピアソンの相関係数は0だった。",
+          prompt: "この5点について、散布図と係数の両方に合う説明はどれか。",
+          contextId: "scatter-correlation-3-input",
+          solutionId: "scatter-correlation-3-solution",
+          options: ["x が大きいほど y は増え、端の2点だけがその傾向から外れる","x と y は独立で、x の値は y を知る手掛かりにならない","x の平均が0なので、相関係数の分母も0になり計算できない","直線的な傾向は相殺されるが、各点では y は x の二乗に等しい"],
+          answer: 3,
+          explanation: "−2と＋2では同じ4、−1と＋1では同じ1になります。左右の偏差積は相殺されても、曲線の関係は残ります。平均が0でも x はばらついているので、標準偏差は0ではありません。"
+        },
+        {
+          context: "処理負荷と待ち時間の記録は (0,3)、(1,2)、(2,2)、(3,3)、(10,10)。全点では r≒0.95、(10,10) を除くと r＝0。最後の点が測定ミスか実際の高負荷運転かは分かっていない。",
+          prompt: "この時点で妥当な報告方針はどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "最後の点が実値だった場合と、入力ミスだった場合を分けて考えてください。",
+          options: ["通常時の4点では r＝0なので、最後の点を誤記として除いて報告する","原記録と運転条件を照合し、相関が最後の1点に強く依存することを報告する","全点では r≒0.95なので、負荷を下げた施策で待ち時間が短くなると報告する","含めた場合と除いた場合を等しく扱い、二つの係数の平均を代表値として報告する"],
+          answer: 1,
+          explanation: "(10,10) はほかの点から離れており、含めるかで結論が変わります。単位や測定ログを確認し、誤記なら根拠を残して訂正、実値なら高負荷での観測として扱います。係数を平均しても、この違いは説明できません。"
+        },
+        {
+          context: "媒体別に日次の広告掲載回数と問合せ件数を記録した。全日をまとめると負の相関がある。担当者は「どちらの媒体も掲載を減らせば問合せが増える」と提案した。",
+          prompt: "表の数値を根拠にした評価はどれか。",
+          contextId: "scatter-correlation-5-input",
+          thinkFirst: true,
+          thinkFirstPrompt: "媒体ごとの変化と、同じ掲載回数での媒体間の違いを先に読み取ってください。",
+          options: ["両媒体内で正の相関だから、どちらでも掲載を増やす施策には問合せを増やす効果がある","両媒体内で負の相関だから、どちらでも掲載を減らす施策には問合せを増やす効果がある","媒体内では正、全体では負であり、掲載を増減したときの効果はこの記録だけでは決まらない","掲載3千回の日が両媒体にあるため、全体の負の相関から掲載を減らす効果を判断できる"],
+          answer: 2,
+          explanation: "各媒体内では掲載が1千回多い日の問合せは4件多く、同じ3千回でも媒体Aは68件、Bは10件です。対象を混ぜると傾向が逆転します。媒体内での正の相関も観測結果であり、広告量を変えたときの因果効果までは示していません。"
+        }
+      ],
+      "sample-estimation": [
+        {
+          context: "正規母集団から独立に無作為抽出した64件の平均は41秒。母標準偏差は既知で16秒。母平均の両側95%信頼区間の係数として1.96を用いる。",
+          prompt: "母平均の95%信頼区間はどれか。",
+          options: ["9.64〜72.36秒","40.51〜41.49秒","33.16〜48.84秒","37.08〜44.92秒"],
+          answer: 3,
+          explanation: "標準誤差は16÷√64＝2秒、半幅は1.96×2＝3.92秒。41秒の左右に3.92秒ずつ取ります。16秒は個々の値の標準偏差、16÷64は割る数の誤り、7.84秒は左右合わせた全幅です。"
+        },
+        {
+          context: "独立な無作為標本で母標準偏差は10秒。計画に使う区間の半幅は 2×10/√n 秒とする。既に同じ条件で100件を測定し、これも総件数に含めてよい。",
+          prompt: "半幅0.8秒以下に必要な最小の総件数と追加件数はどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "半幅を使って総件数を先に求め、既に測った分をどこで引くか考えてください。",
+          options: ["総250件・追加150件","総625件・追加525件","総725件・追加625件","総2,500件・追加2,400件"],
+          answer: 1,
+          explanation: "20/√n≦0.8から√n≧25、n≧625。625には測定済みの100件も含むので追加は525件です。総250件は半幅が件数に反比例するとした場合の値。2,500件は全幅を0.8秒とした場合の値です。"
+        },
+        {
+          context: "全受付の内訳は昼80%、夜20%。以前の記録は平日昼の任意回答だけだった。今回は昼と夜の台帳から各50件を無作為に選び、欠測なく測ると、平均は昼10分、夜30分だった。",
+          prompt: "全受付を1件ずつ同じ重みで見た平均を、どの資料でどう推定するか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "台帳に載る全受付100件を想像し、どの平均が何件分を代表するか考えてください。",
+          options: ["新しい標本で昼と夜の平均を等しく重み付けし、20分とする","昼の任意回答をさらに集め、夜間分にも昼の平均10分を適用する","新しい標本で昼を80%、夜を20%と重み付けし、14分とする","新しい標本で昼を20%、夜を80%と重み付けし、26分とする"],
+          answer: 2,
+          explanation: "全受付100件で考えると、昼80件×10分＋夜20件×30分＝1,400分。1件平均は14分です。各50件は調査するときに決めた件数で、母集団での割合とは異なります。昼だけ件数を増やしても夜の情報は得られません。"
+        },
+        {
+          context: "あるサービスの利用経験率を推定する。必要有効数は n＝4p(1−p)/d²、計画上 p＝0.5、誤差の半幅 d＝0.05。依頼の75%が返信し、返信のうち80%が有効と見込む。",
+          prompt: "必要有効数と、期待有効数がその数以上になる最小依頼人数はどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "「返信のうち80%」が何人を分母にした割合かを先に整理してください。",
+          options: ["有効400件・依頼667人","有効400件・依頼534人","有効100件・依頼167人","有効100件・依頼134人"],
+          answer: 0,
+          explanation: "式に入れる d は半幅0.05なので、必要有効数は 4×0.5×0.5÷0.05²＝400件です。全幅0.10を入れると100件になります。依頼1人当たりの期待有効数は0.75×0.80＝0.60件。400÷0.60を切り上げて667人です。666人では期待399.6件。534人は返信後の無効回答を見込んでいません。667人に依頼しても実回収数は変動します。"
+        },
+        {
+          context: "同じ母集団から無作為標本を取り直し、前提を満たす同じ手続で母平均の両側95%信頼区間を作る。ある回の区間は18〜22分だった。",
+          prompt: "このときの「95%」を正しく説明しているのはどれか。",
+          solutionId: "sample-estimation-5-solution",
+          options: ["今回得た区間に、母集団の個々の処理時間の95%が含まれる","今後100回作った区間のうち、ちょうど95本が必ず母平均を含む","今回得た18〜22分に、既に定まっている母平均が入る確率が95%である","繰り返し作る区間のうち、母平均を含むものの割合が長期的に95%になる"],
+          answer: 3,
+          explanation: "同じ母集団の平均は固定され、標本から作る区間のほうが動きます。ある一つの区間は母平均を含むか含まないかのどちらかです。短い反復で本数が決まるという保証もありません。"
+        }
+      ],
+      "hypothesis-testing": [
+        {
+          context: "同じファイルを旧圧縮器と新圧縮器でそれぞれ圧縮する。調べたいのは出力サイズが平均して変わるかどうかで、増加と減少の両方を検出したい。",
+          prompt: "測定前に決める仮説として適切なのはどれか。",
+          options: ["各ファイルの差「新−旧」の母平均を Δ とし、H₀ は Δ＝0、H₁ は Δ≠0 とする","各ファイルの差「新−旧」の母平均を Δ とし、測定値が減少なら H₁ を Δ＜0 に決める","H₀ は全ファイルで新旧サイズが等しい、H₁ は1件でもサイズが変わる、とする","新旧で処理したファイル数の差を Δ とし、H₀ は Δ＝0、H₁ は Δ≠0 とする"],
+          answer: 0,
+          explanation: "同じファイル内で差を取れば、入力ファイルが新旧で違うために生じるサイズ差を避けられます。個別には増減してもその母平均は0になり得ます。目的はサイズ差の両方向を調べることなので、結果を見て片側だけを選ぶと測定前の問いが変わります。"
+        },
+        {
+          context: "帰無仮説 H₀ は「二つの母平均に差がない」。5%の両側検定を事前に決め、前提を満たす検定で p＝0.08となった。",
+          prompt: "8%が表す確率と、今回の判定がともに正しいものはどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "何を仮定した確率なのかを一文にし、0.08と有意水準を比べてください。",
+          options: ["H₀ 自体が正しい確率が8%なので、差がないという仮説を棄却する","H₀ の下で同等以上に極端な結果が出る確率が8%なので、差がないことが確定する","H₀ の下で同等以上に極端な結果が出る確率が8%で、今回は H₀ を棄却できない","観測後に差がある確率が92%で、今回は H₀ を棄却できない"],
+          answer: 2,
+          explanation: "p値は H₀ と前提が成り立つと仮定して計算した、観測した検定統計量と同じかさらに極端な値が出る確率です。0.08＞0.05なので棄却できません。8%と92%のどちらも、仮説が正しい確率ではありません。"
+        },
+        {
+          context: "甲は1%、乙は5%を事前の有意水準とする。どちらも H₀ は「母平均差が0」、両側 p≦α で棄却する。同一の測定記録で処理時間の平均差「新版−旧版」は＋2 ms、両側 p＝0.019だった。",
+          prompt: "各計画で棄却できるか。また、測定された差はどちら向きか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "p と二つの基準を同じ単位に直し、処理時間の差の符号を別に確認してください。",
+          options: ["両方とも棄却できる。新版の方が遅い","乙だけが棄却できる。新版の方が速い","甲だけが棄却できる。新版の方が遅い","乙だけが棄却できる。新版の方が遅い"],
+          answer: 3,
+          explanation: "p＝1.9%は1%より大きく5%以下。乙だけが棄却できます。新−旧が正なら、新版の処理に時間が余計に掛かっています。p値の大小に速い・遅いの向きは含まれません。"
+        },
+        {
+          context: "H₀ は「性能に変化なし」。標本数と検定方法を同じにして、棄却基準だけを5%から1%に厳しくする。現実に劣化がある場合は、比較する劣化の大きさも同じとする。",
+          prompt: "変化を誤って宣言する誤りと、劣化を見逃す誤りはどうなるか。",
+          options: ["誤宣言は第2種で減り、見逃しは第1種で増え得る","誤宣言は第1種で抑えられ、見逃しは第2種で増え得る","誤宣言は第1種、見逃しは第2種で、どちらも同じ割合で減る","誤宣言は第1種で上限1%、見逃しは第2種で必ず99%になる"],
+          answer: 1,
+          explanation: "真に差がない場合の誤宣言が第1種。棄却しにくくするとその確率を抑えられます。一方、真に同じ大きさの劣化がある場合も発見しにくくなり、第2種の誤りが増え得ます。二つの誤りは前提となる真の状態が違うので、それぞれの確率の合計が1になる決まりはありません。"
+        },
+        {
+          context: "二つの試験とも、母平均の処理時間差「新版−旧版」について5%両側検定で差を検出できなかった。業務上は「95%信頼区間全体が−2〜＋2 ms に収まれば同等」と事前に合意。甲の区間は−8〜＋1 ms、乙は−1.5〜＋1.2 ms。",
+          prompt: "合意した条件で「同等」と報告できる試験と、その判断理由の組はどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "区間ごとに左端と右端を許容範囲に重ねてください。",
+          solutionId: "hypothesis-testing-5-solution",
+          options: ["乙だけ。区間の両端が許容範囲に収まる","両方。どちらの区間にも差が0の点が含まれる","甲だけ。差の上端が乙よりも0に近い","乙だけ。区間全体の幅が許容帯の幅より小さいだけでよい"],
+          answer: 0,
+          explanation: "甲は−8 msまで含み、許容範囲外の差とも整合します。乙は両端が範囲内です。幅だけを比べる方法では、例えば区間が−0.5〜＋3 msなら、幅は3.5 msでも上端が許容外です。0を含むかと、許容範囲に丸ごと収まるかを別々に確かめます。ここでの95%はこの業務で事前に決めた規則です。"
         }
       ],
       classification: [
