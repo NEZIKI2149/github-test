@@ -393,6 +393,8 @@
     .external-kind { display: inline-block; color: var(--muted); font-size: .82rem; white-space: nowrap; }
     .copy-code { display: block; margin: .65rem 0 .4rem auto; font-size: .85rem; }
     .copy-code + pre { margin-top: 0; }
+    .stats-plot { display: block; width: 100%; max-width: 20rem; height: auto; margin-block: .5rem; }
+    .option-figure { flex: 1; min-width: 0; }
   </style>
 </head>
 <body>
@@ -539,6 +541,10 @@
         <a href="#residual-defects">A-8-12　テスト結果と残存欠陥の評価</a>
       </details>
       <details><summary>A-9　確率・統計・AI</summary>
+        <a href="#counting-probability">A-9-1　場合の数と事象の確率</a>
+        <a href="#conditional-probability">A-9-2　条件付き確率とベイズの定理</a>
+        <a href="#expected-value">A-9-3　期待値と確率分布</a>
+        <a href="#distribution-spread">A-9-4　分布の中心とばらつき</a>
         <a href="#classification">A-9-12　判定結果の表から分類性能を読む</a>
       </details>
       <h3 class="toc-field">マネジメント系</h3>
@@ -9787,6 +9793,92 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div class="exam-pair"><span>令和7年春 午前 問78（AI生成画像の公開）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=40" aria-label="令和7年春 午前 問78の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf#page=1" aria-label="令和7年春 午前 問78の公式解答（外部PDF）">解答</a></div></div>
         <div class="exam-pair"><span>令和7年春 午前 問80（RoHS）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=41" aria-label="令和7年春 午前 問80の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf#page=1" aria-label="令和7年春 午前 問80の公式解答（外部PDF）">解答</a></div></div>
         </details></footer>
+      </article>
+      <article id="counting-probability" data-lesson data-shuffle-options data-choice-score>
+        <p class="context">A-9　確率・統計・AI</p>
+        <h1 tabindex="-1">A-9-1　場合の数と事象の確率</h1>
+        <p class="lead">5本のケーブルから2本を取ります。本番用と予備用を選ぶときと、検査する2本を選ぶときで、同じ取り方を何通りと数えるでしょうか。</p>
+        <h2>入れ替えたら別の結果か</h2><p>5本はそれぞれ区別できます。異なる2本に役割を付けるなら、本番用が5通り、予備用が残り4通りで20通り。これが<strong>順列</strong>です。検査用にまとめて選ぶとき、X・YとY・Xは同じ組なので20÷2＝10通り。これが<strong>組合せ</strong>です。n個からk個を選ぶ組数をC(n,k)と書きます。</p>
+        <p>各結果が同じ確率で起きるなら、事象の確率は「条件に合う通り数÷全体の通り数」です。例えば異なる2本を一様に選ぶとき、指定したXとYがペアになる確率は組で数えて1/10。順序付きでもX→YとY→Xの2通りを数えれば2/20です。</p>
+        <h2>引いた後に、何本残るか</h2><p>5本のうち良品3本、不良品2本。引ける各1本は等確率です。「2回のうち少なくとも1回は不良」の反対は「2回とも良品」。この反対側を<strong>余事象</strong>といい、二つの確率の和は1です。</p>
+        <div class="table-wrap"><table><caption>1回目が良品だった枝をたどる</caption><thead><tr><th scope="col">抽出のしかた</th><th scope="col">1回目に良品</th><th scope="col">続いて良品</th></tr></thead><tbody><tr><th scope="row">取り出したまま</th><td>3/5</td><td>残りの良品／残りの全数は？</td></tr><tr><th scope="row">戻して混ぜる</th><td>3/5</td><td>もう一度引くときは？</td></tr></tbody></table></div>
+        <details><summary>2回とも良品の確率から、不良が出る確率を求める</summary><div class="table-wrap"><table><caption>各回の確率を順に掛ける</caption><thead><tr><th scope="col">条件</th><th scope="col">2回とも良品</th><th scope="col">1回以上不良</th></tr></thead><tbody><tr><th scope="row">戻さない</th><td>(3/5)×(2/4)＝3/10</td><td>1−3/10＝7/10</td></tr><tr><th scope="row">戻して独立に引く</th><td>(3/5)²＝9/25</td><td>1−9/25＝16/25</td></tr></tbody></table></div><p>戻さない場合は組でも検算できます。全10組のうち、良品と不良品が1本ずつの組は3×2＝6組、不良品2本の組は1組。合計7組です。分子・分母は同じ数え方でそろえます。</p></details>
+        <h2>「同時には起きない」と「互いに影響しない」</h2><p>AとBが同時に起きないとき、二つは<strong>排反</strong>です。「AまたはB」の確率はP(A)＋P(B)から重なりP(A∩B)を引きます。排反なら引く値は0です。</p><p>Aを知ってもBの確率が変わらないとき、二つは<strong>独立</strong>です。P(A)が正なら、両方が起きる確率はP(A)×P(B｜A)。後半は「Aが起きたと分かっている場合のBの確率」です。同じサイコロの出目についても使えます。独立ならP(A)×P(B)で計算できます。戻さず引くケーブルでは、最初が良品だと次の良品率が3/5から2/4に変わります。</p>
+        <div data-practice></div>
+        <template id="counting-probability-1-solution"><div class="table-wrap"><table><caption>根拠を照合する</caption><thead><tr><th scope="col">見ているもの</th><th scope="col">式・結果</th></tr></thead><tbody><tr><th scope="row">① 同格の2人</th><td>6×5÷2＝15組</td></tr><tr><th scope="row">② 異なる役割</th><td>6×5＝30通り</td></tr></tbody></table></div></template>
+        <template id="counting-probability-2-solution"><div class="table-wrap"><table><caption>根拠を照合する</caption><thead><tr><th scope="col">見ているもの</th><th scope="col">式・結果</th></tr></thead><tbody><tr><th scope="row">1台目が校正済み</th><td>6/8</td></tr><tr><th scope="row">続く2台も校正済み</th><td>(5/7)×(4/6)</td></tr><tr><th scope="row">再点検</th><td>1−5/14＝9/14</td></tr></tbody></table></div></template>
+        <template id="counting-probability-3-solution"><div class="table-wrap"><table><caption>根拠を照合する</caption><thead><tr><th scope="col">見ているもの</th><th scope="col">式・結果</th></tr></thead><tbody><tr><th scope="row">ちょうど1回</th><td>3/16＋3/16</td></tr><tr><th scope="row">少なくとも1回</th><td>6/16＋1/16</td></tr></tbody></table></div></template>
+        <template id="counting-probability-4-solution"><div class="table-wrap"><table><caption>根拠を照合する</caption><thead><tr><th scope="col">見ているもの</th><th scope="col">式・結果</th></tr></thead><tbody><tr><th scope="row">AとBの共通部分</th><td>6だけ</td></tr><tr><th scope="row">Bの確率</th><td>全体でも偶数3個の中でも1/3</td></tr></tbody></table></div></template>
+        <template id="counting-probability-5-solution"><div class="table-wrap"><table><caption>根拠を照合する</caption><thead><tr><th scope="col">見ているもの</th><th scope="col">式・結果</th></tr></thead><tbody><tr><th scope="row">良品0個</th><td>1組</td></tr><tr><th scope="row">良品1個</th><td>4×2＝8組</td></tr><tr><th scope="row">良品2個</th><td>6組</td></tr></tbody></table></div></template>
+        <footer class="sources">確認問題は本教材の独自問題です。公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_am_qs.pdf#page=3">令和4年秋・午前問3</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_am_ans.pdf">公式解答</a></footer>
+      </article>
+      <article id="conditional-probability" data-lesson data-shuffle-options data-choice-score>
+        <p class="context">A-9　確率・統計・AI</p>
+        <h1 tabindex="-1">A-9-2　条件付き確率とベイズの定理</h1>
+        <p class="lead">Bラインの不良率は4%です。では、不良品を一つ手に取ったとき、それがB製である確率も4%でしょうか。何を知った後で数えているかを確かめます。</p>
+        <h2>観測した結果に至る枝を集める</h2><p>工場から無作為に1個選びます。Aラインが全体の80%、Bが20%を生産し、不良率はAで1%、Bで4%です。枝に沿って掛けると、全製品から見て「そのライン製で、かつ不良」である<strong>同時確率</strong>になります。</p>
+        <figure><figcaption>製品1個を選ぶ樹形図</figcaption><ul><li>A製（80%）<ul><li>不良（A製の1%）→ 全体の0.8%</li><li>良品（A製の99%）→ 全体の79.2%</li></ul></li><li>B製（20%）<ul><li>不良（B製の4%）→ 全体の0.8%</li><li>良品（B製の96%）→ 全体の19.2%</li></ul></li></ul></figure>
+        <div class="table-wrap"><table><caption>割合を1,000個に換算した場合（単位は個）</caption><thead><tr><th scope="col">ライン</th><th scope="col">不良</th><th scope="col">良品</th><th scope="col">計</th></tr></thead><tbody><tr><th scope="row">A</th><td>8</td><td>792</td><td>800</td></tr><tr><th scope="row">B</th><td>8</td><td>192</td><td>200</td></tr><tr><th scope="row">計</th><td>16</td><td>984</td><td>1,000</td></tr></tbody></table></div>
+        <p>「B製、かつ不良」は全1,000個のうち8個です。では「B製のうち不良」「不良のうちB製」は、それぞれ何個のうちの8個でしょうか。</p>
+        <details><summary>同じ8個を三つの分母で比べる</summary><p>両方を満たす確率は8/1,000＝0.8%。B製と分かった後の不良率は8/200＝4%。不良と分かった後のB製の割合は8/16＝50%です。条件を満たす集団だけに絞って求める割合を<strong>条件付き確率</strong>といいます。</p></details>
+        <h2>生産割合が変わると、同じ不良率でも答えが変わる</h2><p><strong>ベイズの定理</strong>で、観測前のB製の確率（事前確率）を、観測後の確率（事後確率）に更新できます。不良をDとすると、P(B｜D)＝P(B)P(D｜B) ÷ P(D)。分子はBから不良に至る枝、分母はAとBの両方から不良に至る確率の合計です。</p><p>生産割合を半々にして換算すると、1,000個あたり不良はA製5個、B製20個。観測前のB製の割合は50%、不良と知った後は20/(5＋20)＝80%です。不良率だけを見ても、どのラインから来たかは決まりません。条件となる事象の確率が0のときは、この割り算はできません。</p>
+        <div data-practice></div>
+        <template id="conditional-probability-1-solution"><div class="table-wrap"><table><caption>根拠を照合する</caption><thead><tr><th scope="col">見ているもの</th><th scope="col">式・結果</th></tr></thead><tbody><tr><th scope="row">分母</th><td>封印が破れた全荷物</td></tr><tr><th scope="row">分子</th><td>そのうち甲から発送した荷物</td></tr></tbody></table></div></template>
+        <template id="conditional-probability-2-input"><div class="table-wrap"><table><caption>発送結果（件）</caption><thead><tr><th scope="col">結果</th><th scope="col">東</th><th scope="col">西</th></tr></thead><tbody><tr><th scope="row">遅延</th><td>12</td><td>18</td></tr><tr><th scope="row">定時</th><td>108</td><td>62</td></tr></tbody></table></div></template>
+        <template id="conditional-probability-2-solution"><div class="table-wrap"><table><caption>根拠を照合する</caption><thead><tr><th scope="col">見ているもの</th><th scope="col">式・結果</th></tr></thead><tbody><tr><th scope="row">東発送のうち遅延</th><td>12／東120＝10%</td></tr><tr><th scope="row">遅延のうち東発送</th><td>12／遅延30＝40%</td></tr></tbody></table></div></template>
+        <template id="conditional-probability-3-solution"><div class="table-wrap"><table><caption>根拠を照合する</caption><thead><tr><th scope="col">見ているもの</th><th scope="col">式・結果</th></tr></thead><tbody><tr><th scope="row">甲かつ破損</th><td>0.70×0.02＝0.014</td></tr><tr><th scope="row">乙かつ破損</th><td>0.30×0.07＝0.021</td></tr><tr><th scope="row">破損後の乙</th><td>0.021／0.035＝3/5</td></tr></tbody></table></div></template>
+        <template id="conditional-probability-4-solution"><div class="table-wrap"><table><caption>根拠を照合する</caption><thead><tr><th scope="col">見ているもの</th><th scope="col">式・結果</th></tr></thead><tbody><tr><th scope="row">旧期間</th><td>郵送8／(8＋8)＝1/2</td></tr><tr><th scope="row">新期間</th><td>郵送4／(4＋9)＝4/13</td></tr></tbody></table></div></template>
+        <template id="conditional-probability-5-solution"><div class="table-wrap"><table><caption>根拠を照合する</caption><thead><tr><th scope="col">見ているもの</th><th scope="col">式・結果</th></tr></thead><tbody><tr><th scope="row">Aかつ2回点灯</th><td>(1/2)(4/5)²＝16/50</td></tr><tr><th scope="row">Bかつ2回点灯</th><td>(1/2)(1/5)²＝1/50</td></tr></tbody></table></div></template>
+        <footer class="sources">確認問題は本教材の独自問題です。公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=4">令和6年春・午前問1</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_ans.pdf">公式解答</a></footer>
+      </article>
+      <article id="expected-value" data-lesson data-shuffle-options data-choice-score>
+        <p class="context">A-9　確率・統計・AI</p>
+        <h1 tabindex="-1">A-9-3　期待値と確率分布</h1>
+        <p class="lead">試作品を作れば、受注時に18万円の増収があります。試作費4万円は失注しても支払います。受注率が1/3のとき、この提案をどう評価しますか。</p>
+        <h2>各結果の純利益に確率を掛ける</h2><p>結果によって値が決まる量を<strong>確率変数</strong>といいます。ここでは1回の純利益です。</p>
+        <div class="table-wrap"><table><caption>費用を支払った後の利益</caption><thead><tr><th scope="col">結果</th><th scope="col">確率</th><th scope="col">純利益</th></tr></thead><tbody><tr><th scope="row">受注</th><td>1/3</td><td>18−4＝14万円</td></tr><tr><th scope="row">失注</th><td>2/3</td><td>0−4＝−4万円</td></tr></tbody></table></div>
+        <details><summary>確実に1万円を得る案と比べる</summary><p><strong>期待値</strong>は値を発生確率で重み付けした平均。試作案は14×1/3＋(−4)×2/3＝2万円です。期待増収18×1/3から費用4万円を一度引いても同じです。期待利益を最大にするなら試作案ですが、1回でも赤字になる案を許さないなら確実に1万円の案が条件を満たします。</p></details>
+        <p><strong>分散</strong>は、各結果と期待値の差を二乗し、その期待値を取ります。試作案では(14−2)²×1/3＋(−4−2)²×2/3＝72（万円²）。確実に1万円の案の分散は0です。</p>
+        <h2>回数を決めて試すか、時間を決めて数えるか</h2>
+        <div class="table-wrap"><table><caption>観測する量から選ぶ確率分布</caption><thead><tr><th scope="col">観測する量</th><th scope="col">モデルを選ぶ条件</th></tr></thead><tbody><tr><th scope="row">n回中の成功件数 → 二項分布</th><td>各回は成功か失敗、互いに独立で成功確率pが一定。ちょうどk回ならC(n,k) × pᵏ × (1−p)ⁿ⁻ᵏ。</td></tr><tr><th scope="row">一定時間の到着件数 → ポアソン分布</th><td>時間帯によらず到着率は一定。重ならない時間帯の件数は独立し、ごく短い時間ではその間に2件以上到着する確率を無視できるとする。平均件数は単位時間の到着率×観測時間。</td></tr><tr><th scope="row">連続な誤差 → 正規分布</th><td>平均を中心とする釣鐘形のモデルが合うときに使う。ある区間に入る確率は曲線下の面積。</td></tr></tbody></table></div>
+        <p>1時間の着信が平均12件でも、1時間に必ず12件来るとは限りません。「次の着信まで何分か」と聞かれたら、数えている量は時間に変わります。</p>
+        <div data-practice></div>
+        <template id="expected-value-1-solution"><div class="table-wrap"><table><caption>根拠を照合する</caption><thead><tr><th scope="col">見ているもの</th><th scope="col">式・結果</th></tr></thead><tbody><tr><th scope="row">並び方</th><td>C(3,2)＝3</td></tr><tr><th scope="row">1通りの確率</th><td>(1/2)³＝1/8</td></tr></tbody></table></div></template>
+        <template id="expected-value-2-solution"><div class="table-wrap"><table><caption>根拠を照合する</caption><thead><tr><th scope="col">見ているもの</th><th scope="col">式・結果</th></tr></thead><tbody><tr><th scope="row">P</th><td>0.4×20−5＝3万円</td></tr><tr><th scope="row">Q</th><td>0.75×8−2＝4万円</td></tr></tbody></table></div></template>
+        <template id="expected-value-3-solution"><div class="table-wrap"><table><caption>根拠を照合する</caption><thead><tr><th scope="col">見ているもの</th><th scope="col">式・結果</th></tr></thead><tbody><tr><th scope="row">A</th><td>期待0万円、赤字確率3/4</td></tr><tr><th scope="row">B</th><td>期待0万円、赤字確率0</td></tr></tbody></table></div></template>
+        <template id="expected-value-4-solution"><div class="table-wrap"><table><caption>根拠を照合する</caption><thead><tr><th scope="col">見ているもの</th><th scope="col">式・結果</th></tr></thead><tbody><tr><th scope="row">観測する量</th><td>20分間に到着する件数</td></tr><tr><th scope="row">平均件数</th><td>18件/時×(1/3)時間＝6件</td></tr></tbody></table></div></template>
+        <template id="expected-value-5-solution"><div class="table-wrap"><table><caption>根拠を照合する</caption><thead><tr><th scope="col">見ているもの</th><th scope="col">式・結果</th></tr></thead><tbody><tr><th scope="row">二項分布</th><td>良品率0.9を10回掛ける</td></tr><tr><th scope="row">正規分布</th><td>−1から1 mmの曲線下の面積</td></tr></tbody></table></div></template>
+        <footer class="sources">確認問題は本教材の独自問題です。公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf#page=38">令和5年春・午前問75</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_ans.pdf">公式解答</a></footer>
+      </article>
+      <article id="distribution-spread" data-lesson data-shuffle-options data-choice-score>
+        <p class="context">A-9　確率・統計・AI</p>
+        <h1 tabindex="-1">A-9-4　分布の中心とばらつき</h1>
+        <p class="lead">7件の処理に3、4、4、5、5、6、120分かかりました。通常の1件にかかる処理時間を伝えるときと、全件分の作業時間を計算するときでは、どの数値が役立つでしょうか。</p>
+        <h2>順位の中央と、合計を再現する値</h2><p>小さい順に並べた中央の値が<strong>中央値</strong>。この7件の4番目は5分です。合計147分を7件で割った<strong>平均</strong>は21分で、7倍すると総時間に戻ります。120分の記録は平均を大きく動かします。順位の中央を伝えるときにも、この長い処理が実際にあったことは残します。</p>
+        <h2>平均からどれだけ離れたか</h2>
+        <div class="table-wrap"><table><caption>測定した全4件（秒）</caption><thead><tr><th scope="col">機器</th><th scope="col">記録</th><th scope="col">平均</th></tr></thead><tbody><tr><th scope="row">A</th><td>4、4、6、6</td><td>5秒</td></tr><tr><th scope="row">B</th><td>2、2、8、8</td><td>5秒</td></tr></tbody></table></div>
+        <p>このページの<strong>分散</strong>は、平均との差の二乗を全件について足し、件数で割った値です。Aは1秒²、Bは9秒²。平方根を取った<strong>標準偏差</strong>は元の単位に戻り、Aは1秒、Bは3秒です。</p>
+        <p><strong>標準化</strong>した値 z＝(観測値−平均)÷標準偏差 は、平均との差が標準偏差の何個分かを表します。Aの6秒とBの8秒はともにz＝1。標準偏差が0ならこの式では割れません。正規分布の曲線は平均の位置で最も高く、左右の変曲点（曲がり方が切り替わる点）は平均±標準偏差にあります。</p>
+        <h2>箱の幅と棒の高さを読み分ける</h2><p><strong>箱ひげ図</strong>では箱の左端から順に、第1四分位数・中央値・第3四分位数を読みます。本単元のひげは最小値と最大値まで伸ばします。四分位数は昇順の下半分と上半分の各中央値で求め、奇数件なら全体の中央値を両半分から除きます。箱が長ければ中央付近の値が広く散らばっています。</p>
+        <p><strong>ヒストグラム</strong>は数値を階級に分けた図です。本単元は等幅の階級を使い、棒の高さがその階級の件数です。中央値を含む階級は、左から順に件数を足して探せます。階級内の個々の値までは図から読み取れません。</p>
+        <details><summary>7件の処理時間を箱ひげ図で表すと？</summary><p>3、4、4、5、5、6、120分の中央は5分。中央の1件を除くと下半分の中央は4分、上半分の中央は6分です。ひげは3分と120分まで伸びます。中央の半数が狭い範囲に集まる一方で、最も長い1件はそこから大きく離れています。</p><svg class="stats-plot" viewBox="0 0 285 150" role="img" aria-label="処理時間の箱ひげ図。最小3分、箱の左端4分、中央値5分、箱の右端6分、最大120分。下段は3〜7分だけを拡大。"><g fill="currentColor" font-size="12"><text x="8" y="13">全範囲（分）</text><line x1="22" y1="31" x2="24" y2="31" stroke="currentColor"/><line x1="28" y1="31" x2="256" y2="31" stroke="currentColor"/><line x1="22" y1="26" x2="22" y2="36" stroke="currentColor"/><line x1="256" y1="26" x2="256" y2="36" stroke="currentColor"/><rect x="24" y="22" width="4" height="18" fill="none" stroke="currentColor"/><line x1="26" y1="22" x2="26" y2="40" stroke="currentColor"/><line x1="22" y1="46" x2="256" y2="46" stroke="currentColor"/><line x1="22" y1="46" x2="22" y2="50" stroke="currentColor"/><text x="22" y="63" text-anchor="middle">3</text><line x1="136" y1="46" x2="136" y2="50" stroke="currentColor"/><text x="136" y="63" text-anchor="middle">60</text><line x1="256" y1="46" x2="256" y2="50" stroke="currentColor"/><text x="256" y="63" text-anchor="middle">120</text><text x="8" y="87">3〜7分を拡大（分）</text><line x1="22" y1="108" x2="77" y2="108" stroke="currentColor"/><line x1="187" y1="108" x2="242" y2="108" stroke="currentColor"/><line x1="22" y1="103" x2="22" y2="113" stroke="currentColor"/><rect x="77" y="99" width="110" height="18" fill="none" stroke="currentColor"/><line x1="132" y1="99" x2="132" y2="117" stroke="currentColor"/><line x1="22" y1="123" x2="242" y2="123" stroke="currentColor"/><line x1="22" y1="123" x2="22" y2="127" stroke="currentColor"/><text x="22" y="140" text-anchor="middle">3</text><line x1="77" y1="123" x2="77" y2="127" stroke="currentColor"/><text x="77" y="140" text-anchor="middle">4</text><line x1="132" y1="123" x2="132" y2="127" stroke="currentColor"/><text x="132" y="140" text-anchor="middle">5</text><line x1="187" y1="123" x2="187" y2="127" stroke="currentColor"/><text x="187" y="140" text-anchor="middle">6</text><line x1="242" y1="123" x2="242" y2="127" stroke="currentColor"/><text x="242" y="140" text-anchor="middle">7</text></g></svg></details>
+        <div data-practice></div>
+        <template id="distribution-spread-1-solution"><div class="table-wrap"><table><caption>根拠を照合する</caption><thead><tr><th scope="col">見ているもの</th><th scope="col">式・結果</th></tr></thead><tbody><tr><th scope="row">中央の順位</th><td>昇順で3番目</td></tr><tr><th scope="row">全件の合計</th><td>20分×5件＝100分</td></tr></tbody></table></div></template>
+        <template id="distribution-spread-2-input"><svg class="stats-plot" viewBox="0 0 218 102" role="img" aria-label="横軸は処理時間（秒）。甲は5秒が2件、6秒が1件、7秒が2件。乙は3、5、6、7、9秒が各1件。" focusable="false"><line x1="37" y1="79" x2="181" y2="79" stroke="currentColor" /><line x1="37" y1="79" x2="37" y2="83" stroke="currentColor" /><text x="37" y="96" text-anchor="middle" fill="currentColor" font-size="12">3</text><line x1="61" y1="79" x2="61" y2="83" stroke="currentColor" /><text x="61" y="96" text-anchor="middle" fill="currentColor" font-size="12">4</text><line x1="85" y1="79" x2="85" y2="83" stroke="currentColor" /><text x="85" y="96" text-anchor="middle" fill="currentColor" font-size="12">5</text><line x1="109" y1="79" x2="109" y2="83" stroke="currentColor" /><text x="109" y="96" text-anchor="middle" fill="currentColor" font-size="12">6</text><line x1="133" y1="79" x2="133" y2="83" stroke="currentColor" /><text x="133" y="96" text-anchor="middle" fill="currentColor" font-size="12">7</text><line x1="157" y1="79" x2="157" y2="83" stroke="currentColor" /><text x="157" y="96" text-anchor="middle" fill="currentColor" font-size="12">8</text><line x1="181" y1="79" x2="181" y2="83" stroke="currentColor" /><text x="181" y="96" text-anchor="middle" fill="currentColor" font-size="12">9</text><text x="16" y="24" text-anchor="middle" fill="currentColor" font-size="12">甲</text><text x="16" y="59" text-anchor="middle" fill="currentColor" font-size="12">乙</text><text x="203" y="95" text-anchor="middle" fill="currentColor" font-size="12">秒</text><circle cx="85" cy="27" r="4" fill="currentColor"/><circle cx="85" cy="17" r="4" fill="currentColor"/><circle cx="109" cy="27" r="4" fill="currentColor"/><circle cx="133" cy="27" r="4" fill="currentColor"/><circle cx="133" cy="17" r="4" fill="currentColor"/><circle cx="37" cy="62" r="4" fill="currentColor"/><circle cx="85" cy="62" r="4" fill="currentColor"/><circle cx="109" cy="62" r="4" fill="currentColor"/><circle cx="133" cy="62" r="4" fill="currentColor"/><circle cx="181" cy="62" r="4" fill="currentColor"/></svg></template>
+        <template id="distribution-spread-2-solution"><div class="table-wrap"><table><caption>根拠を照合する</caption><thead><tr><th scope="col">見ているもの</th><th scope="col">式・結果</th></tr></thead><tbody><tr><th scope="row">甲</th><td>分散(1＋1＋0＋1＋1)÷5＝0.8秒²</td></tr><tr><th scope="row">乙</th><td>分散20÷5＝4秒²、標準偏差2秒</td></tr></tbody></table></div></template>
+        <template id="distribution-spread-3-figure-0"><svg class="stats-plot" viewBox="0 0 260 70" aria-hidden="true" focusable="false"><line x1="20" y1="47" x2="220" y2="47" stroke="currentColor" /><line x1="20" y1="47" x2="20" y2="51" stroke="currentColor" /><text x="20" y="64" text-anchor="middle" fill="currentColor" font-size="12">2</text><line x1="45" y1="47" x2="45" y2="51" stroke="currentColor" /><text x="45" y="64" text-anchor="middle" fill="currentColor" font-size="12">3</text><line x1="70" y1="47" x2="70" y2="51" stroke="currentColor" /><text x="70" y="64" text-anchor="middle" fill="currentColor" font-size="12">4</text><line x1="95" y1="47" x2="95" y2="51" stroke="currentColor" /><text x="95" y="64" text-anchor="middle" fill="currentColor" font-size="12">5</text><line x1="120" y1="47" x2="120" y2="51" stroke="currentColor" /><text x="120" y="64" text-anchor="middle" fill="currentColor" font-size="12">6</text><line x1="145" y1="47" x2="145" y2="51" stroke="currentColor" /><text x="145" y="64" text-anchor="middle" fill="currentColor" font-size="12">7</text><line x1="170" y1="47" x2="170" y2="51" stroke="currentColor" /><text x="170" y="64" text-anchor="middle" fill="currentColor" font-size="12">8</text><line x1="195" y1="47" x2="195" y2="51" stroke="currentColor" /><text x="195" y="64" text-anchor="middle" fill="currentColor" font-size="12">9</text><line x1="220" y1="47" x2="220" y2="51" stroke="currentColor" /><text x="220" y="64" text-anchor="middle" fill="currentColor" font-size="12">10</text><line x1="20" y1="20" x2="45" y2="20" stroke="currentColor" /><line x1="170" y1="20" x2="220" y2="20" stroke="currentColor" /><line x1="20" y1="12" x2="20" y2="28" stroke="currentColor" /><line x1="220" y1="12" x2="220" y2="28" stroke="currentColor" /><rect x="45" y="7" width="125" height="26" fill="none" stroke="currentColor"/><line x1="120" y1="7" x2="120" y2="33" stroke="currentColor" stroke-width="2"/><text x="244" y="64" text-anchor="middle" fill="currentColor" font-size="12">分</text></svg></template>
+        <template id="distribution-spread-3-figure-1"><svg class="stats-plot" viewBox="0 0 260 70" aria-hidden="true" focusable="false"><line x1="20" y1="47" x2="220" y2="47" stroke="currentColor" /><line x1="20" y1="47" x2="20" y2="51" stroke="currentColor" /><text x="20" y="64" text-anchor="middle" fill="currentColor" font-size="12">2</text><line x1="45" y1="47" x2="45" y2="51" stroke="currentColor" /><text x="45" y="64" text-anchor="middle" fill="currentColor" font-size="12">3</text><line x1="70" y1="47" x2="70" y2="51" stroke="currentColor" /><text x="70" y="64" text-anchor="middle" fill="currentColor" font-size="12">4</text><line x1="95" y1="47" x2="95" y2="51" stroke="currentColor" /><text x="95" y="64" text-anchor="middle" fill="currentColor" font-size="12">5</text><line x1="120" y1="47" x2="120" y2="51" stroke="currentColor" /><text x="120" y="64" text-anchor="middle" fill="currentColor" font-size="12">6</text><line x1="145" y1="47" x2="145" y2="51" stroke="currentColor" /><text x="145" y="64" text-anchor="middle" fill="currentColor" font-size="12">7</text><line x1="170" y1="47" x2="170" y2="51" stroke="currentColor" /><text x="170" y="64" text-anchor="middle" fill="currentColor" font-size="12">8</text><line x1="195" y1="47" x2="195" y2="51" stroke="currentColor" /><text x="195" y="64" text-anchor="middle" fill="currentColor" font-size="12">9</text><line x1="220" y1="47" x2="220" y2="51" stroke="currentColor" /><text x="220" y="64" text-anchor="middle" fill="currentColor" font-size="12">10</text><line x1="20" y1="20" x2="45" y2="20" stroke="currentColor" /><line x1="195" y1="20" x2="220" y2="20" stroke="currentColor" /><line x1="20" y1="12" x2="20" y2="28" stroke="currentColor" /><line x1="220" y1="12" x2="220" y2="28" stroke="currentColor" /><rect x="45" y="7" width="150" height="26" fill="none" stroke="currentColor"/><line x1="120" y1="7" x2="120" y2="33" stroke="currentColor" stroke-width="2"/><text x="244" y="64" text-anchor="middle" fill="currentColor" font-size="12">分</text></svg></template>
+        <template id="distribution-spread-3-figure-2"><svg class="stats-plot" viewBox="0 0 260 70" aria-hidden="true" focusable="false"><line x1="20" y1="47" x2="220" y2="47" stroke="currentColor" /><line x1="20" y1="47" x2="20" y2="51" stroke="currentColor" /><text x="20" y="64" text-anchor="middle" fill="currentColor" font-size="12">2</text><line x1="45" y1="47" x2="45" y2="51" stroke="currentColor" /><text x="45" y="64" text-anchor="middle" fill="currentColor" font-size="12">3</text><line x1="70" y1="47" x2="70" y2="51" stroke="currentColor" /><text x="70" y="64" text-anchor="middle" fill="currentColor" font-size="12">4</text><line x1="95" y1="47" x2="95" y2="51" stroke="currentColor" /><text x="95" y="64" text-anchor="middle" fill="currentColor" font-size="12">5</text><line x1="120" y1="47" x2="120" y2="51" stroke="currentColor" /><text x="120" y="64" text-anchor="middle" fill="currentColor" font-size="12">6</text><line x1="145" y1="47" x2="145" y2="51" stroke="currentColor" /><text x="145" y="64" text-anchor="middle" fill="currentColor" font-size="12">7</text><line x1="170" y1="47" x2="170" y2="51" stroke="currentColor" /><text x="170" y="64" text-anchor="middle" fill="currentColor" font-size="12">8</text><line x1="195" y1="47" x2="195" y2="51" stroke="currentColor" /><text x="195" y="64" text-anchor="middle" fill="currentColor" font-size="12">9</text><line x1="220" y1="47" x2="220" y2="51" stroke="currentColor" /><text x="220" y="64" text-anchor="middle" fill="currentColor" font-size="12">10</text><line x1="20" y1="20" x2="70" y2="20" stroke="currentColor" /><line x1="195" y1="20" x2="220" y2="20" stroke="currentColor" /><line x1="20" y1="12" x2="20" y2="28" stroke="currentColor" /><line x1="220" y1="12" x2="220" y2="28" stroke="currentColor" /><rect x="70" y="7" width="125" height="26" fill="none" stroke="currentColor"/><line x1="120" y1="7" x2="120" y2="33" stroke="currentColor" stroke-width="2"/><text x="244" y="64" text-anchor="middle" fill="currentColor" font-size="12">分</text></svg></template>
+        <template id="distribution-spread-3-figure-3"><svg class="stats-plot" viewBox="0 0 260 70" aria-hidden="true" focusable="false"><line x1="20" y1="47" x2="220" y2="47" stroke="currentColor" /><line x1="20" y1="47" x2="20" y2="51" stroke="currentColor" /><text x="20" y="64" text-anchor="middle" fill="currentColor" font-size="12">2</text><line x1="45" y1="47" x2="45" y2="51" stroke="currentColor" /><text x="45" y="64" text-anchor="middle" fill="currentColor" font-size="12">3</text><line x1="70" y1="47" x2="70" y2="51" stroke="currentColor" /><text x="70" y="64" text-anchor="middle" fill="currentColor" font-size="12">4</text><line x1="95" y1="47" x2="95" y2="51" stroke="currentColor" /><text x="95" y="64" text-anchor="middle" fill="currentColor" font-size="12">5</text><line x1="120" y1="47" x2="120" y2="51" stroke="currentColor" /><text x="120" y="64" text-anchor="middle" fill="currentColor" font-size="12">6</text><line x1="145" y1="47" x2="145" y2="51" stroke="currentColor" /><text x="145" y="64" text-anchor="middle" fill="currentColor" font-size="12">7</text><line x1="170" y1="47" x2="170" y2="51" stroke="currentColor" /><text x="170" y="64" text-anchor="middle" fill="currentColor" font-size="12">8</text><line x1="195" y1="47" x2="195" y2="51" stroke="currentColor" /><text x="195" y="64" text-anchor="middle" fill="currentColor" font-size="12">9</text><line x1="220" y1="47" x2="220" y2="51" stroke="currentColor" /><text x="220" y="64" text-anchor="middle" fill="currentColor" font-size="12">10</text><line x1="20" y1="20" x2="45" y2="20" stroke="currentColor" /><line x1="195" y1="20" x2="220" y2="20" stroke="currentColor" /><line x1="20" y1="12" x2="20" y2="28" stroke="currentColor" /><line x1="220" y1="12" x2="220" y2="28" stroke="currentColor" /><rect x="45" y="7" width="150" height="26" fill="none" stroke="currentColor"/><line x1="70" y1="7" x2="70" y2="33" stroke="currentColor" stroke-width="2"/><text x="244" y="64" text-anchor="middle" fill="currentColor" font-size="12">分</text></svg></template>
+        <template id="distribution-spread-3-solution"><div class="table-wrap"><table><caption>根拠を照合する</caption><thead><tr><th scope="col">見ているもの</th><th scope="col">式・結果</th></tr></thead><tbody><tr><th scope="row">ひげの端</th><td>2分、10分</td></tr><tr><th scope="row">箱の左端・中央線・右端</th><td>3分、6分、9分</td></tr></tbody></table></div></template>
+        <template id="distribution-spread-4-input"><svg class="stats-plot" viewBox="0 0 238 128" role="img" aria-label="0分以上5分未満が2件、5分以上10分未満が5件、10分以上15分未満が3件。" focusable="false"><rect x="33" y="75" width="56" height="30" fill="currentColor" fill-opacity=".22" stroke="currentColor"/><text x="61" y="70" text-anchor="middle" fill="currentColor" font-size="12">2</text><rect x="89" y="30" width="56" height="75" fill="currentColor" fill-opacity=".22" stroke="currentColor"/><text x="117" y="25" text-anchor="middle" fill="currentColor" font-size="12">5</text><rect x="145" y="60" width="56" height="45" fill="currentColor" fill-opacity=".22" stroke="currentColor"/><text x="173" y="55" text-anchor="middle" fill="currentColor" font-size="12">3</text><line x1="33" y1="20" x2="33" y2="105" stroke="currentColor" /><line x1="33" y1="105" x2="201" y2="105" stroke="currentColor" /><line x1="33" y1="105" x2="33" y2="109" stroke="currentColor" /><text x="33" y="122" text-anchor="middle" fill="currentColor" font-size="12">0</text><line x1="89" y1="105" x2="89" y2="109" stroke="currentColor" /><text x="89" y="122" text-anchor="middle" fill="currentColor" font-size="12">5</text><line x1="145" y1="105" x2="145" y2="109" stroke="currentColor" /><text x="145" y="122" text-anchor="middle" fill="currentColor" font-size="12">10</text><line x1="201" y1="105" x2="201" y2="109" stroke="currentColor" /><text x="201" y="122" text-anchor="middle" fill="currentColor" font-size="12">15</text><text x="18" y="20" text-anchor="middle" fill="currentColor" font-size="12">件</text><text x="221" y="122" text-anchor="middle" fill="currentColor" font-size="12">分</text></svg></template>
+        <template id="distribution-spread-4-solution"><div class="table-wrap"><table><caption>根拠を照合する</caption><thead><tr><th scope="col">見ているもの</th><th scope="col">式・結果</th></tr></thead><tbody><tr><th scope="row">0以上5未満</th><td>1〜2番目</td></tr><tr><th scope="row">5以上10未満</th><td>3〜7番目</td></tr><tr><th scope="row">10以上15未満</th><td>8〜10番目</td></tr></tbody></table></div></template>
+        <template id="distribution-spread-5-figure-0"><svg class="stats-plot" viewBox="0 0 266 115" aria-hidden="true" focusable="false"><polyline points="16,91.60 18.25,91.52 20.5,91.42 22.75,91.31 25,91.18 27.25,91.03 29.5,90.85 31.75,90.65 34,90.42 36.25,90.15 38.5,89.85 40.75,89.52 43,89.14 45.25,88.71 47.5,88.24 49.75,87.71 52,87.13 54.25,86.49 56.5,85.79 58.75,85.03 61,84.21 63.25,83.33 65.5,82.39 67.75,81.38 70,80.31 72.25,79.19 74.5,78.01 76.75,76.79 79,75.52 81.25,74.21 83.5,72.88 85.75,71.53 88,70.16 90.25,68.80 92.5,67.45 94.75,66.12 97,64.83 99.25,63.58 101.5,62.39 103.75,61.27 106,60.23 108.25,59.29 110.5,58.44 112.75,57.72 115,57.11 117.25,56.63 119.5,56.28 121.75,56.07 124,56.00 126.25,56.07 128.5,56.28 130.75,56.63 133,57.11 135.25,57.72 137.5,58.44 139.75,59.29 142,60.23 144.25,61.27 146.5,62.39 148.75,63.58 151,64.83 153.25,66.12 155.5,67.45 157.75,68.80 160,70.16 162.25,71.53 164.5,72.88 166.75,74.21 169,75.52 171.25,76.79 173.5,78.01 175.75,79.19 178,80.31 180.25,81.38 182.5,82.39 184.75,83.33 187,84.21 189.25,85.03 191.5,85.79 193.75,86.49 196,87.13 198.25,87.71 200.5,88.24 202.75,88.71 205,89.14 207.25,89.52 209.5,89.85 211.75,90.15 214,90.42 216.25,90.65 218.5,90.85 220.75,91.03 223,91.18 225.25,91.31 227.5,91.42 229.75,91.52 232,91.60" fill="none" stroke="currentColor" stroke-width="2"/><line x1="88" y1="70.1648962503452" x2="88" y2="92" stroke="currentColor" stroke-dasharray="2 2"/><line x1="124" y1="56" x2="124" y2="92" stroke="currentColor" stroke-dasharray="2 2"/><line x1="160" y1="70.1648962503452" x2="160" y2="92" stroke="currentColor" stroke-dasharray="2 2"/><line x1="16" y1="92" x2="232" y2="92" stroke="currentColor" /><line x1="16" y1="92" x2="16" y2="96" stroke="currentColor" /><text x="16" y="109" text-anchor="middle" fill="currentColor" font-size="12">18</text><line x1="88" y1="92" x2="88" y2="96" stroke="currentColor" /><text x="88" y="109" text-anchor="middle" fill="currentColor" font-size="12">26</text><line x1="124" y1="92" x2="124" y2="96" stroke="currentColor" /><text x="124" y="109" text-anchor="middle" fill="currentColor" font-size="12">30</text><line x1="160" y1="92" x2="160" y2="96" stroke="currentColor" /><text x="160" y="109" text-anchor="middle" fill="currentColor" font-size="12">34</text><line x1="232" y1="92" x2="232" y2="96" stroke="currentColor" /><text x="232" y="109" text-anchor="middle" fill="currentColor" font-size="12">42</text><text x="251" y="109" text-anchor="middle" fill="currentColor" font-size="12">µm</text></svg></template>
+        <template id="distribution-spread-5-figure-1"><svg class="stats-plot" viewBox="0 0 266 115" aria-hidden="true" focusable="false"><polyline points="16,92.00 18.25,92.00 20.5,92.00 22.75,92.00 25,92.00 27.25,92.00 29.5,92.00 31.75,92.00 34,92.00 36.25,92.00 38.5,92.00 40.75,92.00 43,92.00 45.25,91.99 47.5,91.99 49.75,91.99 52,91.98 54.25,91.96 56.5,91.94 58.75,91.90 61,91.84 63.25,91.76 65.5,91.63 67.75,91.45 70,91.20 72.25,90.85 74.5,90.36 76.75,89.70 79,88.84 81.25,87.71 83.5,86.27 85.75,84.47 88,82.26 90.25,79.59 92.5,76.43 94.75,72.77 97,68.63 99.25,64.02 101.5,59.04 103.75,53.76 106,48.33 108.25,42.90 110.5,37.65 112.75,32.77 115,28.46 117.25,24.89 119.5,22.22 121.75,20.56 124,20.00 126.25,20.56 128.5,22.22 130.75,24.89 133,28.46 135.25,32.77 137.5,37.65 139.75,42.90 142,48.33 144.25,53.76 146.5,59.04 148.75,64.02 151,68.63 153.25,72.77 155.5,76.43 157.75,79.59 160,82.26 162.25,84.47 164.5,86.27 166.75,87.71 169,88.84 171.25,89.70 173.5,90.36 175.75,90.85 178,91.20 180.25,91.45 182.5,91.63 184.75,91.76 187,91.84 189.25,91.90 191.5,91.94 193.75,91.96 196,91.98 198.25,91.99 200.5,91.99 202.75,91.99 205,92.00 207.25,92.00 209.5,92.00 211.75,92.00 214,92.00 216.25,92.00 218.5,92.00 220.75,92.00 223,92.00 225.25,92.00 227.5,92.00 229.75,92.00 232,92.00" fill="none" stroke="currentColor" stroke-width="2"/><line x1="106" y1="48.329792500690395" x2="106" y2="92" stroke="currentColor" stroke-dasharray="2 2"/><line x1="124" y1="20" x2="124" y2="92" stroke="currentColor" stroke-dasharray="2 2"/><line x1="142" y1="48.329792500690395" x2="142" y2="92" stroke="currentColor" stroke-dasharray="2 2"/><line x1="16" y1="92" x2="232" y2="92" stroke="currentColor" /><line x1="16" y1="92" x2="16" y2="96" stroke="currentColor" /><text x="16" y="109" text-anchor="middle" fill="currentColor" font-size="12">18</text><line x1="106" y1="92" x2="106" y2="96" stroke="currentColor" /><text x="106" y="109" text-anchor="middle" fill="currentColor" font-size="12">28</text><line x1="124" y1="92" x2="124" y2="96" stroke="currentColor" /><text x="124" y="109" text-anchor="middle" fill="currentColor" font-size="12">30</text><line x1="142" y1="92" x2="142" y2="96" stroke="currentColor" /><text x="142" y="109" text-anchor="middle" fill="currentColor" font-size="12">32</text><line x1="232" y1="92" x2="232" y2="96" stroke="currentColor" /><text x="232" y="109" text-anchor="middle" fill="currentColor" font-size="12">42</text><text x="251" y="109" text-anchor="middle" fill="currentColor" font-size="12">µm</text></svg></template>
+        <template id="distribution-spread-5-figure-2"><svg class="stats-plot" viewBox="0 0 266 115" aria-hidden="true" focusable="false"><polyline points="16,92.00 18.25,92.00 20.5,92.00 22.75,92.00 25,92.00 27.25,92.00 29.5,92.00 31.75,92.00 34,92.00 36.25,92.00 38.5,92.00 40.75,92.00 43,92.00 45.25,91.99 47.5,91.99 49.75,91.99 52,91.98 54.25,91.96 56.5,91.94 58.75,91.90 61,91.84 63.25,91.76 65.5,91.63 67.75,91.45 70,91.20 72.25,90.85 74.5,90.36 76.75,89.70 79,88.84 81.25,87.71 83.5,86.27 85.75,84.47 88,82.26 90.25,79.59 92.5,76.43 94.75,72.77 97,68.63 99.25,64.02 101.5,59.04 103.75,53.76 106,48.33 108.25,42.90 110.5,37.65 112.75,32.77 115,28.46 117.25,24.89 119.5,22.22 121.75,20.56 124,20.00 126.25,20.56 128.5,22.22 130.75,24.89 133,28.46 135.25,32.77 137.5,37.65 139.75,42.90 142,48.33 144.25,53.76 146.5,59.04 148.75,64.02 151,68.63 153.25,72.77 155.5,76.43 157.75,79.59 160,82.26 162.25,84.47 164.5,86.27 166.75,87.71 169,88.84 171.25,89.70 173.5,90.36 175.75,90.85 178,91.20 180.25,91.45 182.5,91.63 184.75,91.76 187,91.84 189.25,91.90 191.5,91.94 193.75,91.96 196,91.98 198.25,91.99 200.5,91.99 202.75,91.99 205,92.00 207.25,92.00 209.5,92.00 211.75,92.00 214,92.00 216.25,92.00 218.5,92.00 220.75,92.00 223,92.00 225.25,92.00 227.5,92.00 229.75,92.00 232,92.00" fill="none" stroke="currentColor" stroke-width="2"/><line x1="106" y1="48.329792500690395" x2="106" y2="92" stroke="currentColor" stroke-dasharray="2 2"/><line x1="124" y1="20" x2="124" y2="92" stroke="currentColor" stroke-dasharray="2 2"/><line x1="142" y1="48.329792500690395" x2="142" y2="92" stroke="currentColor" stroke-dasharray="2 2"/><line x1="16" y1="92" x2="232" y2="92" stroke="currentColor" /><line x1="16" y1="92" x2="16" y2="96" stroke="currentColor" /><text x="16" y="109" text-anchor="middle" fill="currentColor" font-size="12">18</text><line x1="106" y1="92" x2="106" y2="96" stroke="currentColor" /><text x="106" y="109" text-anchor="middle" fill="currentColor" font-size="12">28</text><line x1="124" y1="92" x2="124" y2="96" stroke="currentColor" /><text x="124" y="109" text-anchor="middle" fill="currentColor" font-size="12">30</text><line x1="142" y1="92" x2="142" y2="96" stroke="currentColor" /><text x="142" y="109" text-anchor="middle" fill="currentColor" font-size="12">32</text><line x1="232" y1="92" x2="232" y2="96" stroke="currentColor" /><text x="232" y="109" text-anchor="middle" fill="currentColor" font-size="12">42</text><text x="251" y="109" text-anchor="middle" fill="currentColor" font-size="12">µm</text></svg></template>
+        <template id="distribution-spread-5-figure-3"><svg class="stats-plot" viewBox="0 0 266 115" aria-hidden="true" focusable="false"><polyline points="16,91.60 18.25,91.52 20.5,91.42 22.75,91.31 25,91.18 27.25,91.03 29.5,90.85 31.75,90.65 34,90.42 36.25,90.15 38.5,89.85 40.75,89.52 43,89.14 45.25,88.71 47.5,88.24 49.75,87.71 52,87.13 54.25,86.49 56.5,85.79 58.75,85.03 61,84.21 63.25,83.33 65.5,82.39 67.75,81.38 70,80.31 72.25,79.19 74.5,78.01 76.75,76.79 79,75.52 81.25,74.21 83.5,72.88 85.75,71.53 88,70.16 90.25,68.80 92.5,67.45 94.75,66.12 97,64.83 99.25,63.58 101.5,62.39 103.75,61.27 106,60.23 108.25,59.29 110.5,58.44 112.75,57.72 115,57.11 117.25,56.63 119.5,56.28 121.75,56.07 124,56.00 126.25,56.07 128.5,56.28 130.75,56.63 133,57.11 135.25,57.72 137.5,58.44 139.75,59.29 142,60.23 144.25,61.27 146.5,62.39 148.75,63.58 151,64.83 153.25,66.12 155.5,67.45 157.75,68.80 160,70.16 162.25,71.53 164.5,72.88 166.75,74.21 169,75.52 171.25,76.79 173.5,78.01 175.75,79.19 178,80.31 180.25,81.38 182.5,82.39 184.75,83.33 187,84.21 189.25,85.03 191.5,85.79 193.75,86.49 196,87.13 198.25,87.71 200.5,88.24 202.75,88.71 205,89.14 207.25,89.52 209.5,89.85 211.75,90.15 214,90.42 216.25,90.65 218.5,90.85 220.75,91.03 223,91.18 225.25,91.31 227.5,91.42 229.75,91.52 232,91.60" fill="none" stroke="currentColor" stroke-width="2"/><line x1="88" y1="70.1648962503452" x2="88" y2="92" stroke="currentColor" stroke-dasharray="2 2"/><line x1="124" y1="56" x2="124" y2="92" stroke="currentColor" stroke-dasharray="2 2"/><line x1="160" y1="70.1648962503452" x2="160" y2="92" stroke="currentColor" stroke-dasharray="2 2"/><line x1="16" y1="92" x2="232" y2="92" stroke="currentColor" /><line x1="16" y1="92" x2="16" y2="96" stroke="currentColor" /><text x="16" y="109" text-anchor="middle" fill="currentColor" font-size="12">18</text><line x1="88" y1="92" x2="88" y2="96" stroke="currentColor" /><text x="88" y="109" text-anchor="middle" fill="currentColor" font-size="12">26</text><line x1="124" y1="92" x2="124" y2="96" stroke="currentColor" /><text x="124" y="109" text-anchor="middle" fill="currentColor" font-size="12">30</text><line x1="160" y1="92" x2="160" y2="96" stroke="currentColor" /><text x="160" y="109" text-anchor="middle" fill="currentColor" font-size="12">34</text><line x1="232" y1="92" x2="232" y2="96" stroke="currentColor" /><text x="232" y="109" text-anchor="middle" fill="currentColor" font-size="12">42</text><text x="251" y="109" text-anchor="middle" fill="currentColor" font-size="12">µm</text></svg></template>
+        <template id="distribution-spread-5-solution"><div class="table-wrap"><table><caption>根拠を照合する</caption><thead><tr><th scope="col">見ているもの</th><th scope="col">式・結果</th></tr></thead><tbody><tr><th scope="row">Aのz</th><td>(26−20)/4＝1.5</td></tr><tr><th scope="row">Bのz</th><td>(34−30)/2＝2</td></tr></tbody></table></div></template>
+        <footer class="sources">確認問題は本教材の独自問題です。公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf#page=3">令和5年春・午前問2</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_ans.pdf">公式解答</a></footer>
       </article>
       <article id="classification" data-lesson>
         <p class="context">A-9　確率・統計・AI</p>
@@ -25775,6 +25867,203 @@ WHERE p.点検月 = :対象月</code></pre></div>
           explanation: "実績は3×2＋2×3＋1×5＝17点、目標は4×（2＋3＋5）＝40点。17÷40＝42.5%です。50%は重みを無視した割合、57.5%は未達分です。目標点が項目ごとに違えば、分母も各目標点×重みを足します。"
         }
       ],
+      "counting-probability": [
+        {
+          context: "6人から異なる2人を選ぶ。①は同格の立会人2人、②は承認者と記録者を各1人選ぶ。",
+          prompt: "①、②の人選は順に何通りか。",
+          options: ["15通り、15通り","15通り、30通り","30通り、30通り","30通り、36通り"],
+          answer: 1,
+          explanation: "異なる2人を順に選ぶと6×5＝30。立会人は選ぶ順を入れ替えても同じ組なので2で割ります。承認者と記録者は入替えで役割が変わります。",
+          solutionId: "counting-probability-1-solution"
+        },
+        {
+          context: "校正済み6台・未校正2台の計8台から、一様に3台を戻さず選ぶ。1台でも未校正なら再点検する。",
+          prompt: "再点検が必要になる確率はどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "どんな抽出結果が再点検に該当するかを考え、確率を求めてください。",
+          options: ["37/64","3/4","5/14","9/14"],
+          answer: 3,
+          explanation: "再点検を免れるのは3台とも校正済みの場合だけです。その確率5/14を1から引くと9/14。組で数えると全体はC(8,3)＝8×7×6÷(3×2×1)＝56組、校正済みだけの組はC(6,3)＝20組。再点検は36/56＝9/14です。37/64は毎回戻す場合の1−(6/8)³です。3×(2/8)では未校正が2台入った場合を二重に数えます。",
+          solutionId: "counting-probability-2-solution"
+        },
+        {
+          context: "正常3枚・異常1枚の札がある。一様に1枚を引き、戻して混ぜ、独立にもう一度引く。",
+          prompt: "「異常がちょうど1回」「異常が少なくとも1回」の確率は順にどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "2回の並びを挙げて、二つの条件にそれぞれ含めてください。",
+          options: ["6/16、7/16","3/16、7/16","6/16、6/16","7/16、6/16"],
+          answer: 0,
+          explanation: "異常→正常、正常→異常が各3/16。少なくとも1回には異常→異常の1/16も加えます。戻さなければ異常を2回引けず、どちらも1/2です。",
+          solutionId: "counting-probability-3-solution"
+        },
+        {
+          context: "1〜6が等確率のサイコロを1回振る。事象Aは偶数が出ること、Bは3の倍数が出ること。",
+          prompt: "AとBの関係はどれか。共通の出目とその確率も考えよう。",
+          options: ["排反であり、独立である","排反であり、独立ではない","排反ではなく、独立である","排反ではなく、独立ではない"],
+          answer: 2,
+          explanation: "共通する出目6があるので排反ではありません。両方が起きる確率は1/6で、各確率の積(3/6)×(2/6)と一致するので独立です。どちらかが起きる確率は重なりを一度引いて4/6です。",
+          solutionId: "counting-probability-4-solution"
+        },
+        {
+          context: "良品4個・不良品2個から一様に2個を戻さず抽出する。甲工場は少なくとも1個が良品なら合格、乙工場は両方とも良品なら合格とする。",
+          prompt: "甲と乙の合格率は順にどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "良品0個・1個・2個のどの組を合格に含めるか考えてください。",
+          options: ["8/15、6/15","14/15、6/15","14/15、8/15","6/15、14/15"],
+          answer: 1,
+          explanation: "全15組のうち両方不良は1組なので甲は14/15。両方良品は4×3÷2＝6組なので乙は6/15です。8組はちょうど片方が良品の組です。",
+          solutionId: "counting-probability-5-solution"
+        }
+      ],
+      "conditional-probability": [
+        {
+          context: "荷物の発送元は甲か乙。荷物を無作為に一つ選ぶと、封印が破れていた。",
+          prompt: "この観測後に発送元が甲である確率を表すのはどれか。",
+          options: ["P(破れ｜甲)　甲発送のうち破れた割合","P(甲かつ破れ)　全荷物のうち甲発送で破れた割合","P(甲｜破れ)　破れた荷物のうち甲発送の割合","P(破れ)　全荷物のうち破れた割合"],
+          answer: 2,
+          explanation: "対象は既に封印が破れたと分かった荷物です。その集団の中で甲発送を数えます。破れが乙で起きやすければ、観測後の甲の確率は観測前より低くなります。",
+          solutionId: "conditional-probability-1-solution"
+        },
+        {
+          context: "発送記録の全200件から無作為に1件選ぶ。表は結果を行、発送所を列にした件数である。",
+          prompt: "東発送なら遅延する確率と、遅延なら東発送である確率は順にどれか。",
+          contextId: "conditional-probability-2-input",
+          options: ["10%、40%","40%、10%","6%、40%","10%、6%"],
+          answer: 0,
+          explanation: "東の列は12＋108＝120件。遅延の行は12＋18＝30件。交差する12件は同じでも、どちらを条件とするかで分母が変わります。12/200は同時確率です。",
+          solutionId: "conditional-probability-2-solution"
+        },
+        {
+          context: "荷物の発送割合は甲70%、乙30%。各社の破損率は甲2%、乙7%。無作為に選んだ荷物が破損していた。",
+          prompt: "この荷物が乙発送である確率はどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "甲・乙のそれぞれから破損に至る確率を出してください。",
+          options: ["2.1%","7%","30%","60%"],
+          answer: 3,
+          explanation: "全荷物を1,000件に換算すると、甲発送で破損したのは700×0.02＝14件、乙発送で破損したのは300×0.07＝21件です。破損35件のうち乙は21件なので60%。7%は乙発送を条件にした率、30%は破損を知る前の乙の割合です。",
+          solutionId: "conditional-probability-3-solution"
+        },
+        {
+          context: "Web受付の差戻し率は1%、郵送は4%。Webの利用割合が旧期間の80%から新期間の90%に増え、残りは郵送。受付方法ごとの差戻し率は変わらない。",
+          prompt: "各期の全申請から無作為に選んだ1件が差戻しだった。郵送である確率は旧→新でどう変わるか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "各期で差戻しに至った郵送とWebの件数を比べてください。",
+          options: ["1/5 → 1/10","1/2 → 4/13","1/2 → 9/13","4/100 → 4/100"],
+          answer: 1,
+          explanation: "各期1,000件に換算します。郵送の差戻しは8件から4件へ、Webは8件から9件へ。郵送の差戻し率が高いままでも、郵送利用の減少によって差戻し全体に占める割合は下がります。",
+          solutionId: "conditional-probability-4-solution"
+        },
+        {
+          context: "装置A・Bから等確率で1台を選び、同じ装置で2回試運転した。1回の点灯率はAが4/5、Bが1/5。装置を固定したとき各回の点灯は独立である。",
+          prompt: "2回とも点灯したとき、選んだ装置がAである確率はどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "装置を選ぶ枝は一度だけ置き、各枝で2回点灯する重みを求めてください。",
+          options: ["16/25","8/25","16/17","4/5"],
+          answer: 2,
+          explanation: "Aを選び2回点灯する枝は16/50、Bの枝は1/50。観測結果に合う17/50のうち16/50がAです。4/5は1回だけ点灯を観測した場合です。毎回装置を選び直す場合と違い、ここでは同じ枝で2回分を掛けます。",
+          solutionId: "conditional-probability-5-solution"
+        }
+      ],
+      "expected-value": [
+        {
+          context: "問合せ3件を互いに独立に処理する。どの件も当日解決率は1/2である。",
+          prompt: "ちょうど2件が当日解決する確率はどれか。",
+          options: ["1/8","1/4","1/2","3/8"],
+          answer: 3,
+          explanation: "未解決が1件目・2件目・3件目の3通りあり、各並びは1/8です。1/4は特定の2件の成功だけを指定した場合、1/2は2件以上の場合です。期待件数3/2件と確率も区別します。",
+          solutionId: "expected-value-1-solution"
+        },
+        {
+          context: "P案の受注率は40%、受注時の増収20万円、提案費5万円。Q案は受注率75%、受注時の増収8万円、提案費2万円。どちらも失注時の増収は0で、費用は成否によらず毎回支払う。",
+          prompt: "期待利益を最大にする案と、その期待利益はどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "P案とQ案の利益をそれぞれ求め、選ぶ案と金額を決めてください。",
+          options: ["P案・8万円","Q案・4万円","P案・6万円","Q案・6万円"],
+          answer: 1,
+          explanation: "まず期待増収を求め、固定費を一度引きます。Pは期待増収ではQより大きくても、費用を引くと順序が逆転します。受注時だけ費用を払う計算ならPは6万円ですが、条件が異なります。",
+          solutionId: "expected-value-2-solution"
+        },
+        {
+          context: "Aの純利益は確率1/4で6万円、3/4で−2万円。Bの純利益は必ず0万円。",
+          prompt: "期待利益の大小と、1回で赤字になる確率が低い案の組合せはどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "一回の損失の起きやすさと、長期平均に当たる値を別々に考えてください。",
+          options: ["期待利益は同じ・赤字確率はBが低い","期待利益は同じ・赤字確率も同じ","期待利益はAが大きい・赤字確率はBが低い","期待利益はBが大きい・赤字確率も同じ"],
+          answer: 0,
+          explanation: "Aの期待利益は6/4−6/4＝0万円でBと同じです。Aでは3/4の確率で損失が出ます。Aの分散は(36＋3×4)/4＝12（万円²）、Bは0。分散と赤字の確率は別の量です。",
+          solutionId: "expected-value-3-solution"
+        },
+        {
+          context: "電話の着信は平均毎時18件。重ならない時間帯の着信件数は互いに独立とする。時刻によらず、十分短い時間に1件着信する確率はその時間の長さにほぼ比例し、同じ短時間に2件以上着信する確率は無視できる。",
+          prompt: "この条件で20分間の着信件数に使う分布と平均はどれか。",
+          options: ["二項分布・6件","ポアソン分布・18件","ポアソン分布・6件","二項分布・18件"],
+          answer: 2,
+          explanation: "到着率が一定で、重ならない時間帯の件数は独立し、ごく短時間に着信が重なる確率は無視できます。これはポアソン過程の条件です。20分は1/3時間なので平均は6件。件数は毎回変わり、1分1回の計20試行とする条件もありません。",
+          solutionId: "expected-value-4-solution"
+        },
+        {
+          context: "独立に10個の製品を調べ、各個の不良率は0.1。別の測定器の誤差は平均0の正規分布に従う。",
+          prompt: "①不良が0個の確率、②誤差が−1〜1 mmに入る確率を、それぞれどう求めるか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "「件数が0」と「連続量が範囲に入る」の違いを考えてください。",
+          options: ["①1−0.9¹⁰　②区間の面積","①0.9¹⁰　②中央の曲線の高さ","①1−0.9¹⁰　②中央の曲線の高さ","①0.9¹⁰　②区間の面積"],
+          answer: 3,
+          explanation: "①は全10個が良品になる確率です。②は確率密度を区間にわたって足し合わせた面積。平均だけでは曲線の幅が決まらず、標準偏差も分からないと数値は出せません。",
+          solutionId: "expected-value-5-solution"
+        }
+      ],
+      "distribution-spread": [
+        {
+          context: "処理時間の全5件は記録順に12、3、4、5、76分だった。",
+          prompt: "①順位で中央の1件、②5を掛けて全作業時間を再現する値は、順に何分か。",
+          options: ["4分、20分","5分、6分","5分、20分","20分、5分"],
+          answer: 2,
+          explanation: "昇順で3、4、5、12、76分。中央値は5分です。平均は100÷5＝20分。記録順の中央4分や、76分を除いた平均6分は今回の条件に合いません。",
+          solutionId: "distribution-spread-1-solution"
+        },
+        {
+          context: "処理時間を各機器で5件ずつ測った。図の各点が1件で、縦に重なった点は同じ秒数を表す。各機器の分散は平均との差の二乗の合計を5で割って求める。",
+          prompt: "乙の平均・標準偏差と、ばらつきが大きい機器はどれか。",
+          contextId: "distribution-spread-2-input",
+          thinkFirst: true,
+          thinkFirstPrompt: "まず各機器の平均を求め、同じ秒数の点も1件ずつ数えてください。",
+          options: ["6秒・2秒・乙","6秒・4秒・乙","6秒・2秒・甲","6秒・3秒・甲"],
+          answer: 0,
+          explanation: "甲は5、5、6、7、7秒、乙は3、5、6、7、9秒で、どちらも平均6秒です。乙の偏差平方和は9＋1＋0＋1＋9＝20。5で割ると分散4秒²、平方根を取ると標準偏差2秒です。甲の分散は4/5秒²なので乙の方が散らばっています。",
+          solutionId: "distribution-spread-2-solution"
+        },
+        {
+          context: "待ち時間は2、3、3、4、8、9、9、10分。昇順の下半分・上半分の各中央値を第1・第3四分位数とし、ひげを最小値と最大値まで伸ばす。",
+          prompt: "この記録を表す箱ひげ図はどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "箱の両端と中央線を置く値を先に求めてください。",
+          options: ["箱の両端3・8分、中央線6分","箱の両端3・9分、中央線6分","箱の両端4・9分、中央線6分","箱の両端3・9分、中央線4分"],
+          optionFigureIds: ["distribution-spread-3-figure-0","distribution-spread-3-figure-1","distribution-spread-3-figure-2","distribution-spread-3-figure-3"],
+          answer: 1,
+          explanation: "下4件の中央は3と3、上4件の中央は9と9。全8件の中央は4と8なので線は6分です。6分の実測値がなくても中央値になり、箱の幅は9−3＝6分です。",
+          solutionId: "distribution-spread-3-solution"
+        },
+        {
+          context: "処理時間を5分幅の階級に分けた。各階級は左端を含み、右端を含まない。図の縦軸は件数。",
+          prompt: "10分未満の割合と、中央値についてこの図から確定する内容はどれか。",
+          contextId: "distribution-spread-4-input",
+          options: ["5/10・5分以上10分未満","7/10・ちょうど7.5分","5/10・ちょうど7.5分","7/10・5分以上10分未満"],
+          answer: 3,
+          explanation: "最初の2階級の合計は7件。10件を昇順に並べた5番目と6番目はどちらも第2階級にあるので、その平均も同じ階級内です。各件の値が不明なので7.5分とまでは決められません。",
+          solutionId: "distribution-spread-4-solution"
+        },
+        {
+          context: "計測誤差は正規分布に従う。Aは平均20・標準偏差4、Bは平均30・標準偏差2。Aで26、Bで34を観測した。単位はいずれもµm。",
+          prompt: "Bの分布の図と、標準化した値がより大きい観測の組はどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "Bの平均±標準偏差と、A・Bのzを求めてください。",
+          options: ["変曲点26・34、頂点30 ／ A","変曲点28・32、頂点30 ／ A","変曲点28・32、頂点30 ／ B","変曲点26・34、頂点30 ／ B"],
+          optionFigureIds: ["distribution-spread-5-figure-0","distribution-spread-5-figure-1","distribution-spread-5-figure-2","distribution-spread-5-figure-3"],
+          answer: 2,
+          explanation: "Bの変曲点は30±2で28と32。生の差はAの6がBの4より大きいものの、各機器の標準偏差で割るとBの方が相対的に上です。",
+          solutionId: "distribution-spread-5-solution"
+        }
+      ],
       classification: [
         { prompt: "設定Cで、実際の遅延をどれだけ拾えましたか。また、遅延予告の何％が当たりましたか。", options: ["実際の遅延24件のうち18件で75％。予告30件のうち18件で60％。", "実際の遅延30件のうち18件で60％。予告24件のうち18件で75％。", "どちらも全100件のうち18件で18％。"], answer: 0, explanation: "実際の遅延は列の18＋6＝24件。予告は行の18＋12＝30件です。分子は同じ18件でも、再現率と適合率では分母が変わります。" },
         { prompt: "予定どおりだった注文のうち、設定Cが誤って遅延を予告した割合は？", options: ["12/30 ＝ 40％", "12/100 ＝ 12％", "12/76 ≒ 15.8％"], answer: 2, explanation: "予定どおりの列は12＋64＝76件で、誤予告は12件です。12/30は、予告した注文に占める誤りの割合です。" },
@@ -26318,7 +26607,15 @@ WHERE p.点検月 = :対象月</code></pre></div>
           input.name = "answer";
           input.value = index;
           input.required = true;
-          label.append(input, question.options[index]);
+          const figureId = question.optionFigureIds?.[index];
+          if (figureId) {
+            const content = document.createElement("span");
+            content.className = "option-figure";
+            content.append(byId(figureId).content.cloneNode(true), question.options[index]);
+            label.append(input, content);
+          } else {
+            label.append(input, question.options[index]);
+          }
           return label;
         }));
         const hideChoices = question.thinkFirst === true;
