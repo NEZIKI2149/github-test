@@ -10405,7 +10405,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <p>各回で、欠測の補完値もモデルも、その回の訓練部分だけで作り直します。検証部分には決めた変換を適用します。将来月を予測するなら、1〜3月で訓練して4月を検証、次は1〜4月で訓練して5月を検証、と予測時刻を前に進めます。将来の正解を使って昔を予測する分割では、本番の条件を再現できません。</p>
         <div data-practice></div>
         <template id="validation-depth-scores">
-          <div class="table-wrap"><table><caption>木の深さ別のMSE</caption><thead><tr><th scope="col">深さ</th><th scope="col">訓練</th><th scope="col">検証</th><th scope="col">使用済みテスト</th></tr></thead><tbody>
+          <div class="table-wrap"><table class="strategy-numbers strategy-compact"><caption>木の深さ別のMSE</caption><thead><tr><th scope="col">深さ</th><th scope="col">訓練</th><th scope="col">検証</th><th scope="col">テスト</th></tr></thead><tbody>
           <tr><th scope="row">浅い</th><td>20</td><td>16</td><td>19</td></tr>
           <tr><th scope="row">中</th><td>9</td><td>18</td><td>14</td></tr>
           <tr><th scope="row">深い</th><td>2</td><td>24</td><td>22</td></tr>
