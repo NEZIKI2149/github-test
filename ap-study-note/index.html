@@ -548,6 +548,10 @@
         <a href="#scatter-correlation">A-9-5　散布図と相関の読み方</a>
         <a href="#sample-estimation">A-9-6　標本から母集団を推定する</a>
         <a href="#hypothesis-testing">A-9-7　仮説検定で差を判断する</a>
+        <a href="#matrix-prediction">A-9-8　ベクトルと行列で予測値を求める</a>
+        <a href="#regression-classification">A-9-9　正解データから学ぶ回帰と分類</a>
+        <a href="#clusters-rewards">A-9-10　グループ分けと報酬からの学習</a>
+        <a href="#model-validation">A-9-11　未知のデータで予測を検証する</a>
         <a href="#classification">A-9-12　判定結果の表から分類性能を読む</a>
       </details>
       <h3 class="toc-field">マネジメント系</h3>
@@ -10238,6 +10242,176 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         </svg>
         </template>
         <footer class="sources">確認問題は本教材の独自問題です。<a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf#page=8">IPA 応用情報技術者試験シラバス「応用数学」</a> <a href="https://www.ipa.go.jp/digital/software-survey/metrics/hjuojm000000c6it-att/000102171.pdf#page=238">IPA ソフトウェア開発分析データ集「p値」</a></footer>
+      </article>
+      <article id="matrix-prediction" data-lesson data-shuffle-options data-choice-score>
+        <p class="context">A-9　確率・統計・AI</p>
+        <h1 tabindex="-1">A-9-8　ベクトルと行列で予測値を求める</h1>
+        <p class="lead">売場の広さと営業時間から、明日焼くパンの個数を店舗別に予測します。北店の「4」と「8」には、それぞれどの重みを掛けるでしょうか。</p>
+        <h2>1店舗の入力を、単位のそろった一組にする</h2>
+        <p>予測に使う入力を<strong>特徴量</strong>と呼びます。この店の学習済みモデルは、売場10 m²につき2個、営業1時間につき3個を見込み、各店舗に固定で5個を加えます。2と3が各入力の<strong>重み</strong>、5が<strong>バイアス（定数項）</strong>です。</p>
+        <div class="table-wrap"><table><caption>明日の店舗別の入力 X</caption><thead><tr><th scope="col">店舗</th><th scope="col">面積（10 m²単位）</th><th scope="col">営業時間</th></tr></thead><tbody>
+        <tr><th scope="row">北</th><td>4</td><td>8時間</td></tr>
+        <tr><th scope="row">南</th><td>6</td><td>7時間</td></tr>
+        <tr><th scope="row">西</th><td>3</td><td>9時間</td></tr>
+        </tbody></table></div>
+        <p>北店の特徴量を順に並べたベクトルは (4, 8)。同じ順に並べた重み (2, 3) と、対応する項を掛けて足します。この<strong>内積</strong>は 4×2＋8×3＝32。固定分を一度加えて37個です。</p>
+        <details><summary>南店と西店でも確かめる</summary>
+        <div class="table-wrap"><table><caption>各行が1店舗の予測</caption><thead><tr><th scope="col">店舗</th><th scope="col">面積分＋時間分＋固定分</th><th scope="col">予測</th></tr></thead><tbody>
+        <tr><th scope="row">北</th><td>4×2＋8×3＋5</td><td>37個</td></tr>
+        <tr><th scope="row">南</th><td>6×2＋7×3＋5</td><td>38個</td></tr>
+        <tr><th scope="row">西</th><td>3×2＋9×3＋5</td><td>38個</td></tr>
+        </tbody></table></div>
+        </details>
+        <h2>行列の積は、どの行とどの列を組にするか</h2>
+        <p>上の入力表の数値部分を行列 X、重みを上から2、3と並べた列 w とします。<strong>Xw は (3行×2列) × (2行×1列) で、結果は3行×1列。</strong>内側の2は共通の特徴量数、外側の3は店舗数、1は予測する項目数です。Xw の各行に5を加えれば、北・南・西の順に予測が並びます。</p>
+        <p>行と列を交換することを<strong>転置</strong>と呼びます。次の表は同じ入力を転置したものです。北店の列を縦に読むと (4, 8) が戻ります。</p>
+        <div class="table-wrap"><table><caption>転置した入力 Xᵀ（2行3列）</caption><thead><tr><th scope="col">特徴量</th><th scope="col">北</th><th scope="col">南</th><th scope="col">西</th></tr></thead><tbody>
+        <tr><th scope="row">面積（10 m²単位）</th><td>4</td><td>6</td><td>3</td></tr>
+        <tr><th scope="row">営業時間</th><td>8</td><td>7</td><td>9</td></tr>
+        </tbody></table></div>
+        <p>転置と、特徴量の順を入れ替える操作には違いがあります。店舗を行にしたまま列を「時間、面積」に並べ替えるなら、北店の (8, 4) に掛ける重みは (3, 2)。古い順 (2, 3) のまま掛けると、固定分を加えて33個になり、本来の37個からずれます。</p>
+        <p>時間と料金など2項目を予測する場合は、重みを出力ごとに1列ずつ用意します。入力の1行と時間用の列で時間を、同じ行と料金用の列で料金を求め、各項目の固定分を加えます。決まった重みを新しい入力に適用するのが<strong>推論</strong>です。</p>
+        <div data-practice></div>
+        <template id="matrix-boxes">
+        <div class="table-wrap"><table><caption>作業伝票と重み</caption><thead><tr><th scope="col">項目</th><th scope="col">小箱</th><th scope="col">大箱</th></tr></thead><tbody>
+        <tr><th scope="row">甲店の伝票</th><td>2箱</td><td>3箱</td></tr>
+        <tr><th scope="row">乙店の伝票</th><td>4箱</td><td>1箱</td></tr>
+        <tr><th scope="row">時間／箱</th><td>1分</td><td>4分</td></tr>
+        <tr><th scope="row">料金／箱</th><td>5百円</td><td>2百円</td></tr>
+        </tbody></table></div>
+        </template>
+        <template id="matrix-output-0">
+        <svg class="stats-plot" viewBox="0 0 190 65" aria-hidden="true"><g fill="currentColor" text-anchor="middle" font-size="13"><text x="66" y="15">時間（分）</text><text x="151" y="15">料金（百円）</text><text x="12" y="36">甲</text><text x="66" y="36">16</text><text x="151" y="36">17</text><text x="12" y="57">乙</text><text x="66" y="57">10</text><text x="151" y="57">23</text></g><path d="M4 20H184" stroke="currentColor"/></svg>
+        </template>
+        <template id="matrix-output-1">
+        <svg class="stats-plot" viewBox="0 0 190 65" aria-hidden="true"><g fill="currentColor" text-anchor="middle" font-size="13"><text x="66" y="15">時間（分）</text><text x="151" y="15">料金（百円）</text><text x="12" y="36">甲</text><text x="66" y="36">14</text><text x="151" y="36">16</text><text x="12" y="57">乙</text><text x="66" y="57">8</text><text x="151" y="57">22</text></g><path d="M4 20H184" stroke="currentColor"/></svg>
+        </template>
+        <template id="matrix-output-2">
+        <svg class="stats-plot" viewBox="0 0 190 65" aria-hidden="true"><g fill="currentColor" text-anchor="middle" font-size="13"><text x="66" y="15">時間（分）</text><text x="151" y="15">料金（百円）</text><text x="12" y="36">甲</text><text x="66" y="36">17</text><text x="151" y="36">16</text><text x="12" y="57">乙</text><text x="66" y="57">23</text><text x="151" y="57">10</text></g><path d="M4 20H184" stroke="currentColor"/></svg>
+        </template>
+        <template id="matrix-output-3">
+        <svg class="stats-plot" viewBox="0 0 190 65" aria-hidden="true"><g fill="currentColor" text-anchor="middle" font-size="13"><text x="66" y="15">時間（分）</text><text x="151" y="15">料金（百円）</text><text x="12" y="36">甲</text><text x="66" y="36">16</text><text x="151" y="36">17</text><text x="12" y="57">乙</text><text x="66" y="57">16</text><text x="151" y="57">17</text></g><path d="M4 20H184" stroke="currentColor"/></svg>
+        </template>
+        <footer class="sources">確認問題は本教材の独自問題です。<a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf#page=8">IPAシラバス・数値計算</a>　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=36">令和7年春・午前問71（推論）</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf">公式解答</a></footer>
+      </article>
+      <article id="regression-classification" data-lesson data-shuffle-options data-choice-score>
+        <p class="context">A-9　確率・統計・AI</p>
+        <h1 tabindex="-1">A-9-9　正解データから学ぶ回帰と分類</h1>
+        <p class="lead">同じ店の予約記録でも、「明日は何個注文されるか」と「欠品するか」では、閉店後に書き込む正解が変わります。</p>
+        <h2>予測するときの入力と、あとで分かる正解</h2>
+        <p>過去の入力と対応する正解を組にして学ぶ方法が<strong>教師あり学習</strong>です。前夜の予約数や用意できる在庫が説明変数（入力）、当てたい結果が目的変数です。注文総数には、品切れ後に受けた注文も含めます。</p>
+        <div class="table-wrap"><table><caption>前夜の入力は共通。新しい日の実績は閉店後に記録する</caption><thead><tr><th scope="col">問い</th><th scope="col">過去の正解</th><th scope="col">出力</th></tr></thead><tbody>
+        <tr><th scope="row">何個か</th><td>実際の注文総数</td><td>回帰で個数を予測</td></tr>
+        <tr><th scope="row">欠品するか</th><td>欠品あり＝1、なし＝0</td><td>分類で欠品の有無を判定</td></tr>
+        </tbody></table></div>
+        <p><strong>線形回帰</strong>は入力の重み付き和に定数を加えて数値を予測します。二値分類で使う<strong>ロジスティック回帰</strong>は、片方のクラスに属する確率を推定します。「欠品あり」の確率が0.70なら「なし」は0.30。行動に移す境界は運用で決めます。</p>
+        <h2>二つの直線を同じ3日で比べる</h2>
+        <div class="table-wrap"><table><caption>予約数 x と注文総数 y（個）。ŷ は予測値</caption><thead><tr><th scope="col">x</th><th scope="col">実測 y</th><th scope="col">ŷ＝x＋8</th><th scope="col">ŷ＝2x＋4</th></tr></thead><tbody>
+        <tr><th scope="row">2</th><td>10</td><td>10</td><td>8</td></tr>
+        <tr><th scope="row">4</th><td>11</td><td>12</td><td>12</td></tr>
+        <tr><th scope="row">6</th><td>15</td><td>14</td><td>16</td></tr>
+        </tbody></table></div>
+        <details><summary>どちらの直線の平均二乗誤差が小さいか</summary>
+        <p>残差を「実測−予測」とします。左の式の残差は0、−1、＋1個、右は＋2、−1、−1個。どちらも残差の合計は0です。各残差を二乗して平均する<strong>平均二乗誤差（MSE）</strong>なら、左は2/3個²、右は2個²。左の方がこの3日によく合います。大きな外れほど二乗で重く効きます。</p>
+        </details>
+        <details><summary>最小二乗法で、3点から直線を求める</summary>
+        <p>最小二乗法は残差の二乗和が最小になる係数を探します。別の記録 (x, y)＝(1,4)、(2,7)、(3,7) に直線 ŷ＝ax＋b を当てます。傾きは「xとyの偏差の積の合計 ÷ xの偏差の二乗の合計」。平均は x＝2、y＝6 なので、a＝(2＋0＋1)/(1＋0＋1)＝1.5。切片は b＝6−1.5×2＝3です。x＝2の予測は6個で実測は7個。すべての実測点を通る必要はありません。</p>
+        </details>
+        <h2>決定木は、上から条件を一つずつたどる</h2>
+        <ul><li><strong>在庫が15個未満？</strong><ul><li>はい → 予約が8件以上？<ul><li>はい → 欠品あり</li><li>いいえ → 欠品なし</li></ul></li><li>いいえ → 欠品なし</li></ul></li></ul>
+        <p>予約8件でも、在庫14個なら「はい→はい」で欠品あり、在庫15個なら最初の「いいえ」で欠品なし。下の枝の条件は、そこまで到達した記録だけに使います。</p>
+        <div data-practice></div>
+        <template id="equipment-tree">
+        <ul><li><strong>温度が70以上？</strong><ul><li>はい → 振動が4を超える？<ul><li>はい → 停止</li><li>いいえ → 減速</li></ul></li><li>いいえ → 継続</li></ul></li></ul>
+        </template>
+        <footer class="sources">確認問題は本教材の独自問題です。<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=29">令和7年秋・午前問63（分析手法の識別）</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf">公式解答</a> <a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf#page=10">IPAシラバス・機械学習</a></footer>
+      </article>
+      <article id="clusters-rewards" data-lesson data-shuffle-options data-choice-score>
+        <p class="context">A-9　確率・統計・AI</p>
+        <h1 tabindex="-1">A-9-10　グループ分けと報酬からの学習</h1>
+        <p class="lead">5人の来店日数は1、2、4、9、10日です。来店日数が近い二群に分けるとき、最初に群Bの中心に選んだ「4日」の人は、最後まで群Bにいるでしょうか。</p>
+        <h2>全員を割り当ててから、中心を動かす</h2>
+        <p><strong>k-means法</strong>は、群数 k を指定し、各点を最も近い中心に割り当て、群ごとの平均を次の中心にする操作を繰り返します。ここでは k＝2、初期中心はAが1日、Bが4日。固定された各点と二つの中心の距離を比べてください。</p>
+        <svg class="stats-plot" viewBox="0 0 288 108" role="img" aria-label="来店日数1、2、4、9、10。中心Aは1日、中心Bは4日。点の所属はこれから決める。"><path d="M30 67H260" stroke="currentColor"/><text x="30" y="91" text-anchor="middle" fill="currentColor" font-size="13">0</text><text x="76" y="91" text-anchor="middle" fill="currentColor" font-size="13">2</text><text x="122" y="91" text-anchor="middle" fill="currentColor" font-size="13">4</text><text x="168" y="91" text-anchor="middle" fill="currentColor" font-size="13">6</text><text x="214" y="91" text-anchor="middle" fill="currentColor" font-size="13">8</text><text x="260" y="91" text-anchor="middle" fill="currentColor" font-size="13">10</text><text x="276" y="91" text-anchor="middle" fill="currentColor" font-size="13">日</text><circle cx="53" cy="67" r="4" fill="currentColor"/><circle cx="76" cy="67" r="4" fill="currentColor"/><circle cx="122" cy="67" r="4" fill="currentColor"/><circle cx="237" cy="67" r="4" fill="currentColor"/><circle cx="260" cy="67" r="4" fill="currentColor"/><text x="53" y="15" text-anchor="middle" fill="currentColor" font-size="13">中心A</text><path d="M49 21h8l-4 7z M53 30v14" stroke="currentColor" fill="currentColor"/><text x="122" y="15" text-anchor="middle" fill="currentColor" font-size="13">中心B</text><path d="M118 21h8l-4 7z M122 30v14" stroke="currentColor" fill="currentColor"/></svg>
+        <details><summary>初回の割当てと、新しい中心を見る</summary>
+        <p>Aは1、2日。Bは4、9、10日です。Aの中心は (1＋2)/2＝1.5日、Bは (4＋9＋10)/3＝23/3日。中心は実在する人の値でなくても構いません。下図のA・Bは初回の所属、三角は更新した中心です。</p><svg class="stats-plot" viewBox="0 0 288 108" role="img" aria-label="来店日数1、2、4、9、10。中心Aは1.5日、中心Bは23/3日。群Aは1、2、群Bは4、9、10。"><path d="M30 67H260" stroke="currentColor"/><text x="30" y="91" text-anchor="middle" fill="currentColor" font-size="13">0</text><text x="76" y="91" text-anchor="middle" fill="currentColor" font-size="13">2</text><text x="122" y="91" text-anchor="middle" fill="currentColor" font-size="13">4</text><text x="168" y="91" text-anchor="middle" fill="currentColor" font-size="13">6</text><text x="214" y="91" text-anchor="middle" fill="currentColor" font-size="13">8</text><text x="260" y="91" text-anchor="middle" fill="currentColor" font-size="13">10</text><text x="276" y="91" text-anchor="middle" fill="currentColor" font-size="13">日</text><circle cx="53" cy="67" r="4" fill="currentColor"/><text x="53" y="55" text-anchor="middle" fill="currentColor" font-size="13">A</text><circle cx="76" cy="67" r="4" fill="currentColor"/><text x="76" y="55" text-anchor="middle" fill="currentColor" font-size="13">A</text><circle cx="122" cy="67" r="4" fill="currentColor"/><text x="122" y="55" text-anchor="middle" fill="currentColor" font-size="13">B</text><circle cx="237" cy="67" r="4" fill="currentColor"/><text x="237" y="55" text-anchor="middle" fill="currentColor" font-size="13">B</text><circle cx="260" cy="67" r="4" fill="currentColor"/><text x="260" y="55" text-anchor="middle" fill="currentColor" font-size="13">B</text><text x="64.5" y="15" text-anchor="middle" fill="currentColor" font-size="13">中心A</text><path d="M60.5 21h8l-4 7z M64.5 30v14" stroke="currentColor" fill="currentColor"/><text x="206.33333333333334" y="15" text-anchor="middle" fill="currentColor" font-size="13">中心B</text><path d="M202.33333333333334 21h8l-4 7z M206.33333333333334 30v14" stroke="currentColor" fill="currentColor"/></svg>
+        <details><summary>新しい中心でもう一度割り当てる</summary>
+        <p>4日の人からAまでは2.5日、Bまでは11/3日。今度はAが近いので、Aは1、2、4日、Bは9、10日です。下図の三角はこの比較に使った中心のまま、文字が新しい所属を表します。</p><svg class="stats-plot" viewBox="0 0 288 108" role="img" aria-label="来店日数1、2、4、9、10。中心Aは1.5日、中心Bは23/3日。群Aは1、2、4、群Bは9、10。"><path d="M30 67H260" stroke="currentColor"/><text x="30" y="91" text-anchor="middle" fill="currentColor" font-size="13">0</text><text x="76" y="91" text-anchor="middle" fill="currentColor" font-size="13">2</text><text x="122" y="91" text-anchor="middle" fill="currentColor" font-size="13">4</text><text x="168" y="91" text-anchor="middle" fill="currentColor" font-size="13">6</text><text x="214" y="91" text-anchor="middle" fill="currentColor" font-size="13">8</text><text x="260" y="91" text-anchor="middle" fill="currentColor" font-size="13">10</text><text x="276" y="91" text-anchor="middle" fill="currentColor" font-size="13">日</text><circle cx="53" cy="67" r="4" fill="currentColor"/><text x="53" y="55" text-anchor="middle" fill="currentColor" font-size="13">A</text><circle cx="76" cy="67" r="4" fill="currentColor"/><text x="76" y="55" text-anchor="middle" fill="currentColor" font-size="13">A</text><circle cx="122" cy="67" r="4" fill="currentColor"/><text x="122" y="55" text-anchor="middle" fill="currentColor" font-size="13">A</text><circle cx="237" cy="67" r="4" fill="currentColor"/><text x="237" y="55" text-anchor="middle" fill="currentColor" font-size="13">B</text><circle cx="260" cy="67" r="4" fill="currentColor"/><text x="260" y="55" text-anchor="middle" fill="currentColor" font-size="13">B</text><text x="64.5" y="15" text-anchor="middle" fill="currentColor" font-size="13">中心A</text><path d="M60.5 21h8l-4 7z M64.5 30v14" stroke="currentColor" fill="currentColor"/><text x="206.33333333333334" y="15" text-anchor="middle" fill="currentColor" font-size="13">中心B</text><path d="M202.33333333333334 21h8l-4 7z M206.33333333333334 30v14" stroke="currentColor" fill="currentColor"/></svg>
+        <p>ここで初めて中心を更新すると、Aは (1＋2＋4)/3＝7/3日、Bは (9＋10)/2＝9.5日。もう一度距離を比べても所属は変わらず、今回の反復はここで終わります。</p>
+        </details>
+        </details>
+        <p>2指標の点なら「横の差²＋縦の差²」が小さい方が近い中心です。平方根を取っても順番は変わりません。中心の横座標と縦座標はそれぞれの平均です。距離は単位に左右されるので、二つの軸の尺度も確かめます。</p>
+        <h2>データを分けたいのか、軸を減らしたいのか</h2>
+        <div class="table-wrap"><table><caption>同じ8種類の購買指標を使う場合</caption><thead><tr><th scope="col">欲しい結果</th><th scope="col">方法</th><th scope="col">各顧客に付く値</th></tr></thead><tbody>
+        <tr><th scope="row">似た顧客の群</th><td>クラスタリング</td><td>所属群A、Bなど</td></tr>
+        <tr><th scope="row">ばらつきを多く残す2軸</th><td>主成分分析</td><td>合成した2軸上の座標</td></tr>
+        </tbody></table></div>
+        <p>どちらも正解ラベルを渡さない<strong>教師なし学習</strong>です。主成分分析で8列を2列に要約しても、点が自動的に二群に分かれるわけではありません。</p>
+        <h2>強化学習では、行動した後に評価が返る</h2>
+        <p>配送ロボットなら、現在地や電池残量が<strong>状態</strong>、進む・充電するという選択が<strong>行動</strong>、到着時の加点や遅延の減点が<strong>報酬</strong>です。強化学習では、行動で次の状態が変わる中で、累積報酬を大きくする選び方（方策）を学びます。充電に時間を使っても、その後に配達を完了できれば有利なことがあります。熟練者が各状態の正解行動を教えるなら、同じ台車でも教師あり学習として扱えます。</p>
+        <div data-practice></div>
+        <template id="cluster-output-example">
+        <div class="table-wrap"><table><caption>同じ店舗に付く出力の例</caption><thead><tr><th scope="col">店舗</th><th scope="col">所属群</th><th scope="col">合成軸上の座標</th></tr></thead><tbody>
+        <tr><th scope="row">東</th><td>A</td><td>(0.4, −1.2)</td></tr>
+        <tr><th scope="row">西</th><td>A</td><td>(0.5, −1.1)</td></tr>
+        <tr><th scope="row">南</th><td>B</td><td>(−1.3, 0.8)</td></tr>
+        </tbody></table></div>
+        </template>
+        <footer class="sources">確認問題は本教材の独自問題です。<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000d5ru-att/2021r03h_ap_pm_qs.pdf#page=14">令和3年春・午後問3（k-means法）</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000d5ru-att/2021r03h_ap_pm_ans.pdf#page=2">公式解答</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=29">令和7年秋・午前問63（分析手法）</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf">公式解答</a></footer>
+      </article>
+      <article id="model-validation" data-lesson data-shuffle-options data-choice-score>
+        <p class="context">A-9　確率・統計・AI</p>
+        <h1 tabindex="-1">A-9-11　未知のデータで予測を検証する</h1>
+        <p class="lead">来月の需要を当てるモデルが、過去の記録ではよく当たりました。その点数を信じる前に、予測する日に本当に手に入る情報だけで解いたかを確かめます。</p>
+        <h2>予測時刻に線を引く</h2>
+        <p>各月の開始直前に、その月の注文総数を予測します。下表は7月の予測例です。対象となる月と、その値を知ることができた日は別々に読みます。</p>
+        <svg class="stats-plot" viewBox="0 0 280 104" role="img" aria-label="6月30日夜に予測する。7月の販促予定は6月28日に決定済み。7月の実来店数は7月末に確定する。" focusable="false">
+          <g fill="currentColor" text-anchor="middle" font-size="13">
+            <text x="140" y="15">予測する時刻</text>
+            <text x="49" y="45">販促予定が決定</text><text x="224" y="45">実来店数が確定</text>
+            <text x="49" y="86">6月28日</text><text x="140" y="86">6月30日夜</text><text x="224" y="86">7月末</text>
+          </g>
+          <path d="M12 61H269l-6 -4m6 4l-6 4" fill="none" stroke="currentColor"/>
+          <path d="M140 21V68" stroke="currentColor" stroke-dasharray="3 2"/>
+          <g fill="currentColor"><circle cx="49" cy="61" r="4"/><circle cx="224" cy="61" r="4"/></g>
+        </svg>
+        <div class="table-wrap"><table><caption>6月30日夜が予測時刻</caption><thead><tr><th scope="col">使う候補</th><th scope="col">確定時刻</th><th scope="col">入力に使えるか</th></tr></thead><tbody>
+        <tr><th scope="row">6月の注文総数</th><td>6月末・予測直前</td><td>使える</td></tr>
+        <tr><th scope="row">7月の販促予定</th><td>6月28日</td><td>使える</td></tr>
+        <tr><th scope="row">7月の実来店数</th><td>7月末</td><td>予測には間に合わない</td></tr>
+        </tbody></table></div>
+        <p>本番で使えない情報が学習や評価の手順に入り、成績が実力より良く見えることがあります。これを<strong>データ漏えい（データリーク）</strong>と呼びます。正解列を消しても、未来を含めて求めた平均値で欠測を埋めれば、前処理を通じて情報が入ります。</p>
+        <h2>係数を学ぶ期間、候補を選ぶ期間、最後に測る期間</h2>
+        <div class="table-wrap"><table><caption>予測する時刻は各月の開始直前</caption><thead><tr><th scope="col">時系列</th><th scope="col">役割</th><th scope="col">決めること</th></tr></thead><tbody>
+        <tr><th scope="row">1〜6月</th><td>訓練</td><td>補完値と係数を学ぶ</td></tr>
+        <tr><th scope="row">7〜9月</th><td>検証</td><td>候補から木の深さを選ぶ</td></tr>
+        <tr><th scope="row">10〜12月</th><td>最終テスト</td><td>固定したモデルを評価する</td></tr>
+        </tbody></table></div>
+        <div class="table-wrap"><table><caption>全候補で訓練期間・検証期間をそろえたMSE（小さいほど良い）</caption><thead><tr><th scope="col">木の深さ</th><th scope="col">訓練</th><th scope="col">検証</th></tr></thead><tbody>
+        <tr><th scope="row">2</th><td>25</td><td>28</td></tr>
+        <tr><th scope="row">4</th><td>12</td><td>18</td></tr>
+        <tr><th scope="row">8</th><td>2</td><td>33</td></tr>
+        </tbody></table></div>
+        <details><summary>どの深さを選んで最終テストに進むか</summary>
+        <p>検証MSEが18と最も小さい深さ4を選びます。4から8にすると訓練は12→2と改善し、検証は18→33と悪化。訓練記録に合わせすぎて未知の記録で誤差が増える<strong>過学習</strong>を疑います。未使用期間で測るのは、新しいデータにも通用する力（汎化性能）です。最終テストの結果で深さを選び直せば、その期間は開発に使ったことになります。</p>
+        </details>
+        <p>木なら深さを制限できます。回帰なら、係数を大きくすると罰則が増える項を学習の目的に加える方法があります。これが<strong>正則化</strong>です。訓練例の追加も候補ですが、効果は同じ検証集合で比べます。</p>
+        <h2>独立な記録は持ち回り、将来の予測は時間順で検証する</h2>
+        <div class="table-wrap"><table><caption>独立な記録を3群に分けた交差検証</caption><thead><tr><th scope="col">回</th><th scope="col">訓練</th><th scope="col">検証</th></tr></thead><tbody>
+        <tr><th scope="row">1</th><td>B・C</td><td>A</td></tr>
+        <tr><th scope="row">2</th><td>A・C</td><td>B</td></tr>
+        <tr><th scope="row">3</th><td>A・B</td><td>C</td></tr>
+        </tbody></table></div>
+        <p>各回で、欠測の補完値もモデルも、その回の訓練部分だけで作り直します。検証部分には決めた変換を適用します。将来月を予測するなら、1〜3月で訓練して4月を検証、次は1〜4月で訓練して5月を検証、と予測時刻を前に進めます。将来の正解を使って昔を予測する分割では、本番の条件を再現できません。</p>
+        <div data-practice></div>
+        <template id="validation-depth-scores">
+          <div class="table-wrap"><table><caption>木の深さ別のMSE</caption><thead><tr><th scope="col">深さ</th><th scope="col">訓練</th><th scope="col">検証</th><th scope="col">使用済みテスト</th></tr></thead><tbody>
+          <tr><th scope="row">浅い</th><td>20</td><td>16</td><td>19</td></tr>
+          <tr><th scope="row">中</th><td>9</td><td>18</td><td>14</td></tr>
+          <tr><th scope="row">深い</th><td>2</td><td>24</td><td>22</td></tr>
+          </tbody></table></div>
+        </template>
+        <footer class="sources">確認問題は本教材の独自問題です。<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=4">令和6年秋・午前問2（交差検証）</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_ans.pdf">公式解答</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=5">令和7年春・午前問3（過学習）</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf">公式解答</a></footer>
       </article>
       <article id="classification" data-lesson>
         <p class="context">A-9　確率・統計・AI</p>
@@ -26556,6 +26730,183 @@ WHERE p.点検月 = :対象月</code></pre></div>
           options: ["乙だけ。区間の両端が許容範囲に収まる","両方。どちらの区間にも差が0の点が含まれる","甲だけ。差の上端が乙よりも0に近い","乙だけ。区間全体の幅が許容帯の幅より小さいだけでよい"],
           answer: 0,
           explanation: "甲は−8 msまで含み、許容範囲外の差とも整合します。乙は両端が範囲内です。幅だけを比べる方法では、例えば区間が−0.5〜＋3 msなら、幅は3.5 msでも上端が許容外です。0を含むかと、許容範囲に丸ごと収まるかを別々に確かめます。ここでの95%はこの業務で事前に決めた規則です。"
+        }
+      ],
+      "matrix-prediction": [
+        {
+          context: "売場60 m²、営業時間9時間。面積は10 m²単位で入力し、その重みは2、営業時間の重みは3。固定で5個を加える。",
+          prompt: "入力（面積、時間）と予測個数の組はどれか。",
+          options: ["(6, 9) で39個","(60, 9) で152個","(6, 9) で44個","(60, 9) で147個"],
+          answer: 2,
+          explanation: "面積の入力は60÷10＝6。6×2＋9×3＋5＝44個です。39個は固定分の加算漏れ。152個は平方メートルをそのまま入力した値です。"
+        },
+        {
+          context: "切削1回に4分、研磨1回に7分、固定で2分掛かる。製品の入力表は列を入れ替え、現在は（研磨回数、切削回数）の順。ある行の値は (3, 5)。",
+          prompt: "新しい表に対応する重みと予測時間はどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "各数値の横に作業名を置いてから計算してください。",
+          options: ["(7, 4) で43分","(7, 4) で41分","(4, 7) で49分","(4, 7) で47分"],
+          answer: 0,
+          explanation: "最初の3は研磨、次の5は切削です。3×7＋5×4＋2＝43分。旧順の重みを使うと49分になり、形が合っていても意味が変わります。"
+        },
+        {
+          context: "倉庫の入力表 Z は3種類の特徴量が行、4拠点が列。重み w は同じ特徴量順の3行1列、定数項は0。ᵀ は転置（行と列を交換）を表す。",
+          prompt: "各拠点の予測を4行1列で受け取れる式と、出力の1行が表すものはどれか。",
+          options: ["wᵀZ で、1行が1拠点","Zᵀw で、1行が1特徴量","Zw で、1行が1特徴量","Zᵀw で、1行が1拠点"],
+          answer: 3,
+          explanation: "Zᵀ は4行3列なので Zᵀw は4行1列。転置した表の各行には1拠点の特徴量が並びます。wᵀZ でも同じ4値は得られますが1行4列です。Zw は内側の4と3が一致しません。"
+        },
+        {
+          context: "表の箱数と重みで、店舗別の時間と料金を予測する。各店に固定の2分と1百円をそれぞれ一度加える。",
+          prompt: "行が店舗、列が時間と料金の結果表として正しいのはどれか。",
+          contextId: "matrix-boxes",
+          optionFigureIds: ["matrix-output-0","matrix-output-1","matrix-output-2","matrix-output-3"],
+          thinkFirst: true,
+          thinkFirstPrompt: "店舗ごとに、時間用と料金用の二つの内積を作ってください。",
+          options: ["甲16分・17百円／乙10分・23百円","甲14分・16百円／乙8分・22百円","甲17分・16百円／乙23分・10百円","甲16分・17百円／乙16分・17百円"],
+          answer: 0,
+          explanation: "甲の時間は2×1＋3×4＋2＝16分、料金は2×5＋3×2＋1＝17百円。乙は4×1＋1×4＋2＝10分、4×5＋1×2＋1＝23百円です。各店の入力は共通でも、時間用と料金用で参照する重みが違います。"
+        },
+        {
+          context: "所要時間の式は 4×荷物数−2×稼働レーン数＋6（分）。甲は8個・2本、乙は6個・1本。乙だけレーンを2本にし、端末は配信済みの式で再計算した。",
+          prompt: "新しい甲・乙の予測時間と端末の処理はどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "どの行が変わったか、式の重みも変えたかを確認してください。",
+          options: ["甲34分、乙28分。推論","甲34分、乙26分。推論","甲34分、乙26分。再学習","甲42分、乙34分。再学習"],
+          answer: 1,
+          explanation: "甲は32−4＋6＝34分のまま。乙は24−4＋6＝26分で、以前より予測が2分短くなります。変えたのは入力だけで、重みを学び直していないので推論です。実測の短縮を確かめるには別に測る必要があります。"
+        }
+      ],
+      "regression-classification": [
+        {
+          context: "修理受付時に、①完了までの時間と、②翌日までに完了するかを予測したい。過去の受付時刻と実際の完了時刻がある。",
+          prompt: "①・②に使う正解と方法の組はどれか。",
+          options: ["①担当者の見込時間で回帰、②期限内の実績で分類","①実所要時間で分類、②期限内の実績で回帰","①実所要時間で回帰、②受付番号の偶奇で分類","①実所要時間で回帰、②期限内の実績で分類"],
+          answer: 3,
+          explanation: "①は受付から完了までの実測時間を数値として予測します。②の正解は翌日までに完了したかどうか。0と1で記録しても意味は二つのクラスです。見込時間や受付番号は求める実績の代わりにはなりません。"
+        },
+        {
+          context: "同じ3件の修理の実測時間は8、12、20分。予測は甲が8、12、14分、乙が5、9、17分。残差＝実測−予測とする。評価①は残差の二乗の平均（MSE）、評価②は残差の絶対値の平均で、小さい方を選ぶ。",
+          prompt: "①で選ぶモデルとそのMSE、②で選ぶモデルとその平均絶対誤差の組はどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "同じ残差から二つの指標を求め、モデルの順位が変わるか考えてください。",
+          options: ["①乙・9分²、②乙・3分","①乙・9分²、②甲・2分","①甲・12分²、②甲・2分","①乙・27分²、②甲・6分"],
+          answer: 1,
+          explanation: "甲は2件をぴったり当てても、残る1件の差6分の二乗が36。平均は12分²です。乙は3件とも3分差で平均は9分²。絶対誤差の平均なら甲2分・乙3分で順位が逆転します。甲の絶対誤差合計6、乙の二乗誤差合計27は、いずれも3件で割る前の値です。"
+        },
+        {
+          context: "ロジスティック回帰が返した合格確率はAが0.80、Bが0.81。値は丸めていない。合格と不合格の二通りで、不合格確率が0.20以上なら再検査する。",
+          prompt: "再検査する機器はどれか。",
+          options: ["Aだけ","Bだけ","AとBの両方","どちらも対象外"],
+          answer: 0,
+          explanation: "不合格確率はAが1−0.80＝0.20、Bが1−0.81＝0.19。基準は「以上」なのでAだけが対象です。合格確率をそのまま0.20と比較すると両方を選んでしまいます。"
+        },
+        {
+          context: "記録（温度、振動）は P＝(70,4)、Q＝(69,7)、R＝(71,5)。下の決定木を根からたどる。",
+          prompt: "P・Q・Rを順に並べた運転判定はどれか。",
+          contextId: "equipment-tree",
+          thinkFirst: true,
+          thinkFirstPrompt: "各記録が最初に通る枝と、そこで判定が終わるかを確認してください。",
+          options: ["停止・継続・停止","継続・停止・停止","減速・継続・停止","減速・停止・減速"],
+          answer: 2,
+          explanation: "Pは70以上→はい、4を超える→いいえで減速。Qは70以上→いいえで継続し、振動の枝を通りません。Rだけは、はい→はいで停止します。"
+        },
+        {
+          context: "予約 x 件の利用時間を ŷ＝2x＋4（分）で予測する。x＝5の実測は11分。残差は実測−予測。別の分類器の延滞確率は0.30で、0.30以上を要連絡とする。",
+          prompt: "残差と連絡の判断はどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "回帰の引き算と分類の境界を別々に確かめてください。",
+          options: ["＋3分、要連絡","−3分、連絡不要","＋3分、連絡不要","−3分、要連絡"],
+          answer: 3,
+          explanation: "予測14分を実測11分から引くので残差は−3分。回帰は時間を過大に予測しました。延滞の推定確率はちょうど境界で要連絡です。連絡対象でも、延滞したと確定したわけではありません。"
+        }
+      ],
+      "clusters-rewards": [
+        {
+          context: "店舗別の8指標があり、正解の区分はない。①似た店に群番号を付けたい。②8指標のばらつきをなるべく残し、全店を二つの合成軸で表示したい。",
+          prompt: "方法と各店に得られる出力の組はどれか。",
+          solutionId: "cluster-output-example",
+          options: ["①主成分分析で群番号、②クラスタリングで2座標","①クラスタリングで群番号、②主成分分析で2座標","①クラスタリングで群番号、②主成分分析で二つの所属群","①主成分分析で2座標、②クラスタリングで二つの所属群"],
+          answer: 1,
+          explanation: "①は似た店をまとめ、②は多くの指標を少数の軸に要約します。合成軸が二つなら全店に座標が二つずつ付きますが、群の数や所属は決まりません。"
+        },
+        {
+          context: "同じ尺度の2指標で顧客を示す。5点は (8,6)、(0,0)、(6,1)、(8,8)、(2,0)。初期中心A＝(0,0)、B＝(8,8)。距離の二乗が小さい中心に全点を割り当ててから、群内の座標を平均する。",
+          prompt: "最初の更新後の中心AとBはどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "各群の点を書き出し、横と縦を別々に平均してください。",
+          options: ["A (1,0)、B (8,7)","A (1,0)、B (22/3,5)","A (8/3,1/3)、B (22/3,5)","A (8/3,1/3)、B (8,7)"],
+          answer: 3,
+          explanation: "(6,1) は横座標だけ見ると8に近い点です。両軸で測るとAまで6²＋1²＝37、Bまで(6−8)²＋(1−8)²＝53なのでAに入ります。Aの3点の座標和は (8,1)、Bの2点の和は (16,14)。各群の人数で割ると新中心は (8/3,1/3) と (8,7) です。"
+        },
+        {
+          context: "1次元の点は0、3、4、8、10。初期中心はA＝0、B＝4。絶対距離が最小の中心に全点を割り当て、各群の平均で中心を更新する。同距離ならA。",
+          prompt: "最初の更新直後の中心（A、B）と、その中心で次に割り当てる点3の所属はどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "初回の所属を書いてから、新中心を使う距離比較に進んでください。",
+          options: ["(0, 25/4)、A","(0, 25/4)、B","(0, 6)、A","(3/2, 22/3)、A"],
+          answer: 0,
+          explanation: "初回の点3はBです。Bには3、4、8、10が入り中心は25/4。次は点3からAまで3、Bまで13/4なのでAに移ります。(3/2,22/3) は移った後さらに平均した値で、一段階先です。"
+        },
+        {
+          context: "同じ搬送台車で、甲は混雑状況と熟練者が選んだ方向の組から方向を学ぶ。乙は方向を試すと位置が変わり、到着時に得点を受ける。",
+          prompt: "学習を導く情報と方法の組はどれか。",
+          options: ["甲は混雑を報酬とする強化学習、乙は位置を正解とする教師あり学習","甲は方向を正解とする教師あり学習、乙は到着点数を正解方向とする教師あり学習","甲は方向を正解とする教師あり学習、乙は到着点数を報酬とする強化学習","甲は方向を報酬とする強化学習、乙は到着点数を報酬とする強化学習"],
+          answer: 2,
+          explanation: "混雑は状態、方向は行動です。甲には各入力でまねるべき正解行動があります。乙に返る得点は行動の結果に対する評価で、その場でどの方向が正解かを直接教えてはいません。"
+        },
+        {
+          context: "配達経路は2手で終了し、遷移も報酬も確定。割引せずに合計する。甲の報酬は＋4、−3。乙は−1、＋6。次に乙の終点だけを＋1に変える。",
+          prompt: "累積報酬が大きい経路は、変更前と変更後でどうなるか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "各経路の二つの報酬を足してから、変更した値だけ置き換えてください。",
+          options: ["甲 → 甲","乙 → 甲","乙 → 乙","乙 → 同点"],
+          answer: 1,
+          explanation: "甲の合計は常に1。乙は当初5なので初手の損を受け入れる価値があります。変更後の乙は−1＋1＝0で甲が上。初手だけ、または終点だけを比べると、この逆転を見落とします。"
+        }
+      ],
+      "model-validation": [
+        {
+          context: "独立な90件を同数の3群に分け、各群を一度ずつ検証に、残りを訓練に使う。各回の誤分類は3件、6件、0件。",
+          prompt: "1回の訓練件数、学習の仕方、検証全体の誤分類率はどれか。",
+          options: ["60件、各回で学習、30%","90件、モデルを固定、10%","60件、モデルを固定、10%","60件、各回で学習、10%"],
+          answer: 3,
+          explanation: "2群60件で学び、残り30件で評価する操作を、役割を替えて3回行います。各記録は一度だけ検証されるので合計9/90＝10%。9/30は3回分の誤りを1回分の件数で割っています。"
+        },
+        {
+          context: "6月30日夜に7月の実売数を予測する。①6月仮集計は6月30日夕方保存、②6月確定値は7月3日発表、③7月予定割引は6月28日決定、④7月実売数は7月末確定。",
+          prompt: "本番で使える入力と、過去月で本番を再現する評価手順はどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "データの対象月と、値を入手できた日を分けてください。",
+          options: ["①②を使い、過去の確定済み正解で学んで将来月を評価する","①③を使い、全期間の行を無作為に混ぜて各月を評価する","①③を使い、各予測時までの確定済み正解で学んで翌月を評価する","③④を使い、過去の確定済み正解で学んで将来月を評価する"],
+          answer: 2,
+          explanation: "6月の値でも②はまだ公表されておらず、7月の値でも③は既知です。仮集計は当時保存した版を使います。④は予測後の答え合わせに使えますが、入力にはできません。訓練も当時の時刻で区切ります。"
+        },
+        {
+          context: "独立な機器記録の温度は訓練が10、14、欠測、検証が100、欠測。観測値の算術平均で欠測を埋める。別の分割でも検証する。",
+          prompt: "今回の訓練・検証の補完値と、次回の値の決め方はどれか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "補完の規則を決める記録と、その規則を適用する記録を区別してください。",
+          options: ["両方12、次回の訓練部分で再計算","訓練12・検証100、各部分で別々に再計算","両方124/3、毎回全記録で再計算","両方12、どの分割にも初回の値を流用"],
+          answer: 0,
+          explanation: "初回の訓練で分かる平均は (10＋14)/2＝12。検証にも同じ12を使います。検証値100を補完規則に反映すると、正解列を隠しても検証データの情報が混ざります。分割を替えたら、その回の訓練から決め直します。"
+        },
+        {
+          context: "新しい部品の外観検査で訓練誤差2%、検証誤差20%。同一部品の連写があり、画像を左右反転しても欠陥ラベルは保たれる。反転画像の追加が有効かを調べる。",
+          prompt: "新しい部品への効果を比較できる手順はどれか。",
+          options: ["全画像を反転して枚数を増やしてから無作為分割し、検証誤差を比べる","部品ごとに先に分け、訓練側だけに反転を足し、同じ未加工の検証集合で比べる","部品ごとに先に分け、検証画像の反転を訓練に足し、元の検証集合で比べる","連写を1枚ずつ無作為分割し、訓練側だけに反転を足し、訓練誤差を比べる"],
+          answer: 1,
+          explanation: "部品ID単位で分けると、同じ部品の連写や反転版が訓練と検証をまたぎません。拡張前後を同じ未加工の検証集合で比べれば、新部品への効果を調べられます。誤差の差だけでは原因も改善も確定できません。"
+        },
+        {
+          context: "将来月の注文数を予測する。表は同じ期間・同じ条件で比べた各候補のMSE（小さいほど良い）。担当者は最終テストまで開き、その成績も候補の採否に使ってしまった。",
+          prompt: "検証MSEを基準にするとどの木を選ぶか。また、公平な最終成績をどの期間で測るか。",
+          contextId: "validation-depth-scores",
+          thinkFirst: true,
+          thinkFirstPrompt: "どの列で候補を決めるかと、どの期間が今も未使用かを別々に確認してください。",
+          options: ["深い木を選び、未使用の将来期間で測る","浅い木を選び、採否に使ったテスト期間で測る","中の木を選び、未使用の将来期間で測る","浅い木を選び、未使用の将来期間で測る"],
+          answer: 3,
+          explanation: "検証列の最小値は浅い木の16です。深い木の2は訓練列、中の木の14はテスト列の最小値です。採否に使ったテスト期間をもう一度評価しても、未知の期間に対する成績にはなりません。モデルと前処理を固定してから、まだ判断に使っていない期間で最終評価します。"
         }
       ],
       classification: [
