@@ -420,12 +420,13 @@
     @media (width > 760px) {
       #reading-tools { display: block; position: fixed; right: 1rem; bottom: 1rem; z-index: 3; }
       #note-launch { display: none; }
-      #calc-launch { border-radius: 2rem; padding-inline: 1rem; box-shadow: 0 2px 8px #182b4026; }
+      #calc-launch { display: inline-flex; align-items: center; gap: .35rem; }
       #calculator { position: fixed; right: 1rem; bottom: 4.5rem; max-height: calc(100dvh - 5rem); }
     }
     @media (max-width: 760px) {
       #reading-tools { flex-wrap: wrap; column-gap: .35rem; }
       #calc-launch { margin-inline-start: auto; border-radius: 2rem; padding-inline: .9rem; }
+      #calc-launch svg { display: none; }
       #calculator { order: -1; flex: 0 0 100%; width: 100%; max-width: none; margin-bottom: .25rem;
         max-height: 49dvh; padding: .4rem .55rem; box-shadow: none; }
       #calc-title { cursor: default; }
@@ -445,6 +446,7 @@
         <button type="button" id="select-subject-b" aria-pressed="false">科目B</button>
       </div>
       <div class="theme-controls">
+        <button id="calc-launch" type="button" aria-expanded="false" aria-controls="calculator"><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="1" width="13" height="16" rx="2"/><path d="M4 5h8M4 9h2m2 0h2m2 0h.5M4 13h2m2 0h2m2 0h.5"/></svg>電卓</button>
         <button id="theme-toggle" type="button" aria-label="暗い配色" aria-pressed="false">明 / 暗</button>
         <button id="poison-toggle" type="button" aria-label="毒モード" aria-pressed="false">毒</button>
       </div>
@@ -10588,7 +10590,6 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
       </div>
     </details>
     <div id="reading-tools">
-      <button id="calc-launch" type="button" aria-expanded="false" aria-controls="calculator">電卓</button>
       <button id="note-launch" type="button" aria-haspopup="dialog" aria-controls="note-sheet"><span aria-hidden="true">✎</span> メモ</button>
       <section id="calculator" aria-labelledby="calc-title" tabindex="-1" data-size="medium" hidden>
         <div class="calc-head">
@@ -13095,11 +13096,16 @@ WHERE p.点検月 = :対象月</code></pre></div>
     const navLinks = Array.from(toc.querySelectorAll("a"));
     const narrowScreen = window.matchMedia("(max-width: 760px)");
     const themeControls = document.querySelector(".theme-controls");
-    function placeThemeControls() {
-      if (narrowScreen.matches) byId("reading-tools").prepend(themeControls);
-      else tocToggle.before(themeControls);
+    const calcLaunch = byId("calc-launch");
+    function placeToolbarControls() {
+      if (narrowScreen.matches) {
+        byId("reading-tools").prepend(themeControls, calcLaunch);
+      } else {
+        themeControls.prepend(calcLaunch);
+        tocToggle.before(themeControls);
+      }
     }
-    placeThemeControls();
+    placeToolbarControls();
 
     function setTocOpen(open) {
       toc.hidden = !open;
@@ -13140,7 +13146,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
       else location.hash = "intro";
     });
     narrowScreen.addEventListener("change", (event) => {
-      placeThemeControls();
+      placeToolbarControls();
       if (event.matches && toc.contains(document.activeElement)) tocToggle.focus();
       setTocOpen(!event.matches);
       showSection(false);
@@ -13168,7 +13174,6 @@ WHERE p.点検月 = :対象月</code></pre></div>
     let notePageId = "";
     let showAllNotes = false;
     const calculator = byId("calculator");
-    const calcLaunch = byId("calc-launch");
     const calcValue = byId("calc-value");
     const calcOperation = byId("calc-operation");
     const calcKeys = calculator.querySelector(".calc-keys");
