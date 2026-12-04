@@ -192,7 +192,7 @@
     #note-list li + li { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: .75rem; }
     #note-list a, #note-list p { overflow-wrap: anywhere; }
     #note-list p { white-space: pre-wrap; margin: .3rem 0; }
-    @media (min-width: 761px) {
+    @media (width > 760px) {
       .layout, .layout.toc-closed {
         grid-template-areas: "toc reader" "toc notes";
         grid-template-rows: minmax(0, 1fr) auto;
@@ -221,6 +221,7 @@
     }
     .lesson-links { display: flex; flex-wrap: wrap; gap: .65rem 1.25rem; margin-top: 1.5rem; }
     @media (max-width: 760px) {
+      body { height: min(100dvh, var(--visible-bottom, 100dvh)); }
       .layout {
         grid-template-columns: 1fr; padding-block-start: .8rem;
         grid-template-rows: minmax(0, 1fr) auto; row-gap: .25rem;
@@ -230,8 +231,7 @@
         display: flex; align-items: center;
       }
       #reading-tools .theme-controls { margin: 0; }
-      #note-launch { margin-inline-start: auto; border-radius: 2rem; padding-inline: 1rem; }
-      .layout:has(main textarea:focus) #reading-tools { visibility: hidden; }
+      #note-launch { border-radius: 2rem; padding-inline: 1rem; }
       #note-sheet {
         --sheet-full: calc(var(--sheet-available, 100dvh) - .75rem);
         --sheet-half: min(52dvh, var(--sheet-full));
@@ -397,6 +397,7 @@
     .term-name { display: block; margin-block: .15rem .3rem; color: var(--muted); font-size: .84rem; font-weight: normal; line-height: 1.45; overflow-wrap: anywhere; }
     .option-figure { flex: 1; min-width: 0; }
     #calc-launch, #note-launch { touch-action: manipulation; }
+    #calc-launch { color: var(--accent); border-color: var(--accent); font-weight: 650; }
     #calculator {
       --calc-width: 17rem; --key-height: 2.8rem;
       width: var(--calc-width); max-width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem);
@@ -416,7 +417,7 @@
     .calc-keys { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .25rem; }
     .calc-keys button { min-height: var(--key-height); padding: .15rem; font-size: 1.08rem; font-variant-numeric: tabular-nums; touch-action: manipulation; }
     .calc-keys button:nth-child(4n):not(:last-child) { color: var(--accent); font-weight: 700; }
-    @media (min-width: 761px) {
+    @media (width > 760px) {
       #reading-tools { display: block; position: fixed; right: 1rem; bottom: 1rem; z-index: 3; }
       #note-launch { display: none; }
       #calc-launch { border-radius: 2rem; padding-inline: 1rem; box-shadow: 0 2px 8px #182b4026; }
@@ -425,7 +426,6 @@
     @media (max-width: 760px) {
       #reading-tools { flex-wrap: wrap; column-gap: .35rem; }
       #calc-launch { margin-inline-start: auto; border-radius: 2rem; padding-inline: .9rem; }
-      #calc-launch:not([hidden]) + #note-launch { margin-inline-start: 0; }
       #calculator { order: -1; flex: 0 0 100%; width: 100%; max-width: none; margin-bottom: .25rem;
         max-height: 49dvh; padding: .4rem .55rem; box-shadow: none; }
       #calc-title { cursor: default; }
@@ -10588,7 +10588,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
       </div>
     </details>
     <div id="reading-tools">
-      <button id="calc-launch" type="button" aria-expanded="false" aria-controls="calculator" hidden>電卓</button>
+      <button id="calc-launch" type="button" aria-expanded="false" aria-controls="calculator">電卓</button>
       <button id="note-launch" type="button" aria-haspopup="dialog" aria-controls="note-sheet"><span aria-hidden="true">✎</span> メモ</button>
       <section id="calculator" aria-labelledby="calc-title" tabindex="-1" data-size="medium" hidden>
         <div class="calc-head">
@@ -10608,7 +10608,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
   <dialog id="note-sheet" aria-labelledby="note-sheet-title">
     <header>
       <h2><button id="note-sheet-resize" type="button" aria-label="メモ欄を全画面表示" aria-pressed="false"><span id="note-sheet-title">学習メモ</span></button></h2>
-      <button id="note-sheet-calculator" type="button" hidden>電卓</button>
+      <button id="note-sheet-calculator" type="button" aria-controls="calculator">電卓</button>
       <button id="note-sheet-close" type="button" autofocus>閉じる</button>
     </header>
   </dialog>
@@ -13109,7 +13109,6 @@ WHERE p.点検月 = :対象月</code></pre></div>
       const label = open ? "目次を閉じる" : "目次を開く";
       tocToggle.textContent = narrowScreen.matches ? (open ? "閉じる" : "目次") : label;
       tocToggle.setAttribute("aria-label", label);
-      updateCalculatorAccess();
     }
 
     function rememberReaderPosition() {
@@ -13184,19 +13183,12 @@ WHERE p.点検月 = :対象月</code></pre></div>
     let calcError = "";
     let calcPosition = null;
 
-    function updateCalculatorAccess() {
-      const available = Boolean(notePageId) && !byId("main").hidden;
-      calcLaunch.hidden = !available;
-      calcFromNotes.hidden = !available;
-      if (!available) closeCalculator();
-    }
     function closeCalculator(restoreFocus = false) {
       calculator.hidden = true;
       calcLaunch.setAttribute("aria-expanded", "false");
       if (restoreFocus) calcLaunch.focus({ preventScroll: true });
     }
     function openCalculator() {
-      if (calcLaunch.hidden) return;
       closeNoteSheet();
       calculator.hidden = false;
       calcLaunch.setAttribute("aria-expanded", "true");
@@ -13454,10 +13446,17 @@ WHERE p.点検月 = :対象月</code></pre></div>
       if (event.detail === 0 || !pointerHandled) toggleSheetHeight();
       pointerHandled = false;
     });
-    function sizeNoteSheet() {
+    function updateMobileViewport() {
       const viewport = window.visualViewport;
-      if (!noteSheet.open || !viewport) return;
-      noteSheet.style.setProperty("--sheet-edge", viewport.offsetTop + viewport.height + "px");
+      if (!viewport) return;
+      const bottom = viewport.offsetTop + viewport.height + "px";
+      if (narrowScreen.matches && viewport.scale === 1) {
+        document.body.style.setProperty("--visible-bottom", bottom);
+      } else {
+        document.body.style.removeProperty("--visible-bottom");
+      }
+      if (!noteSheet.open) return;
+      noteSheet.style.setProperty("--sheet-edge", bottom);
       noteSheet.style.setProperty("--sheet-available", viewport.height + "px");
     }
     function openNoteSheet() {
@@ -13469,7 +13468,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
       pointerHandled = false;
       noteSheet.append(noteViews);
       noteSheet.showModal();
-      sizeNoteSheet();
+      updateMobileViewport();
       displayNotes();
       byId("note-page").scrollTop = 0;
       byId("note-all").scrollTop = 0;
@@ -13489,8 +13488,9 @@ WHERE p.点検月 = :対象月</code></pre></div>
       event.preventDefault();
       closeNoteSheet();
     });
-    window.visualViewport?.addEventListener("resize", sizeNoteSheet);
-    window.visualViewport?.addEventListener("scroll", sizeNoteSheet);
+    updateMobileViewport();
+    window.visualViewport?.addEventListener("resize", updateMobileViewport);
+    window.visualViewport?.addEventListener("scroll", updateMobileViewport);
     narrowScreen.addEventListener("change", closeNoteSheet);
     byId("note-list").addEventListener("click", (event) => {
       const link = event.target.closest("a");
@@ -13545,7 +13545,6 @@ WHERE p.点検月 = :対象月</code></pre></div>
       for (const section of sections) section.hidden = section !== current;
       if (notePageId !== current.id) closeCalculator();
       notePageId = notePages.has(current.id) ? current.id : "";
-      updateCalculatorAccess();
       if (notePageId) addLessonNavigation(current);
       tocToggle.hidden = narrowScreen.matches && !notePageId;
       if (narrowScreen.matches) {
