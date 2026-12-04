@@ -396,6 +396,43 @@
     .stats-plot { display: block; width: 100%; max-width: 20rem; height: auto; margin-block: .5rem; }
     .term-name { display: block; margin-block: .15rem .3rem; color: var(--muted); font-size: .84rem; font-weight: normal; line-height: 1.45; overflow-wrap: anywhere; }
     .option-figure { flex: 1; min-width: 0; }
+    #calc-launch, #note-launch { touch-action: manipulation; }
+    #calculator {
+      --calc-width: 17rem; --key-height: 2.8rem;
+      width: var(--calc-width); max-width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem);
+      padding: .65rem; overflow: auto; overscroll-behavior: contain;
+      background: var(--paper); color: var(--ink); border: 1px solid var(--line);
+      border-radius: .8rem; box-shadow: 0 5px 20px #182b4026;
+    }
+    #calculator[data-size="small"] { --calc-width: 14rem; --key-height: 2.25rem; }
+    #calculator[data-size="large"] { --calc-width: 21rem; --key-height: 3.35rem; }
+    .calc-head, .calc-sizes { display: flex; align-items: center; gap: .25rem; }
+    #calc-title { flex: 1; align-self: stretch; display: flex; align-items: center; font-weight: 700; cursor: move; touch-action: none; user-select: none; }
+    .calc-head button { min-height: 2rem; padding: .15rem .45rem; line-height: 1.3; font-size: .86rem; }
+    .calc-sizes button[aria-pressed="true"], #calc-launch[aria-expanded="true"] { background: var(--accent); color: var(--on-accent); }
+    .calc-display { display: flex; align-items: baseline; justify-content: space-between; gap: .3rem; background: var(--wash); padding: .35rem .55rem; margin: .5rem 0; border-radius: .35rem; }
+    #calc-operation { color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; min-width: 0; }
+    #calc-value { font: 650 1.15rem/1.6 ui-monospace, monospace; text-align: end; overflow-wrap: anywhere; min-width: 0; }
+    .calc-keys { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .25rem; }
+    .calc-keys button { min-height: var(--key-height); padding: .15rem; font-size: 1.08rem; font-variant-numeric: tabular-nums; touch-action: manipulation; }
+    .calc-keys button:nth-child(4n):not(:last-child) { color: var(--accent); font-weight: 700; }
+    @media (min-width: 761px) {
+      #reading-tools { display: block; position: fixed; right: 1rem; bottom: 1rem; z-index: 3; }
+      #note-launch { display: none; }
+      #calc-launch { border-radius: 2rem; padding-inline: 1rem; box-shadow: 0 2px 8px #182b4026; }
+      #calculator { position: fixed; right: 1rem; bottom: 4.5rem; max-height: calc(100dvh - 5rem); }
+    }
+    @media (max-width: 760px) {
+      #reading-tools { flex-wrap: wrap; column-gap: .35rem; }
+      #calc-launch { margin-inline-start: auto; border-radius: 2rem; padding-inline: .9rem; }
+      #calc-launch:not([hidden]) + #note-launch { margin-inline-start: 0; }
+      #calculator { order: -1; flex: 0 0 100%; width: 100%; max-width: none; margin-bottom: .25rem;
+        max-height: 49dvh; padding: .4rem .55rem; box-shadow: none; }
+      #calc-title { cursor: default; }
+      .calc-sizes { display: none; }
+      .calc-keys button { min-height: clamp(2rem, 5.5dvh, 2.8rem); }
+      .calc-display { margin: .25rem 0; padding-block: .1rem; }
+    }
   </style>
 </head>
 <body>
@@ -10551,12 +10588,27 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
       </div>
     </details>
     <div id="reading-tools">
+      <button id="calc-launch" type="button" aria-expanded="false" aria-controls="calculator" hidden>電卓</button>
       <button id="note-launch" type="button" aria-haspopup="dialog" aria-controls="note-sheet"><span aria-hidden="true">✎</span> メモ</button>
+      <section id="calculator" aria-labelledby="calc-title" tabindex="-1" data-size="medium" hidden>
+        <div class="calc-head">
+          <span id="calc-title">電卓</span>
+          <div class="calc-sizes" role="group" aria-label="電卓の大きさ">
+            <button type="button" data-size="small" aria-pressed="false">小</button>
+            <button type="button" data-size="medium" aria-pressed="true">中</button>
+            <button type="button" data-size="large" aria-pressed="false">大</button>
+          </div>
+          <button type="button" id="calc-close">閉じる</button>
+        </div>
+        <div class="calc-display"><span id="calc-operation"></span><output id="calc-value" aria-label="電卓の表示">0</output></div>
+        <div class="calc-keys"></div>
+      </section>
     </div>
   </div>
   <dialog id="note-sheet" aria-labelledby="note-sheet-title">
     <header>
       <h2><button id="note-sheet-resize" type="button" aria-label="メモ欄を全画面表示" aria-pressed="false"><span id="note-sheet-title">学習メモ</span></button></h2>
+      <button id="note-sheet-calculator" type="button" hidden>電卓</button>
       <button id="note-sheet-close" type="button" autofocus>閉じる</button>
     </header>
   </dialog>
@@ -13057,6 +13109,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
       const label = open ? "目次を閉じる" : "目次を開く";
       tocToggle.textContent = narrowScreen.matches ? (open ? "閉じる" : "目次") : label;
       tocToggle.setAttribute("aria-label", label);
+      updateCalculatorAccess();
     }
 
     function rememberReaderPosition() {
@@ -13077,7 +13130,6 @@ WHERE p.点検月 = :対象月</code></pre></div>
       }
     }
 
-    setTocOpen(!narrowScreen.matches);
     tocToggle.addEventListener("click", () => {
       if (narrowScreen.matches) toggleLessonContents();
       else setTocOpen(toc.hidden);
@@ -13116,6 +13168,186 @@ WHERE p.点検月 = :対象月</code></pre></div>
     const unsavedNotes = new Map();
     let notePageId = "";
     let showAllNotes = false;
+    const calculator = byId("calculator");
+    const calcLaunch = byId("calc-launch");
+    const calcValue = byId("calc-value");
+    const calcOperation = byId("calc-operation");
+    const calcKeys = calculator.querySelector(".calc-keys");
+    const calcSizes = calculator.querySelector(".calc-sizes");
+    const calcFromNotes = byId("note-sheet-calculator");
+    let entry = "0";
+    let leftOperand = 0;
+    let operator = "";
+    let replaceEntry = true;
+    let repeatOperator = "";
+    let repeatOperand = 0;
+    let calcError = "";
+    let calcPosition = null;
+
+    function updateCalculatorAccess() {
+      const available = Boolean(notePageId) && !byId("main").hidden;
+      calcLaunch.hidden = !available;
+      calcFromNotes.hidden = !available;
+      if (!available) closeCalculator();
+    }
+    function closeCalculator(restoreFocus = false) {
+      calculator.hidden = true;
+      calcLaunch.setAttribute("aria-expanded", "false");
+      if (restoreFocus) calcLaunch.focus({ preventScroll: true });
+    }
+    function openCalculator() {
+      if (calcLaunch.hidden) return;
+      closeNoteSheet();
+      calculator.hidden = false;
+      calcLaunch.setAttribute("aria-expanded", "true");
+      placeCalculator();
+      calculator.focus({ preventScroll: true });
+    }
+    function placeCalculator() {
+      if (narrowScreen.matches || !calcPosition) {
+        for (const prop of ["left", "top", "right", "bottom"]) calculator.style.removeProperty(prop);
+        return;
+      }
+      if (calculator.hidden) return;
+      const x = Math.max(0, Math.min(window.innerWidth - calculator.offsetWidth, calcPosition.x));
+      const y = Math.max(0, Math.min(window.innerHeight - calculator.offsetHeight, calcPosition.y));
+      Object.assign(calculator.style, { left: x + "px", top: y + "px", right: "auto", bottom: "auto" });
+    }
+    function resetCalculation() {
+      entry = "0";
+      leftOperand = 0;
+      operator = repeatOperator = calcError = "";
+      replaceEntry = true;
+    }
+    // Align decimal places before addition/subtraction, so 1.2 − 1.1 displays 0.1.
+    function decimalParts(value) {
+      const [mantissa, exponent = "0"] = String(value).split("e");
+      const [whole, fraction = ""] = mantissa.split(".");
+      return { digits: BigInt(whole + fraction), power: Number(exponent) - fraction.length };
+    }
+    function evaluatePair(left, op, right) {
+      if (op === "÷" && right === 0) {
+        calcError = "0で割れません";
+        return;
+      }
+      let result;
+      switch (op) {
+        case "＋":
+        case "−": {
+          const a = decimalParts(left);
+          const b = decimalParts(right);
+          const power = Math.min(a.power, b.power);
+          const first = a.digits * 10n ** BigInt(a.power - power);
+          const second = b.digits * 10n ** BigInt(b.power - power);
+          result = Number(String(op === "＋" ? first + second : first - second) + "e" + power);
+          break;
+        }
+        case "×": result = left * right; break;
+        case "÷": result = left / right; break;
+      }
+      if (!Number.isFinite(result)) calcError = "計算範囲外";
+      else entry = String(Number(result.toPrecision(15)));
+    }
+    function pressCalcKey(key) {
+      const numeric = /^(?:[0-9]|00|\.)$/.test(key);
+      if (key === "AC" || (calcError && numeric)) resetCalculation();
+      if (numeric) {
+        if (replaceEntry) entry = "0";
+        replaceEntry = false;
+        repeatOperator = "";
+        if (key === ".") {
+          if (!entry.includes(".")) entry += ".";
+        } else {
+          const digits = (entry + key).replace(/^(-?)0+(?=\d)/, "$1");
+          if (digits.replace(/[-.]/g, "").length <= 15) entry = digits;
+        }
+      } else if (!calcError && key === "±") {
+        if (operator && replaceEntry) entry = "0";
+        entry = entry.startsWith("-") ? entry.slice(1) : "-" + entry;
+        replaceEntry = entry.includes("e");
+        repeatOperator = "";
+      } else if (!calcError && key === "BS") {
+        if ((replaceEntry && operator) || entry.includes("e")) entry = "0";
+        else entry = entry.slice(0, -1);
+        if (entry === "-" || !entry) entry = "0";
+        replaceEntry = false;
+        repeatOperator = "";
+      } else if (!calcError && ["＋", "−", "×", "÷"].includes(key)) {
+        if (operator && !replaceEntry) evaluatePair(leftOperand, operator, Number(entry));
+        leftOperand = Number(entry);
+        operator = key;
+        replaceEntry = true;
+        repeatOperator = "";
+      } else if (!calcError && key === "=") {
+        if (operator) {
+          repeatOperator = operator;
+          repeatOperand = Number(entry);
+          evaluatePair(leftOperand, operator, repeatOperand);
+        } else if (repeatOperator) {
+          evaluatePair(Number(entry), repeatOperator, repeatOperand);
+        }
+        operator = "";
+        replaceEntry = true;
+      }
+      calcValue.textContent = calcError || entry;
+      calcOperation.textContent = operator && !calcError ? leftOperand + " " + operator : "";
+    }
+    const keyLabels = { "±": "符号切替", AC: "全消去", BS: "1文字削除" };
+    for (const key of ["±","AC","BS","÷","7","8","9","×","4","5","6","−","1","2","3","＋","0","00",".","="]) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = key;
+      if (keyLabels[key]) button.setAttribute("aria-label", key + " " + keyLabels[key]);
+      if (key === "=") button.className = "primary";
+      button.addEventListener("click", event => {
+        pressCalcKey(key);
+        if (event.detail) calculator.focus({ preventScroll: true });
+      });
+      calcKeys.append(button);
+    }
+    calculator.addEventListener("keydown", event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        closeCalculator(true);
+        return;
+      }
+      if (event.key === "Enter" && event.target.closest("button")) return;
+      const keys = { "+": "＋", "-": "−", "*": "×", "/": "÷", Enter: "=", Backspace: "BS", Delete: "AC" };
+      const key = keys[event.key] ?? event.key;
+      if (!/^[0-9.=＋−×÷]$/.test(key) && key !== "BS" && key !== "AC") return;
+      event.preventDefault();
+      pressCalcKey(key);
+    });
+    calcLaunch.addEventListener("click", () => calculator.hidden ? openCalculator() : closeCalculator(true));
+    byId("calc-close").addEventListener("click", () => closeCalculator(true));
+    calcFromNotes.addEventListener("click", openCalculator);
+    byId("main").addEventListener("focusin", event => {
+      if (narrowScreen.matches && event.target.matches('textarea, input[type="text"], input[type="number"]')) closeCalculator();
+    });
+    calcSizes.addEventListener("click", event => {
+      const selected = event.target.closest("button");
+      if (!selected) return;
+      calculator.dataset.size = selected.dataset.size;
+      for (const button of calcSizes.children) button.setAttribute("aria-pressed", String(button === selected));
+      placeCalculator();
+    });
+    const calcHandle = byId("calc-title");
+    let dragOffset = null;
+    calcHandle.addEventListener("pointerdown", event => {
+      if (narrowScreen.matches || !event.isPrimary || event.button !== 0) return;
+      const rect = calculator.getBoundingClientRect();
+      dragOffset = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+      calcHandle.setPointerCapture(event.pointerId);
+    });
+    calcHandle.addEventListener("pointermove", event => {
+      if (!dragOffset || !calcHandle.hasPointerCapture(event.pointerId)) return;
+      calcPosition = { x: event.clientX - dragOffset.x, y: event.clientY - dragOffset.y };
+      placeCalculator();
+    });
+    calcHandle.addEventListener("lostpointercapture", () => { dragOffset = null; });
+    window.addEventListener("resize", placeCalculator);
+    setTocOpen(!narrowScreen.matches);
     notesPanel.open = window.matchMedia("(min-width: 1152px)").matches;
 
     function readNote(id) {
@@ -13229,6 +13461,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
       noteSheet.style.setProperty("--sheet-available", viewport.height + "px");
     }
     function openNoteSheet() {
+      closeCalculator();
       noteOriginPane = toc.hidden ? byId("main") : toc;
       noteOriginScroll = noteOriginPane.scrollTop;
       showAllNotes = !notePageId || !toc.hidden;
@@ -13310,7 +13543,9 @@ WHERE p.点検月 = :対象月</code></pre></div>
       subjectB.setAttribute("aria-pressed", String(isSubjectB));
       const current = sections.find(section => section.id === hash) ?? byId("intro");
       for (const section of sections) section.hidden = section !== current;
+      if (notePageId !== current.id) closeCalculator();
       notePageId = notePages.has(current.id) ? current.id : "";
+      updateCalculatorAccess();
       if (notePageId) addLessonNavigation(current);
       tocToggle.hidden = narrowScreen.matches && !notePageId;
       if (narrowScreen.matches) {
