@@ -1,6 +1,6 @@
 'use strict';
 let activeMockExamId = null;
-function createMockExam(mockExam){
+function createMockExam(mockExam,entrySelector){
  const key='neziki-fe-mock-'+mockExam.id+'-v1', duration=mockExam.minutes*60*1000, total=mockExam.questions.length, subject=mockExam.subject||'科目B';
  const groupOf=(q,i)=>q.group||(i<16?'アルゴリズム':'セキュリティ');
  let state=null, warning='';
@@ -34,11 +34,11 @@ function createMockExam(mockExam){
  try{const saved=localStorage.getItem(key);if(saved){state=sanitize(JSON.parse(saved));if(!state)warning='以前の模試記録の形式が読めません。新しく開始できます。';}}catch{warning='以前の模試記録を読み込めません。この画面では開始できます。';}
  expire();
  function shell(content){return `<div id="mock-shell"><div class="eyebrow">ORIGINAL MOCK EXAM / ${subject}</div><h2>${escapeHTML(mockExam.title)}</h2><p class="mock-warning" role="status">${escapeHTML(warning)}</p>${content}</div>`;}
- function open(){activeMockExamId=mockExam.id;current=null;renderTree();expire();render();if(typeof matchMedia==='function'&&matchMedia('(max-width:750px)').matches)setTocOpen(false);$('#content').focus({preventScroll:true});$('#content').scrollIntoView({block:'start'});}
+ function open(){activeMockExamId=mockExam.id;current=null;renderTree();expire();render();if(typeof matchMedia==='function'&&matchMedia('(max-width:750px)').matches)setTocOpen(false);$('#content').scrollTop=0;$('#content').focus({preventScroll:true});$('#content').scrollIntoView({block:'start'});}
  function render(){
   const main=$('#content');
   if(!state){
-   main.innerHTML=shell(`<p class="lead">${total}問・${mockExam.minutes}分の独自模試です。${mockExam.id==='a-01'?'技術・管理・経営を横断して練習します。分野の配分はこの模試独自のものです。':'アルゴリズム16問、セキュリティ4問をまとめて練習します。'}</p><div class="callout">開始すると計時します。別の教材を開いている間や、画面を閉じている間も時間は進みます。中断後は目次の「${subject} 模試」から再開できます。制限時間に達すると未回答のまま採点します。</div><p>回答と「見直す」マークは選択するたびに、このブラウザへ保存します。解説は終了後に表示します。再挑戦すると前回の模試記録を置き換えます。単元別の学習記録は消しません。</p><details><summary>擬似コードの共通ルール</summary><p>${escapeHTML(mockExam.conventions)}</p></details><p class="note">公式問題の転載ではありません。本試験と同じ難易度・出題表現・採点方式を保証せず、正答率から公式の評価点や合否を算出しません。<a href="https://www.ipa.go.jp/shiken/kubun/fe.html" target="_blank" rel="noopener">IPAの試験案内</a></p><button class="primary" data-exam-action="start">${mockExam.minutes}分で開始する</button>`);if(typeof addReadingAids==='function')addReadingAids(main);return;
+   main.innerHTML=shell(`<p class="lead">${total}問・${mockExam.minutes}分の独自模試です。${mockExam.id==='a-01'?'技術・管理・経営を横断して練習します。分野の配分はこの模試独自のものです。':'アルゴリズム16問、セキュリティ4問をまとめて練習します。'}</p><div class="callout">開始すると計時します。別の教材を開いている間や、画面を閉じている間も時間は進みます。中断後は目次から同じ模試を選ぶと再開できます。時間切れになると、それまでの回答で採点します。</div><p>回答と「見直す」マークは選択するたびに、このブラウザへ保存します。解説は終了後に表示します。再挑戦すると、この回の模試記録を置き換えます。単元別の学習記録は消しません。</p><details><summary>擬似コードの共通ルール</summary><p>${escapeHTML(mockExam.conventions)}</p></details><p class="note">公式問題の転載ではありません。本試験と同じ難易度・出題表現・採点方式を保証せず、正答率から公式の評価点や合否を算出しません。<a href="https://www.ipa.go.jp/shiken/kubun/fe.html" target="_blank" rel="noopener">IPAの試験案内</a></p><button class="primary" data-exam-action="start">${mockExam.minutes}分で開始する</button>`);if(typeof addReadingAids==='function')addReadingAids(main);return;
   }
   const index=state.index,q=mockExam.questions[index],stats=summary(),ended=state.status==='finished';
   let overview;
@@ -46,16 +46,16 @@ function createMockExam(mockExam){
    const groups=[...new Set(mockExam.questions.map(groupOf))].map(group=>{const indexes=mockExam.questions.map((q,i)=>groupOf(q,i)===group?i:-1).filter(i=>i>=0);return `${group} ${indexes.filter(i=>state.answers[i]===mockExam.questions[i].correct).length}/${indexes.length}問`;}).join(' · ');
    const seconds=Math.ceil((state.endedAt-state.startedAt)/1000);
    overview=`<div class="callout"><strong>正解 ${stats.correct} / ${total}問（${Math.round(stats.correct/total*1000)/10}％）</strong><br>未回答 ${stats.unanswered}問 · ${groups}<br>経過 ${Math.floor(seconds/60)}分${seconds%60}秒${state.endedAt===state.deadline?' · 時間切れで終了':''}</div><p class="note">全${total}問を同じ重みで数えた、この模試内の結果です。本試験の評価点・合否判定ではありません。問題番号を選び、解説と関連教材を確認してください。</p>`;
-  }else overview=`<div class="mock-status"><span>残り <b id="mock-clock" aria-live="off">${timeText()}</b></span><span id="mock-count" role="status">回答済み ${stats.answered}/${total}問</span></div><p class="note">別画面へ移っても計時は続きます。「${subject} 模試」から戻れます。</p>`;
+  }else overview=`<div class="mock-status"><span>残り <b id="mock-clock" aria-live="off">${timeText()}</b></span><span id="mock-count" role="status">回答済み ${stats.answered}/${total}問</span></div><p class="note">別画面へ移っても計時は続きます。目次で同じ模試を選ぶと戻れます。</p>`;
   const nav=`<nav class="mock-nav" aria-label="模試の問題番号">${mockExam.questions.map((question,i)=>{const answered=Number.isInteger(state.answers[i]),mark=state.marked.includes(i),right=state.answers[i]===question.correct;const label=ended?(answered?(right?'正解':'不正解'):'未回答'):(mark?'見直す':answered?'回答済み':'未回答');return `<button type="button" data-exam-goto="${i}" ${i===index?'aria-current="step"':''} aria-label="問${i+1} ${label}">${i+1}<small>${label}</small></button>`;}).join('')}</nav>`;
   const answer=state.answers[index];
   const body=`<div class="mock-question"><div class="eyebrow">問${index+1} / ${total} · ${groupOf(q,index)}</div><h3 id="mock-heading" tabindex="-1">${escapeHTML(q.topic)}</h3><p>${escapeHTML(q.stem)}</p>${q.code?`<pre>${escapeHTML(q.code)}</pre>`:''}<fieldset ${ended?'disabled':''}><legend>答えを一つ選んでください</legend>${q.options.map((option,i)=>`<label class="option"><input type="radio" name="mock-answer" value="${i}" ${answer===i?'checked':''}><span>${escapeHTML(option)}</span></label>`).join('')}</fieldset>${ended?`<div class="feedback ${answer===q.correct?'':'wrong'}"><strong>${Number.isInteger(answer)?answer===q.correct?'正解':'不正解':'未回答'} · 正答：${escapeHTML(q.options[q.correct])}</strong><p>${escapeHTML(q.explanation)}</p></div><p><button type="button" data-start="${q.unit}">関連教材を開く</button> <button type="button" data-exam-action="review">この教材を復習に追加</button></p>`:`<label class="mock-mark"><input type="checkbox" id="mock-mark" ${state.marked.includes(index)?'checked':''}> この問題を後で見直す</label>`}</div>`;
-  main.innerHTML=shell(overview+(total>20?`<details><summary>問題一覧を開く（${total}問）</summary>${nav}</details>`:nav)+`<details><summary>擬似コードの共通ルール</summary><p>${escapeHTML(mockExam.conventions)}</p></details>`+body+`<div class="toolbar mock-controls"><button type="button" data-exam-goto="${index-1}" ${index===0?'disabled':''}>前の問題</button><button type="button" data-exam-goto="${index+1}" ${index===total-1?'disabled':''}>次の問題</button>${ended?'<button type="button" data-exam-action="restart">もう一度挑戦する</button>':'<button type="button" class="primary" data-exam-action="finish">終了して採点する</button>'}</div>`);
+  main.innerHTML=shell(overview+((mockExam.collapseQuestionList || total>20)?`<details><summary>問題一覧を開く（${total}問）</summary>${nav}</details>`:nav)+`<details><summary>擬似コードの共通ルール</summary><p>${escapeHTML(mockExam.conventions)}</p></details>`+body+`<div class="toolbar mock-controls"><button type="button" data-exam-goto="${index-1}" ${index===0?'disabled':''}>前の問題</button><button type="button" data-exam-goto="${index+1}" ${index===total-1?'disabled':''}>次の問題</button>${ended?'<button type="button" data-exam-action="restart">もう一度挑戦する</button>':'<button type="button" class="primary" data-exam-action="finish">終了して採点する</button>'}</div>`);
   if(typeof addReadingAids==='function')addReadingAids(main);
  }
  function refreshWarning(){const notice=document.querySelector('#mock-shell .mock-warning');if(notice)notice.textContent=warning;}
  function tick(){const ended=expire();if(activeMockExamId!==mockExam.id||!document.querySelector('#mock-shell'))return;if(ended){render();$('#content').focus({preventScroll:true});}else{const clock=document.querySelector('#mock-clock');if(clock&&state?.status==='running')clock.textContent=timeText();}}
- $(mockExam.id==='a-01'?'#mock-a-open':'#mock-open').addEventListener('click',open);
+ $(entrySelector).addEventListener('click',open);
  $('#content').addEventListener('click',event=>{
   const jump=event.target.closest('[data-exam-goto]'),button=event.target.closest('[data-exam-action]');
   if(button?.dataset.examAction==='open'){if((button.dataset.examId||'b-01')===mockExam.id)open();return;}
@@ -68,7 +68,7 @@ function createMockExam(mockExam){
    if(expire()){render();return;}
    if(confirm(`未回答は${summary().unanswered}問です。終了して採点しますか？`)){finish();render();$('#content').focus({preventScroll:true});}
   }
-  if(action==='restart'&&confirm(`前回の模試記録を置き換えて、${mockExam.minutes}分で開始しますか？ 単元別の記録は消しません。`)){start();open();}
+  if(action==='restart'&&confirm(`「${mockExam.title}」の記録を置き換えて、${mockExam.minutes}分で開始しますか？ 単元別の記録は消しません。`)){start();open();}
   if(action==='review'&&state?.status==='finished'){const unit=mockExam.questions[state.index].unit;record(unit).review=true;save();renderTree();button.textContent='復習に追加しました';}
  });
  $('#content').addEventListener('change',event=>{
@@ -86,8 +86,9 @@ function createMockExam(mockExam){
  setInterval(tick,1000);
  return{open,start,choose,finish,expire,summary,timeText,sanitize,tick,getState:()=>state};
 }
-const MockExam=createMockExam(mockExam);
-const MockExamA=typeof mockExamA!=='undefined'?createMockExam(mockExamA):null;
+const MockExam=createMockExam(mockExam,'#mock-open');
+const MockExamB2=createMockExam(mockExamB2,'#mock-b2-open');
+const MockExamA=typeof mockExamA!=='undefined'?createMockExam(mockExamA,'#mock-a-open'):null;
 
 const manualExamTypes = {
  public: {title:'公開問題', total:20},
