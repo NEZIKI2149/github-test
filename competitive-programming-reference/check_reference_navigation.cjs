@@ -65,14 +65,14 @@ async function checkReference(page, url, mobile) {
 async function checkEditor(page, url) {
     await page.goto(url);
     const editor = page.locator('#editor');
-    const toggle = page.locator('#toggle-screen-keyboard');
+    const mode = page.locator('#editor-mode');
     await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Ln'));
-    await page.locator('#dock-hide').click();
+    await mode.selectOption('native');
     assert(!(await editor.evaluate(el => el.readOnly)));
     await editor.fill('x\n😀');
     await editor.press('Control+Home');
     await editor.press('ArrowRight');
-    await toggle.click();
+    await mode.selectOption('jis');
     await page.locator('#cursor-pad').press('ArrowDown');
     assert.equal(await editor.evaluate(el => el.selectionStart), 4);
     await page.locator('[data-op=backspace]').click();
@@ -85,8 +85,8 @@ async function checkEditor(page, url) {
 (async()=>{
     const server = http.createServer((req,res)=>{
         const name = new URL(req.url, 'http://localhost').pathname.slice(1) || 'index.html';
-        if (!['index.html','mobile-editor.html'].includes(name)) { res.writeHead(404).end(); return; }
-        res.setHeader('Content-Type','text/html; charset=utf-8');
+        if (!['index.html','mobile-editor.html','editor-highlighter.js','editor-formatter.js'].includes(name)) { res.writeHead(404).end(); return; }
+        res.setHeader('Content-Type',name.endsWith('.js') ? 'text/javascript; charset=utf-8' : 'text/html; charset=utf-8');
         res.end(fs.readFileSync(path.join(__dirname, name)));
     });
     await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));

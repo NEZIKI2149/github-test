@@ -114,14 +114,14 @@ function clearTocHighlight(){
 function notify(message){ $('#toast').textContent=message;$('#toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('#toast').classList.remove('show'),2200); }
 function sourceNote(){return '<footer><a href="'+DATA.source+'" target="_blank" rel="noopener">公開ソース・共通の前提</a> · <a href="CODE-USAGE.md" target="_blank" rel="noopener">コードの利用許可</a> · <a href="https://info.atcoder.jp/entry/llm-rules-ja" target="_blank" rel="noopener">AtCoderの利用ルール</a></footer>';}
 function fullCode(i){
-    return '<div class="full-code"><div class="code-toolbar"><span>C++23 (GCC 15.2.0) · #include / main() を含む全体コード</span><div class="code-actions"><button type="button" class="copy" data-copy="'+i.id+'">全体コードをコピー</button><button type="button" class="download" data-download="'+i.id+'">C++ファイルを保存</button></div></div><pre class="cpp-highlight"><code>'+i.fullHtml+'</code></pre></div>';
+    return '<div class="full-code"><div class="code-toolbar"><span>C++23 (GCC 15.2.0) · #include / main() を含む全体コード</span><div class="code-actions"><button type="button" class="copy" data-copy="'+i.id+'">全体コードをコピー</button><button type="button" class="download" data-download="'+i.id+'">C++ファイルを保存</button><button type="button" class="copy" data-editor-full="'+i.id+'">別の下書きで開く</button></div></div><pre class="cpp-highlight"><code>'+i.fullHtml+'</code></pre></div>';
 }
 function operation(i, algo, groupNote=''){
     if(algo){
         const notes=[groupNote,i.note].filter(Boolean).join(' ');
         return '<article class="algorithm-entry" id="'+i.id+'"><p class="algorithm-purpose"><strong>目的</strong> : '+esc(i.desc)+'</p><p class="algorithm-cost">計算量 '+esc(i.time)+'　 /　 メモリ '+esc(i.memory)+(i.cost_definition?'　（'+esc(i.cost_definition)+'）':'')+'</p>'+(notes?'<p class="section-note">'+esc(notes)+'</p>':'')+fullCode(i)+(i.extras||[]).map(extra=>'<h3 style="font-weight:400;margin-top:32px">'+esc(extra.title)+'</h3>'+operation(extra,true)).join('')+'</article>';
     }
-    return '<article class="operation-entry" id="'+i.id+'-operation"><div class="operation-short"><pre class="cpp-highlight"><code>'+i.codeHtml+'</code></pre><div class="code-actions"><button type="button" class="copy" data-shortcopy="'+i.id+'">この部分をコピー</button></div></div><p class="operation-cost">計算量 '+esc(i.cost)+'　 /　 追加メモリ '+esc(i.memory)+'</p>'+(i.definitions?'<p class="symbol-definitions">'+esc(i.definitions)+'</p>':'')+(i.note?'<p class="section-note">'+esc(i.note)+'</p>':'')+(i.example?'<pre class="operation-example">'+esc(i.example)+'</pre>':'')+fullCode(i)+'</article>';
+    return '<article class="operation-entry" id="'+i.id+'-operation"><div class="operation-short"><pre class="cpp-highlight"><code>'+i.codeHtml+'</code></pre><div class="code-actions"><button type="button" class="copy" data-shortcopy="'+i.id+'">この部分をコピー</button><button type="button" class="copy" data-editor-insert="'+i.id+'">カーソル位置に挿入</button></div></div><p class="operation-cost">計算量 '+esc(i.cost)+'　 /　 追加メモリ '+esc(i.memory)+'</p>'+(i.definitions?'<p class="symbol-definitions">'+esc(i.definitions)+'</p>':'')+(i.note?'<p class="section-note">'+esc(i.note)+'</p>':'')+(i.example?'<pre class="operation-example">'+esc(i.example)+'</pre>':'')+fullCode(i)+'</article>';
 }
 function section(g, items){
     const algo=g.page==='algo';
@@ -401,6 +401,23 @@ document.addEventListener('keydown',e=>{const editing=['INPUT','TEXTAREA'].inclu
 document.addEventListener('click',async e=>{const copy=e.target.closest('[data-copy],[data-shortcopy]');if(copy){const short=!!copy.dataset.shortcopy;const item=entries.get(copy.dataset.shortcopy||copy.dataset.copy);const code=short?item.code:item.full;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(code);}else{const ta=document.createElement('textarea');ta.value=code;ta.style.position='fixed';ta.style.left='-9999px';document.body.append(ta);ta.select();const success=document.execCommand('copy');ta.remove();if(!success)throw Error('copy');}notify(short?'短いコードをコピーしました':'全体コードをコピーしました');}catch{notify('コピーできませんでした。.cppを保存するか、コードを選択してください');}}
 const dl=e.target.closest('[data-download]');if(dl){const item=entries.get(dl.dataset.download);const url=URL.createObjectURL(new Blob([item.full],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=item.id+'.cpp';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}});
 let lastStandardTheme='dark';
+let outgoingExample=null;
+window.addEventListener('pageshow',()=>{outgoingExample=null;});
+document.addEventListener('click',event=>{
+    const button=event.target.closest('[data-editor-full],[data-editor-insert]');
+    if(!button)return;
+    const full=button.hasAttribute('data-editor-full'),item=entries.get(full?button.dataset.editorFull:button.dataset.editorInsert);
+    if(!item)return;
+    try{
+        // Reuse the same transfer if a double tap starts two navigations.
+        const token=(outgoingExample?.id===item.id&&outgoingExample.full===full)?outgoingExample.token:crypto.randomUUID();
+        sessionStorage.setItem('neziki-cpp-mobile-editor-v1:handoff',JSON.stringify({
+            token,action:full?'draft':'insert',text:full?item.full:item.code,title:item.name||item.title||item.desc||item.id
+        }));
+        outgoingExample={id:item.id,full,token};
+        location.assign('mobile-editor.html#reference-'+token);
+    }catch(_){notify('コードをエディタに渡せませんでした。コピーまたはファイル保存を利用してください');}
+});
 function applyTheme(theme){
     document.documentElement.dataset.theme=theme;
     $('#poison').setAttribute('aria-pressed',String(theme==='poison'));

@@ -19,7 +19,7 @@ async function pointer(page,type,{target=selector,pointerId=11,pointerType='touc
 (async()=>{
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'neziki-repeat-test-'));
  const after=path.join(tmp,'editor.html');
- prepare(path.join(__dirname,'mobile-editor.html'),after);
+ prepare(path.join(__dirname,'mobile-editor-offline.html'),after);
  process.on('exit',()=>{fs.unlinkSync(after);fs.rmdirSync(tmp);});
  const browser=await chromium.launch({headless:true,...(process.env.BROWSER_CHANNEL?{channel:process.env.BROWSER_CHANNEL}:{})});
  const context=await browser.newContext({viewport:{width:1280,height:846},hasTouch:true});
@@ -39,6 +39,16 @@ async function pointer(page,type,{target=selector,pointerId=11,pointerType='touc
  }
  await reset();await pointer(page,'pointerdown',{pointerType:'mouse'});await outside('pointerup',{pointerType:'mouse'});await page.clock.runFor(1500);assert.equal((await value()).length,sample.length-1);tests.push('mouse release outside before delay');
  await reset();await pointer(page,'pointerdown');await pointer(page,'pointerup');await page.clock.runFor(1500);assert.equal((await value()).length,sample.length-1);tests.push('touch tap exactly once');
+ for(const releaseSecondFirst of [false,true]){
+   await reset();
+   const first={target:'#keyboard-main [data-value="a"]',pointerId:41};
+   const second={target:'#keyboard-main [data-value="s"]',pointerId:42,isPrimary:false};
+   await pointer(page,'pointerdown',first);await pointer(page,'pointerdown',second);
+   await pointer(page,'pointerup',releaseSecondFirst?second:first);
+   await pointer(page,'pointerup',releaseSecondFirst?first:second);
+   assert.equal(await value(),sample+'as');
+ }
+ tests.push('overlapping thumbs commit in touch-down order');
  await stable('touch release outside',()=>outside('pointerup'));
  await stable('pen release outside',()=>outside('pointerup',{pointerType:'pen'}),{pointerType:'pen'});
  await stable('pointer cancellation',()=>outside('pointercancel'));

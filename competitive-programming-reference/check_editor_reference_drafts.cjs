@@ -1,0 +1,112 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const pw = require(process.env.PLAYWRIGHT_PATH || 'playwright');
+
+async function main() {
+  const engine = process.env.EDITOR_BROWSER || 'chromium';
+  const browser = await pw[engine].launch({headless:true,...(engine==='chromium' && process.env.BROWSER_CHANNEL ? {channel:process.env.BROWSER_CHANNEL} : {})});
+  try {
+    const context = await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+    const root = 'https://reference.test/';
+    const key = 'neziki-cpp-mobile-editor-v1';
+    const original = 'int x;\n// x x';
+    const refData = JSON.parse(await fs.readFile(path.join(__dirname,'reference-data.json'),'utf8'));
+    const sample = refData.groups.find(group=>group.key==='vector').items[0];
+    await context.route(root+'**',async route=>{
+      const name = new URL(route.request().url()).pathname.slice(1);
+      if (!['index.html','mobile-editor.html','editor-highlighter.js','editor-formatter.js'].includes(name)) return route.abort();
+      const file=name==='mobile-editor.html'&&process.env.EDITOR_OFFLINE==='1'?'mobile-editor-offline.html':name;
+      await route.fulfill({contentType:name.endsWith('.html')?'text/html; charset=utf-8':'text/javascript',body:await fs.readFile(path.join(__dirname,file))});
+    });
+    await context.addInitScript(({key,original})=>{
+      if (!localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify({code:original,anchor:4,head:4}));
+      Object.defineProperty(navigator,'clipboard',{configurable:true,value:{readText:async()=>{throw Error('denied');}}});
+    },{key,original});
+    const page = await context.newPage(), errors = [];
+    page.on('pageerror',error=>errors.push(error.message));
+    page.on('dialog',dialog=>dialog.accept());
+    page.setDefaultTimeout(7000);
+    const value=()=>page.locator('#editor').inputValue();
+    const equals=async text=>{
+      try{await page.waitForFunction(text=>document.querySelector('#editor')?.value===text,text);}
+      catch(error){
+        const state=await page.evaluate(()=>({url:location.href,value:document.querySelector('#editor')?.value,notice:document.querySelector('#toast')?.textContent,keys:Object.keys(sessionStorage)}));
+        throw Error(error.message+'; '+JSON.stringify({errors,state,expected:text.slice(0,100)}));
+      }
+    };
+    const command=async id=>{
+      await page.locator('#open-editor-options').click();
+      await page.locator('#'+id).click();
+    };
+    const ref=()=>page.goto(root+'index.html#std/'+sample.id);
+    const restore=async text=>{
+      const id=await page.evaluate(({key,text})=>{
+        const keys=Object.keys(localStorage).filter(k=>k.startsWith(key+':draft:')||k.startsWith(key+':archive:'));
+        return keys.map(k=>JSON.parse(localStorage.getItem(k))).find(d=>d.code===text)?.revision;
+      },{key,text});
+      assert.ok(id,'previous draft persisted');
+      await page.locator('#open-editor-options').click();
+      await page.locator('#draft-choices').selectOption(id);
+      await equals(text);
+    };
+    await ref();
+    const handoff=await page.locator('[data-editor-insert="'+sample.id+'"]').evaluate((button,key)=>{
+      button.click();
+      const data=JSON.parse(sessionStorage.getItem(key+':handoff'));
+      button.click();
+      if(JSON.parse(sessionStorage.getItem(key+':handoff')).token!==data.token)throw Error('duplicate transfer');
+      return data;
+    },key);
+    const inserted=original.slice(0,4)+sample.code+original.slice(4);
+    await equals(inserted);
+    // Recreate a reload after the source has been saved but before the ticket was cleared.
+    await page.evaluate(({key,handoff})=>{
+      sessionStorage.setItem(key+':handoff',JSON.stringify(handoff));
+      history.replaceState(null,'','#reference-'+handoff.token);
+    },{key,handoff});
+    await page.reload();await equals(inserted);
+    await page.waitForFunction(key=>!location.hash&&!sessionStorage.getItem(key+':handoff'),key);
+    await ref();
+    await page.locator('[data-editor-full="'+sample.id+'"]').click();
+    await equals(sample.full);await page.reload();await equals(sample.full);
+    await restore(inserted);
+    await command('open-code-find');
+    await page.locator('#code-find-query').fill('x');
+    assert.match(await page.locator('#code-find-count').innerText(),/\/3$/);
+    const first=await page.locator('#editor').evaluate(e=>e.selectionStart);
+    await page.locator('#code-find-next').click();
+    assert.notEqual(await page.locator('#editor').evaluate(e=>e.selectionStart),first);
+    await page.locator('#code-find-prev').click();
+    assert.equal(await page.locator('#editor').evaluate(e=>e.selectionStart),first);
+    await page.locator('#code-find-query').fill('no-such-identifier');
+    assert.equal(await page.locator('#code-find-count').innerText(),'0件');
+    await page.locator('#code-find-query').fill('x');
+    await page.locator('#code-find-close').click();
+    const before=await value();
+    const [a,b]=await page.locator('#editor').evaluate(e=>[e.selectionStart,e.selectionEnd]);
+    assert.equal(before.slice(a,b),'x');
+    await command('paste');
+    await page.locator('#manual-paste-text').fill('cancelled edit');
+    await page.locator('#paste-cancel').click();
+    assert.equal(await value(),before);
+    await command('paste');
+    await page.locator('#manual-paste-text').fill('日本語\nvalue');
+    await page.locator('#paste-apply').click();
+    const pasted=before.slice(0,a)+'日本語\nvalue'+before.slice(b);
+    await equals(pasted);
+    const peer=await context.newPage();
+    await peer.goto(root+'mobile-editor.html');
+    await peer.waitForFunction(text=>document.querySelector('#editor')?.value===text,pasted);
+    await command('new');await page.reload();
+    // The other tab retires the live parent, which must not retire the protected previous draft.
+    await peer.locator('#keyboard-main [data-value="z"]').tap();
+    await peer.waitForFunction(text=>document.querySelector('#editor').value!==text,pasted);
+    assert.equal(await page.evaluate(({key,pasted})=>Object.keys(localStorage)
+      .filter(k=>k.startsWith(key+':draft:')).some(k=>JSON.parse(localStorage.getItem(k)).code===pasted),{key,pasted}),false);
+    await restore(pasted);await restore(sample.full);
+    assert.deepEqual(errors,[]);
+    console.log('PASS '+engine+': double-tap transfer, idempotent reload, separate sample draft, search, manual paste/cancellation, and concurrent previous draft recovery');
+  } finally { await browser.close(); }
+}
+main().catch(error=>{console.error(error);process.exitCode=1;});

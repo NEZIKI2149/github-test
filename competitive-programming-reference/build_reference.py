@@ -1,5 +1,6 @@
 """Python 3: 静的HTMLとMarkdownを同じデータから生成する。外部依存なし。"""
 import html
+import base64
 import hashlib
 import json
 import math
@@ -1018,6 +1019,25 @@ PAGES = {
 }
 
 
+def editor_pages(source):
+    engines = {}
+    integrities = []
+    for name in ('formatter', 'highlighter'):
+        engine = (ROOT / f'editor-{name}.js').read_bytes()
+        engines[name] = engine.decode('utf-8')
+        digest = base64.b64encode(hashlib.sha256(engine).digest()).decode('ascii')
+        integrity = 'sha256-' + digest
+        integrities.append(integrity)
+        source = re.sub(rf'data-{name}="[^"]*"', f'data-{name}="{integrity}"', source, count=1)
+    source = with_bundled_licenses(source)
+    offline_scripts = '\n'.join('<script>\n' + engine + '</script>' for engine in engines.values())
+    offline, matches = re.subn(r'<script id="editor-engines"[^>]*>.*?</script>', lambda _: offline_scripts, source, count=1, flags=re.S)
+    if matches != 1:
+        raise ValueError("Missing editor engine loader")
+    offline = offline.replace('class="offline-download"', 'class="offline-download" hidden')
+    return with_security_policy(source, wasm=True, asset_integrities=integrities), with_security_policy(offline, wasm=True)
+
+
 def generate():
     groups = [g for g in display_groups() if g["key"] not in HIDDEN_GROUPS]
     for g in groups:
@@ -1068,7 +1088,9 @@ for(int i = 1;i < N+1;i++){
     packed = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     (ROOT / "index.html").write_text(with_security_policy(with_bundled_licenses(template.replace("__REFERENCE_DATA__", packed))), encoding="utf-8")
     editor = ROOT / "mobile-editor.html"
-    editor.write_text(with_security_policy(with_bundled_licenses(editor.read_text(encoding="utf-8")), wasm=True), encoding="utf-8")
+    online, offline = editor_pages(editor.read_text(encoding="utf-8"))
+    editor.write_text(online, encoding="utf-8")
+    (ROOT / "mobile-editor-offline.html").write_text(offline, encoding="utf-8")
     docs = ROOT / "docs"
     docs.mkdir(exist_ok=True)
     for page, info in PAGES.items():

@@ -6,7 +6,7 @@ const pw=require(process.env.PLAYWRIGHT_PATH||'playwright');
  try{
   const page=await browser.newPage({viewport:{width:390,height:850},hasTouch:true}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  let source=fs.readFileSync(path.join(__dirname,'mobile-editor.html'),'utf8').replace(/\r\n/g,'\n');
+  let source=fs.readFileSync(path.join(__dirname,'mobile-editor-offline.html'),'utf8').replace(/\r\n/g,'\n');
   source=source.replace('\nrender();\n})();',`\nwindow.__padTest={reset:(s,a,h=a)=>{stopPad();stopRepeat();code=s;anchor=a;head=h;shift=0;ctrl=false;undo.length=redo.length=0;render();},state:()=>({code,anchor,head,active:!!activePad,pointer:activePad?{x:activePad.pointerX,y:activePad.pointerY,target:positionFromEditorPoint(activePad.pointerX,activePad.pointerY)}:null})};\nrender();\n})();`);
   source=require('./security_test_utils.cjs').refreshScriptHashes(source);
   await page.route('https://pads.test/**',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:source}));

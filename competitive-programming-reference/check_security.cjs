@@ -5,8 +5,9 @@ const root=__dirname;
 (async()=>{
  const server=http.createServer((req,res)=>{
   const name=new URL(req.url,'http://localhost').pathname;
-  const file=name==='/mobile-editor.html'?'mobile-editor.html':'index.html';
-  res.setHeader('Content-Type','text/html; charset=utf-8');res.end(fs.readFileSync(path.join(root,file)));
+  const file=name==='/'?'index.html':name.slice(1);
+  if(!['index.html','mobile-editor.html','editor-formatter.js','editor-highlighter.js'].includes(file)){res.writeHead(404).end();return;}
+  res.setHeader('Content-Type',file.endsWith('.js')?'text/javascript; charset=utf-8':'text/html; charset=utf-8');res.end(fs.readFileSync(path.join(root,file)));
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const origin='http://127.0.0.1:'+server.address().port;
@@ -15,6 +16,7 @@ const root=__dirname;
  try{
   const context=await browser.newContext();
   const page=await context.newPage(),errors=[],requests=[];
+  page.setDefaultTimeout(8000);
   page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));
   await page.addInitScript(()=>{
    window.__violations=[];
@@ -31,18 +33,25 @@ const root=__dirname;
   assert.deepEqual(await page.evaluate(()=>window.__violations),[]);
   await page.evaluate(()=>localStorage.setItem('neziki-cpp-mobile-editor-v1',JSON.stringify({code:'int main(){int x=1;return x;}',anchor:27,head:27})));
   await page.goto(origin+'/mobile-editor.html');
-  await page.evaluate(()=>window.vscodeCppHighlighter);
+  assert.equal(await page.evaluate(async()=>typeof(await window.vscodeCppHighlighter)),'function');
   await page.waitForFunction(()=>document.querySelector('#syntax-layer span'));
+  assert(!requests.some(url=>url.includes('/editor-formatter.js')));
+  if(!await page.locator('#format-code').isVisible())await page.locator('#toggle-screen-keyboard').click();
   await page.locator('#format-code').click();
   await page.waitForFunction(()=>document.querySelector('#toast').textContent==='コード全体を整形しました');
   assert((await page.locator('#editor').inputValue()).includes('\n'));
+  assert.equal(requests.filter(url=>url.includes('/editor-formatter.js')).length,1);
   await page.locator('#copy').click();
   await page.waitForFunction(()=>document.querySelector('#copy-status').textContent.length>0);
   assert.deepEqual(errors,[]);
   assert.deepEqual(await page.evaluate(()=>window.__violations),[]);
   // Pasted markup is text, not executable HTML.
   const payload='<img src=x onerror="window.__injected=true"><script>window.__injected=true</script>';
-  await page.addInitScript(payload=>localStorage.setItem('neziki-cpp-mobile-editor-v1',JSON.stringify({code:payload,anchor:0,head:0})),payload);
+  await page.addInitScript(payload=>{
+   const key='neziki-cpp-mobile-editor-v1';
+   sessionStorage.removeItem(key+':position');
+   localStorage.setItem(key,JSON.stringify({code:payload,anchor:0,head:0}));
+  },payload);
   await page.reload();await page.evaluate(()=>window.vscodeCppHighlighter);
   assert.equal(await page.locator('#editor').inputValue(),payload);
   assert.equal(await page.locator('#syntax-layer').textContent(),payload);

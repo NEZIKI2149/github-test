@@ -116,10 +116,7 @@ return tokenize;
 })();
 `;
     if (/<\/script/i.test(runtime)) throw new Error('Unexpected script close in bundled runtime');
-    const mobile = path.join(__dirname, 'mobile-editor.html');
-    let editor = fs.readFileSync(mobile, 'utf8').replace(/\r\n/g, '\n').replace(/<script id="vscode-cpp-engine">[\s\S]*?<\/script>\n/, '');
-    editor = editor.replace('<script>\n', () => '<script id="vscode-cpp-engine">\n' + runtime + '</script>\n<script>\n');
-    fs.writeFileSync(mobile, editor);
+    fs.writeFileSync(path.join(__dirname,'editor-highlighter.js'),runtime.replace(/\r\n/g,'\n'));
     console.log(`Highlighted ${Object.keys(items).length} examples with VS Code ${theme.name} and its C++ TextMate grammar.`);
 }
 main().catch(error => {console.error(error); process.exitCode = 1;});

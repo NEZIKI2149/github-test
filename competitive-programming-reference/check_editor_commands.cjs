@@ -3,7 +3,7 @@ const {pathToFileURL}=require('node:url');
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
 (async()=>{
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'neziki-commands-test-')),file=path.join(tmp,'editor.html');
- const source=fs.readFileSync(path.join(__dirname,'mobile-editor.html'),'utf8').replace(/\r\n/g,'\n');
+ const source=fs.readFileSync(path.join(__dirname,'mobile-editor-offline.html'),'utf8').replace(/\r\n/g,'\n');
  const hook=`
  window.__commands={reset:(text,a=text.length,h=a)=>{stopRepeat();code=text;anchor=a;head=h;autoPairs=[];undo.length=redo.length=0;stopUndoGroup();ctrl=false;shift=0;render();},
  select:(a,h=a)=>{stopUndoGroup();anchor=a;head=h;render();},comment:toggleLineComment,tab:handleTab,format:formatCode,history,backspace,type:t=>insert(t,'type'),
@@ -20,6 +20,38 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   const state=()=>call('state'),reset=(...args)=>call('reset',...args);
   let count=0;
   async function expect(text){assert.equal((await state()).code,text);count++;}
+  const quoted='string a = "    X";';
+  await reset(quoted,quoted.indexOf('X'));await call('backspace');await expect('string a = "   X";');
+  await reset('    x',4);await call('backspace');await expect('x');
+  const raw='auto text = R"(x\n    X)";';
+  await reset(raw,raw.indexOf('X'));await call('backspace');await expect(raw.replace('    X','   X'));
+  await reset('');assert(await page.locator('#undo').isDisabled());assert(await page.locator('#redo').isDisabled());
+  await call('type','x');assert(await page.locator('#undo').isEnabled());
+  await call('history',false);assert(await page.locator('#redo').isEnabled());
+  await reset('int    x');
+  const auto=page.locator('#auto-format'),semi=page.locator('#keyboard-main [data-value=";"]');
+  assert.equal(await auto.isChecked(),false);
+  await semi.click();await page.waitForTimeout(300);await expect('int    x;');
+  await auto.evaluate(el=>el.click());await reset('int    x');await semi.click();
+  await page.waitForFunction(()=>document.getElementById('editor').value==='int x;');
+  await auto.evaluate(el=>el.click());
+  await reset('');await page.locator('#site-search-input').focus();
+  if(await semi.isVisible())await semi.click();
+  await expect('');
+  await page.locator('#site-search-input').evaluate(el=>el.blur());
+  await page.locator('#left-shift').click();
+  assert.equal(await page.locator('#keyboard-main [data-value="8"]').getAttribute('aria-label'),'(');
+  await page.locator('#left-shift').click();assert.match(await page.locator('#left-shift').innerText(),/固定/);
+  await reset('x'.repeat(400),350);
+  await page.locator('#nav-arrow-right').click();
+  await page.waitForFunction(()=>document.getElementById('editor').scrollLeft>0);
+  const longCode=Array.from({length:120},(_,i)=>'int n'+i+';').join('\n');
+  await reset(longCode,longCode.indexOf('n84'));
+  await page.reload();await page.evaluate(()=>window.vscodeCppHighlighter);
+  await page.waitForFunction(()=>{
+    const caret=document.getElementById('edit-caret').getBoundingClientRect();
+    return caret.top>=document.getElementById('site-head').getBoundingClientRect().bottom&&caret.bottom<=document.getElementById('keyboard-dock').getBoundingClientRect().top;
+  });
   const text='int a;\n    int b;\nint c;',end=text.indexOf('int c;');
   await reset(text,0,end);await call('comment');await expect('// int a;\n    // int b;\nint c;');
   await call('comment');await expect(text);await call('history',false);await expect('// int a;\n    // int b;\nint c;');

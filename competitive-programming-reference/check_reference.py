@@ -4,6 +4,7 @@ import json
 import pathlib
 import re
 import subprocess
+import sys
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -13,7 +14,9 @@ from security_policy import with_security_policy
 from license_bundle import with_bundled_licenses
 assert page == with_security_policy(with_bundled_licenses(page))
 editor = (ROOT / "mobile-editor.html").read_text(encoding="utf-8")
-assert editor == with_security_policy(with_bundled_licenses(editor), wasm=True)
+from build_reference import editor_pages
+offline_editor = ROOT / "mobile-editor-offline.html"
+assert (editor, offline_editor.read_text(encoding="utf-8")) == editor_pages(editor)
 embedded = re.search(r'<script id="reference-data" type="application/json">(.*?)</script>', page, re.S).group(1)
 assert json.loads(embedded) == data
 assert "C++23 (GCC 15.2.0)" in page and "C++17" not in page
@@ -67,8 +70,8 @@ with tempfile.TemporaryDirectory() as tmp:
     script = pathlib.Path(tmp) / "page.js"
     script.write_text("\n".join(scripts), encoding="utf-8")
     subprocess.run(["node", "--check", str(script)], check=True)
-tracked = [ROOT / "index.html", ROOT / "mobile-editor.html", ROOT / "reference-data.json"] + sorted((ROOT / "docs").glob("*.md"))
+tracked = [ROOT / "index.html", ROOT / "mobile-editor.html", offline_editor, ROOT / "reference-data.json"] + sorted((ROOT / "docs").glob("*.md"))
 before = {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in tracked}
-subprocess.run(["python", str(ROOT / "build_reference.py")], check=True)
+subprocess.run([sys.executable, str(ROOT / "build_reference.py")], check=True)
 assert all(hashlib.sha256(p.read_bytes()).hexdigest() == h for p, h in before.items())
 print(f"PASS: {len(items)} complete examples; unique IDs; embedded data; reproducible HTML/Markdown; JavaScript syntax")

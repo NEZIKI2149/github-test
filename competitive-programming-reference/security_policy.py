@@ -5,7 +5,7 @@ import html
 import re
 
 
-def with_security_policy(page, *, wasm=False):
+def with_security_policy(page, *, wasm=False, asset_integrities=()):
     # HTML parsers normalize CRLF before checking inline-script hashes.
     page = page.replace("\r\n", "\n").replace("\r", "\n")
     page = re.sub(r'<meta http-equiv="Content-Security-Policy" content="[^"]*">\n?', '', page)
@@ -17,6 +17,7 @@ def with_security_policy(page, *, wasm=False):
             raise ValueError("External scripts require explicit security review")
         digest = base64.b64encode(hashlib.sha256(body.encode('utf-8')).digest()).decode('ascii')
         hashes.append("'sha256-" + digest + "'")
+    hashes.extend("'" + integrity + "'" for integrity in asset_integrities)
     scripts = ' '.join(hashes + (["'wasm-unsafe-eval'"] if wasm else [])) or "'none'"
     policy = ("default-src 'none'; script-src " + scripts + "; "
               "script-src-attr 'none'; style-src 'unsafe-inline'; "

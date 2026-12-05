@@ -3,7 +3,7 @@ const {pathToFileURL}=require('node:url');
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
 (async()=>{
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'neziki-pairs-test-')),file=path.join(tmp,'editor.html');
- const source=fs.readFileSync(path.join(__dirname,'mobile-editor.html'),'utf8').replace(/\r\n/g,'\n');
+ const source=fs.readFileSync(path.join(__dirname,'mobile-editor-offline.html'),'utf8').replace(/\r\n/g,'\n');
  const hook=`
  window.__pairsTest={reset:(text,a=text.length,h=a)=>{stopRepeat();code=text;anchor=a;head=h;autoPairs=[];undo.length=redo.length=0;stopUndoGroup();ctrl=false;shift=0;render();},
  type:t=>insert(t,'type'),enter,backspace,history,paste:t=>replace(t,undefined,undefined,'paste'),
@@ -52,6 +52,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
   await reset('');await type('{');await call('enter');await type('(');await type('x');await type(')');await expect('{\n    (x)\n}',9);
   await reset('');await type('(');await page.reload();await page.evaluate(()=>window.vscodeCppHighlighter);await call('backspace');await expect('',0);
   // Exercise the actual JIS Shift+8/9 buttons as well as the editing functions.
+  if (await page.locator('#keyboard-dock').isHidden()) await page.locator('#toggle-screen-keyboard').click();
   await reset('');await page.locator('#left-shift').click();await page.locator('#keyboard-main [data-value="8"]').click();await expect('()',1);
   await page.locator('#left-shift').click();await page.locator('#keyboard-main [data-value="9"]').click();await expect('()',2);
   assert.deepEqual(errors,[]);console.log(JSON.stringify({pairAndIndentChecks:count,pageErrors:errors}));
