@@ -385,7 +385,7 @@ const readingAidPattern = new RegExp(
  [...readingAids.keys()].sort((a,b)=>b.length-a.length)
   .map(term=>/^[A-Za-z0-9]/.test(term)?'\\b'+term+'\\b':term).join('|'),'g'
 );
-function addReadingAids(root, seen=new Set()){
+function addReadingAids(root, seen=new Set(), expandAbbreviations=true){
  if(!root?.ownerDocument?.createTreeWalker)return;
  const doc=root.ownerDocument;
  const walker=doc.createTreeWalker(root,NodeFilter.SHOW_TEXT);
@@ -404,7 +404,7 @@ function addReadingAids(root, seen=new Set()){
   let offset=0;
   for(const match of node.data.matchAll(readingAidPattern)){
    const term=match[0],english=/^[A-Za-z0-9]/.test(term);
-   if(english&&seen.has(term))continue;
+   if(english&&(!expandAbbreviations||seen.has(term)||node.parentElement.closest('#quiz fieldset:not(:disabled)')))continue;
    fragment.append(node.data.slice(offset,match.index));
    if(english){
     seen.add(term);
@@ -457,9 +457,12 @@ let expandedCategories = new Set(), treeFiltered = false;
 // 回答は問題と選択肢の位置で保存される。改訂前の位置を新しい問題に流用しない。
 function readStudyRecord(unit, stored = {}) {
  const version = unit.lesson.quizVersion;
+ const migration = unit.lesson.quizMigration;
+ const fromPrevious = migration && stored?.quizVersion === migration.from;
  const answers = {};
- if (stored?.quizVersion === version) {
+ if (stored?.quizVersion === version || fromPrevious) {
   unit.lesson.questions.forEach((q,i)=>{
+   if (fromPrevious && migration.changed.includes(i)) return;
    const a=stored?.answers?.[i];
    if(Number.isInteger(a)&&a>=0&&a<q[1].length) answers[i]=a;
   });
