@@ -38,6 +38,16 @@ async function check(browser) {
     await page.touchscreen.tap(tap.x,tap.y);
     assert.equal(await editor.evaluate(el=>el.selectionStart),tap.offset);
     assert.equal(await page.evaluate(()=>window.visualViewport.scale),tap.scale);
+    // A second contact, including one outside the code, cancels a pending caret tap.
+    for (const secondTarget of [editor, page.locator('#site-head')]) {
+        const first = {pointerType:'touch',pointerId:11,isPrimary:true,clientX:tap.x+24,clientY:tap.y,button:0};
+        const second = {...first,pointerId:12,isPrimary:false,clientX:tap.x+60};
+        await editor.dispatchEvent('pointerdown',first);
+        await secondTarget.dispatchEvent('pointerdown',second);
+        await secondTarget.dispatchEvent('pointerup',second);
+        await editor.dispatchEvent('pointerup',first);
+        assert.equal(await editor.evaluate(el=>el.selectionStart),tap.offset);
+    }
     assert.equal(await page.locator('#keyboard-main .key-row').count(),5);
     const bounds = await page.evaluate(() => {
         const bar=document.querySelector('#site-head').getBoundingClientRect();
@@ -88,6 +98,28 @@ async function check(browser) {
     await page.waitForFunction(()=>document.body.dataset.editorMode==='jis'&&!document.querySelector('#app').classList.contains('fit-keys'));
     await mode.selectOption('native');
     await editor.fill(Array.from({length:100},(_,i)=>'int n'+i+';').join('\n'));
+    await page.keyboard.insertText('x');
+    const caretAboveDock = () => {
+        const ed=document.querySelector('#editor'), caret=document.querySelector('#edit-caret');
+        const y=ed.getBoundingClientRect().top+parseFloat(caret.style.top)-ed.offsetTop-ed.scrollTop;
+        return y>=document.querySelector('#site-head').getBoundingClientRect().bottom &&
+            y+parseFloat(caret.style.height)<=document.querySelector('#keyboard-dock').getBoundingClientRect().top+1;
+    };
+    await page.waitForFunction(caretAboveDock);
+    await page.setViewportSize({width:320,height:420});
+    await page.waitForFunction(caretAboveDock);
+    // Model a software keyboard that reduces only the visual viewport.
+    await page.evaluate(() => {
+        const view=window.visualViewport;
+        Object.defineProperty(view,'height',{configurable:true,value:view.height-100});
+        view.dispatchEvent(new Event('resize'));
+    });
+    await page.waitForFunction(caretAboveDock);
+    assert.equal(await page.evaluate(()=>document.body.style.getPropertyValue('--native-keyboard-inset')),'100px');
+    await page.evaluate(() => {
+        delete window.visualViewport.height;
+        window.visualViewport.dispatchEvent(new Event('resize'));
+    });
     await page.evaluate(()=>window.scrollTo(0,1200));
     assert(await page.locator('#copy').evaluate(el=>{
         const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<60&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===el;

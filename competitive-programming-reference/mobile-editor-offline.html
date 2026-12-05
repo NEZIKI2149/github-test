@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-1kTLd3/EHhyvJhuLZy/5jh+HpFxxxwoj97n7oXZu8VA=&#x27; &#x27;sha256-h6J+NHW7brC599TDJQ51XREsIW0gG4KUgXOvrDHM9B0=&#x27; &#x27;sha256-/LgEd/VgslypPu0T6qPVH6HH3eoyzDnxQ1lcamwf0BU=&#x27; &#x27;wasm-unsafe-eval&#x27;; script-src-attr &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;self&#x27;">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-1kTLd3/EHhyvJhuLZy/5jh+HpFxxxwoj97n7oXZu8VA=&#x27; &#x27;sha256-h6J+NHW7brC599TDJQ51XREsIW0gG4KUgXOvrDHM9B0=&#x27; &#x27;sha256-/Xam8n+yI79dxQUBdRM/KiRvOcQhkA0hbE8iYHE2GKI=&#x27; &#x27;wasm-unsafe-eval&#x27;; script-src-attr &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;self&#x27;">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#151b22"><title>スマホC++エディタ | ネジキチートシート</title>
 <style>
@@ -3265,9 +3265,11 @@ function positionFromEditorPoint(clientX,clientY){
   return lineStart+offsets[nearest];
 }
 let editorPointer=null;
-editor.addEventListener("pointerdown",function(e){
-  if(!editor.readOnly||document.body.dataset.editorMode==="read"){editorPointer=null;return;}
-  if(e.button!==undefined&&e.button!==0)return;
+document.addEventListener("pointerdown",function(e){
+  // A second finger may land outside the editor while starting a pinch.
+  editorPointer=null;
+  if(e.target!==editor||!editor.readOnly||document.body.dataset.editorMode==="read")return;
+  if(e.isPrimary===false||e.button!==0)return;
   editorPointer={id:e.pointerId,x:e.clientX,y:e.clientY};
   // Suppress the iOS text loupe/selection menu; browser scrolling remains native.
   if(e.pointerType==="touch"||e.pointerType==="pen")e.preventDefault();
@@ -3919,10 +3921,20 @@ if(typeof ResizeObserver!=="undefined"){
   observer.observe(document.getElementById("keyboard-dock"));
   observer.observe(document.getElementById("site-head"));
 }
-window.addEventListener("resize",syncKeyboardPadding);
+let lastViewportHeight=window.visualViewport?.height??innerHeight;
+function onViewportResize(){
+  syncKeyboardPadding();
+  const view=window.visualViewport,height=view?.height??innerHeight;
+  // The software keyboard can shrink the visible area after the editor receives focus.
+  if(height<lastViewportHeight&&(view?.scale??1)===1&&
+      document.body.classList.contains('phone-editor')&&document.body.dataset.editorMode==='native'&&
+      document.activeElement===editor&&editor.selectionStart===editor.selectionEnd)revealCaretAfterEdit();
+  lastViewportHeight=height;
+}
+window.addEventListener("resize",onViewportResize);
 window.addEventListener("orientationchange",syncKeyboardPadding);
 if(window.visualViewport){
-  window.visualViewport.addEventListener("resize",syncKeyboardPadding);
+  window.visualViewport.addEventListener("resize",onViewportResize);
   window.visualViewport.addEventListener("scroll",syncKeyboardPadding);
 }
 requestAnimationFrame(syncKeyboardPadding);
