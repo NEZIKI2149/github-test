@@ -690,6 +690,20 @@ function studyCheckChanges(before,after){
 }
 
 $('#tree').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)openUnit(b.dataset.id);});
+// 補足と本編を行き来したときも、目次で移動先と現在位置を確認できるようにする。
+$('#content').addEventListener('click',e=>{
+ const button=e.target.closest('button[data-related-study]');
+ if(!button)return;
+ const unit=byId.get(button.dataset.relatedStudy);
+ if(!unit)return;
+ if(!visible(unit)){
+  $('#search').value='';$('#filter').value='all';
+  renderTree();
+ }
+ const category=$(`#tree button[data-id="${unit.id}"]`)?.closest('details');
+ if(category)category.open=true;
+ openUnit(unit.id);
+});
 let savedTocScrollTop=0;
 function setTocOpen(open){
  if(!open&&!$('#app-layout').classList.contains('toc-collapsed'))savedTocScrollTop=$('#toc').scrollTop;
