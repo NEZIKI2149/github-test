@@ -454,19 +454,31 @@ let records = {}, current = null;
 const transferBackupKey = '__checkTransferBackup';
 let checkTransferBackup=null, checkTransferStorageReady=true, lastSavedRecordsText=null;
 let expandedCategories = new Set(), treeFiltered = false;
+// 回答は問題と選択肢の位置で保存される。改訂前の位置を新しい問題に流用しない。
+function readStudyRecord(unit, stored = {}) {
+ const version = unit.lesson.quizVersion;
+ const answers = {};
+ if (stored?.quizVersion === version) {
+  unit.lesson.questions.forEach((q,i)=>{
+   const a=stored?.answers?.[i];
+   if(Number.isInteger(a)&&a>=0&&a<q[1].length) answers[i]=a;
+  });
+ }
+ const result={done:stored?.done===true,review:stored?.review===true,answers};
+ if(version!==undefined) result.quizVersion=version;
+ return result;
+}
 try {
  lastSavedRecordsText=localStorage.getItem(storageKey);
  const stored = JSON.parse(lastSavedRecordsText || '{}');
  if(!stored||typeof stored!=='object'||Array.isArray(stored))throw new Error('Invalid study records');
  for (const u of units.filter(u=>u.lesson)) {
   const r=stored[u.id]; if(!r || typeof r!=='object') continue;
-  const answers={};
-  u.lesson.questions.forEach((q,i)=>{const a=r.answers?.[i];if(Number.isInteger(a)&&a>=0&&a<q[1].length)answers[i]=a;});
-  records[u.id]={done:r.done===true,review:r.review===true,answers};
+  records[u.id]=readStudyRecord(u,r);
  }
  checkTransferBackup=readCheckTransferBackup(stored[transferBackupKey]);
 } catch { checkTransferStorageReady=false; $('#storage').textContent='保存記録を読み込めませんでした。この画面では学習できますが、記録の保存状態を確認してください。'; }
-function record(id){return records[id] ||= {done:false,review:false,answers:{}};}
+function record(id){return records[id] ||= readStudyRecord(byId.get(id));}
 function serializeStudyRecords(source,backup){return JSON.stringify(backup?{...source,[transferBackupKey]:backup}:source);}
 function save(){try{const text=serializeStudyRecords(records,checkTransferBackup);localStorage.setItem(storageKey,text);lastSavedRecordsText=text;}catch{$('#storage').textContent='記録を保存できません。この画面内でのみ記録を保持しています。ブラウザの保存設定や空き容量を確認してください。';}}
 function normalize(s){return s.normalize('NFKC').toLowerCase().trim();}
@@ -702,11 +714,7 @@ function assertCheckTransferStorage(){
  let text;try{text=localStorage.getItem(storageKey);}catch{throw new Error('保存記録を読み取れません。ブラウザの保存設定を確認してください。');}
  if(text!==lastSavedRecordsText)throw new Error('別のタブなどで記録が変更されました。再読み込みしてから、内容を確認し直してください。');
  // 通常の採点・チェック保存が失敗した場合も、未保存の変更を巻き込まない。
- const meaningfulState=source=>readyUnits.map(u=>{
-  const r=source[u.id],answers={};
-  u.lesson.questions.forEach((q,i)=>{const a=r?.answers?.[i];if(Number.isInteger(a)&&a>=0&&a<q[1].length)answers[i]=a;});
-  return {done:r?.done===true,review:r?.review===true,answers};
- });
+ const meaningfulState=source=>readyUnits.map(u=>readStudyRecord(u,source[u.id]));
  if(JSON.stringify(meaningfulState(records))!==JSON.stringify(meaningfulState(JSON.parse(text||'{}'))))throw new Error('この画面の変更を保存できていません。ブラウザの保存状態を確認してから、やり直してください。');
 }
 function previewCheckTransfer(mode){
@@ -738,7 +746,7 @@ function applyCheckTransfer(){
   assertCheckTransferStorage();
   if(pending.storageText!==lastSavedRecordsText||pending.before!==JSON.stringify(studyChecks())||pending.input!==$('#transfer-input').value)throw new Error('確認中に記録または入力が変わりました。変更内容を確認し直してください。');
   const next={...records};
-  for(const u of readyUnits)next[u.id]={...(records[u.id]||{answers:{}}),...pending.after[u.id]};
+  for(const u of readyUnits)next[u.id]={...(records[u.id]||readStudyRecord(u)),...pending.after[u.id]};
   const backup=pending.mode==='restore'?null:{version:1,checks:studyChecks()};
   // 永続化済みの回答・補助項目・未知の旧単元も、そのまま保全する。
   const persisted=JSON.parse(lastSavedRecordsText||'{}');delete persisted[transferBackupKey];
