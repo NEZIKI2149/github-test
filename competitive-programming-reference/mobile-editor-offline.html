@@ -400,7 +400,9 @@ body.phone-editor{--bar-height:44px}
 .phone-editor[data-editor-mode=native] #keyboard-dock{display:flex;bottom:var(--native-keyboard-inset,0px);padding-bottom:max(3px,env(safe-area-inset-bottom))}
 .phone-editor[data-editor-mode=native] #keyboard,.phone-editor[data-editor-mode=native] .nav-pad,.phone-editor[data-editor-mode=native] #fit-keys{display:none}
 .phone-editor[data-editor-mode=native] #kb-navigation{min-height:32px}
-.phone-editor[data-editor-mode=native] #editor{font-size:16px}
+/* iPhone may zoom the viewport when a small form control receives focus. */
+.phone-editor #editor,.phone-editor .editor-surface .syntax-layer,.phone-editor #caret-measure,
+.phone-editor #editor-mode,.phone-editor #draft-choices{font-size:16px}
 .phone-editor[data-editor-mode=read]:has(#selection-tools:not([hidden])) #keyboard-dock{display:flex}
 .phone-editor[data-editor-mode=read] #keyboard,.phone-editor[data-editor-mode=read] #kb-navigation,.phone-editor[data-editor-mode=read] #operator-keys{display:none}
 .phone-editor[data-editor-mode=read] [data-selection-op]:not([data-selection-op=c]){display:none}

@@ -19,6 +19,25 @@ async function check(browser) {
     const editor = page.locator('#editor');
     const mode = page.locator('#editor-mode');
     await page.waitForFunction(() => document.body.dataset.editorMode === 'jis');
+    async function checkCodeFont() {
+        const sizes = await page.locator('#editor, #syntax-layer, #selection-layer, #caret-measure').evaluateAll(
+            elements => elements.map(element => getComputedStyle(element).fontSize)
+        );
+        assert.deepEqual(sizes,['16px','16px','16px','16px']);
+    }
+    await checkCodeFont();
+    // Tap a visible character boundary in the painted first line of the template.
+    const tap = await page.locator('#syntax-layer').evaluate(layer => {
+        const node = document.createTreeWalker(layer,NodeFilter.SHOW_TEXT).nextNode();
+        const offset = Math.min(3,node.length);
+        const range = document.createRange();
+        range.setStart(node,0);range.setEnd(node,offset);
+        const rect = range.getBoundingClientRect();
+        return {x:rect.right,y:rect.top+rect.height/2,offset,scale:window.visualViewport.scale};
+    });
+    await page.touchscreen.tap(tap.x,tap.y);
+    assert.equal(await editor.evaluate(el=>el.selectionStart),tap.offset);
+    assert.equal(await page.evaluate(()=>window.visualViewport.scale),tap.scale);
     assert.equal(await page.locator('#keyboard-main .key-row').count(),5);
     const bounds = await page.evaluate(() => {
         const bar=document.querySelector('#site-head').getBoundingClientRect();
@@ -38,6 +57,7 @@ async function check(browser) {
     await page.locator('#fit-keys').tap();
     assert.equal(await page.locator('#keyboard-viewport').evaluate(el=>el.scrollWidth>el.clientWidth),true);
     await mode.selectOption('native');
+    await checkCodeFont();
     await editor.fill('cin ');
     await page.locator('#operator-keys').getByRole('button',{name:'>>',exact:true}).tap();
     await page.waitForFunction(()=>document.querySelector('#editor').value==='cin >>');
@@ -46,6 +66,7 @@ async function check(browser) {
     await page.locator('[data-selection-op="/"]').tap();
     assert.match(await editor.inputValue(),/^\/\//);
     await mode.selectOption('read');
+    await checkCodeFont();
     assert(await editor.evaluate(el=>el.readOnly && el.inputMode==='none'));
     assert(await page.locator('#keyboard').isHidden());
     const before=await editor.inputValue();
