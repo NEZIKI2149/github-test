@@ -55,6 +55,11 @@
     nav { border: 1px solid var(--line); background: var(--paper); border-radius: .8rem; padding: .9rem; }
     nav, main { min-height: 0; overflow: auto; overscroll-behavior: contain; }
     nav h2 { font-size: 1rem; margin: 0 0 .4rem; }
+    .toc-filter-row { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; margin-bottom: .5rem; }
+    .toc-filter-row label { font-size: .9rem; }
+    #toc-filter { max-width: 100%; min-height: 2.75rem; font: inherit; padding-inline: .45rem; border: 1px solid var(--line); border-radius: .4rem; color: var(--ink); background: var(--paper); }
+    #toc-filter-result:not(:empty) { margin: .3rem 0 .5rem; font-size: .9rem; }
+    #toc[data-filtered] :is(.chapter-field-note, .chapter-map) { display: none; }
     nav a, nav summary { display: block; padding: .45rem .6rem; border-radius: .4rem; font-size: .94rem; }
     nav summary { display: list-item; cursor: pointer; }
     .chapter-field-note { margin: 0 0 .45rem; color: var(--muted); font-size: .8125rem; }
@@ -477,7 +482,19 @@
   </script>
   <div class="layout">
     <nav id="toc" aria-label="学習の目次" tabindex="-1">
-      <h2>目次</h2>
+      <div id="toc-heading">
+        <h2>目次</h2>
+        <div class="toc-filter-row">
+          <label for="toc-filter">学習状況</label>
+          <select id="toc-filter">
+            <option value="all">すべて</option>
+            <option value="unlearned">未学習</option>
+            <option value="review">要復習</option>
+            <option value="remaining">未学習または要復習</option>
+          </select>
+        </div>
+        <div id="toc-filter-result" role="status"></div>
+      </div>
       <p class="chapter-field-note">各章を主な分野でまとめています。</p>
       <h3 class="toc-field">テクノロジ系</h3>
       <details>
@@ -12937,10 +12954,11 @@ WHERE p.点検月 = :対象月</code></pre></div>
     const sections = [byId("intro"), byId("subject-a"), byId("subject-b"), ...studyLessons];
     const toc = byId("toc");
     const studyActions = byId("study-actions");
-    const subjectAItems = Array.from(toc.children).filter(item => item !== studyActions);
+    const subjectAItems = Array.from(toc.children).filter(item => item !== studyActions && item !== byId("toc-heading"));
+    const tocFilter = byId("toc-filter");
+    const recordControls = new Map();
     const subjectBNote = document.createElement("div");
-    subjectBNote.innerHTML = `<h2>目次</h2>
-      <p>情報セキュリティは必須です。<br>残り10分野から4分野を選びます。</p>
+    subjectBNote.innerHTML = `<p>情報セキュリティは必須です。<br>残り10分野から4分野を選びます。</p>
       <details>
         <summary>B-1　情報セキュリティ（必須）</summary>
         <a href="#b-1-1">B-1-1　契約終了後に使われたIDを追う</a>
@@ -13071,6 +13089,43 @@ WHERE p.点検月 = :対象月</code></pre></div>
     const tocSpacer = document.createElement("div");
     tocSpacer.setAttribute("aria-hidden", "true");
     toc.appendChild(tocSpacer);
+    function filterContents() {
+      const mode = tocFilter.value;
+      const list = subjectBNote.hidden ? toc : subjectBNote;
+      const unit = subjectBNote.hidden ? "単元" : "演習";
+      const includeUnlearned = mode === "unlearned" || mode === "remaining";
+      const includeReview = mode === "review" || mode === "remaining";
+      let total = 0;
+      let fieldMatches = 0;
+      // Walk back to each field heading after counting its chapters.
+      for (const item of Array.from(list.children).reverse()) {
+        if (item.matches(".toc-field")) {
+          item.hidden = fieldMatches === 0;
+          fieldMatches = 0;
+          continue;
+        }
+        if (!item.matches("details:not(.chapter-map)")) continue;
+        let matches = 0;
+        for (const link of item.querySelectorAll("a")) {
+          const record = recordControls.get(link.hash.slice(1));
+          const unlearned = !record?.done.checked;
+          const review = record?.review.checked;
+          const show = mode === "all" || (includeUnlearned && unlearned) || (includeReview && review);
+          link.hidden = !show;
+          if (show) matches++;
+        }
+        item.hidden = matches === 0;
+        fieldMatches += matches;
+        total += matches;
+      }
+      toc.toggleAttribute("data-filtered", mode !== "all");
+      byId("toc-filter-result").textContent = mode === "all" ? "" :
+        total ? total + unit + "が該当します。" : "該当する" + unit + "はありません。";
+    }
+    tocFilter.addEventListener("change", () => {
+      tocSpacer.style.height = "";
+      filterContents();
+    });
     toc.addEventListener("click", (event) => {
       const summary = event.target.closest("summary");
       if (!summary || ![toc, subjectBNote].includes(summary.parentElement.parentElement) || !summary.parentElement.open) return;
@@ -13544,6 +13599,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
       const isSubjectB = subject === "subject-b";
       for (const item of subjectAItems) item.hidden = isSubjectB;
       subjectBNote.hidden = !isSubjectB;
+      filterContents();
       subjectA.setAttribute("aria-pressed", String(subject === "subject-a"));
       subjectB.setAttribute("aria-pressed", String(isSubjectB));
       const current = sections.find(section => section.id === hash) ?? byId("intro");
@@ -13592,6 +13648,10 @@ WHERE p.点検月 = :対象月</code></pre></div>
       jump.addEventListener("click", () => {
         rememberReaderPosition();
         setTocOpen(true);
+        if (entry.hidden) {
+          tocFilter.focus();
+          return;
+        }
         chapter.open = true;
         entry.focus({ preventScroll: true });
         entry.scrollIntoView({ block: "center" });
@@ -28039,7 +28099,6 @@ WHERE p.点検月 = :対象月</code></pre></div>
 
     const template = byId("practice-template");
     const studyRecordsKey = "ap-study-note.checks.v1";
-    const recordControls = new Map();
 
     function readStudyChecks() {
       const saved = JSON.parse(localStorage.getItem(studyRecordsKey));
@@ -28068,6 +28127,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
     }
 
     function updateProgress() {
+      filterContents();
       const countDone = pages => pages.filter(({ id }) => recordControls.get(id).done.checked).length;
       byId("progress").textContent = "学習済み " + countDone(lessons) + " / " + lessons.length + "単元";
       byId("progress-b").textContent = "学習済み " + countDone(subjectBLessons) + " / " + subjectBLessons.length + "演習";
