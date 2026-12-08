@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#143f46">
+  <title>3-3 NULLと3値論理｜データベーススペシャリスト 科目A-2 学習ノート</title>
+  <link rel="stylesheet" href="style.css"><script defer src="common.js?v=2"></script><script defer src="practice.js"></script><script defer src="three-valued-logic.js"></script>
+</head>
+<body data-unit="three-valued-logic">
+  <a class="skip" href="#main">本文へ</a>
+  <header class="top"><div class="bar">
+    <a class="brand" href="index.html"><span class="db-mark" aria-hidden="true"><i></i></span><span>データベーススペシャリスト<small>科目A-2 学習ノート</small></span></a>
+    <nav aria-label="学習ナビ"><a href="index.html">学習目次</a><a href="index.html?view=review">要復習<span class="count" data-count>0</span></a></nav>
+  </div></header>
+  <main class="wrap" id="main">
+    <div class="page-heading"><div class="kicker"><span class="rule"></span>第3章　関係演算とSQL</div><h1>3-3 NULLと3値論理</h1>
+      <p class="intro">遅延が0分だった便と、まだ計測できていない便があります。「遅延が正ではない便」を抽出すると、どちらが残るでしょうか。</p></div>
+    <div class="lesson-layout">
+      <aside class="lesson-nav"><nav aria-label="単元の中の目次"><strong>この単元</strong><a href="#reading">未計測と実測0分</a><a href="#lab">条件を変える例題</a><a href="#quiz">確認問題（4問）</a><a href="#review">復習と振り返り</a></nav></aside>
+      <article class="lesson">
+        <section id="reading"><h2>「0分」と「まだ分からない」を区別する</h2>
+          <p>配送記録の一行は1便です。遅延分の <code>NULL</code> は未計測を表します。「至急」には全件で「はい」か「いいえ」が入っています。</p>
+          <table><caption>初期の配送記録</caption><thead><tr><th scope="col">便</th><th scope="col">遅延分</th><th scope="col">至急</th></tr></thead><tbody id="flights"></tbody></table>
+          <p>Bは実測0分なので「遅延分 &gt; 0」は偽です。CとDは分数が分からないので、同じ比較の結果は<strong>不明</strong>です。SQLの <code>WHERE</code> が通すのは条件が真の行だけです。</p>
+          <h3>もう一方の条件で答えが決まることがある</h3>
+          <p>「遅延あり <strong>かつ</strong> 至急」なら、至急が「いいえ」の便は遅延分が分からなくても偽です。「遅延あり <strong>または</strong> 至急」なら、至急が「はい」の便は遅延分が分からなくても真です。否定する <code>NOT</code> は真と偽を入れ替え、不明を不明のままにします。</p>
+        </section>
+        <section id="lab"><p class="section-type">操作例題</p><h2>未計測のC・Dは条件を通る？</h2>
+          <p>Pは「遅延分 &gt; 0」、Qは「至急 = 'はい'」です。最初はP AND Q。CとDそれぞれの判定を予想してから、結果を開いてください。</p>
+          <div class="lab-box"><div class="lab-controls">
+            <fieldset><legend>WHEREで判定する条件</legend><div class="segments">
+                <label><input type="radio" name="predicate" value="and" checked><span>P AND Q</span></label>
+                <label><input type="radio" name="predicate" value="or"><span>P OR Q</span></label>
+                <label><input type="radio" name="predicate" value="not"><span>NOT P</span></label>
+                <label><input type="radio" name="predicate" value="null"><span>遅延分 IS NULL</span></label>
+              </div></fieldset>
+            <label class="check"><input type="checkbox" id="measure-c">Cを未計測から実測0分に変える</label>
+          </div><div class="lab-output">
+            <details class="sql-detail" id="truth-details"><summary>便ごとの判定と残る行を確かめる</summary>
+            <table><caption>判定時の遅延分と各条件の値</caption><thead><tr><th scope="col">便</th><th scope="col">遅延分</th><th scope="col">P</th><th scope="col">Q</th><th scope="col" id="decision-heading">P AND Q</th></tr></thead><tbody id="judgments"></tbody></table>
+            <p class="observation" id="result" role="status"></p>
+            <pre><code id="sql"></code></pre></details>
+            <button id="reset-lab" type="button" class="secondary">初期条件に戻す</button>
+          </div></div>
+          <p><code>遅延分 IS NULL</code> は未計測の行で真になります。<code>遅延分 = NULL</code> は未計測の行でも比較結果が不明なので、その条件だけでは1行も通りません。</p>
+          <p><a href="outer-join.html">3-4 左外部結合と集計</a>では、結合で補われたNULLがWHEREでどう扱われるかを追います。</p>
+        </section>
+        <section id="quiz"><p class="section-type">独自問題 · 四肢択一</p><h2>確認問題</h2>
+          <p>各問でア〜エから一つ選び、「解答して解説を読む」を押してください。問題文に書かれた条件で考えます。上の例題の設定は引き継ぎません。</p>
+          <div id="quiz-controls"></div>
+        </section>
+        <section id="review"><h2>復習と振り返り</h2>
+          <div id="review-controls"></div>
+        </section>
+        <section class="references"><h2>関連する公式問題</h2><p>例題・確認4問・解説は独自作成です。次の問題で問われた判断を参考にしています。</p>
+          <p>不明を含む論理積の結果を、もう一方の条件から判断する。 <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_db_am2_qs.pdf#page=6">令和7年度秋期 DB 午前Ⅱ 問7</a></p>
+        </section>
+      </article>
+    </div>
+  </main><footer class="site-foot">データベーススペシャリスト試験　科目A-2 学習ノート</footer>
+</body>
+</html>

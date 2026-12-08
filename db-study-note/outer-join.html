@@ -4,13 +4,13 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#143f46">
   <title>3-4 左外部結合と集計｜データベーススペシャリスト 科目A-2 学習ノート</title>
-  <link rel="stylesheet" href="style.css"><script defer src="common.js"></script><script defer src="lesson.js"></script>
+  <link rel="stylesheet" href="style.css"><script defer src="common.js?v=2"></script><script defer src="practice.js"></script><script defer src="lesson.js?v=2"></script>
 </head>
-<body>
+<body data-unit="outer-join">
   <a class="skip" href="#main">本文へ</a>
   <header class="top"><div class="bar">
-    <a class="brand" href="./"><span class="db-mark" aria-hidden="true"><i></i></span><span>データベーススペシャリスト<small>科目A-2 学習ノート</small></span></a>
-    <nav aria-label="学習ナビ"><a href="./">学習目次</a><a href="./?view=review">要復習<span class="count" data-count>0</span></a></nav>
+    <a class="brand" href="index.html"><span class="db-mark" aria-hidden="true"><i></i></span><span>データベーススペシャリスト<small>科目A-2 学習ノート</small></span></a>
+    <nav aria-label="学習ナビ"><a href="index.html">学習目次</a><a href="index.html?view=review">要復習<span class="count" data-count>0</span></a></nav>
   </div></header>
   <main class="wrap" id="main">
     <div class="page-heading"><div class="kicker"><span class="rule"></span>第3章　関係演算とSQL</div><h1>3-4 左外部結合と集計</h1>
@@ -41,23 +41,10 @@
         </section>
         <section id="quiz"><p class="section-type">独自問題 · 四肢択一</p><h2>確認問題</h2>
           <p>各問でア〜エから一つ選び、「解答して解説を読む」を押してください。問題文に書かれた条件で考えます。上の例題の設定は引き継ぎません。</p>
-          <div class="quiz-card"><div class="quiz-top"><span id="q-position"></span><span id="q-level"></span></div>
-            <h3 id="q-title" tabindex="-1"></h3><div id="q-context"></div>
-            <form id="q-form"><fieldset><legend class="sr-only">解答を一つ選ぶ</legend><div id="q-options"></div></fieldset><button type="submit" class="primary" id="grade">解答して解説を読む</button></form>
-            <div id="feedback" tabindex="-1" hidden></div>
-            <div class="q-nav"><button type="button" id="prev" class="secondary" hidden>前の問題</button><button type="button" id="next" class="primary" hidden>次の問題</button></div>
-          </div>
-          <div id="summary" class="summary" tabindex="-1" hidden><h3>4問の結果</h3><p id="score"></p><div class="actions"><a href="#review" class="primary">復習と振り返りへ</a><button type="button" id="retry" class="secondary">もう一度解く</button></div></div>
+          <div id="quiz-controls"></div>
         </section>
         <section id="review"><h2>復習と振り返り</h2>
-          <p>もう一度追いたい行があれば、この単元に印を付けてください。「要復習の目次」でこの単元を開き直せます。</p>
-          <div class="review-box"><label class="check"><input type="checkbox" data-review-box>要復習にする</label><a href="./?view=review">要復習の目次を開く</a></div>
-          <p id="save-message" class="muted" role="status">記録はこのブラウザーに保存されます。</p>
-          <details class="source-detail"><summary>次の単元のために感想を残す</summary>
-            <p>難しかった問番号や、理解の助けになった行を一つ教えてください。記入した感想はコピーして、教材を紹介してくれた方に渡せます。</p>
-            <label for="note">この単元の感想</label><textarea id="note" rows="3" placeholder="例：問3で、0分と未計測を分ける理由が分かった。"></textarea>
-            <button type="button" class="secondary" id="copy-note">感想をコピー</button><span role="status" class="muted" id="copy-status"></span>
-          </details>
+          <div id="review-controls"></div>
         </section>
         <section class="references"><h2>関連する公式問題</h2><p>例題のデータ・確認4問・解説はこの教材の独自作成です。次のDB午前Ⅱで問われた判断を参考にしています。</p>
           <ul><li>一致する明細が複数あるとき、結合結果に何行現れるか。<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_db_am2_qs.pdf#page=9">令和6年度秋期 問9</a></li>

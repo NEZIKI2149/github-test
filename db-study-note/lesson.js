@@ -1,24 +1,11 @@
 "use strict";
 
-const byId = id => document.getElementById(id);
 const offices = [{id: "A", name: "青葉"}, {id: "B", name: "港"}, {id: "C", name: "丘"}];
 const tickets = [
   {id: "T1", office: "A", state: "完了", minutes: 10},
   {id: "T2", office: "A", state: "完了", minutes: 30},
   {id: "T3", office: "B", state: "対応中", minutes: null}
 ];
-function fillTable(id, rows) {
-  const tbody = byId(id);
-  tbody.replaceChildren();
-  for (const values of rows) {
-    const row = tbody.insertRow();
-    values.forEach(value => {
-      const cell = row.insertCell();
-      cell.textContent = value ?? "NULL";
-      if (value === null) cell.className = "null";
-    });
-  }
-}
 fillTable("offices", offices.map(o => [o.id, o.name]));
 fillTable("tickets", tickets.map(t => [t.id, t.office, t.state, t.minutes]));
 
@@ -98,89 +85,4 @@ const questions = [
     hints: ["先に0へ置き換えると、青葉で未計測を3件目の実測と数え、24÷3＝8分になります。", "", "港と丘の行がWHEREで消えるため、0を表示するためのグループ自体がありません。", "青葉のCOUNT(*)は未計測を含む3行です。24÷3＝8分になり、実測値だけの平均と異なります。"]
   }
 ];
-const letters = ["ア", "イ", "ウ", "エ"];
-let current = 0;
-const answers = Array(questions.length).fill(null);
-function renderQuestion(focus = false) {
-  const q = questions[current];
-  const answer = answers[current];
-  const graded = answer !== null;
-  byId("q-position").textContent = "問 " + (current + 1) + " / " + questions.length;
-  byId("q-level").textContent = q.level;
-  byId("q-title").textContent = q.title;
-  byId("q-context").replaceChildren();
-  const intro = document.createElement("p");
-  intro.textContent = q.context;
-  byId("q-context").append(intro);
-  if (q.sql || q.note) {
-    const extra = document.createElement(q.sql ? "pre" : "p");
-    extra.textContent = q.sql || q.note;
-    byId("q-context").append(extra);
-  }
-  const options = byId("q-options");
-  options.replaceChildren();
-  q.options.forEach((value, i) => {
-    const label = document.createElement("label");
-    label.className = "option";
-    const input = document.createElement("input");
-    input.type = "radio"; input.name = "choice"; input.value = String(i);
-    input.required = true; input.checked = answer === i; input.disabled = graded;
-    const letter = document.createElement("b");
-    letter.textContent = letters[i];
-    const text = document.createElement("span");
-    text.textContent = value;
-    label.append(input, letter, text);
-    options.append(label);
-  });
-  byId("grade").hidden = graded;
-  const feedback = byId("feedback");
-  feedback.hidden = !graded;
-  if (graded) {
-    feedback.replaceChildren();
-    const result = document.createElement("strong");
-    result.textContent = (answer === q.correct ? "正解" : "不正解") + "　答えは「" + letters[q.correct] + "」";
-    feedback.append(result);
-    if (answer !== q.correct) {
-      const hint = document.createElement("p");
-      hint.textContent = "選んだ「" + letters[answer] + "」について　" + q.hints[answer];
-      feedback.append(hint);
-    }
-    const why = document.createElement("p");
-    why.textContent = q.why;
-    feedback.append(why);
-  }
-  byId("prev").hidden = current === 0;
-  byId("next").hidden = !graded;
-  byId("next").textContent = current === questions.length - 1 ? "結果を見る" : "次の問題";
-  if (focus) byId("q-title").focus();
-}
-byId("q-form").addEventListener("submit", e => {
-  e.preventDefault();
-  const choice = new FormData(e.currentTarget).get("choice");
-  if (choice === null || answers[current] !== null) return;
-  answers[current] = Number(choice);
-  renderQuestion();
-  byId("feedback").focus();
-});
-byId("prev").addEventListener("click", () => { current--; byId("summary").hidden = true; renderQuestion(true); });
-byId("next").addEventListener("click", () => {
-  if (current < questions.length - 1) { current++; renderQuestion(true); return; }
-  const score = answers.filter((a, i) => a === questions[i].correct).length;
-  byId("score").textContent = "4問中 " + score + " 問正解";
-  byId("summary").hidden = false;
-  byId("summary").focus();
-});
-byId("retry").addEventListener("click", () => {
-  answers.fill(null); current = 0; byId("summary").hidden = true; renderQuestion(true);
-});
-byId("copy-note").addEventListener("click", async () => {
-  const note = byId("note");
-  if (!note.value.trim()) { byId("copy-status").textContent = "感想を入力してください。"; note.focus(); return; }
-  try {
-    await navigator.clipboard.writeText("左外部結合と集計の感想\n" + note.value.trim());
-    byId("copy-status").textContent = "コピーしました。";
-  } catch {
-    note.focus(); note.select(); byId("copy-status").textContent = "選択した文章をコピーしてください。";
-  }
-});
-renderQuestion();
+startQuiz(questions);

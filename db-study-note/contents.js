@@ -1,6 +1,5 @@
 "use strict";
 
-const sample = "左外部結合と集計";
 const examPapers = {
   4: "gmcbt80000008smf-att/2022r04a_db_am2_qs.pdf",
   5: "ps6vr70000010d6y-att/2023r05a_db_am2_qs.pdf",
@@ -36,7 +35,7 @@ const chapters = [
       ["集合演算と重複行", "和集合 差集合 積集合 共通集合 和両立 UNION ALL EXCEPT INTERSECT DISTINCT", [4, 9, 9, "重複行の有無から二つの問合せの結果を比べる"]],
       ["すべての条件を満たす関係除算", "商演算 関係代数 射影 直積 差演算", [5, 11, 9, "指定された値をすべて持つ組を表から選ぶ"]],
       ["NULLと3値論理", "三値論理 真 偽 不定 不明 UNKNOWN AND OR NOT IS NULL WHERE", [7, 7, 6, "不定を含む論理積の結果を求める"]],
-      [sample, "外部結合 LEFT JOIN OUTER ON WHERE GROUP BY HAVING COUNT AVG NULL 平均", [6, 7, 7, "結合後の平均に含める行を選ぶ"]],
+      ["左外部結合と集計", "外部結合 LEFT JOIN OUTER ON WHERE GROUP BY HAVING COUNT AVG NULL 平均", [6, 7, 7, "結合後の平均に含める行を選ぶ"]],
       ["相関副問合せとEXISTS", "相関副問い合わせ サブクエリ 相関サブクエリ NOT EXISTS 存在判定", [4, 8, 8, "外側の行ごとに条件を満たす行が存在するか調べる"]],
       ["グループ内の順位付け", "ウィンドウ関数 窓関数 RANK DENSE_RANK ROW_NUMBER OVER PARTITION BY ORDER BY ランキング", [5, 9, 7, "クラスごとに得点順の順位を付ける"]]
     ]
@@ -123,6 +122,10 @@ if (reviewOnly) {
   document.getElementById("outline-note").textContent = "全" + chapters.length + "章・" + unitCount + "単元";
 }
 document.getElementById(reviewOnly ? "review-link" : "home-link").setAttribute("aria-current", "page");
+function rememberChapter(key, isOpen) {
+  if (isOpen) opened.add(key); else opened.delete(key);
+  try { sessionStorage.setItem(treeKey, JSON.stringify([...opened])); } catch {}
+}
 function renderContents() {
   const words = normalise(search.value).split(/\s+/).filter(Boolean);
   let count = 0;
@@ -131,10 +134,10 @@ function renderContents() {
   chapters.forEach(({openKey, field, name, goal, units}, index) => {
     const found = units
       .map(([title, terms, example], unitIndex) => ({
-        number: `${index + 1}-${unitIndex + 1}`, title, terms, example
+        number: `${index + 1}-${unitIndex + 1}`, title, terms, example, slug: lessonSlugs.get(title)
       }))
-      .filter(({number, title, terms}) =>
-        (!reviewOnly || (marked && title === sample)) &&
+      .filter(({number, title, terms, slug}) =>
+        (!reviewOnly || markedUnits.has(slug)) &&
         words.every(word => normalise([number, field, name, title, terms].join(" ")).includes(word)));
     if (!found.length) return;
     count += found.length;
@@ -149,18 +152,20 @@ function renderContents() {
     const goalText = document.createElement("p");
     goalText.textContent = goal;
     body.append(goalText);
-    found.forEach(({number, title}) => {
-      const active = title === sample;
-      const row = document.createElement(active ? "a" : "div");
-      row.className = "unit" + (active ? " live-unit" : "");
-      if (active) row.href = "outer-join.html";
+    found.forEach(({number, title, slug}) => {
+      const row = document.createElement(slug ? "a" : "div");
+      row.className = "unit" + (slug ? " live-unit" : "");
+      if (slug) {
+        row.href = slug + ".html";
+        row.addEventListener("click", () => rememberChapter(openKey, true));
+      }
       const unitNumber = document.createElement("span");
       unitNumber.className = "unit-no";
       unitNumber.textContent = number;
       const label = document.createElement("span");
       label.textContent = title;
       const state = document.createElement("small");
-      state.textContent = active ? (marked ? "要復習" : "学習する") : "作成予定";
+      state.textContent = slug ? (markedUnits.has(slug) ? "要復習" : "学習する") : "作成予定";
       row.append(unitNumber, label, state);
       body.append(row);
     });
@@ -196,13 +201,12 @@ function renderContents() {
     sections.get(field).append(group);
     group.addEventListener("toggle", () => {
       if (!group.isConnected || reviewOnly || words.length) return;
-      if (group.open) opened.add(openKey); else opened.delete(openKey);
-      try { sessionStorage.setItem(treeKey, JSON.stringify([...opened])); } catch {}
+      rememberChapter(openKey, group.open);
     });
   });
   const empty = document.getElementById("empty");
   empty.hidden = count !== 0;
-  empty.textContent = reviewOnly && !marked ? "要復習の単元はまだありません。単元の最後で「要復習にする」にチェックすると、ここに表示されます。" : "該当する単元がありません。別のキーワードで検索してください。";
+  empty.textContent = reviewOnly && markedUnits.size === 0 ? "要復習の単元はまだありません。単元の最後で「要復習にする」にチェックすると、ここに表示されます。" : "該当する単元がありません。別のキーワードで検索してください。";
   const matches = document.getElementById("matches");
   matches.hidden = !words.length;
   matches.textContent = words.length ? count + "単元が一致" : "";

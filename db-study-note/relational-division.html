@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#143f46">
+  <title>3-2 すべての条件を満たす関係除算｜データベーススペシャリスト 科目A-2 学習ノート</title>
+  <link rel="stylesheet" href="style.css"><script defer src="common.js?v=2"></script><script defer src="practice.js"></script><script defer src="relational-division.js"></script>
+</head>
+<body data-unit="relational-division">
+  <a class="skip" href="#main">本文へ</a>
+  <header class="top"><div class="bar">
+    <a class="brand" href="index.html"><span class="db-mark" aria-hidden="true"><i></i></span><span>データベーススペシャリスト<small>科目A-2 学習ノート</small></span></a>
+    <nav aria-label="学習ナビ"><a href="index.html">学習目次</a><a href="index.html?view=review">要復習<span class="count" data-count>0</span></a></nav>
+  </div></header>
+  <main class="wrap" id="main">
+    <div class="page-heading"><div class="kicker"><span class="rule"></span>第3章　関係演算とSQL</div><h1>3-2 すべての条件を満たす関係除算</h1>
+      <p class="intro">受付と照合の研修が両方必要な仕事です。研修を二つ修了した人は、全員推薦できるでしょうか。</p></div>
+    <div class="lesson-layout">
+      <aside class="lesson-nav"><nav aria-label="単元の中の目次"><strong>この単元</strong><a href="#reading">修了表と必須研修</a><a href="#lab">条件を変える例題</a><a href="#quiz">確認問題（4問）</a><a href="#review">復習と振り返り</a></nav></aside>
+      <article class="lesson">
+        <section id="reading"><h2>凛が受けた二つの研修を確かめる</h2>
+          <p>候補の名簿には葵・凛・悠・蘭がいます。修了表は「人・研修」の組を1行ずつ記録し、同じ組は1回だけ登録します。読みやすいよう、下では一人ずつまとめています。</p>
+          <table><caption>名簿の4人と修了記録</caption><thead><tr><th scope="col">候補</th><th scope="col">修了した研修</th></tr></thead><tbody id="courses"></tbody></table>
+          <p>凛は受付と記録を修了しました。必須が受付と照合なら、凛には照合が一つ足りません。葵は記録も受けていますが、必須の二つを両方持つので推薦できます。</p>
+          <h3>必要な組を作り、実績と突き合わせる</h3>
+          <p>各人について必須研修を一つずつ並べます。その組が修了表にあれば消し、残った組を「不足」として読みます。不足に一度も現れない人が、すべての条件を満たす人です。</p>
+        </section>
+        <section id="lab"><p class="section-type">操作例題</p><h2>必須研修を変えて推薦者を探す</h2><p>「照合」を外すと、今まで推薦できなかった誰が加わるでしょうか。条件を選び、必要な組から順に確かめてください。</p>
+          <div class="lab-box"><div class="lab-controls"><fieldset><legend>必須の研修</legend><div class="segments">
+                <label><input type="radio" name="required" value="both" checked><span>受付・照合</span></label>
+                <label><input type="radio" name="required" value="reception"><span>受付のみ</span></label>
+                <label><input type="radio" name="required" value="records"><span>受付・記録</span></label>
+                <label><input type="radio" name="required" value="empty"><span>指定なし</span></label>
+              </div></fieldset></div>
+          <div class="lab-output">
+            <div id="needed-step" hidden><h3 id="needed-title" tabindex="-1">名簿と必須研修から作った組</h3><table><caption>担当者ごとの必要な組</caption><thead><tr><th scope="col">候補</th><th scope="col">必要な研修</th></tr></thead><tbody id="needed"></tbody></table><p id="needed-count"></p></div>
+            <div id="missing-step" hidden><h3 id="missing-title" tabindex="-1">修了表に見つからなかった組</h3><table><caption>担当者ごとの不足</caption><thead><tr><th scope="col">候補</th><th scope="col">不足する研修</th></tr></thead><tbody id="missing"></tbody></table><p id="missing-count"></p></div>
+            <div id="passed-step" hidden><h3 id="passed-title" tabindex="-1">不足のない候補</h3><p class="observation" id="result"></p></div>
+            <button id="reveal-step" type="button" class="secondary">必要な組を見る</button>
+          </div></div>
+          <details class="sql-detail"><summary>同じ手順を関係演算の式で読む</summary>
+            <p>名簿を C、必須研修を S、修了表を R とすると、全員に必要な組は直積 C × S、不足する組は差 (C × S) − R です。不足表から人の列だけを取り出す操作を「射影」といいます。その人たちを C から除くと推薦者が残ります。</p>
+            <p>通常の関係除算 R ÷ S では候補を R に現れる人から取ります。必須が空なら不足する組も0組。名簿を出発点にした例題では蘭も含む4人、修了表を出発点にした除算では記録のある3人が答えです。</p>
+          </details>
+        </section>
+        <section id="quiz"><p class="section-type">独自問題 · 四肢択一</p><h2>確認問題</h2>
+          <p>各問でア〜エから一つ選び、「解答して解説を読む」を押してください。問題文に書かれた条件で考えます。上の例題の設定は引き継ぎません。</p>
+          <div id="quiz-controls"></div>
+        </section>
+        <section id="review"><h2>復習と振り返り</h2>
+          <div id="review-controls"></div>
+        </section>
+        <section class="references"><h2>関連する公式問題</h2><p>例題・確認4問・解説は独自作成です。次の問題で問われた判断を参考にしています。</p>
+          <p>二つの関係を照合して、すべての条件を満たす組を選ぶ。 <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_db_am2_qs.pdf#page=9">令和5年度秋期 DB 午前Ⅱ 問11</a></p>
+        </section>
+      </article>
+    </div>
+  </main><footer class="site-foot">データベーススペシャリスト試験　科目A-2 学習ノート</footer>
+</body>
+</html>

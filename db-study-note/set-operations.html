@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#143f46">
+  <title>3-1 集合演算と重複行｜データベーススペシャリスト 科目A-2 学習ノート</title>
+  <link rel="stylesheet" href="style.css"><script defer src="common.js?v=2"></script><script defer src="practice.js"></script><script defer src="set-operations.js"></script>
+</head>
+<body data-unit="set-operations">
+  <a class="skip" href="#main">本文へ</a>
+  <header class="top"><div class="bar">
+    <a class="brand" href="index.html"><span class="db-mark" aria-hidden="true"><i></i></span><span>データベーススペシャリスト<small>科目A-2 学習ノート</small></span></a>
+    <nav aria-label="学習ナビ"><a href="index.html">学習目次</a><a href="index.html?view=review">要復習<span class="count" data-count>0</span></a></nav>
+  </div></header>
+  <main class="wrap" id="main">
+    <div class="page-heading"><div class="kicker"><span class="rule"></span>第3章　関係演算とSQL</div><h1>3-1 集合演算と重複行</h1>
+      <p class="intro">同じ拠点に何度も通知した日。送信履歴を全部並べたときと、通知先を一覧にしたときで、結果は何行になるでしょうか。</p></div>
+    <div class="lesson-layout">
+      <aside class="lesson-nav"><nav aria-label="単元の中の目次"><strong>この単元</strong><a href="#reading">二つの送信ログ</a><a href="#lab">条件を変える例題</a><a href="#quiz">確認問題（4問）</a><a href="#review">復習と振り返り</a></nav></aside>
+      <article class="lesson">
+        <section id="reading"><h2>ログの一行は、通知を送った1回</h2>
+          <p>青葉には午前中に同じ経路で2回送信しました。午前1と午前2は別々の送信です。行番号は元の記録を探す目印として使います。</p>
+          <div class="table-pair"><table><caption>午前の送信ログ</caption><thead><tr><th scope="col">行</th><th scope="col">拠点</th><th scope="col">経路</th></tr></thead><tbody id="morning"></tbody></table><table><caption>午後の送信ログ</caption><thead><tr><th scope="col">行</th><th scope="col">拠点</th><th scope="col">経路</th></tr></thead><tbody id="afternoon"></tbody></table></div>
+          <h3>どの列を比べるかを先に決める</h3>
+          <p>拠点名だけなら、午前3の「港」と午後2の「港」は同じ値です。経路も取り出すと、「港・メール」と「港・アプリ」は違う組になります。SQLの集合演算では、左右の列数と対応する位置の型をそろえ、選んだ列の値すべてで一行を比較します。</p>
+          <p><code>UNION ALL</code> は全行を連ねます。<code>UNION</code> は左右を合わせて同じ行を1行に、<code>INTERSECT</code> は左右に共通する行を各1行に、<code>EXCEPT</code> は左だけにある行を各1行にします。</p>
+          <p>一つのログ内で重複を除くときは <code>SELECT DISTINCT 拠点</code> を使えます。午前の青葉2行を1行にしても、午後の青葉1行は午後のログに残ります。</p>
+        </section>
+        <section id="lab"><p class="section-type">操作例題</p><h2>列や演算を変えると、港は残る？</h2>
+          <p>最初は拠点だけをすべて連ねます。まず「青葉」が何行になるか予想してください。次に共通する行だけを取り、経路も選ぶと、港の行はどうなるでしょうか。</p>
+          <div class="lab-box"><div class="lab-controls">
+            <fieldset><legend>選ぶ列</legend><div class="segments">
+                <label><input type="radio" name="columns" value="office" checked><span>拠点</span></label>
+                <label><input type="radio" name="columns" value="both"><span>拠点と経路</span></label>
+              </div></fieldset>
+            <fieldset><legend>午前と午後をどう合わせるか</legend><div class="segments">
+                <label><input type="radio" name="operation" value="UNION ALL" checked><span>UNION ALL</span></label>
+                <label><input type="radio" name="operation" value="UNION"><span>UNION</span></label>
+                <label><input type="radio" name="operation" value="INTERSECT"><span>INTERSECT</span></label>
+                <label><input type="radio" name="operation" value="EXCEPT"><span>EXCEPT（午前 − 午後）</span></label>
+              </div></fieldset>
+          </div><div class="lab-output">
+            <table><caption>同じ値の行を数える</caption><thead><tr><th scope="col">比較する値</th><th scope="col">午前</th><th scope="col">午後</th><th scope="col">結果</th></tr></thead><tbody id="tally"></tbody></table>
+            <p class="observation" id="result" role="status"></p>
+            <details class="sql-detail"><summary>この条件のSQLを読む</summary><pre><code id="sql"></code></pre></details>
+          </div></div>
+          <p>「結果」列の数だけ、その値が結果に現れます。0ならその値は結果に入りません。ここでは結果の行順は問いません。</p>
+        </section>
+        <section id="quiz"><p class="section-type">独自問題 · 四肢択一</p><h2>確認問題</h2>
+          <p>各問でア〜エから一つ選び、「解答して解説を読む」を押してください。問題文に書かれた条件で考えます。上の例題の設定は引き継ぎません。</p>
+          <div id="quiz-controls"></div>
+        </section>
+        <section id="review"><h2>復習と振り返り</h2>
+          <div id="review-controls"></div>
+        </section>
+        <section class="references"><h2>関連する公式問題</h2><p>例題・確認4問・解説は独自作成です。次の問題で問われた判断を参考にしています。</p>
+          <p>二つの問合せを比べるとき、重複する行の扱いを確かめる。 <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_db_am2_qs.pdf#page=9">令和4年度秋期 DB 午前Ⅱ 問9</a></p>
+        </section>
+      </article>
+    </div>
+  </main><footer class="site-foot">データベーススペシャリスト試験　科目A-2 学習ノート</footer>
+</body>
+</html>
