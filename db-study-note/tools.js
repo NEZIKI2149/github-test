@@ -1,0 +1,231 @@
+"use strict";
+
+(() => {
+  const prefix = "db-a2-study:";
+  const themeKey = prefix + "theme";
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
+  function themeSetting() {
+    try { return localStorage.getItem(themeKey) || "system"; } catch { return "system"; }
+  }
+  function applyTheme(value = themeSetting()) {
+    document.documentElement.dataset.theme = (value === "dark" || (value === "system" && media.matches)) ? "dark" : "light";
+  }
+  applyTheme();
+  media.addEventListener("change", () => applyTheme());
+  window.addEventListener("storage", e => { if (!e.key || e.key === themeKey) applyTheme(); });
+
+  function calculate(input) {
+    const source = input.normalize("NFKC").replace(/\s+/g,"").replace(/[×]/g,"*").replace(/[÷]/g,"/").replace(/[−]/g,"-");
+    if (!source || source.length > 220) throw new Error("計算式を1〜220文字で入力してください。");
+    const tokens = source.match(/(?:\d+(?:\.\d*)?|\.\d+)|[()+*/-]/g) || [];
+    if (tokens.join("") !== source) throw new Error("数値、四則演算、括弧を入力してください。");
+    let i = 0;
+    function value() {
+      const t = tokens[i++];
+      if (t === "-") return -value();
+      if (t === "+") return value();
+      if (t === "(") {
+        const n = sum(); if (tokens[i++] !== ")") throw new Error("括弧を閉じてください。"); return n;
+      }
+      if (t === undefined || !/^[\d.]/.test(t)) throw new Error("演算子の前後と数値を確認してください。");
+      return Number(t);
+    }
+    function product() {
+      let n = value();
+      while (tokens[i] === "*" || tokens[i] === "/") {
+        const op = tokens[i++], b = value();
+        if (op === "/" && b === 0) throw new Error("0で割ることはできません。");
+        n = op === "*" ? n*b : n/b;
+      }
+      return n;
+    }
+    function sum() {
+      let n = product();
+      while (tokens[i] === "+" || tokens[i] === "-") {
+        const op = tokens[i++], b = product(); n = op === "+" ? n+b : n-b;
+      }
+      return n;
+    }
+    const result = sum();
+    if (i !== tokens.length) throw new Error("演算子と括弧を確認してください。");
+    if (!Number.isFinite(result)) throw new Error("計算結果が大きすぎます。");
+    return String(Number(result.toPrecision(14)));
+  }
+  function ownedKey(key) {
+    if (key === themeKey || key === prefix + "assessment:chapter-3:v1" || key === prefix + "assessment:mock:v1") return true;
+    const parts = key.split(":");
+    return parts.length === 3 && parts[0] === "db-a2-study" && [...lessonSlugs.values()].includes(parts[1])
+      && ["studied", "review", "memo", "feedback", "quiz"].includes(parts[2]);
+  }
+  function collectRecords() {
+    const entries = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && ownedKey(key)) entries[key] = localStorage.getItem(key);
+    }
+    return entries;
+  }
+  const option = x => x === null || Number.isInteger(x) && x >= 0 && x < 4;
+  function validRecord(key, value) {
+    if (typeof value !== "string") return false;
+    if (key === themeKey) return ["light","dark","system"].includes(value);
+    if (/:(studied|review)$/.test(key)) return value === "1";
+    if (key.endsWith(":memo")) return true;
+    const data = JSON.parse(value);
+    if (!data || typeof data !== "object" || Array.isArray(data)) return false;
+    if (key.endsWith(":feedback")) return Object.entries(data).every(([k,v])=>/^[0-4]$/.test(k) && typeof v === "string");
+    if (key.endsWith(":quiz")) {
+      return data.v === 1 && typeof data.signature === "string" && data.answers?.length === 4 && data.answers.every(option) &&
+        Array.isArray(data.queue) && data.queue.length > 0 && data.queue.length <= 4 && new Set(data.queue).size === data.queue.length &&
+        data.queue.every(x=>Number.isInteger(x) && x>=0 && x<4) && Number.isInteger(data.at) && data.at>=0 && data.at<data.queue.length &&
+        ["question","summary"].includes(data.view) && (data.view !== "summary" || !data.answers.includes(null)) &&
+        data.answers.every((answer,i) => answer !== null || data.queue.includes(i)) &&
+        (!data.pending || (data.queue.includes(data.pending.index) &&
+          data.answers[data.pending.index] === null && Number.isInteger(data.pending.choice) && option(data.pending.choice)));
+    }
+    const timed = key === prefix + "assessment:mock:v1";
+    return data.version === 1 && typeof data.id === "string" && Number.isSafeInteger(data.started) && data.started > 0
+      && data.deadline === (timed ? data.started + 40 * 60000 : 0) && (timed || data.finish !== "timeout")
+      && Array.isArray(data.answers) && data.answers.length === (timed ? 25 : 6) && data.answers.every(option) && Array.isArray(data.flags) && data.flags.length === data.answers.length
+      && data.flags.every(x=>typeof x === "boolean") && Number.isInteger(data.index) && data.index>=0 && data.index<data.answers.length
+      && ["","manual","timeout"].includes(data.finish);
+  }
+  function parseRecords(text) {
+    const file = JSON.parse(text);
+    if (file?.format !== "db-a2-study-record" || file.version !== 1 || !file.records || typeof file.records !== "object" || Array.isArray(file.records))
+      throw new Error("データベーススペシャリスト学習ノートの引き継ぎファイルを選んでください。");
+    for (const [key,value] of Object.entries(file.records))
+      if (!ownedKey(key) || !validRecord(key,value)) throw new Error("対応していない項目、または壊れた記録があります。");
+    return file.records;
+  }
+  function applyRecords(incoming, replace) {
+    const previous = collectRecords(), changes = [];
+    const desired = replace ? incoming : {...previous,...incoming};
+    if (!replace) {
+      for (const key of Object.keys(incoming)) {
+        if (key.endsWith(":feedback") && previous[key]) {
+          desired[key] = JSON.stringify({...JSON.parse(previous[key]),...JSON.parse(incoming[key])});
+        }
+      }
+    }
+    try {
+      for (const key of new Set([...Object.keys(previous),...Object.keys(desired)])) {
+        if (previous[key] === desired[key]) continue;
+        if (desired[key] === undefined) localStorage.removeItem(key); else localStorage.setItem(key, desired[key]);
+        changes.push(key);
+      }
+    } catch (error) {
+      for (const key of changes.reverse()) {
+        if (previous[key] === undefined) localStorage.removeItem(key); else localStorage.setItem(key, previous[key]);
+      }
+      throw error;
+    }
+  }
+  function installTools() {
+    const nav = document.querySelector("header nav");
+    if (!nav) return;
+    const trigger = makeNode("button","学習ツール","tool-trigger");
+    trigger.type = "button"; trigger.setAttribute("aria-haspopup","dialog");
+    nav.append(trigger);
+    const dialog = makeNode("dialog",undefined,"tool-dialog");
+    dialog.setAttribute("aria-labelledby","tool-title");
+    dialog.innerHTML = '<div class="tool-heading"><h2 id="tool-title">学習ツール</h2><button type="button" class="secondary" id="close-tools">閉じる</button></div>' +
+      '<label class="theme-control">画面の配色 <select id="theme-select"><option value="system">端末に合わせる</option><option value="light">明るい</option><option value="dark">暗い</option></select></label>' +
+      '<button type="button" class="secondary" id="open-calc">電卓を開く</button>' +
+      '<details class="source-detail" id="transfer"><summary>学習記録の引き継ぎ</summary><p>学習状態・解答・メモ・感想の下書き・演習の記録と配色をファイルで移せます。</p>' +
+      '<button type="button" class="secondary" id="save-records">記録を書き出す</button><label class="import-file">記録を読み込む<input type="file" id="load-records" accept=".json,application/json"></label>' +
+      '<div id="import-preview" hidden><label>読み込み方法 <select id="import-mode"><option value="merge">現在の記録とまとめる</option><option value="replace">この教材の記録を置き換える</option></select></label><p id="import-description"></p><button type="button" class="primary" id="apply-import">読み込みを確定</button></div>' +
+      '<p role="status" id="transfer-status"></p></details>';
+    document.body.append(dialog);
+    const id = key => document.getElementById(key);
+    trigger.onclick = () => { id("theme-select").value = themeSetting(); dialog.showModal(); };
+    id("close-tools").onclick = () => dialog.close();
+    dialog.addEventListener("click",e=>{ if (e.target === dialog) { const b=dialog.getBoundingClientRect(); if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close(); } });
+    id("theme-select").onchange = e => { applyTheme(e.target.value); try { localStorage.setItem(themeKey,e.target.value); } catch {} };
+    id("save-records").onclick = () => {
+      try {
+        const file = {format:"db-a2-study-record",version:1,records:collectRecords()};
+        const url = URL.createObjectURL(new Blob([JSON.stringify(file,null,2)],{type:"application/json"}));
+        const now = new Date();
+        const day = [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("-");
+        const a = makeLink("",url); a.download = "db-study-" + day + ".json";
+        document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),60000);
+        id("transfer-status").textContent = "引き継ぎファイルを書き出しました。";
+      } catch { id("transfer-status").textContent = "記録を読み出せませんでした。ブラウザーの保存設定を確認してください。"; }
+    };
+    let pending, readNumber = 0;
+    const describe = () => {
+      id("import-description").textContent = id("import-mode").value === "replace" ?
+        "ファイルにない学習記録は、この端末から削除されます。" :
+        "両方にある単元メモ・解答・同じ問の感想には、ファイルの内容を使います。";
+    };
+    id("import-mode").onchange = describe;
+    id("load-records").onchange = async e => {
+      const file = e.target.files[0], ticket = ++readNumber;
+      pending = null; id("import-preview").hidden = true; id("transfer-status").textContent = "";
+      if (!file) return;
+      try {
+        if (file.size > 16*1024*1024) throw new Error("16MB以内の引き継ぎファイルを選んでください。");
+        const records = parseRecords(await file.text());
+        if (ticket !== readNumber) return;
+        pending = records; id("import-preview").hidden = false; id("import-mode").value = "merge"; describe();
+        id("transfer-status").textContent = Object.keys(records).length + "件の記録を読み込めます。";
+      } catch(error) { if (ticket === readNumber) id("transfer-status").textContent = error instanceof SyntaxError ? "ファイルの形式を確認してください。" : error.message; }
+    };
+    id("apply-import").onclick = () => {
+      if (!pending) return;
+      try {
+        applyRecords(pending,id("import-mode").value === "replace");
+        pending = null; id("import-preview").hidden = true;
+        try { sessionStorage.setItem(prefix + "import-message","1"); } catch {}
+        location.reload();
+      } catch { id("transfer-status").textContent = "記録を保存できませんでした。ブラウザーの空き容量と設定を確認してください。"; }
+    };
+    try {
+      if (sessionStorage.getItem(prefix+"import-message")==="1") {
+        sessionStorage.removeItem(prefix+"import-message"); id("transfer").open = true;
+        id("transfer-status").textContent = "学習記録を読み込みました。"; trigger.click();
+      }
+    } catch {}
+    const calc = makeNode("section",undefined,"calc-panel"); calc.hidden = true; calc.setAttribute("aria-label","電卓");
+    calc.innerHTML = '<div class="tool-heading"><h2>電卓</h2><button type="button" class="secondary" id="close-calc">閉じる</button></div><form><label>計算式<input id="expression" placeholder="例：(12 + 8) ÷ 4" autocomplete="off" maxlength="220" enterkeyhint="done"></label><div class="calc-keys"></div><output id="calc-result" aria-live="polite"></output></form>';
+    document.body.append(calc);
+    const field = id("expression");
+    for (const symbol of ["7","8","9","÷","4","5","6","×","1","2","3","−","0",".","=","+","(",")","⌫","AC"]) {
+      const key = makeNode("button",symbol); key.type = symbol === "=" ? "submit" : "button";
+      if (symbol === "⌫") key.setAttribute("aria-label","1文字消す");
+      if (symbol === "AC") key.setAttribute("aria-label","すべて消す");
+      if (symbol !== "=") key.onclick = () => {
+        const start = field.selectionStart, end = field.selectionEnd;
+        if (symbol === "AC") { field.value=""; id("calc-result").textContent=""; }
+        else if (symbol === "⌫") field.setRangeText("",start===end?Math.max(0,start-1):start,end,"end");
+        else if (field.value.length - (end-start) < 220) field.setRangeText(symbol,start,end,"end");
+      };
+      calc.querySelector(".calc-keys").append(key);
+    }
+    calc.querySelector("form").onsubmit = e => {
+      e.preventDefault(); try { id("calc-result").textContent = "= " + calculate(field.value); }
+      catch (error) { id("calc-result").textContent = error.message; }
+    };
+    id("open-calc").onclick = () => { dialog.close(); calc.hidden = false; field.focus(); };
+    const closeCalc = () => { calc.hidden = true; trigger.focus(); };
+    id("close-calc").onclick = closeCalc; calc.addEventListener("keydown", e=>{ if (e.key==="Escape") closeCalc(); });
+
+    const unit = document.body.dataset.unit;
+    for (const el of document.querySelectorAll("[data-unit-sources]")) el.replaceChildren(...(lessonReferences[unit] || []).map(officialLinks));
+    if (unit && new URLSearchParams(location.search).get("from") === "toc") {
+      try {
+        const stored = JSON.parse(sessionStorage.getItem(prefix+"toc-return"));
+        const url = new URL(stored.url,location.href);
+        const index = new URL("index.html", location.href);
+        if (stored.target === unit && url.origin === index.origin && [index.pathname, new URL("./", index).pathname].includes(url.pathname)) {
+          url.searchParams.set("return","1");
+          const back = nav.querySelector('a[href="index.html"]');
+          if (back) { back.href = url.href; back.textContent = stored.label; }
+        }
+      } catch {}
+    }
+  }
+  document.addEventListener("DOMContentLoaded", installTools);
+})();
+

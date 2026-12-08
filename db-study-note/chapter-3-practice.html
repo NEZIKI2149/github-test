@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#143f46">
+  <title>第3章の横断演習｜データベーススペシャリスト 科目A-2 学習ノート</title>
+  <link rel="stylesheet" href="style.css?v=20261209a"><link rel="stylesheet" href="assessment.css?v=20261209a">
+  <script defer src="common.js?v=20261209a"></script><script defer src="contents.js?v=20261209a"></script><script defer src="study-catalog.js?v=20261209a"></script>
+  <script defer src="chapter-3-questions.js?v=20261209a"></script><script defer src="assessment.js?v=20261209a"></script>
+  <link rel="stylesheet" href="tools.css?v=20261209a">
+  <script src="tools.js?v=20261209a"></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ</a>
+  <header class="top"><div class="bar">
+    <a class="brand" href="index.html"><span class="db-mark" aria-hidden="true"><i></i></span><span>データベーススペシャリスト<small>科目A-2 学習ノート</small></span></a>
+    <nav aria-label="学習ナビ"><a href="index.html">学習目次</a><a href="index.html?view=review">要復習<span class="count" data-count>0</span></a></nav>
+  </div></header>
+  <main class="wrap" id="main">
+    <div class="page-heading"><div class="kicker"><span class="rule"></span>第3章　関係演算とSQL</div><h1>第3章の横断演習</h1><p class="intro">表と条件から答えを選ぶ全6問です。どの単元の考え方を使うかも、自分で判断してみましょう。</p></div>
+    <div class="assessment-wrap">
+      <section id="exam-start" class="assess-panel">
+        <h2>解き方</h2><p>時間制限はありません。問題ごとに選択肢を一つ選び、最後に採点すると、全問の解説と復習先を確認できます。</p>
+        <p>問題はすべて当サイトの独自作成です。途中の解答と採点結果はこのブラウザーに保存します。</p>
+        
+        <button class="assess-primary" id="begin" type="button">演習を始める</button>
+      </section>
+      <p id="storage-notice" role="status" hidden>このブラウザーに演習記録を保存できません。ページを閉じる前に採点してください。</p>
+      <section id="exam-run" hidden>
+        <div class="assess-status"><span id="answered"></span><span id="clock" role="timer"></span></div>
+        <details class="assess-index" id="index-box"><summary>解答状況・問題を移動</summary><p>● 解答済み　☆ 見直し</p><nav id="question-index" aria-label="問題番号"></nav></details>
+        <div class="assess-panel" id="question-card">
+          <h2 tabindex="-1" id="question-number"></h2><p id="prompt"></p><div id="materials"></div>
+          <fieldset id="choices"><legend>答えを一つ選んでください</legend></fieldset>
+          <label class="assess-flag"><input id="flag" type="checkbox"> 後で見直す</label>
+          <div class="assess-actions"><button id="previous" type="button">前の問題</button><button id="next" type="button" class="assess-primary">次の問題</button></div>
+        </div>
+        <div class="assess-actions"><a href="index.html">中断して目次に戻る</a><button id="submit-open" type="button">提出して採点</button></div>
+        <div class="assess-panel" id="submit-confirm" hidden><h2 tabindex="-1" id="confirm-title">解答を提出しますか？</h2><p id="unanswered"></p>
+          <div class="assess-actions"><button id="cancel-submit" type="button">解答に戻る</button><button id="finish" type="button" class="assess-primary">提出を確定する</button></div>
+        </div>
+      </section>
+      <section id="exam-result" class="assess-panel" hidden>
+        <h2 tabindex="-1" id="score-title">採点結果</h2><p class="assess-score" id="score"></p><p id="result-note"></p>
+        <div id="field-scores"></div>
+        <div class="assess-result-head"><h3>解答と解説</h3><label><input type="checkbox" id="wrong-only"> 誤答・未解答だけ</label></div>
+        <p id="result-empty" hidden>すべて正解です。</p><div id="breakdown"></div>
+        <div class="assess-actions"><a href="index.html">学習目次に戻る</a><button id="retry" type="button">もう一度解く</button></div>
+      </section>
+      <noscript>演習の解答と採点にはJavaScriptを有効にしてください。</noscript>
+    </div>
+  </main>
+</body>
+</html>

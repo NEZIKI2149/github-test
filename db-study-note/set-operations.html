@@ -4,7 +4,11 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#143f46">
   <title>3-1 集合演算と重複行｜データベーススペシャリスト 科目A-2 学習ノート</title>
-  <link rel="stylesheet" href="style.css"><script defer src="common.js?v=3"></script><script defer src="practice.js"></script><script defer src="set-operations.js"></script>
+  <link rel="stylesheet" href="style.css?v=20261209a"><script defer src="common.js?v=20261209a"></script><script defer src="practice.js?v=20261209a"></script><script defer src="set-operations.js?v=20261209a"></script>
+  <script defer src="study-catalog.js?v=20261209a"></script>
+  <link rel="stylesheet" href="tools.css?v=20261209a">
+  <script src="tools.js?v=20261209a"></script>
+  <link rel="stylesheet" href="learner.css?v=20261209a">
 </head>
 <body data-unit="set-operations">
   <a class="skip" href="#main">本文へ</a>
@@ -21,13 +25,14 @@
         <section id="reading"><h2>ログの一行は、通知を送った1回</h2>
           <p>青葉には午前中に同じ経路で2回送信しました。午前1と午前2は別々の送信です。行番号は元の記録を探す目印として使います。</p>
           <div class="table-pair"><table><caption>午前の送信ログ</caption><thead><tr><th scope="col">行</th><th scope="col">拠点</th><th scope="col">経路</th></tr></thead><tbody id="morning"></tbody></table><table><caption>午後の送信ログ</caption><thead><tr><th scope="col">行</th><th scope="col">拠点</th><th scope="col">経路</th></tr></thead><tbody id="afternoon"></tbody></table></div>
-          <h3>どの列を比べるかを先に決める</h3>
+          <h3 id="compare-columns">どの列を比べるかを先に決める</h3>
           <p>拠点名だけなら、午前3の「港」と午後2の「港」は同じ値です。経路も取り出すと、「港・メール」と「港・アプリ」は違う組になります。SQLの集合演算では、左右の列数と対応する位置の型をそろえ、選んだ列の値すべてで一行を比較します。</p>
           <p><code>UNION ALL</code> は全行を連ねます。<code>UNION</code> は左右を合わせて同じ行を1行に、<code>INTERSECT</code> は左右に共通する行を各1行に、<code>EXCEPT</code> は左だけにある行を各1行にします。</p>
-          <p>一つのログ内で重複を除くときは <code>SELECT DISTINCT 拠点</code> を使えます。午前の青葉2行を1行にしても、午後の青葉1行は午後のログに残ります。</p>
+          <p id="distinct">一つのログ内で重複を除くときは <code>SELECT DISTINCT 拠点</code> を使えます。午前の青葉2行を1行にしても、午後の青葉1行は午後のログに残ります。</p>
+          <p>DISTINCTで残る行を復習したいときは、<a href="https://neziki2149.github.io/github-test/ap-study-note/#sql-selection">応用情報 A-5-4 SQLで行と列を選ぶ</a>の例題を使えます。</p>
         </section>
         <section id="lab"><p class="section-type">操作例題</p><h2>列や演算を変えると、港は残る？</h2>
-          <p>最初は拠点だけをすべて連ねます。まず「青葉」が何行になるか予想してください。次に共通する行だけを取り、経路も選ぶと、港の行はどうなるでしょうか。</p>
+          <p>最初は拠点だけをすべて連ねます。「青葉」が何行になるか予想してから、入力件数と結果を開いてください。次に共通する行だけを取り、経路も選ぶと、港の行はどうなるでしょうか。</p>
           <div class="lab-box"><div class="lab-controls">
             <fieldset><legend>選ぶ列</legend><div class="segments">
                 <label><input type="radio" name="columns" value="office" checked><span>拠点</span></label>
@@ -40,9 +45,12 @@
                 <label><input type="radio" name="operation" value="EXCEPT"><span>EXCEPT（午前 − 午後）</span></label>
               </div></fieldset>
           </div><div class="lab-output">
-            <table><caption>同じ値の行を数える</caption><thead><tr><th scope="col">比較する値</th><th scope="col">午前</th><th scope="col">午後</th><th scope="col">結果</th></tr></thead><tbody id="tally"></tbody></table>
-            <p class="observation" id="result" role="status"></p>
-            <details class="sql-detail"><summary>この条件のSQLを読む</summary><pre><code id="sql"></code></pre></details>
+            <details class="sql-detail" id="trace"><summary>午前・午後の入力件数と演算後の行数を確かめる</summary>
+              <table><caption>同じ値の行を数える</caption><thead><tr><th scope="col">比較する値</th><th scope="col">午前</th><th scope="col">午後</th><th scope="col">結果</th></tr></thead><tbody id="tally"></tbody></table>
+              <p class="observation" id="result" role="status"></p>
+              <details class="sql-detail"><summary>この条件のSQLを読む</summary><pre><code id="sql"></code></pre></details>
+              <button type="button" id="retry-prediction" class="secondary">同じ条件でもう一度予想する</button>
+            </details>
           </div></div>
           <p>「結果」列の数だけ、その値が結果に現れます。0ならその値は結果に入りません。ここでは結果の行順は問いません。</p>
         </section>
@@ -54,7 +62,7 @@
           <div id="review-controls"></div>
         </section>
         <section class="references"><h2>関連する公式問題</h2><p>例題・確認4問・解説は独自作成です。次の問題で問われた判断を参考にしています。</p>
-          <p>二つの問合せを比べるとき、重複する行の扱いを確かめる。 <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_db_am2_qs.pdf#page=9">令和4年度秋期 DB 午前Ⅱ 問9</a></p>
+          <div data-unit-sources></div>
         </section>
       </article>
     </div>

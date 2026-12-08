@@ -1,0 +1,60 @@
+.home-columns.single { grid-template-columns: minmax(0, 50rem) }
+.toc-aside { display: grid; gap: 18px; min-width: 0 }
+.toc-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; margin: -2px 0 17px; font-size: .9rem }
+.toc-controls label, .theme-control { display: inline-flex; gap: .6em; align-items: center }
+select, .tool-trigger, .calc-keys button, #expression {
+  font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 5px;
+}
+select { min-height: 42px; padding: 5px 8px }
+select:focus-visible, .tool-trigger:focus-visible { outline: 3px solid #bf671b; outline-offset: 3px }
+.practice-links { background: var(--surface); border: 1px solid var(--rule); border-radius: 9px; padding: 16px 20px 7px }
+.practice-links h2 { font-size: 1.15rem; margin-bottom: 7px }
+.practice-links a { display: block; padding: 9px 0 12px; font-weight: 620; text-decoration: none }
+.practice-links a + a { border-top: 1px solid var(--rule) }
+.practice-links a:hover { text-decoration: underline }
+.practice-links a span { display: block; margin-top: 1px; font-size: .84rem; color: var(--dim); font-weight: normal }
+#past-index > summary { font-weight: 650; color: var(--teal) }
+#past-years a { display: block; font-size: .86rem; padding: 5px 0 }
+.official-row { padding: 7px 0; font-size: .89rem }
+.official-row > span:first-child { display: block }
+.official-links, .question-hits { display: flex; gap: 0 16px; flex-wrap: wrap }
+.official-links a, .question-hits a { display: inline-block; padding-block: 5px }
+.question-hits { margin: -4px 0 8px 10px; padding-left: 10px; border-left: 2px solid var(--rule); font-size: .87rem }
+.memo-preview { margin: 0 10px 12px; padding: 6px 12px; border-left: 2px solid var(--rule); white-space: pre-wrap; overflow-wrap: anywhere; font-size: .94rem }
+.tool-trigger { align-self: center; min-height: 40px; white-space: nowrap; font-size: .87rem; padding: 4px 10px }
+.tool-dialog,.calc-panel { background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 10px; box-shadow: 0 8px 35px #092f372b; padding: 19px }
+.tool-dialog { width: min(95vw, 30rem); max-height: 90dvh; overflow-y: auto }
+.tool-dialog::backdrop { background: #10292570 }
+.tool-heading { display: flex; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 12px }
+.tool-heading h2 { font-size: 1.18rem }
+.theme-control { margin: 0 12px 9px 0; min-height: 44px }
+.tool-dialog p { font-size: .9rem; margin: 8px 0 }
+#transfer label, #transfer input[type=file] { display: block; width: 100%; margin: 8px 0; font: inherit }
+#transfer .secondary, #transfer .primary { margin-top: 6px }
+.calc-panel { position: fixed; z-index: 5; right: max(12px,env(safe-area-inset-right)); bottom: max(10px,env(safe-area-inset-bottom)); width: min(17.2rem,calc(100% - 24px)); max-height: 85dvh; overflow: auto }
+.calc-panel .tool-heading, .calc-panel label { font-size: .87rem; margin-bottom: 5px }
+#expression { width: 100%; min-height: 40px; padding: 5px 8px; font-variant-numeric: tabular-nums }
+.calc-keys { display:grid; grid-template-columns:repeat(4,1fr); gap:3px; margin:7px 0 }
+.calc-keys button { min-height: 35px; cursor:pointer }
+.calc-keys button[type=submit] { border-color: var(--teal); color: var(--teal); font-weight: 700 }
+#calc-result { display: block; min-height: 1.5em; color: var(--teal); font-variant-numeric: tabular-nums; overflow-wrap:anywhere }
+@media(max-width:660px){
+  .bar { flex-wrap: wrap; gap: 2px 8px; padding-block: 6px 0 }
+  .bar nav { gap: 10px; flex-wrap: wrap; align-items:center }
+  .bar nav a, .bar .tool-trigger { min-height: 44px; font-size: .85rem }
+  .bar nav a { white-space: normal }
+  .calc-keys button { min-height: 40px }
+}
+:root[data-theme=dark] {
+  color-scheme: dark; --ink: #e5f0ed; --dim: #b2c4bd; --teal: #85d9c2; --rule: #415853;
+  --surface: #172422; --page: #111a19; --pale: #243e36;
+}
+[data-theme=dark] :is(.skip,.top,.chapter,.search,.lesson,textarea,.secondary,.segments span,.lab-output,.quiz-card) { background: var(--surface); color: var(--ink) }
+[data-theme=dark] :is(.exam,.empty,.lab-controls,.review-box,.count,th,.observation,#feedback,.option:has(input:checked)) { background: #243833; color: var(--ink) }
+[data-theme=dark] :is(.primary,.segments input:checked + span) { background: #246355; color: #f4fff9; border-color: #5c9987 }
+[data-theme=dark] :is(.chapter-no,.unit-no,.unit small,.null) { color: var(--dim) }
+[data-theme=dark] :is(.unit,.search,.lab-box,.quiz-card,.summary,.secondary,.segments span,textarea,.option) { border-color: var(--rule) }
+[data-theme=dark] :is(.chapter > summary:hover,.secondary:hover,.primary:hover,.calc-keys button:hover) { background: #315347; color: var(--ink) }
+[data-theme=dark] :is(pre, .db-mark) { background: #102d31; color: #e2f6ed }
+[data-theme=dark] input::placeholder { color:#a3b4af }
+

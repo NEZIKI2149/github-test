@@ -58,26 +58,35 @@ updateTruthLab();
 
 const tripTable = {caption: "この問で使う配送記録", headers: ["便", "遅延分", "至急"], rows: tripRows};
 const tripContext = "この問ではC・Dの遅延分はどちらも未計測です。";
+const reviewLinks = {
+  rules: {href: "#truth-rules", label: "不明と真・偽を組み合わせた結果を確かめる"},
+  unknown: {href: "#reading", label: "未計測のNULLと実測0分を区別する"},
+  predicate: {href: "#lab", label: "C・Dの判定をNOT・IS NULL・ANDで比べる"}
+};
+
 startQuiz([
   {
     level: "基礎", title: "CとDの「遅延あり かつ 至急」は？", context: tripContext, table: tripTable,
     note: "Pを「遅延分 > 0」、Qを「至急 = 'はい'」として、P AND Q の値をC、Dの順に選びます。",
     options: ["不明、不明", "偽、偽", "真、偽", "不明、偽"], correct: 3,
     why: "Cは不明 AND 真なので不明。Dは不明 AND 偽で、遅延分がいくつでも両条件はそろわず偽になります。",
+    revisit: [reviewLinks.rules, reviewLinks.unknown, reviewLinks.rules, null],
     hints: ["Dは至急が「いいえ」なので、AND全体は偽に決まります。", "Cの遅延分は未計測です。0分とみなして偽にはできません。", "Cが至急でも、遅延ありを確かめられないので真には決まりません。", ""]
   },
   {
     level: "否定と抽出", title: "計測済みで遅延が正ではない便は？", context: tripContext, table: tripTable,
     sql: "SELECT 便 FROM 配送 WHERE NOT (遅延分 > 0);",
-    options: ["B・C・D", "B", "C・D", "A・E"], correct: 1,
+    options: ["B・C・D", "A・E", "C・D", "B"], correct: 3,
     why: "Bは実測0分なので「遅延分 > 0」が偽、否定した結果は真。CとDは否定しても不明です。",
-    hints: ["元のWHEREを通らなかった行をすべて選ぶと、不明だったCとDまで含まれます。", "", "CとDは未計測です。値を否定しても、計測済みのBと同じ真にはなりません。", "A・Eは「遅延分 > 0」自体が真なので、否定すると偽です。"]
+    revisit: [reviewLinks.predicate, reviewLinks.predicate, reviewLinks.unknown, null],
+    hints: ["元のWHEREを通らなかった行をすべて選ぶと、不明だったCとDまで含まれます。", "A・Eは「遅延分 > 0」自体が真なので、否定すると偽です。", "CとDは未計測です。値を否定しても、計測済みのBと同じ真にはなりません。", ""]
   },
   {
     level: "要件から条件を選ぶ", title: "遅延が正の便と、未計測かつ至急の便を選ぶには？", context: tripContext, table: tripTable,
     note: "Pは遅延分 > 0、Qは至急 = 'はい'、Nは遅延分 IS NULLです。",
     options: ["P OR (N AND Q)", "(P OR N) AND Q", "P OR N", "P OR (遅延分 = NULL AND Q)"], correct: 0,
     why: "遅延が正のA・Eは至急の指定に関係なく残します。未計測のC・Dからは至急のCだけを加えます。",
+    revisit: [null, reviewLinks.rules, reviewLinks.predicate, reviewLinks.unknown],
     hints: ["", "この条件は全件にQを要求し、遅延が正でも至急でないEを落とします。", "未計測で至急でないDも含みます。", "Cでも「遅延分 = NULL」は不明です。NULLを調べるにはIS NULLを使います。"]
   },
   {
@@ -86,6 +95,15 @@ startQuiz([
     sql: "WHERE 担当番号 NOT IN (7, NULL)\n-- (担当番号 <> 7) AND (担当番号 <> NULL) と同じ",
     options: ["乙", "乙・丙", "該当なし", "甲"], correct: 2,
     why: "甲は偽 AND 不明で偽。乙は真 AND 不明、丙は不明 AND 不明で、どちらも不明です。真になる人はいません。",
+    solutionTable: {
+      caption: "NOT INを二つの比較に分ける", headers: ["担当", "番号 <> 7", "番号 <> NULL", "ANDの結果"],
+      rows: [
+        ["甲（7）", "偽", "不明", "偽"],
+        ["乙（9）", "真", "不明", "不明"],
+        ["丙（NULL）", "不明", "不明", "不明"]
+      ]
+    },
+    revisit: [reviewLinks.rules, reviewLinks.rules, null, reviewLinks.predicate],
     hints: ["乙の「9 <> NULL」は不明です。リストのNULLも比較に加わります。", "乙・丙とも、リストのどの値とも異なると確定できません。", "", "甲は除外番号7に一致し、「7 <> 7」が偽になります。"]
   }
 ]);

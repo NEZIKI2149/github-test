@@ -66,14 +66,21 @@ byId("reset-lab").addEventListener("click", () => {
 });
 renderRanking();
 
+const reviewLinks = {
+  peers: {href: "#rank-rules", label: "班の範囲、同点の順位、連番の付け方を比べる"},
+  comparison: {href: "#lab", label: "同じ得点表で比較範囲と順位関数を切り替える"},
+  filter: {href: "#rank-filter", label: "順位付けの前と後で絞り込む対象を確認する"}
+};
+
 startQuiz([
   {
     level: "基礎", title: "甲班の4人にRANKを付けると？",
     context: "班別に得点の高い順で順位を付けます。甲の11・12・13・14番の順位を、この順に選んでください。",
     table: scoreTable, sql: "RANK() OVER (PARTITION BY 班 ORDER BY 得点 DESC)",
-    options: ["1・2・2・3", "1・2・3・4", "1・2・2・4", "3・4・4・7"], correct: 2,
+    options: ["1・2・2・4", "1・2・3・4", "1・2・2・3", "3・4・4・7"], correct: 0,
     why: "12・13番より高得点なのは11番だけなので、どちらも2位です。14番より上には11・12・13番の3人がいるので4位です。",
-    hints: ["14番より上の得点は2種類ですが、RANKは高得点の3人を数えます。", "12・13番は85点で並びます。得点だけで比較するRANKでは同順位です。", "", "これは乙も含めた全体順位です。この問では班ごとに比較します。"]
+    revisit: [null, reviewLinks.peers, reviewLinks.peers, reviewLinks.comparison],
+    hints: ["", "12・13番は85点で並びます。得点だけで比較するRANKでは同順位です。", "14番より上の得点は2種類ですが、RANKは高得点の3人を数えます。", "これは乙も含めた全体順位です。この問では班ごとに比較します。"]
   },
   {
     level: "比較範囲の変更", title: "班の区切りを外すと、11番と23番は何位？",
@@ -81,6 +88,7 @@ startQuiz([
     table: scoreTable, sql: "RANK() OVER (ORDER BY 得点 DESC)",
     options: ["3、6", "1、3", "2、4", "5、2"], correct: 0,
     why: "92点の11番より上には95点の21・22番がいます。80点の23番より上には、さらに11・12・13番も加わるので、順位は3と6です。",
+    revisit: [null, reviewLinks.comparison, reviewLinks.peers, reviewLinks.comparison],
     hints: ["", "1と3は班別に比較した順位です。", "高い得点の種類を数えるのはDENSE_RANKです。", "5と2は低い得点を先にした場合です。DESCでは高い得点が先になります。"]
   },
   {
@@ -89,6 +97,7 @@ startQuiz([
     table: scoreTable,
     options: ["班別RANK（得点降順）", "全体ROW_NUMBER（得点降順、番号昇順）", "班別DENSE_RANK（得点降順）", "班別ROW_NUMBER（得点降順、番号昇順）"], correct: 3,
     why: "班ごとに1から連番を振ると、甲は11・12番、乙は21・22番になります。甲の同点者のうち番号が小さい12番が2枠目に入ります。",
+    revisit: [reviewLinks.peers, reviewLinks.comparison, reviewLinks.peers, null],
     hints: ["甲の12・13番が同率2位になり、甲から3人残ります。", "全体の先頭2人は乙の21・22番です。甲から選べません。", "甲は11・12・13番、乙は21・22・23番が残り、両班とも3人です。", ""]
   },
   {
@@ -101,6 +110,17 @@ startQuiz([
     },
     options: ["全員に班別RANKを付け、確定かつ2位以内を採る", "確定者に絞り、班別RANKの2位以内を採る", "確定者に絞り、班別DENSE_RANKの2位以内を採る", "確定者に絞り、班ごとに得点降順・番号昇順の先頭2人を採る"], correct: 1,
     why: "甲では仮の31番を先に外すと32番が1位、33・34番はともに2位です。乙では41・42番が同率1位。43番の上には2人いるので3位となり、表彰されません。",
+    solutionTable: {
+      caption: "仮の31番を外してから、確定者の中で比べる", headers: ["班", "確定者", "上にいる人数", "RANK", "表彰"],
+      rows: [
+        ["甲", "32", 0, 1, "対象"],
+        ["甲", "33・34", 1, 2, "対象"],
+        ["甲", "35", 3, 4, "対象外"],
+        ["乙", "41・42", 0, 1, "対象"],
+        ["乙", "43", 2, 3, "対象外"]
+      ]
+    },
+    revisit: [reviewLinks.filter, null, reviewLinks.peers, reviewLinks.peers],
     hints: ["先に仮の31番を含めて順位を付けると、33・34番は3位になり、表彰から漏れます。", "", "乙の43番より上の得点は95点の1種類でも、人数は2人です。DENSE_RANKでは43番まで残ります。", "甲の33・34番はともに条件を満たします。先頭2人で切ると34番が漏れます。"]
   }
 ]);

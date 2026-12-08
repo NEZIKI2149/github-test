@@ -1,0 +1,33 @@
+.assessment-wrap { max-width: 800px; padding-bottom: 3rem }
+.assess-panel, .assess-index { padding: clamp(1rem, 3vw, 1.6rem); border: 1px solid var(--rule); border-radius: .6rem; background: var(--surface) }
+.assess-panel > * + *, .assess-index p { margin-top: .85rem }
+.assess-panel summary, .assess-index summary { font-weight: 650 }
+.assess-panel button, #exam-run button, #retry { font: inherit; color: var(--ink); padding: .5rem .9rem; min-height: 44px; border: 1px solid var(--rule); border-radius: .38rem; background: var(--surface) }
+.assess-panel .assess-primary, #exam-run .assess-primary { color: white; background: #155a51; border-color: #155a51; font-weight: 650 }
+#exam-run button:disabled { opacity: .5; cursor: default }
+.assess-status, .assess-actions, .assess-result-head { display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap }
+.assess-status { font-variant-numeric: tabular-nums; font-weight: 650; padding: .4rem 0 }
+#clock[data-low] { font-weight: 750; text-decoration: underline }
+.assess-index { margin: .55rem 0 1rem; padding: .7rem 1rem }
+#question-index { display: grid; grid-template-columns: repeat(auto-fit, minmax(55px,1fr)); gap: .4rem; margin-top: .65rem }
+#question-index button { padding: .2rem; font-variant-numeric: tabular-nums }
+#question-index button[aria-current] { outline: 2px solid var(--teal); outline-offset: -2px; font-weight: 750 }
+.assess-panel table { width: auto; min-width: min(100%, 310px); margin: .75rem 0 }
+.assess-panel caption { text-align: left; font-weight: 650 }
+.assess-panel td, .assess-panel th { border: 1px solid var(--rule); padding: .3rem .65rem; text-align: left }
+#choices { margin: 1rem 0; padding: 0; border: 0 }
+#choices legend { font-size: .9rem; color: var(--dim); margin-bottom: .4rem }
+.assess-choice { display: flex; gap: .65rem; align-items: baseline; padding: .55rem .7rem; min-height: 44px; margin: .4rem 0; border: 1px solid var(--rule); border-radius: .35rem }
+.assess-choice input { flex-shrink: 0 }
+.assess-choice:has(input:checked) { border-color: var(--teal); background: var(--pale) }
+.assess-flag { display: inline-flex; gap: .35rem; align-items: center; min-height: 44px }
+.assess-actions { margin: 1rem 0 }
+.assess-score { font-size: 1.4rem; font-weight: 750; font-variant-numeric: tabular-nums }
+.assess-result-head { margin-top: 1.8rem }
+.assess-result-head label { padding: .45rem 0 }
+.assess-review { border-top: 1px solid var(--rule); padding: .65rem 0 }
+.assess-review > p, .assess-review > div { margin-top: .6rem }
+.assess-review summary { padding: .25rem 0 }
+.assess-refs a { display: inline-block; margin: .2rem .8rem .2rem 0 }
+.assess-field-table { font-size: .94rem }
+@media (max-width: 470px) { .assess-choice { padding: .5rem } }

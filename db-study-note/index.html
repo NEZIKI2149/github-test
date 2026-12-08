@@ -5,9 +5,14 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#143f46">
   <title>学習目次｜データベーススペシャリスト 科目A-2 学習ノート</title>
-  <link rel="stylesheet" href="style.css?v=4">
-  <script defer src="common.js?v=3"></script>
-  <script defer src="contents.js?v=6"></script>
+  <link rel="stylesheet" href="style.css?v=20261209a">
+  <script defer src="common.js?v=20261209a"></script>
+  <script defer src="contents.js?v=20261209a"></script>
+  <script defer src="study-catalog.js?v=20261209a"></script>
+  <link rel="stylesheet" href="tools.css?v=20261209a">
+  <script src="tools.js?v=20261209a"></script>
+  <script defer src="study-text.js?v=20261209a"></script>
+  <script defer src="contents-ui.js?v=20261209a"></script>
 </head>
 <body>
   <a class="skip" href="#main">本文へ</a>
@@ -19,12 +24,21 @@
     <div class="page-heading"><div class="kicker"><span class="rule"></span>令和8年度 後期</div><h1 id="page-title" tabindex="-1">学習目次</h1></div>
     <div class="home-columns">
       <section aria-labelledby="chapters-title"><div class="section-head"><h2 id="chapters-title">IPAの出題分野から探す</h2><span id="outline-note"></span></div>
-        <label class="search"><span class="magnify" aria-hidden="true"></span><input type="search" id="search" aria-label="分野名・章名・単元番号・単元名・キーワードで検索" placeholder="分野・単元を検索（例：3-4、外部結合）"></label>
+        <label class="search"><span class="magnify" aria-hidden="true"></span><input type="search" id="search" aria-label="単元・確認問題・公式問題を検索" placeholder="例：3-4、COUNT(*)、R6 問9"></label>
+        <div class="toc-controls">
+          <label id="filter-label">学習状態 <select id="study-filter"><option value="all">すべて</option><option value="new">未学習</option><option value="review">要復習</option><option value="again">未学習または要復習</option><option value="studied">学習済み</option></select></label>
+          <span class="muted" id="study-progress"></span>
+          <a id="notes-link" href="?view=notes">学習メモ一覧</a>
+        </div>
         <p id="matches" role="status" class="muted" hidden></p>
         <div id="chapters"></div><noscript>目次の検索と要復習の記録にはJavaScriptが必要です。</noscript>
         <p id="empty" class="empty" hidden></p>
       </section>
-      <aside class="exam" aria-labelledby="exam-title"><h2 id="exam-title">科目A-2の試験情報</h2>
+      <aside class="toc-aside"><section class="practice-links" aria-labelledby="practice-title"><h2 id="practice-title">演習</h2>
+        <a href="chapter-3-practice.html">第3章 横断演習<span>関係演算とSQLを組み合わせて解く</span></a>
+        <a href="mock-exam.html">科目A-2 本番形式演習<span>全6分野・25問・40分</span></a>
+      </section>
+      <section class="exam" aria-labelledby="exam-title"><h2 id="exam-title">科目A-2の試験情報</h2>
         <dl><dt>受験期間</dt><dd>2027年2月20日〜3月2日</dd><dt>解答形式</dt><dd>四肢択一 · 25問 / 40分</dd></dl>
         <p>試験要綱の6分野のうち、重点分野はデータベースとセキュリティです。目次の分野名はIPAに合わせ、章と単元は旧午前Ⅱで問われた内容をもとに、この教材で組み立てています。</p>
         <div class="ref-list"><a href="https://www.ipa.go.jp/shiken/kubun/db.html">IPA 試験情報</a><a href="https://www.ipa.go.jp/shiken/2026/ap_koudo_sc_kikan.html">令和8年度の実施期間・CBT方式</a><a href="https://www.ipa.go.jp/shiken/syllabus/rcu1hd00000141gq-att/youkou_ver5_6.pdf#page=30">試験要綱 Ver.5.6（冊子23ページ）</a><a href="https://www.ipa.go.jp/shiken/syllabus/nq6ept00000014bm-att/syllabus_db_ver4_1.pdf">DBシラバス Ver.4.1</a></div>
@@ -35,7 +49,7 @@
           <li>結合した行から平均の分母を決める。<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_db_am2_qs.pdf#page=7">令和6年秋 問7</a></li>
           <li>二つの表を集合として比較するSQLを選ぶ。<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_db_am2_qs.pdf#page=8">令和7年秋 問9</a></li></ul>
         </details>
-      </aside>
+      </section><details class="exam" id="past-index"><summary>年度・問番号から単元を探す</summary><p>目次と対応する旧午前Ⅱの問題を年度順に掲載しています。</p><div id="past-years"></div></details></aside>
     </div>
   </main>
   <footer class="site-foot">データベーススペシャリスト試験　科目A-2 学習ノート</footer>

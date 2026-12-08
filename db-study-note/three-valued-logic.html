@@ -4,7 +4,11 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#143f46">
   <title>3-3 NULLと3値論理｜データベーススペシャリスト 科目A-2 学習ノート</title>
-  <link rel="stylesheet" href="style.css"><script defer src="common.js?v=3"></script><script defer src="practice.js"></script><script defer src="three-valued-logic.js"></script>
+  <link rel="stylesheet" href="style.css?v=20261209a"><script defer src="common.js?v=20261209a"></script><script defer src="practice.js?v=20261209a"></script><script defer src="three-valued-logic.js?v=20261209a"></script>
+  <script defer src="study-catalog.js?v=20261209a"></script>
+  <link rel="stylesheet" href="tools.css?v=20261209a">
+  <script src="tools.js?v=20261209a"></script>
+  <link rel="stylesheet" href="learner.css?v=20261209a">
 </head>
 <body data-unit="three-valued-logic">
   <a class="skip" href="#main">本文へ</a>
@@ -21,8 +25,8 @@
         <section id="reading"><h2>「0分」と「まだ分からない」を区別する</h2>
           <p>配送記録の一行は1便です。遅延分の <code>NULL</code> は未計測を表します。「至急」には全件で「はい」か「いいえ」が入っています。</p>
           <table><caption>初期の配送記録</caption><thead><tr><th scope="col">便</th><th scope="col">遅延分</th><th scope="col">至急</th></tr></thead><tbody id="flights"></tbody></table>
-          <p>Bは実測0分なので「遅延分 &gt; 0」は偽です。CとDは分数が分からないので、同じ比較の結果は<strong>不明</strong>です。SQLの <code>WHERE</code> が通すのは条件が真の行だけです。</p>
-          <h3>もう一方の条件で答えが決まることがある</h3>
+          <p>Bは実測0分なので「遅延分 &gt; 0」は偽です。CとDは分数が分からないので、同じ比較の結果は<strong>不明</strong>（UNKNOWN）です。公式問題では「不定」と表記されています。SQLの <code>WHERE</code> が通すのは条件が真の行だけです。</p>
+          <h3 id="truth-rules">もう一方の条件で答えが決まることがある</h3>
           <p>「遅延あり <strong>かつ</strong> 至急」なら、至急が「いいえ」の便は遅延分が分からなくても偽です。「遅延あり <strong>または</strong> 至急」なら、至急が「はい」の便は遅延分が分からなくても真です。否定する <code>NOT</code> は真と偽を入れ替え、不明を不明のままにします。</p>
         </section>
         <section id="lab"><p class="section-type">操作例題</p><h2>未計測のC・Dは条件を通る？</h2>
@@ -39,7 +43,9 @@
             <details class="sql-detail" id="truth-details"><summary>便ごとの判定と残る行を確かめる</summary>
             <table><caption>判定時の遅延分と各条件の値</caption><thead><tr><th scope="col">便</th><th scope="col">遅延分</th><th scope="col">P</th><th scope="col">Q</th><th scope="col" id="decision-heading">P AND Q</th></tr></thead><tbody id="judgments"></tbody></table>
             <p class="observation" id="result" role="status"></p>
-            <pre><code id="sql"></code></pre></details>
+            <pre><code id="sql"></code></pre>
+            <button type="button" id="retry-prediction" class="secondary">同じ条件でもう一度予想する</button>
+            </details>
             <button id="reset-lab" type="button" class="secondary">初期条件に戻す</button>
           </div></div>
           <p><code>遅延分 IS NULL</code> は未計測の行で真になります。<code>遅延分 = NULL</code> は未計測の行でも比較結果が不明なので、その条件だけでは1行も通りません。</p>
@@ -53,7 +59,7 @@
           <div id="review-controls"></div>
         </section>
         <section class="references"><h2>関連する公式問題</h2><p>例題・確認4問・解説は独自作成です。次の問題で問われた判断を参考にしています。</p>
-          <p>不明を含む論理積の結果を、もう一方の条件から判断する。 <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_db_am2_qs.pdf#page=6">令和7年度秋期 DB 午前Ⅱ 問7</a></p>
+          <div data-unit-sources></div>
         </section>
       </article>
     </div>

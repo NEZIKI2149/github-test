@@ -4,7 +4,11 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#143f46">
   <title>3-2 すべての条件を満たす関係除算｜データベーススペシャリスト 科目A-2 学習ノート</title>
-  <link rel="stylesheet" href="style.css"><script defer src="common.js?v=3"></script><script defer src="practice.js"></script><script defer src="relational-division.js"></script>
+  <link rel="stylesheet" href="style.css?v=20261209a"><script defer src="common.js?v=20261209a"></script><script defer src="practice.js?v=20261209a"></script><script defer src="relational-division.js?v=20261209a"></script>
+  <script defer src="study-catalog.js?v=20261209a"></script>
+  <link rel="stylesheet" href="tools.css?v=20261209a">
+  <script src="tools.js?v=20261209a"></script>
+  <link rel="stylesheet" href="learner.css?v=20261209a">
 </head>
 <body data-unit="relational-division">
   <a class="skip" href="#main">本文へ</a>
@@ -22,10 +26,10 @@
           <p>候補の名簿には葵・凛・悠・蘭がいます。修了表は「人・研修」の組を1行ずつ記録し、同じ組は1回だけ登録します。読みやすいよう、下では一人ずつまとめています。</p>
           <table><caption>名簿の4人と修了記録</caption><thead><tr><th scope="col">候補</th><th scope="col">修了した研修</th></tr></thead><tbody id="courses"></tbody></table>
           <p>凛は受付と記録を修了しました。必須が受付と照合なら、凛には照合が一つ足りません。葵は記録も受けていますが、必須の二つを両方持つので推薦できます。</p>
-          <h3>必要な組を作り、実績と突き合わせる</h3>
+          <h3 id="required-pairs">必要な組を作り、実績と突き合わせる</h3>
           <p>各人について必須研修を一つずつ並べます。その組が修了表にあれば消し、残った組を「不足」として読みます。不足に一度も現れない人が、すべての条件を満たす人です。</p>
         </section>
-        <section id="lab"><p class="section-type">操作例題</p><h2>必須研修を変えて推薦者を探す</h2><p>「照合」を外すと、今まで推薦できなかった誰が加わるでしょうか。条件を選び、必要な組から順に確かめてください。</p>
+        <section id="lab"><p class="section-type">操作例題</p><h2>必須研修を変えて推薦者を探す</h2><p>「照合」を外すと、今まで推薦できなかった誰が加わるでしょうか。推薦者を予想して、必要な組、不足する組、推薦者の順に開いてください。開いた後に必須研修を切り替えると、表示中の表も切り替わります。</p>
           <div class="lab-box"><div class="lab-controls"><fieldset><legend>必須の研修</legend><div class="segments">
                 <label><input type="radio" name="required" value="both" checked><span>受付・照合</span></label>
                 <label><input type="radio" name="required" value="reception"><span>受付のみ</span></label>
@@ -37,6 +41,7 @@
             <div id="missing-step" hidden><h3 id="missing-title" tabindex="-1">修了表に見つからなかった組</h3><table><caption>担当者ごとの不足</caption><thead><tr><th scope="col">候補</th><th scope="col">不足する研修</th></tr></thead><tbody id="missing"></tbody></table><p id="missing-count"></p></div>
             <div id="passed-step" hidden><h3 id="passed-title" tabindex="-1">不足のない候補</h3><p class="observation" id="result"></p></div>
             <button id="reveal-step" type="button" class="secondary">必要な組を見る</button>
+            <button type="button" id="retry-prediction" class="secondary" hidden>同じ条件でもう一度予想する</button>
           </div></div>
           <details class="sql-detail"><summary>同じ手順を関係演算の式で読む</summary>
             <p>名簿を C、必須研修を S、修了表を R とすると、全員に必要な組は直積 C × S、不足する組は差 (C × S) − R です。不足表から人の列だけを取り出す操作を「射影」といいます。その人たちを C から除くと推薦者が残ります。</p>
@@ -51,7 +56,7 @@
           <div id="review-controls"></div>
         </section>
         <section class="references"><h2>関連する公式問題</h2><p>例題・確認4問・解説は独自作成です。次の問題で問われた判断を参考にしています。</p>
-          <p>二つの関係を照合して、すべての条件を満たす組を選ぶ。 <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_db_am2_qs.pdf#page=9">令和5年度秋期 DB 午前Ⅱ 問11</a></p>
+          <div data-unit-sources></div>
         </section>
       </article>
     </div>

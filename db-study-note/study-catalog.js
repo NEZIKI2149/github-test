@@ -1,0 +1,79 @@
+"use strict";
+
+const examPapers = {
+  4: "gmcbt80000008smf-att/2022r04a_db_am2_qs.pdf",
+  5: "ps6vr70000010d6y-att/2023r05a_db_am2_qs.pdf",
+  6: "m42obm000000afqx-att/2024r06a_db_am2_qs.pdf",
+  7: "nl10bi0000009lh8-att/2025r07a_db_am2_qs.pdf"
+};
+const lessonReferences = {
+  "set-operations": [[4,9,9,"表Rの全行と、Rを自身にUNIONした結果が一致する条件を選ぶ"],[7,9,8,"二つの名簿に含まれる行がすべて一致するかを調べるSQLの集合演算子を選ぶ"]],
+  "relational-division": [[5,11,9,"二つの関係RとSから、商演算 R ÷ S の結果を選ぶ"]],
+  "three-valued-logic": [[7,7,6,"不定と真、または不定と偽をANDで組み合わせた結果を求める"]],
+  "outer-join": [[6,7,7,"商品と売上実績を外部結合して売上の平均を求める"],[6,9,9,"商品表と納品表を商品番号で等結合し、結果に現れる行を選ぶ"]],
+  "correlated-exists": [[4,8,8,"社員表を相関させ、NOT EXISTSで直属の部下がいない社員を選ぶ"]],
+  "group-ranking": [[5,9,7,"各クラスの得点順に個人の順位を付ける関数を選ぶ"]]
+};
+
+// Each entry names the question and the expressions or concrete examples a reader can look up.
+const lessonQuestionIndex = {
+  "set-operations": [
+    ["拠点列を合わせると、それぞれ何行？", "UNION UNION ALL 午前 午後 拠点 重複排除 行数 ログ DISTINCT"],
+    ["午前のログだけにある組は？", "EXCEPT 差集合 午前 午後 経路 メール 2列"],
+    ["午後に「港・メール」を1行追加したら？", "INTERSECT 共通集合 積集合 港 メール 経路"],
+    ["2倉庫の商品コードを各1行にするには？", "DISTINCT UNION ALL 和集合 重複排除 商品コード 倉庫"]
+  ],
+  "relational-division": [
+    ["受付・照合が両方必須。推薦できる人は？", "関係除算 商演算 受付 照合 修了 名簿 研修"],
+    ["必須が「照合」一つに変わったら？", "受付 照合 必須 修了 推薦 研修"],
+    ["不足表から合格者を返す式は？", "差集合 射影 直積 差演算 不足表 候補"],
+    ["再受講が含まれる履歴で、必要な認定を満たすのは？", "重複 再受講 認定 必須 不足"]
+  ],
+  "three-valued-logic": [
+    ["CとDの「遅延あり かつ 至急」は？", "AND UNKNOWN NULL 不定 不明 未計測 遅延 至急 真理値 論理積"],
+    ["計測済みで遅延が正ではない便は？", "NOT WHERE 否定 0分 未計測 遅延 UNKNOWN 不明"],
+    ["遅延が正の便と、未計測かつ至急の便を選ぶには？", "IS NULL OR AND 論理和 論理積 括弧 条件式 遅延 至急 未計測"],
+    ["除外リストにNULLがあると、誰がWHEREを通る？", "NOT IN 除外リスト NULL 不明 担当番号 三値論理"]
+  ],
+  "outer-join": [
+    ["受付のない丘は何件になる？", "COUNT(*) COUNT(受付ID) COUNT(列) 左結合 受付 0件 NULL補完"],
+    ["完了条件をWHEREへ移すと、どの拠点が残る？", "ON WHERE LEFT JOIN 左結合 完了 受付 抽出"],
+    ["0分と未計測が混ざったら、どの拠点が残る？", "HAVING COUNT AVG GROUP BY グループ化 集約 平均 0分 NULL 分母 T4 T5 未計測 受付"],
+    ["未計測を平均から外し、実測なしの拠点に0を表示するには？", "COALESCE AVG NULL 0埋め 平均 未計測 受付"]
+  ],
+  "correlated-exists": [
+    ["合格した履歴がある機器は、何行ずつ返る？", "EXISTS 重複 機器 合格 履歴"],
+    ["機器IDを照合する条件を外すと、どの機器が残る？", "相関条件 非相関 無相関 副問合せ EXISTS 機器ID H3 履歴"],
+    ["H7を加えたあと、通信の合格が一度もない機器は？", "NOT EXISTS 通信 H7 反結合 履歴"],
+    ["電源・通信ともに合格した機器を返すには？", "二重のNOT EXISTS 二重否定 関係除算 不足表 電源 通信 必須"]
+  ],
+  "group-ranking": [
+    ["甲班の4人にRANKを付けると？", "RANK DENSE_RANK 同点 同順位 飛び番 甲班"],
+    ["班の区切りを外すと、11番と23番は何位？", "RANK PARTITION BY ORDER BY DESC パーティション 班 比較範囲 全体順位 11番 23番"],
+    ["各班から必ず2人ずつ選ぶには？", "ROW_NUMBER ORDER BY 一意 同点 上位2人"],
+    ["確定者の中で、自分より上が1人以下の全員を表彰するには？", "RANK WHERE 順位 抽出順 同点 確定者 仮 表彰 上位"]
+  ]
+};
+
+function makeNode(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+function makeLink(text, href) {
+  const a = makeNode("a", text);
+  a.href = href;
+  return a;
+}
+function officialLinks([year, question, page, objective]) {
+  const line = makeNode("div", undefined, "official-row");
+  const url = "https://www.ipa.go.jp/shiken/mondai-kaiotu/" + examPapers[year];
+  line.append(makeNode("span", "令和" + year + "年度秋期 午前Ⅱ 問" + question + "　" + objective));
+  const links = makeNode("span", undefined, "official-links");
+  links.append(makeLink("問題PDF", url + "#page=" + page), makeLink("解答PDF", url.replace("_qs.pdf", "_ans.pdf")));
+  links.setAttribute("aria-label", "令和" + year + "年 問" + question);
+  line.append(links);
+  return line;
+}
+
