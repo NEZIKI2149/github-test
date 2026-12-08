@@ -45,7 +45,6 @@ try { opened = new Set(JSON.parse(sessionStorage.getItem(treeKey) || "[]")); } c
 if (reviewOnly) {
   document.getElementById("page-title").textContent = "要復習";
   document.title = "要復習｜データベーススペシャリスト 科目A-2 学習ノート";
-  document.getElementById("featured").hidden = true;
   document.getElementById("chapters-title").textContent = "復習する単元";
   document.getElementById("outline-note").textContent = "このブラウザーの記録";
 }

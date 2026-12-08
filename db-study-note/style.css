@@ -51,32 +51,17 @@ small { font-size: .875rem }
 .kicker { display: flex; gap: 10px; align-items: center; margin-bottom: 5px }
 .rule { display: inline-block; height: 2px; width: 28px; background: #258477 }
 .intro { max-width: 49rem; margin-top: 10px; color: var(--dim); line-height: 1.85 }
-.feature { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(235px,.85fr); gap: clamp(24px,5vw,64px); align-items: center; padding: clamp(22px,3.4vw,40px); color: #f5fffb; background: linear-gradient(105deg,#103e42,#205652); border: 1px solid #163e3d; border-radius: 14px }
-.overline { font-size: .85rem; font-weight: 650; letter-spacing: .06em; color: #bde8cf; display: flex; align-items: center; gap: 9px }
-.overline span { color: #9ac5b7 }
-.feature h2 { font-size: clamp(1.75rem,3.6vw,2.55rem); line-height: 1.35; margin: 8px 0 12px }
-.feature-copy > p:not(.overline) { font-size: 1rem; color: #e3f0eb; margin-bottom: 20px }
 .primary, .secondary { display: inline-flex; justify-content: center; align-items: center; min-height: 44px; border: 1px solid transparent; border-radius: 6px; padding: 8px 17px; font-size: .94rem; font-weight: 650; line-height: 1.55; text-align: center; text-decoration: none }
 .primary { background: var(--teal); color: white }
 .primary:hover { background: #0e5049 }
-.on-dark { background: #b8eccf; color: #123d37 }
-.on-dark:hover { background: #d4f6e2 }
 .secondary { background: white; border-color: #aabdb8; color: var(--teal) }
 .secondary:hover { background: #edf6f1 }
-.feature-meta { margin-left: 14px; font-size: .84rem; color: #c8dbd5; white-space: nowrap }
-.feature-figure { background: #f0f8f3; color: #1c423c; padding: 16px 20px 12px; border-radius: 9px; border-top: 4px solid #91c8ab }
 table { width: 100%; border-collapse: collapse; line-height: 1.5; font-size: .95rem; font-variant-numeric: tabular-nums }
 caption { text-align: left; font-weight: 650; padding-bottom: 9px }
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule) }
 th { font-weight: 600; background: #edf4f1; color: #3c5956 }
-.feature-figure table { font-size: .87rem }
-.feature-figure caption { font-size: .95rem; padding-bottom: 8px }
-.feature-figure th, .feature-figure td { padding: 5px 2px; border-color: #ceded4 }
-.feature-figure th { background: transparent; color: #49635a; font-size: .82rem }
-.feature-figure td:not(:first-child), .feature-figure th:not(:first-child) { text-align: right }
-.feature-figure tbody tr:last-child td { border-bottom: 0 }
-.feature-figure code, .null { font-family: ui-monospace, Consolas, monospace; color: #89572c }
-.home-columns { display: grid; grid-template-columns: minmax(0,1fr) minmax(255px,.43fr); gap: clamp(24px,3.4vw,40px); align-items: start; margin-top: 38px }
+.null { font-family: ui-monospace, Consolas, monospace; color: #89572c }
+.home-columns { display: grid; grid-template-columns: minmax(0,1fr) minmax(255px,.43fr); gap: clamp(24px,3.4vw,40px); align-items: start }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px }
 .section-head span, .muted { color: var(--dim); font-size: .9rem }
 .search { display: flex; align-items: center; gap: 12px; padding-inline: 15px; margin-bottom: 15px; border: 1px solid #bbcdc7; border-radius: 7px; background: white }
@@ -178,10 +163,7 @@ textarea { width: 100%; border: 1px solid #b5c8c1; background: white; border-rad
   .db-mark::before, .db-mark::after, .db-mark i { left: 6px; width: 21px }
   .bar nav { gap: 11px }
   .bar nav a { font-size: .85rem; white-space: nowrap }
-  .feature { grid-template-columns: 1fr; gap: 19px }
-  .feature-figure { max-width: 100%; padding: 11px 16px 9px }
-  .wide { display: none }
-  .home-columns { grid-template-columns: 1fr; gap: 26px; margin-top: 27px }
+  .home-columns { grid-template-columns: 1fr; gap: 26px }
   .page-heading { padding: 22px 0 18px }
   .table-pair { grid-template-columns: 1fr; gap: 14px }
   .lesson { padding: 0 14px }
@@ -195,7 +177,6 @@ textarea { width: 100%; border: 1px solid #b5c8c1; background: white; border-rad
   .brand { flex: 1 0 100% }
   .bar nav { gap: 22px }
   .bar nav a { min-height: 40px }
-  .feature-meta { margin-left: 8px; font-size: .8rem }
   .lesson-nav a { min-height: 40px; display: inline-flex; align-items: center }
   .lab-output th { font-size: .86rem }
 }
