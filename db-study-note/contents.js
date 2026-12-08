@@ -129,9 +129,13 @@ function renderContents() {
   list.replaceChildren();
   const sections = new Map();
   chapters.forEach(({openKey, field, name, goal, units}, index) => {
-    const found = units.filter(([title, terms]) =>
-      (!reviewOnly || (marked && title === sample)) &&
-      words.every(word => normalise(field + " " + name + " " + title + " " + terms).includes(word)));
+    const found = units
+      .map(([title, terms, example], unitIndex) => ({
+        number: `${index + 1}-${unitIndex + 1}`, title, terms, example
+      }))
+      .filter(({number, title, terms}) =>
+        (!reviewOnly || (marked && title === sample)) &&
+        words.every(word => normalise([number, field, name, title, terms].join(" ")).includes(word)));
     if (!found.length) return;
     count += found.length;
     const group = document.createElement("details");
@@ -145,20 +149,23 @@ function renderContents() {
     const goalText = document.createElement("p");
     goalText.textContent = goal;
     body.append(goalText);
-    found.forEach(([title]) => {
+    found.forEach(({number, title}) => {
       const active = title === sample;
       const row = document.createElement(active ? "a" : "div");
       row.className = "unit" + (active ? " live-unit" : "");
       if (active) row.href = "outer-join.html";
+      const unitNumber = document.createElement("span");
+      unitNumber.className = "unit-no";
+      unitNumber.textContent = number;
       const label = document.createElement("span");
       label.textContent = title;
       const state = document.createElement("small");
       state.textContent = active ? (marked ? "要復習" : "学習する") : "作成予定";
-      row.append(label, state);
+      row.append(unitNumber, label, state);
       body.append(row);
     });
     if (!reviewOnly) {
-      const examples = found.map(unit => unit[2]).filter(Boolean);
+      const examples = found.map(unit => unit.example).filter(Boolean);
       let sources = body;
       if (examples.length > 1) {
         sources = document.createElement("details");

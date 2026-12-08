@@ -82,7 +82,8 @@ th { font-weight: 600; background: #edf4f1; color: #3c5956 }
 details[open] > summary .chevron { transform: rotate(225deg); margin-top: 4px }
 .chapter-body { padding: 0 16px 14px }
 .chapter-body > p { color: var(--dim); font-size: .93rem; margin: 1px 0 12px }
-.unit { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 8px 10px; border-top: 1px solid #e1e9e5; line-height: 1.55 }
+.unit { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 8px; min-height: 44px; padding: 8px 10px; border-top: 1px solid #e1e9e5; line-height: 1.55 }
+.unit-no { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: .88rem; font-weight: 600; color: #4f746a }
 .unit small { white-space: nowrap; color: #566963; font-size: .8rem }
 .live-unit { background: #e8f4ec; font-weight: 650; text-decoration: none }
 .live-unit small { color: var(--teal) }
