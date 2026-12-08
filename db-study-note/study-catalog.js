@@ -7,6 +7,8 @@ const examPapers = {
   7: "nl10bi0000009lh8-att/2025r07a_db_am2_qs.pdf"
 };
 const lessonReferences = {
+  "entity-relationships": [[6,6,6,"階層のどの組織に所属できるかと、兼務の可否を図から読む"]],
+  "candidate-keys": [[7,4,4,"使える言語が0個または複数ある従業員を記録する表と主キーを選ぶ"]],
   "set-operations": [[4,9,9,"表Rの全行と、Rを自身にUNIONした結果が一致する条件を選ぶ"],[7,9,8,"二つの名簿に含まれる行がすべて一致するかを調べるSQLの集合演算子を選ぶ"]],
   "relational-division": [[5,11,9,"二つの関係RとSから、商演算 R ÷ S の結果を選ぶ"]],
   "three-valued-logic": [[7,7,6,"不定と真、または不定と偽をANDで組み合わせた結果を求める"]],
@@ -17,6 +19,18 @@ const lessonReferences = {
 
 // Each entry names the question and the expressions or concrete examples a reader can look up.
 const lessonQuestionIndex = {
+  "entity-relationships": [
+    ["社員と部署の両端に、どの数を書く？", "多重度 UML 関連端 兼務 未配属 部署 社員"],
+    ["兼務可・未配属不可で、誰が規則に違反する？", "最小件数 下限 所属 E03 配属待ち"],
+    ["保守班と装置の図に合う登録は？", "多重度 0..1 1..* 追加 削除 保守班 装置"],
+    ["区画の階層と、センサーの設置先を表せる図は？", "自己関連 階層 木構造 親子 末端区画 センサー"]
+  ],
+  "candidate-keys": [
+    ["現在の所属1件を一意に特定できる候補キーは？", "候補キー スーパーキー 極小性 複合キー 兼務"],
+    ["別のIDで同じ所属を登録されないようにするには？", "代理キー サロゲートキー 所属ID 一意制約 UNIQUE"],
+    ["日ごとに番号を振り直す測定履歴の候補キーは？", "計器 測定日 回番号 測定値 複合キー"],
+    ["作業台の許可が0件の工具も複数件の工具も記録するには？", "工具 作業台 許可表 中間表 多対多 主キー"]
+  ],
   "set-operations": [
     ["拠点列を合わせると、それぞれ何行？", "UNION UNION ALL 午前 午後 拠点 重複排除 行数 ログ DISTINCT"],
     ["午前のログだけにある組は？", "EXCEPT 差集合 午前 午後 経路 メール 2列"],

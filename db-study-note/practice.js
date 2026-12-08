@@ -271,6 +271,7 @@ function startQuiz(questions) {
     const why = document.createElement("p");
     why.textContent = q.why;
     feedback.append(why);
+    if (q.optionIllustration) feedback.append(q.optionIllustration(q.correct));
     if (q.solutionTable) feedback.append(questionTable(q.solutionTable));
     const revisit = Array.isArray(q.revisit) ? q.revisit[answer] : q.revisit;
     if (answer !== q.correct && revisit) {
@@ -370,9 +371,15 @@ function startQuiz(questions) {
       input.disabled = graded;
       const letter = document.createElement("b");
       letter.textContent = letters[position];
-      const text = document.createElement("span");
-      text.textContent = q.options[original];
-      label.append(input, letter, text);
+      const description = document.createElement("span");
+      description.textContent = q.options[original];
+      let content = description;
+      if (q.optionIllustration) {
+        content = document.createElement("span");
+        content.className = "model-option";
+        content.append(description, q.optionIllustration(original));
+      }
+      label.append(input, letter, content);
       options.append(label);
     });
     byId("grade").hidden = graded;

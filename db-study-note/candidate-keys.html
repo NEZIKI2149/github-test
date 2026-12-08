@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#143f46">
+  <title>1-2 業務ルールから選ぶ候補キーと主キー｜データベーススペシャリスト 科目A-2 学習ノート</title>
+  <link rel="stylesheet" href="style.css?v=20261209a">
+  <link rel="stylesheet" href="tools.css?v=20261209d">
+  <link rel="stylesheet" href="learner.css?v=20261209c">
+  <link rel="stylesheet" href="data-model.css?v=20261209e">
+  <script defer src="study-catalog.js?v=20261209e"></script>
+  <script defer src="common.js?v=20261209e"></script>
+  <script defer src="practice.js?v=20261209e"></script>
+  <script defer src="staff-data.js?v=20261209e"></script>
+  <script defer src="candidate-keys.js?v=20261209e"></script>
+  <script src="tools.js?v=20261209c"></script>
+</head>
+<body data-unit="candidate-keys">
+  <a class="skip" href="#main">本文へ</a>
+  <header class="top"><div class="bar">
+    <a class="brand" href="index.html"><span class="db-mark" aria-hidden="true"><i></i></span><span>データベーススペシャリスト<small>科目A-2 学習ノート</small></span></a>
+    <nav aria-label="学習ナビ"><a href="index.html">学習目次</a><a href="index.html?view=review">要復習<span class="count" data-count>0</span></a></nav>
+  </div></header>
+  <main class="wrap" id="main">
+    <div class="page-heading">
+      <div class="kicker"><span class="rule"></span>第1章　データモデルと業務ルール</div>
+      <h1>1-2 業務ルールから選ぶ候補キーと主キー</h1>
+      <p class="intro">社員番号で社員は1人に決まります。兼務する社員の所属を1件だけ選ぶには、どの列が必要でしょうか。</p>
+    </div>
+    <div class="lesson-layout">
+      <aside class="lesson-nav"><nav aria-label="単元の中の目次">
+        <strong>この単元</strong><a href="#reading">一意性と候補キー</a><a href="#lab">条件を変える例題</a><a href="#quiz">確認問題（4問）</a><a href="#review">復習と振り返り</a>
+      </nav></aside>
+      <article class="lesson">
+        <section id="reading">
+          <h2>「E01の担当を変更して」で、所属を1件選べる？</h2>
+          <p>E01が受付と検査を兼務しています。今日変えたいのは受付の担当だけです。次の表で、E01の所属先と現在の担当を確かめてください。</p>
+          <div class="model-diagram-list">
+            <table><caption>社員名簿</caption><thead><tr><th scope="col">社員番号</th><th scope="col">氏名</th></tr></thead><tbody id="staff-list"></tbody></table>
+            <table><caption>部署台帳</caption><thead><tr><th scope="col">部署番号</th><th scope="col">部署名</th></tr></thead><tbody id="department-list"></tbody></table>
+          </div>
+          <table><caption>現在の所属（A〜Cは行の目印）</caption><thead><tr><th scope="col">行</th><th scope="col">社員番号</th><th scope="col">部署番号</th><th scope="col">担当</th></tr></thead><tbody id="reading-memberships"></tbody></table>
+          <p>E01の行はAとCです。社員番号に受付の部署番号D10を加えると、Aの朝番だけを指定できます。未配属のE03は、社員名簿に1行、所属表に0行です。</p>
+          <ul>
+            <li>社員番号は社員ごと、部署番号は部署ごとに一意です。同姓同名はあり得ます。</li>
+            <li>現在の所属を記録します。兼務と未配属を認め、同じ部署に複数人が所属できます。同じ社員・部署の組は1回だけ登録します。</li>
+            <li>各所属に担当を一つ記録します。担当は重複しても変更してもよく、社員番号・部署番号・担当は必須です。</li>
+          </ul>
+          <h3 id="key-minimality">1件を指定できるか。そこから一列でも外せるか</h3>
+          <p>所属表の1行を選ぶとき、業務ルールを満たすすべてのデータで行を一意に特定できる列の組を<strong>スーパーキー</strong>と呼びます。その組からどの列を一つ外しても一意性を失うなら<strong>候補キー</strong>です。候補キーから表の代表として選んだものが<strong>主キー</strong>です。複数列でできたキーを<strong>複合キー</strong>と呼びます。</p>
+          <p>この所属表では、社員番号と部署番号の組が候補キーです。社員番号を外すとAとBは同じD10、部署番号を外すとAとCは同じE01になります。</p>
+          <h3 id="surrogate-keys">所属IDを主キーにしたら、何が重複する？</h3>
+          <p>A・B・Cに重複しない必須の所属ID K01・K02・K03を付けます。候補キーは、所属IDと（社員番号, 部署番号）の二つです。IDが1列で済んでも、社員番号と部署番号の組は一列も外せないので候補キーです。</p>
+          <p>K01がE01・D10なら、新規IDのK04で同じE01・D10を登録してもIDは重複しません。所属IDを主キーに採るときは、（社員番号, 部署番号）の組にも一意制約を置き、同じ所属の再登録を防ぎます。</p>
+        </section>
+        <section id="lab">
+          <p class="section-type">操作例題</p><h2>どの列が一致すると、同じ所属に見える？</h2>
+          <p>初期状態は社員番号だけで照合します。CのE01を指定すると、ほかにどの行が選ばれるでしょうか。照合する列を変えたり、追加行Dを入れたりしてから「判定を見る」を開きます。</p>
+          <div class="lab-box">
+            <form class="lab-controls" id="key-controls">
+              <fieldset><legend>照合する列</legend><div class="model-choice-columns">
+                <label class="check"><input type="checkbox" name="column" value="1" checked>社員番号</label>
+                <label class="check"><input type="checkbox" name="column" value="2">部署番号</label>
+                <label class="check"><input type="checkbox" name="column" value="3">担当</label>
+              </div></fieldset>
+              <label class="check"><input type="checkbox" id="add-membership" aria-controls="extra-shift-control">行D（E02・D20）を追加</label>
+              <fieldset id="extra-shift-control" hidden><legend>追加行Dの担当</legend><div class="segments">
+                <label><input type="radio" name="shift" value="朝番" checked><span>朝番</span></label>
+                <label><input type="radio" name="shift" value="夕番"><span>夕番</span></label>
+                <label><input type="radio" name="shift" value="夜番"><span>夜番</span></label>
+              </div></fieldset>
+            </form>
+            <div class="lab-output">
+              <table><caption>現在の所属表（A〜Dは行の目印）</caption><thead><tr><th scope="col">行</th><th scope="col">社員番号</th><th scope="col">部署番号</th><th scope="col">担当</th></tr></thead><tbody id="key-memberships"></tbody></table>
+              <p id="choose-column" class="muted" role="status" hidden>照合する列を一つ以上選んでください。</p>
+              <details class="sql-detail" id="trace">
+                <summary>判定を見る</summary>
+                <p id="matching-rows"></p>
+                <p id="key-result" class="observation"></p>
+                <p id="key-removal"></p>
+                <button type="button" class="secondary" id="retry-prediction">同じ条件でもう一度予想する</button>
+              </details>
+            </div>
+          </div>
+        </section>
+        <section id="quiz">
+          <p class="section-type">独自問題 · 四肢択一</p><h2>確認問題（4問）</h2>
+          <p>各問の資料を使い、ア〜エから一つ選んで「解答して解説を読む」を押してください。例題の設定は引き継ぎません。</p>
+          <div id="quiz-controls"></div>
+        </section>
+        <section id="review"><h2>復習と振り返り</h2><div id="review-controls"></div></section>
+        <section class="references"><h2>関連する公式問題</h2><p>本文のデータ・図・操作例題・確認問題は独自作成です。</p><div data-unit-sources></div></section>
+      </article>
+    </div>
+  </main>
+  <footer class="site-foot">データベーススペシャリスト試験　科目A-2 学習ノート</footer>
+</body>
+</html>

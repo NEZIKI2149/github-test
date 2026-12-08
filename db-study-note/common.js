@@ -1,6 +1,8 @@
 "use strict";
 
 const publishedLessons = [
+  {number: "1-1", name: "実体・関連・多重度", slug: "entity-relationships"},
+  {number: "1-2", name: "業務ルールから選ぶ候補キーと主キー", slug: "candidate-keys"},
   {number: "3-1", name: "集合演算と重複行", slug: "set-operations"},
   {number: "3-2", name: "すべての条件を満たす関係除算", slug: "relational-division"},
   {number: "3-3", name: "NULLと3値論理", slug: "three-valued-logic"},
