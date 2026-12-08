@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#143f46">
+  <title>3-6 グループ内の順位付け｜データベーススペシャリスト 科目A-2 学習ノート</title>
+  <link rel="stylesheet" href="style.css"><script defer src="common.js?v=3"></script><script defer src="practice.js"></script><script defer src="group-ranking.js"></script>
+</head>
+<body data-unit="group-ranking">
+  <a class="skip" href="#main">本文へ</a>
+  <header class="top"><div class="bar">
+    <a class="brand" href="index.html"><span class="db-mark" aria-hidden="true"><i></i></span><span>データベーススペシャリスト<small>科目A-2 学習ノート</small></span></a>
+    <nav aria-label="学習ナビ"><a href="index.html">学習目次</a><a href="index.html?view=review">要復習<span class="count" data-count>0</span></a></nav>
+  </div></header>
+  <main class="wrap" id="main">
+    <div class="page-heading"><div class="kicker"><span class="rule"></span>第3章　関係演算とSQL</div><h1>3-6 グループ内の順位付け</h1>
+      <p class="intro">班ごとに表彰者を決めます。同点の2人をどちらも2位にしたとき、その次の人は3位でしょうか、4位でしょうか。</p></div>
+    <div class="lesson-layout">
+      <aside class="lesson-nav"><nav aria-label="単元の中の目次"><strong>この単元</strong><a href="#reading">同点の順位</a><a href="#lab">条件を変える例題</a><a href="#quiz">確認問題（4問）</a><a href="#review">復習と振り返り</a></nav></aside>
+      <article class="lesson">
+        <section id="reading"><h2>同点の二人の上に、何人いるか</h2>
+          <p>技能審査の1行は1人分の確定した得点です。受験番号は全体で一意です。まず甲班だけを見て、12番・13番より得点が高い人と、14番より得点が高い人を数えてください。</p>
+          <table><caption>技能審査の得点</caption><thead><tr><th scope="col">班</th><th scope="col">受験番号</th><th scope="col">得点</th></tr></thead><tbody id="scores"></tbody></table>
+          <p>12番と13番はどちらも85点で、上には11番の1人だけ。2人とも2位です。14番の上には11・12・13番の3人がいるので4位です。このように「上にいる人数＋1」を順位にする関数が <code>RANK()</code> です。</p>
+          <h3>誰と比べるか、同点をどう数えるか</h3>
+          <pre><code id="initial-sql"></code></pre>
+          <p><code>OVER</code> の中で、<code>PARTITION BY 班</code> は比べる範囲を同じ班に区切り、<code>ORDER BY 得点 DESC</code> は高い得点を先にします。班ごとに集計して1行にまとめる処理と違い、受験者の行をすべて残したまま各行に順位を付けます。</p>
+          <p><code>DENSE_RANK()</code> は上にある<strong>異なる得点の種類数＋1</strong>です。14番より高い得点は92点と85点の2種類なので3位です。<code>ROW_NUMBER()</code> は1人ずつ連番にします。同点なら受験番号の小さい人を先にするため、この方式だけ窓内に <code>得点 DESC, 受験番号</code> を指定します。</p>
+          <p><code>RANK()</code> の <code>OVER</code> の中にも受験番号を加えると、同点でも番号が違うため同順位になりません。SQLの末尾にある <code>ORDER BY</code> は表示順を決めます。ここでの <code>CASE</code> は甲班を先に表示する指定で、順位の計算には入りません。</p>
+        </section>
+        <section id="lab"><p class="section-type">操作例題</p><h2>乙の23番は表彰される？</h2>
+          <p>乙の23番より高得点の2人は、そろって95点です。班別のままRANKからDENSE_RANKに切り替えると、23番は2位以内に入るでしょうか。予想してから結果を開いてください。</p>
+          <div class="lab-box"><form class="lab-controls" id="ranking-controls">
+            <fieldset><legend>比較する範囲</legend><div class="segments">
+              <label><input type="radio" name="scope" value="team" checked><span>班別</span></label>
+              <label><input type="radio" name="scope" value="all"><span>全体</span></label>
+            </div></fieldset>
+            <fieldset><legend>順位の付け方</legend><div class="segments">
+              <label><input type="radio" name="method" value="RANK" checked><span>RANK</span></label>
+              <label><input type="radio" name="method" value="DENSE_RANK"><span>DENSE_RANK</span></label>
+              <label><input type="radio" name="method" value="ROW_NUMBER"><span>ROW_NUMBER</span></label>
+            </div></fieldset>
+            <label class="check"><input type="checkbox" id="top-two">1位・2位の人だけを結果に残す</label>
+          </form><div class="lab-output">
+            <details class="sql-detail" id="trace"><summary>全員の順位と、結果に残る受験番号を確かめる</summary>
+              <table><caption>抽出前の全7人と結果への採否</caption><thead><tr><th scope="col">班</th><th scope="col">番号</th><th scope="col">得点</th><th scope="col">順位</th><th scope="col">結果</th></tr></thead><tbody id="ranked"></tbody></table>
+              <p id="result" class="observation" role="status"></p><p id="comparison"></p><pre><code id="sql"></code></pre>
+            </details>
+            <button type="button" id="reset-lab" class="secondary">初期条件に戻す</button>
+          </div></div>
+          <p>上位者を選ぶときは、まず内側の問合せで全員に順位を付け、外側の <code>WHERE 順位 &lt;= 2</code> で絞ります。問4では、順位を付ける前に誰を比較対象に含めるかも判断します。</p>
+        </section>
+        <section id="quiz"><p class="section-type">独自問題 · 四肢択一</p><h2>確認問題</h2>
+          <p>各問でア〜エから一つ選び、「解答して解説を読む」を押してください。問題文に書かれた条件で考えます。上の例題の設定は引き継ぎません。</p>
+          <div id="quiz-controls"></div>
+        </section>
+        <section id="review"><h2>復習と振り返り</h2>
+          <div id="review-controls"></div>
+        </section>
+        <section class="references"><h2>関連する公式問題</h2><p>例題・確認4問・解説は独自作成です。</p>
+          <p>クラスごとに得点順の順位を付けるSQLを読む。<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_db_am2_qs.pdf#page=7">令和5年度秋期 DB 午前Ⅱ 問9</a></p>
+        </section>
+      </article>
+    </div>
+  </main><footer class="site-foot">データベーススペシャリスト試験　科目A-2 学習ノート</footer>
+</body>
+</html>

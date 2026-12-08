@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#143f46">
+  <title>3-5 相関副問合せとEXISTS｜データベーススペシャリスト 科目A-2 学習ノート</title>
+  <link rel="stylesheet" href="style.css"><script defer src="common.js?v=3"></script><script defer src="practice.js"></script><script defer src="correlated-exists.js"></script>
+</head>
+<body data-unit="correlated-exists">
+  <a class="skip" href="#main">本文へ</a>
+  <header class="top"><div class="bar">
+    <a class="brand" href="index.html"><span class="db-mark" aria-hidden="true"><i></i></span><span>データベーススペシャリスト<small>科目A-2 学習ノート</small></span></a>
+    <nav aria-label="学習ナビ"><a href="index.html">学習目次</a><a href="index.html?view=review">要復習<span class="count" data-count>0</span></a></nav>
+  </div></header>
+  <main class="wrap" id="main">
+    <div class="page-heading"><div class="kicker"><span class="rule"></span>第3章　関係演算とSQL</div><h1>3-5 相関副問合せとEXISTS</h1>
+      <p class="intro">点検に合格した機器を、台帳から1台につき1行だけ取り出します。同じ機器に合格が2件あるとき、結果は何行になるでしょうか。</p></div>
+    <div class="lesson-layout">
+      <aside class="lesson-nav"><nav aria-label="単元の中の目次"><strong>この単元</strong><a href="#reading">機器と点検履歴</a><a href="#lab">条件を変える例題</a><a href="#quiz">確認問題（4問）</a><a href="#review">復習と振り返り</a></nav></aside>
+      <article class="lesson">
+        <section id="reading"><h2>機器を1台選び、その機器の履歴を探す</h2>
+          <p>台帳にはD1・D2・D3・D4の4台があります。下の表の1行は1回の点検です。同じ機器の同じ項目にも複数の履歴があり、過去の合格も有効です。</p>
+          <table><caption>点検履歴</caption><thead><tr><th scope="col">履歴ID</th><th scope="col">機器ID</th><th scope="col">項目</th><th scope="col">判定</th></tr></thead><tbody id="history"></tbody></table>
+          <p>台帳のD2を指で押さえ、履歴の機器IDがD2の行を探してください。H4とH5のうち合格はH4です。合格が一つ見つかったので、台帳のD2を結果に1行出します。D1には合格が2件ありますが、判定する台帳のD1は1行なので、出力も1行です。</p>
+          <h3>外側の機器IDを内側の条件に使う</h3>
+          <p>下のSQLの <code>d</code> は外側の台帳、<code>h</code> は内側の点検履歴を表します。D2を判定するときは <code>h.機器ID = d.機器ID</code> の右辺がD2になります。外側の行を参照するこの問合せを<strong>相関副問合せ</strong>と呼びます。</p>
+          <pre><code id="initial-sql"></code></pre>
+          <p><code>EXISTS</code> は内側が1行以上返せば真、<code>NOT EXISTS</code> は0行なら真です。<code>SELECT 1</code> の1は一致した各行に置く定数です。2件一致すれば内側は1を2行返し、外側の判定は一度だけ真になります。</p>
+        </section>
+        <section id="lab"><p class="section-type">操作例題</p><h2>通信の合格に絞ると、D2は残る？</h2>
+          <p>最初はD2に注目します。「通信の合格」に切り替えると、H4・H5のうち、条件を両方満たす履歴は何件でしょうか。予想してから結果を開き、D4で一致が0件になる理由とも比べてください。</p>
+          <div class="lab-box"><form class="lab-controls" id="exists-controls">
+            <fieldset><legend>注目する外側の機器</legend><div class="segments">
+              <label><input type="radio" name="device" value="D1"><span>D1</span></label>
+              <label><input type="radio" name="device" value="D2" checked><span>D2</span></label>
+              <label><input type="radio" name="device" value="D3"><span>D3</span></label>
+              <label><input type="radio" name="device" value="D4"><span>D4</span></label>
+            </div></fieldset>
+            <fieldset><legend>内側の履歴に求める条件</legend><div class="segments">
+              <label><input type="radio" name="criterion" value="any" checked><span>合格（項目不問）</span></label>
+              <label><input type="radio" name="criterion" value="network"><span>通信の合格</span></label>
+            </div></fieldset>
+            <fieldset><legend>台帳から残す機器</legend><div class="segments">
+              <label><input type="radio" name="predicate" value="EXISTS" checked><span>EXISTS（一致あり）</span></label>
+              <label><input type="radio" name="predicate" value="NOT EXISTS"><span>NOT EXISTS（一致なし）</span></label>
+            </div></fieldset>
+          </form><div class="lab-output">
+            <details class="sql-detail" id="trace"><summary>注目した機器の履歴と、4台の結果を確かめる</summary>
+              <p id="device-trace" class="observation" role="status"></p>
+              <table><caption>同じ条件を台帳の全4台に適用した結果</caption><thead><tr><th scope="col">機器</th><th scope="col">条件に合う履歴</th><th scope="col">台帳の行</th></tr></thead><tbody id="decisions"></tbody></table>
+              <p id="result"></p><pre><code id="sql"></code></pre>
+            </details>
+            <button type="button" id="reset-lab" class="secondary">初期条件に戻す</button>
+          </div></div>
+          <p>問4では、<a href="relational-division.html">3-2で調べた「必要なものがすべてそろう」条件</a>を、「合格が見つからない必須項目が一つもない」と読み替えます。</p>
+        </section>
+        <section id="quiz"><p class="section-type">独自問題 · 四肢択一</p><h2>確認問題</h2>
+          <p>各問でア〜エから一つ選び、「解答して解説を読む」を押してください。問題文に書かれた条件で考えます。上の例題の設定は引き継ぎません。</p>
+          <div id="quiz-controls"></div>
+        </section>
+        <section id="review"><h2>復習と振り返り</h2>
+          <div id="review-controls"></div>
+        </section>
+        <section class="references"><h2>関連する公式問題</h2><p>例題・確認4問・解説は独自作成です。</p>
+          <p>外側の行と関連するデータの有無から、条件を満たす行を選ぶ。<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_db_am2_qs.pdf#page=8">令和4年度秋期 DB 午前Ⅱ 問8</a></p>
+        </section>
+      </article>
+    </div>
+  </main><footer class="site-foot">データベーススペシャリスト試験　科目A-2 学習ノート</footer>
+</body>
+</html>

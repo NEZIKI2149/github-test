@@ -4,7 +4,9 @@ const lessonSlugs = new Map([
   ["集合演算と重複行", "set-operations"],
   ["すべての条件を満たす関係除算", "relational-division"],
   ["NULLと3値論理", "three-valued-logic"],
-  ["左外部結合と集計", "outer-join"]
+  ["左外部結合と集計", "outer-join"],
+  ["相関副問合せとEXISTS", "correlated-exists"],
+  ["グループ内の順位付け", "group-ranking"]
 ]);
 const currentUnit = document.body.dataset.unit;
 const markedUnits = new Set();

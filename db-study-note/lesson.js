@@ -7,7 +7,12 @@ const tickets = [
   {id: "T3", office: "B", state: "対応中", minutes: null}
 ];
 fillTable("offices", offices.map(o => [o.id, o.name]));
-fillTable("tickets", tickets.map(t => [t.id, t.office, t.state, t.minutes]));
+const ticketRows = tickets.map(t => [t.id, t.office, t.state, t.minutes]);
+const ticketTable = {
+  caption: "この問の受付記録（A＝青葉、B＝港、C＝丘）",
+  headers: ["受付ID", "拠点ID", "状態", "分数"], rows: ticketRows
+};
+fillTable("tickets", ticketRows);
 
 function updateLab() {
   const place = document.querySelector("input[name=place]:checked").value;
@@ -30,7 +35,7 @@ function updateLab() {
   fillTable("groups", groups);
   const notes = {
     on: "港のT3は対応中なので結び付きません。港と丘には受付IDがNULLの行が1行ずつでき、どちらも受付件数は0です。",
-    where: "港のT3は対応中、丘の状態はNULLです。どちらの行も「状態＝完了」を満たさず、集計する前に消えます。",
+    where: "港のT3では「対応中＝完了」は偽です。丘に補われた行は状態がNULLなので、完了との比較は不明です。WHEREが通すのは真の行だけ。港と丘は集計前に消えます。",
     none: "港はT3と結び付き、受付件数は1です。T3の分数は未計測なので、港の平均時間はNULLです。丘の受付件数は0です。"
   };
   const havingNotes = {on: "HAVINGで港と丘が外れ、青葉が残ります。", where: "残った青葉は受付2件なので、HAVINGを加えても結果は同じです。", none: "HAVINGでは0件の丘だけが外れ、港は残ります。"};
@@ -51,26 +56,34 @@ function updateLab() {
   byId("sql").textContent = query.join("\n");
 }
 document.querySelector(".lab-controls").addEventListener("change", updateLab);
+byId("reset-lab").addEventListener("click", () => {
+  byId("join-controls").reset();
+  byId("join-sql").open = false;
+  updateLab();
+});
 updateLab();
 
 const questions = [
   {
     level: "基礎", title: "受付のない丘は何件になる？",
-    context: "丘に受付記録はありません。拠点台帳を左に置き、ONで完了した受付だけを結合します。丘の COUNT(*)、COUNT(t.受付ID)、AVG(t.分数) の組合せを選んでください。",
+    context: "台帳の3拠点に、ONで完了した受付だけを結合します。丘の COUNT(*)、COUNT(t.受付ID)、AVG(t.分数) の順に選んでください。",
+    table: ticketTable,
     options: ["0行・0件・NULL", "1行・1件・0分", "1行・0件・NULL", "1行・0件・0分"], correct: 2,
     why: "丘を残すために作られた行は1行です。その行の受付IDと分数はともにNULLなので、受付件数は0、平均はNULLです。",
     hints: ["結合相手がなくても、左側の丘を表す行が1行できます。", "補われた行には受付IDも実測値もありません。", "", "平均の分母に入る値が0個なら、平均はNULLです。"]
   },
   {
     level: "条件変更", title: "完了条件をWHEREへ移すと、どの拠点が残る？",
-    context: "青葉には完了2件、港には対応中1件、丘には受付が0件です。拠点IDだけで左外部結合し、その後 WHERE t.状態 = '完了' で絞ります。集計結果に載る拠点を選んでください。",
+    context: "拠点IDだけで左外部結合し、その後 WHERE t.状態 = '完了' で絞ります。月報に載る拠点を選んでください。",
+    table: ticketTable,
     options: ["青葉だけ", "青葉と港", "青葉と丘", "青葉・港・丘"], correct: 0,
     why: "港ではT3の「対応中」が条件を満たしません。丘では補われた行の状態がNULLなので比較結果は不明です。WHEREを通るのは条件が真になる青葉のT1とT2だけです。",
     hints: ["", "受付IDがあっても、港の状態は「対応中」です。", "丘の行は結合直後には存在しますが、WHEREの判定を通りません。", "左外部結合で残した行にも、その後のWHEREがかかります。"]
   },
   {
     level: "応用", title: "0分と未計測が混ざったら、どの拠点が残る？",
-    context: "青葉は完了10分・30分。港には対応中のT3に加え、完了のT4（0分）とT5（未計測）が入りました。丘は受付0件です。ONで完了だけを結合し、受付件数は COUNT(t.受付ID)、平均時間は AVG(t.分数) で求めます。下の条件を満たす結果を「拠点：受付件数・平均時間」の順で選んでください。",
+    context: "港にT4・T5を追加しました。ONで完了だけを結合し、受付件数を COUNT(t.受付ID)、平均を AVG(t.分数) で求めます。下のHAVINGを通る拠点と、その受付件数・平均時間を選んでください。",
+    table: {...ticketTable, rows: [...ticketRows, ["T4", "B", "完了", 0], ["T5", "B", "完了", null]]},
     sql: "GROUP BY b.拠点ID, b.拠点名\nHAVING COUNT(t.分数) >= 1",
     options: ["青葉：2件・20分 だけ", "青葉：2件・20分、港：1件・0分", "青葉：2件・20分、港：2件・0分、丘：0件・NULL", "青葉：2件・20分、港：2件・0分"], correct: 3,
     why: "港ではT4とT5に受付IDがあり、受付件数は2です。分数があるのはT4だけです。0は有効な値なのでCOUNT(t.分数)は1、平均は0÷1＝0分です。丘は有効な分数が0個でHAVINGを通りません。",
@@ -78,7 +91,10 @@ const questions = [
   },
   {
     level: "要件からSQLを選ぶ", title: "未計測を平均から外し、実測なしの拠点に0を表示するには？",
-    context: "別の月の月報です。青葉には完了が3件（8分・16分・未計測）、港には対応中の受付だけがあり、丘には受付がありません。全拠点を載せ、完了した実測値だけを平均し、実測が1件もない拠点は0分と表示します。拠点台帳を左に置くLEFT JOINで、完了条件の位置と平均の式を選んでください。",
+    context: "別の月の月報です。全拠点を載せ、完了した実測値だけを平均します。実測が1件もない拠点は0分と表示します。拠点台帳を左に置くLEFT JOINで、完了条件の位置と平均の式を選んでください。",
+    table: {caption: "別の月の受付状況", headers: ["拠点", "完了した受付の分数", "ほかの受付"], rows: [
+      ["青葉", "8、16、NULL", "なし"], ["港", "完了なし", "対応中のみ"], ["丘", "完了なし", "なし"]
+    ]},
     note: "COALESCE(x, 0) は、xがNULLのときに0を返す関数です。",
     options: ["ONで完了を指定し、AVG(COALESCE(t.分数, 0))", "ONで完了を指定し、COALESCE(AVG(t.分数), 0)", "WHEREで完了を指定し、COALESCE(AVG(t.分数), 0)", "ONで完了を指定し、SUM(COALESCE(t.分数, 0)) / COUNT(*)"], correct: 1,
     why: "青葉は8分と16分の2件で割るので12分です。ONに完了条件を置くと港と丘の行が残ります。両拠点のAVGはNULLなので、平均を出したあとで0に置き換えます。",

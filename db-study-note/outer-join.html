@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#143f46">
   <title>3-4 左外部結合と集計｜データベーススペシャリスト 科目A-2 学習ノート</title>
-  <link rel="stylesheet" href="style.css"><script defer src="common.js?v=2"></script><script defer src="practice.js"></script><script defer src="lesson.js?v=2"></script>
+  <link rel="stylesheet" href="style.css"><script defer src="common.js?v=3"></script><script defer src="practice.js"></script><script defer src="lesson.js?v=3"></script>
 </head>
 <body data-unit="outer-join">
   <a class="skip" href="#main">本文へ</a>
@@ -14,30 +14,36 @@
   </div></header>
   <main class="wrap" id="main">
     <div class="page-heading"><div class="kicker"><span class="rule"></span>第3章　関係演算とSQL</div><h1>3-4 左外部結合と集計</h1>
-      <p class="intro">完了した受付が0件でも、月報には拠点名を載せたい。どの行を残し、どの値を数えればよいでしょうか。</p></div>
+      <p class="intro">受付が0件の拠点も月報に載せます。青葉・港・丘について、月報に載る行と、平均時間の計算に使う値を分けて追ってみましょう。</p></div>
     <div class="lesson-layout">
-      <aside class="lesson-nav"><nav aria-label="単元の中の目次"><strong>この単元</strong><a href="#reading">集計表の作り方</a><a href="#lab">条件を変える例題</a><a href="#quiz">確認問題（4問）</a><a href="#review">復習と振り返り</a></nav></aside>
+      <aside class="lesson-nav"><nav aria-label="単元の中の目次"><strong>この単元</strong><a href="#reading">受付0件の月報</a><a href="#lab">条件を変える例題</a><a href="#quiz">確認問題（4問）</a><a href="#review">復習と振り返り</a></nav></aside>
       <article class="lesson">
-        <section id="reading"><h2>受付のない拠点をどう残すか</h2>
-          <p>サポート窓口の月報を作ります。拠点台帳には<strong>青葉・港・丘</strong>の3拠点があります。青葉では受付が2件完了し、港には対応中の受付が1件、丘には受付がありません。</p>
-          <div class="table-pair"><table><caption>拠点台帳</caption><thead><tr><th>拠点ID</th><th>拠点名</th></tr></thead><tbody id="offices"></tbody></table>
-          <table><caption>受付記録</caption><thead><tr><th>受付ID</th><th>拠点ID</th><th>状態</th><th>分数</th></tr></thead><tbody id="tickets"></tbody></table></div>
-          <p class="muted">分数は完了までにかかった時間です。未計測の欄には <code>NULL</code> が入ります。実測値が0分なら <code>0</code> が入ります。</p>
-          <h3>まず、結果に必ず載せる表を左に置く</h3>
-          <p>拠点台帳を左に置き、拠点IDが同じ受付を探します。青葉には2件あるので、結合すると青葉の行は2行になります。丘のように相手が0件なら、受付側の各列が <code>NULL</code> の行を1行作ります。これが左外部結合（<code>LEFT JOIN</code>）です。</p>
-          <h3>次に、何を1件と数えるかを決める</h3>
-          <p>拠点ごとにまとめると、丘にも結合後の行が1行あります。<code>COUNT(*)</code> はこの1行を数えます。<code>COUNT(t.受付ID)</code> は値のある受付IDだけを数えるので0件です。<code>AVG(t.分数)</code> は分数のある行だけを分母に入れます。1件も値がなければ平均は <code>NULL</code> です。</p>
+        <section id="reading"><h2>受付がない丘を、月報にどう載せるか</h2>
+          <p>サポート窓口の拠点は青葉・港・丘の3か所です。受付記録だけを見ると、丘は一度も登場しません。月報に3拠点の名前を載せるには、どちらの表から出発すればよいでしょうか。</p>
+          <div class="table-pair"><table><caption>拠点台帳（1行＝1拠点）</caption><thead><tr><th scope="col">拠点ID</th><th scope="col">拠点名</th></tr></thead><tbody id="offices"></tbody></table>
+          <table><caption>受付記録（1行＝1件の受付）</caption><thead><tr><th scope="col">受付ID</th><th scope="col">拠点ID</th><th scope="col">状態</th><th scope="col">分数</th></tr></thead><tbody id="tickets"></tbody></table></div>
+          <p>受付IDは一件ごとに異なり、元の受付記録には必ず値があります。分数は完了までの実測時間です。実測0分には <code>0</code> が入り、未計測の欄には <code>NULL</code> が入ります。</p>
+          <h3>左の表から一行選び、相手を探す</h3>
+          <p>拠点台帳を左に置き、同じ拠点IDの受付を探します。青葉にはT1とT2があるので、結合後の青葉は2行です。丘には相手がいないので、丘の名前を残し、受付側の列をすべてNULLにした行を1行作ります。これが<strong>左外部結合</strong>（<code>LEFT JOIN</code>）です。</p>
+          <h3>その一行は、何を数えるときに使うか</h3>
+          <p>丘では <code>COUNT(*)</code> は補った行も数えて1行、<code>COUNT(t.受付ID)</code> はIDのある行だけを数えて0件です。<code>AVG(t.分数)</code> は実測値の合計をその個数で割ります。青葉なら (10＋30) ÷ 2 で20分、丘は実測値が一つもないのでNULLです。</p>
         </section>
-        <section id="lab"><p class="section-type">操作例題</p><h2>「完了」をどこで判定する？</h2>
-          <p>最初は、結び付ける相手を <code>ON</code> で「完了」に限定しています。条件を <code>WHERE</code> に移すと、港と丘の行はどうなるでしょうか。先に予想してから切り替えてください。</p>
-          <div class="lab-box"><div class="lab-controls"><fieldset><legend>受付の状態条件</legend><div class="segments">
-            <label><input type="radio" name="place" value="on" checked><span>ONで完了</span></label><label><input type="radio" name="place" value="where"><span>WHEREで完了</span></label><label><input type="radio" name="place" value="none"><span>条件なし</span></label>
-          </div></fieldset><label class="check"><input type="checkbox" id="having">集計後、受付件数が1件以上の拠点だけ残す（HAVING）</label></div>
-          <div class="lab-output"><h3>集計直前の行</h3><table><thead><tr><th>拠点</th><th>受付ID</th><th>状態</th><th>分数</th></tr></thead><tbody id="joined"></tbody></table>
-          <h3>拠点ごとの結果</h3><table><thead><tr><th>拠点</th><th>行数<br><small>COUNT(*)</small></th><th>受付件数<br><small>COUNT(ID)</small></th><th>平均時間<br><small>AVG(分数)</small></th></tr></thead><tbody id="groups"></tbody></table>
-          <p id="observation" class="observation" role="status"></p>
-          <details class="sql-detail"><summary>この条件のSQLを読む</summary><pre><code id="sql"></code></pre></details></div></div>
-          <p><code>ON</code> は受付を結び付けるとき、<code>WHERE</code> は結合後の各行、<code>HAVING</code> は拠点ごとの集計後に判定します。港に対応中の受付が残るか、港という拠点自体が消えるかに注目してください。</p>
+        <section id="lab"><p class="section-type">操作例題</p><h2>完了条件を移すと、港と丘はどこで消える？</h2>
+          <p>最初は「ONで完了」です。集計直前の表で、港と丘の受付IDを見てください。「完了条件なし」に変えると、どちらの拠点に実際の受付IDが現れるでしょうか。次に「WHEREで完了」に切り替え、同じ2拠点を探してください。</p>
+          <div class="lab-box"><form class="lab-controls" id="join-controls"><fieldset><legend>完了を判定する場所</legend><div class="segments">
+            <label><input type="radio" name="place" value="on" checked><span>ONで完了</span></label>
+            <label><input type="radio" name="place" value="where"><span>WHEREで完了</span></label>
+            <label><input type="radio" name="place" value="none"><span>完了条件なし</span></label>
+          </div></fieldset><label class="check"><input type="checkbox" id="having">集計後、受付件数が1件以上の拠点だけ残す（HAVING）</label></form>
+          <div class="lab-output"><h3>集計直前の行</h3>
+            <table><caption>結合とWHEREを終えた明細</caption><thead><tr><th scope="col">拠点</th><th scope="col">受付ID</th><th scope="col">状態</th><th scope="col">分数</th></tr></thead><tbody id="joined"></tbody></table>
+            <h3>拠点ごとの結果</h3>
+            <table><caption>月報に載る拠点</caption><thead><tr><th scope="col">拠点</th><th scope="col">行数</th><th scope="col">受付件数</th><th scope="col">平均時間</th></tr></thead><tbody id="groups"></tbody></table>
+            <p id="observation" class="observation" role="status"></p>
+            <details class="sql-detail" id="join-sql"><summary>この条件のSQLを読む</summary><pre><code id="sql"></code></pre></details>
+            <button type="button" id="reset-lab" class="secondary">初期条件に戻す</button>
+          </div></div>
+          <p><code>ON</code> は結び付ける受付を選び、<code>WHERE</code> は結合後の各行を選びます。最後の <code>HAVING</code> だけを切り替え、上の明細を変えずに下の月報からどの拠点が消えるか確かめてください。</p>
         </section>
         <section id="quiz"><p class="section-type">独自問題 · 四肢択一</p><h2>確認問題</h2>
           <p>各問でア〜エから一つ選び、「解答して解説を読む」を押してください。問題文に書かれた条件で考えます。上の例題の設定は引き継ぎません。</p>
@@ -46,9 +52,8 @@
         <section id="review"><h2>復習と振り返り</h2>
           <div id="review-controls"></div>
         </section>
-        <section class="references"><h2>関連する公式問題</h2><p>例題のデータ・確認4問・解説はこの教材の独自作成です。次のDB午前Ⅱで問われた判断を参考にしています。</p>
-          <ul><li>一致する明細が複数あるとき、結合結果に何行現れるか。<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_db_am2_qs.pdf#page=9">令和6年度秋期 問9</a></li>
-          <li>左外部結合のあと、平均に含まれる値を選ぶ。<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_db_am2_qs.pdf#page=7">令和6年度秋期 問7</a> · <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_db_am2_ans.pdf">公式解答</a></li></ul>
+        <section class="references"><h2>関連する公式問題</h2><p>例題・確認4問・解説は独自作成です。</p>
+          <p>外部結合後に平均に入る値を選ぶ。<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_db_am2_qs.pdf#page=7">令和6年度秋期 DB 午前Ⅱ 問7</a></p><p>一致する明細が複数あるときの結合行数を求める。<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_db_am2_qs.pdf#page=9">同 問9</a> · <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_db_am2_ans.pdf">公式解答</a></p>
         </section>
       </article>
     </div>
