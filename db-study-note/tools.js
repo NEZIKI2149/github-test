@@ -52,7 +52,7 @@
     return String(Number(result.toPrecision(14)));
   }
   function ownedKey(key) {
-    if (key === themeKey || key === prefix + "assessment:chapter-3:v1" || key === prefix + "assessment:mock:v1") return true;
+    if (key === themeKey || key === monthlyReportKey || key === prefix + "assessment:chapter-3:v1" || key === prefix + "assessment:mock:v1") return true;
     const parts = key.split(":");
     if (parts.length !== 3 || parts[0] !== "db-a2-study" || !publishedLessons.some(lesson => lesson.slug === parts[1])) return false;
     const question = parts[2].match(/^review-q([1-9]\d*)$/);
@@ -76,6 +76,7 @@
     if (key.endsWith(":memo")) return true;
     const data = JSON.parse(value);
     if (!data || typeof data !== "object" || Array.isArray(data)) return false;
+    if (key === monthlyReportKey) return validMonthlyReport(data);
     if (key.endsWith(":feedback")) return Object.entries(data).every(([k,v])=>/^[0-4]$/.test(k) && typeof v === "string");
     if (key.endsWith(":chapter-check")) return validLessonAttempt(data, [4]);
     if (key.endsWith(":quiz")) {
@@ -211,13 +212,14 @@
     id("close-calc").onclick = closeCalc; calc.addEventListener("keydown", e=>{ if (e.key==="Escape") closeCalc(); });
 
     const unit = document.body.dataset.unit;
+    const tocTarget = document.body.dataset.tocTarget || unit;
     for (const el of document.querySelectorAll("[data-unit-sources]")) el.replaceChildren(...(lessonReferences[unit] || []).map(officialLinks));
-    if (unit && new URLSearchParams(location.search).get("from") === "toc") {
+    if (tocTarget && new URLSearchParams(location.search).get("from") === "toc") {
       try {
         const stored = JSON.parse(sessionStorage.getItem(prefix+"toc-return"));
         const url = new URL(stored.url,location.href);
         const index = new URL("index.html", location.href);
-        if (stored.target === unit && url.origin === index.origin && [index.pathname, new URL("./", index).pathname].includes(url.pathname)) {
+        if (stored.target === tocTarget && url.origin === index.origin && [index.pathname, new URL("./", index).pathname].includes(url.pathname)) {
           url.searchParams.set("return","1");
           const back = nav.querySelector('a[href="index.html"]');
           if (back) { back.href = url.href; back.textContent = stored.label; }

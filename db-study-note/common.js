@@ -18,6 +18,23 @@ const markedUnits = new Set();
 const markedQuestions = new Map();
 const studiedUnits = new Set();
 const unitKey = (slug, kind) => "db-a2-study:" + slug + ":" + kind;
+const monthlyReportKind = "chapter-3-report:v1";
+const monthlyReportKey = unitKey("assessment", monthlyReportKind);
+const monthlyReportChoices = {
+  join: ["after", "on", "inner", "all"],
+  count: ["rows", "reports", "offices"],
+  rank: ["gaps", "withId", "dense"]
+};
+
+function validMonthlyReport(s) {
+  if (s?.version !== 1 || ![1, 2, 3].includes(s.step) || !Array.isArray(s.predictions) ||
+      s.predictions.length !== 4 || !s.choices) return false;
+  const validCell = value => typeof value === "string" &&
+    (s.step === 1 ? value.length <= 2 : /^[0-9０-９]{1,2}$/.test(value));
+  return s.predictions.every(pair => Array.isArray(pair) && pair.length === 2 && pair.every(validCell)) &&
+    Object.entries(monthlyReportChoices).every(([field, ids]) =>
+      ids.includes(s.choices[field]) || (s.step < 3 && s.choices[field] === ""));
+}
 const reviewKey = slug => unitKey(slug, "review");
 const questionMark = number => "review-q" + number;
 

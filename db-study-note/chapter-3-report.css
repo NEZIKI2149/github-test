@@ -1,0 +1,43 @@
+.report-wrap { max-width: 850px }
+.report-instructions { margin-top: .7rem; color: var(--dim) }
+#report-save:empty { display: none }
+.report-wrap .assess-panel + .assess-panel { margin-top: 1rem }
+.report-wrap summary { cursor: pointer; padding-block: .4rem }
+.source-tables { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 1.4rem }
+.report-wrap table { width: 100%; min-width: 0 }
+.report-wrap form { margin-top: 1rem }
+.prediction-table input {
+  width: 4.2em; min-height: 44px; padding: .25em .5em; margin-right: .3em; font: inherit;
+  font-variant-numeric: tabular-nums; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--dim); border-radius: .35rem;
+}
+.query-fields { display: grid; gap: .85rem; margin-bottom: 1rem }
+.query-fields label { display: grid; gap: .25em; font-weight: 650 }
+.query-fields select { width: 100%; min-width: 0; min-height: 44px; font: inherit; font-weight: 400; color: var(--ink); background: var(--surface) }
+.query-fields select:focus-visible { outline: 3px solid #bf671b; outline-offset: 2px }
+.comparison td span { display: inline-block }
+.comparison .different { font-weight: 700 }
+.query-feedback { padding-inline-start: 1.4rem }
+.query-feedback li + li { margin-top: .75rem }
+.query-feedback a { display: inline-block }
+.report-links a { display: inline-flex; align-items: center; min-height: 44px }
+.report-wrap [tabindex="-1"] { scroll-margin-top: 1rem }
+@media (min-width: 960px) {
+  .report-wrap:has(#prediction-step:not([hidden])):has(#report-data[open]) {
+    display: grid; max-width: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start; gap: 1rem;
+  }
+  .report-wrap:has(#report-data[open]) #prediction-step { margin-top: 0 }
+  .report-links, #report-save { grid-column: 1 / -1 }
+  .source-tables { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: .8rem }
+}
+@media (max-width: 600px) {
+  .source-tables { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: .65rem }
+  .source-tables table { font-size: .9rem }
+  .report-wrap td, .report-wrap th { padding: .3rem .4rem }
+  .comparison { font-size: .9rem; table-layout: fixed }
+  .comparison th:first-child { width: 18% }
+}
+@media (max-width: 365px) {
+  .source-tables { grid-template-columns: minmax(0, 1fr); gap: .35rem }
+}
