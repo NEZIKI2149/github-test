@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#143f46">
+  <title>1-4 関係モデルとグラフモデル｜データベーススペシャリスト 科目A-2 学習ノート</title>
+  <link rel="stylesheet" href="style.css?v=20261209a">
+  <link rel="stylesheet" href="tools.css?v=20261209d">
+  <link rel="stylesheet" href="learner.css?v=20261209c">
+  <link rel="stylesheet" href="data-model.css?v=20261209f">
+  <script defer src="study-catalog.js?v=20261209f"></script>
+  <script defer src="common.js?v=20261209f"></script>
+  <script defer src="practice.js?v=20261209f"></script>
+  <script defer src="relational-graph-models.js?v=20261209f"></script>
+  <script src="tools.js?v=20261209c"></script>
+</head>
+<body data-unit="relational-graph-models">
+  <a class="skip" href="#main">本文へ</a>
+  <header class="top"><div class="bar">
+    <a class="brand" href="index.html"><span class="db-mark" aria-hidden="true"><i></i></span><span>データベーススペシャリスト<small>科目A-2 学習ノート</small></span></a>
+    <nav aria-label="学習ナビ"><a href="index.html">学習目次</a><a href="index.html?view=review">要復習<span class="count" data-count>0</span></a></nav>
+  </div></header>
+  <main class="wrap" id="main">
+    <div class="page-heading">
+      <div class="kicker"><span class="rule"></span>第1章　データモデルと業務ルール</div>
+      <h1>1-4 関係モデルとグラフモデル</h1>
+      <p class="intro">港を出て1回乗り換え、ちょうど2区間進むと、どの拠点に着くでしょうか。同じ便を、表の行と向きのある矢印でたどります。</p>
+    </div>
+    <div class="lesson-layout">
+      <aside class="lesson-nav"><nav aria-label="単元の中の目次">
+        <strong>この単元</strong><a href="#reading">表の行とグラフの辺</a><a href="#lab">条件を変える例題</a><a href="#quiz">確認問題（4問）</a><a href="#review">復習と振り返り</a>
+      </nav></aside>
+      <article class="lesson">
+        <section id="reading">
+          <h2>所要分は、丘の属性？ 便の属性？</h2>
+          <p>港から丘までのe2は8分、森から丘までのe5は4分です。丘へ着く便でも、どの便に乗るかで所要分が変わります。拠点表は拠点ごとに1行、直行便表は便ごとに1行を使います。</p>
+          <div class="route-tables" id="reading-routes"></div>
+          <p>拠点表の主キーは拠点IDです。直行便表の主キーは便IDで、出発・到着はそれぞれ拠点IDを参照する外部キーです。逆方向にも運行するときは、出発と到着を逆にした別の便を登録します。</p>
+          <h3 id="edge-properties">拠点を節点に、直行便を辺にする</h3>
+          <p><strong>プロパティグラフ</strong>では、拠点を節点（ノード）に、直行便を出発から到着へ向かう辺（リレーションシップ）にします。拠点名は節点の属性、便IDと所要分は辺の属性です。e2とe5は同じ丘Cに入りますが、別の辺なのでそれぞれの所要分を持てます。</p>
+          <p>表では「1本目の到着ID＝2本目の出発ID」で便をつなぎます。例えばe1は森Bに着くので、次は出発がBのe3かe5です。グラフでは、着いた節点から出る矢印をたどります。</p>
+        </section>
+        <section id="lab">
+          <p class="section-type">操作例題</p><h2>港から何経路で、何か所に着く？</h2>
+          <p>出発は港Aです。区間数と各便の条件を選びます。表か矢印図でたどって、着く拠点を予想してから結果を一段ずつ開きます。</p>
+          <div class="lab-box">
+            <form class="lab-controls" id="route-controls">
+              <fieldset><legend>区間数</legend><div class="segments">
+                <label><input type="radio" name="hops" value="1" checked><span>ちょうど1区間</span></label>
+                <label><input type="radio" name="hops" value="2"><span>ちょうど2区間</span></label>
+              </div></fieldset>
+              <fieldset><legend>便の条件</legend><div class="segments">
+                <label><input type="radio" name="cap" value="all" checked><span>すべて</span></label>
+                <label><input type="radio" name="cap" value="6"><span>各便6分以下</span></label>
+              </div></fieldset>
+            </form>
+            <div class="lab-output">
+              <fieldset id="route-view"><legend>便の見せ方</legend><div class="segments">
+                <label><input type="radio" name="route-view" value="table" checked><span>表で見る</span></label>
+                <label><input type="radio" name="route-view" value="diagram"><span>矢印図で見る</span></label>
+              </div></fieldset>
+              <div class="route-tables" id="route-table"></div>
+              <div id="route-diagram" hidden></div>
+              <details class="sql-detail" id="route-flow">
+                <summary>通る便を見る</summary>
+                <p id="first-hop" hidden></p>
+                <ol class="route-steps" id="route-steps"></ol>
+                <p id="route-excluded" hidden>e2は8分なので、各便6分以下の条件では港Aから丘Cへ直接進めません。</p>
+                <details class="sql-detail" id="route-totals">
+                  <summary>到達先を数える</summary>
+                  <p class="observation" id="route-counts"></p>
+                  <p id="destination-reason" hidden></p>
+                </details>
+              </details>
+            </div>
+          </div>
+        </section>
+        <section id="quiz">
+          <p class="section-type">独自問題 · 四肢択一</p><h2>確認問題（4問）</h2>
+          <p>各問の資料を使い、ア〜エから一つ選んで「解答して解説を読む」を押してください。例題の設定は引き継ぎません。</p>
+          <div id="quiz-controls"></div>
+        </section>
+        <section id="review"><h2>復習と振り返り</h2><div id="review-controls"></div></section>
+        <section class="references"><h2>関連する公式問題</h2><p>本文のデータ・操作例題・確認問題は独自作成です。</p><div data-unit-sources></div></section>
+      </article>
+    </div>
+  </main>
+  <footer class="site-foot">データベーススペシャリスト試験　科目A-2 学習ノート</footer>
+</body>
+</html>

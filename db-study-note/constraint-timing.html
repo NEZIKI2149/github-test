@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#143f46">
+  <title>1-3 表の制約と検査時点｜データベーススペシャリスト 科目A-2 学習ノート</title>
+  <link rel="stylesheet" href="style.css?v=20261209a">
+  <link rel="stylesheet" href="tools.css?v=20261209d">
+  <link rel="stylesheet" href="learner.css?v=20261209c">
+  <link rel="stylesheet" href="data-model.css?v=20261209f">
+  <script defer src="study-catalog.js?v=20261209f"></script>
+  <script defer src="common.js?v=20261209f"></script>
+  <script defer src="practice.js?v=20261209f"></script>
+  <script defer src="constraint-timing.js?v=20261209f"></script>
+  <script src="tools.js?v=20261209c"></script>
+</head>
+<body data-unit="constraint-timing">
+  <a class="skip" href="#main">本文へ</a>
+  <header class="top"><div class="bar">
+    <a class="brand" href="index.html"><span class="db-mark" aria-hidden="true"><i></i></span><span>データベーススペシャリスト<small>科目A-2 学習ノート</small></span></a>
+    <nav aria-label="学習ナビ"><a href="index.html">学習目次</a><a href="index.html?view=review">要復習<span class="count" data-count>0</span></a></nav>
+  </div></header>
+  <main class="wrap" id="main">
+    <div class="page-heading">
+      <div class="kicker"><span class="rule"></span>第1章　データモデルと業務ルール</div>
+      <h1>1-3 表の制約と検査時点</h1>
+      <p class="intro">棚10と棚20を使う2便を入れ替えます。棚番号の重複をいつ調べるかで、最初の更新が通るかどうかが変わります。</p>
+    </div>
+    <div class="lesson-layout">
+      <aside class="lesson-nav"><nav aria-label="単元の中の目次">
+        <strong>この単元</strong><a href="#reading">一意制約と外部キー</a><a href="#lab">条件を変える例題</a><a href="#quiz">確認問題（4問）</a><a href="#review">復習と振り返り</a>
+      </nav></aside>
+      <article class="lesson">
+        <section id="reading">
+          <h2>棚を入れ替える途中で、どの値が重なる？</h2>
+          <p>便Aを棚20へ、便Bを棚10へ移します。棚割表では便が主キーです。棚番号は必須で、同じ棚を2便に割り当てないよう、棚番号に一意制約（<code>UNIQUE</code>）を置きます。使える棚は10・20・30で、30は空いています。</p>
+          <table>
+            <caption>変更前に確定している棚割</caption>
+            <thead><tr><th scope="col">便</th><th scope="col">棚番号</th></tr></thead>
+            <tbody><tr><th scope="row">A</th><td>10</td></tr><tr><th scope="row">B</th><td>20</td></tr></tbody>
+          </table>
+          <p>最初にAだけを棚20へ移すと、AもBも20になります。<strong>各文の終了時</strong>に重複を調べると、文①はそこで拒否されます。<strong>COMMIT時</strong>まで検査を遅らせると、同じ20が並ぶ状態で文②へ進めます。文②でBを棚10に動かしてから確定すれば、検査を通ります。</p>
+          <p>例題は、棚番号の一意制約を遅延可能（<code>DEFERRABLE</code>）と宣言し、検査時点だけを切り替える設定です。2つのUPDATEは1行ずつを変更する別の文で、ほかの利用者による変更はありません。COMMITはトランザクションを確定する操作です。失敗した場合は例題の更新を全て取り消します。</p>
+          <h3 id="delete-references">参照先を消すと、どの明細が残る？</h3>
+          <p>便台帳にはAとBがあります。積荷表の「便」は必須で、便台帳を参照する外部キーです。</p>
+          <table>
+            <caption>積荷表</caption>
+            <thead><tr><th scope="col">積荷</th><th scope="col">参照する便</th></tr></thead>
+            <tbody><tr><th scope="row">L1</th><td>A</td></tr><tr><th scope="row">L2</th><td>A</td></tr><tr><th scope="row">L3</th><td>B</td></tr></tbody>
+          </table>
+          <p>便Aを削除すると、L1・L2が指す先がなくなります。即時検査の <code>NO ACTION</code> では便Aの削除を拒みます。<code>ON DELETE CASCADE</code> なら便AとL1・L2を削除し、便BとL3は残ります。<code>SET NULL</code> で参照列をNULLにするには、その列がNULLを許す必要があります。</p>
+          <p>新規登録でも違反の根拠を分けて考えます。棚が同じ2便は一意制約に違反します。台帳にない便を指す積荷は外部キーに、積荷の便に <code>NULL</code> を指定した行は <code>NOT NULL</code> に違反します。</p>
+        </section>
+        <section id="lab">
+          <p class="section-type">操作例題</p><h2>棚番号の交換は、どこまで進める？</h2>
+          <p>検査する時点と文②を実行するかを選びます。次へ進めるか、AとBの値を見比べてから、一段ずつ結果を開きます。</p>
+          <div class="lab-box">
+            <form class="lab-controls" id="timing-controls">
+              <fieldset><legend>棚番号の一意性を調べる時点</legend><div class="segments">
+                <label><input type="radio" name="timing" value="statement" checked><span>各文の終了時</span></label>
+                <label><input type="radio" name="timing" value="commit"><span>COMMIT時</span></label>
+              </div></fieldset>
+              <fieldset><legend>文②</legend><div class="segments">
+                <label><input type="radio" name="second" value="run" checked><span>実行する</span></label>
+                <label><input type="radio" name="second" value="skip"><span>省く</span></label>
+              </div></fieldset>
+            </form>
+            <div class="lab-output">
+              <ol class="swap-plan">
+                <li><strong>文①</strong> <code>UPDATE 棚割 SET 棚番号=20 WHERE 便='A'</code></li>
+                <li><strong>文②</strong> <code>UPDATE 棚割 SET 棚番号=10 WHERE 便='B'</code><span id="second-skipped" hidden>（省略）</span></li>
+                <li><code>COMMIT</code></li>
+              </ol>
+              <details class="sql-detail">
+                <summary>この条件を指定するSQLを見る</summary>
+                <p>棚番号に <code>CONSTRAINT shelf_unique UNIQUE (棚番号) DEFERRABLE</code> を宣言した表を使います。次のSQLは、選んだ検査時点をこのトランザクションに設定します。エラーが出た場合はそこで実行を止め、残っているトランザクションを取り消します。</p>
+                <pre id="swap-sql"></pre>
+              </details>
+              <table>
+                <caption>操作を追ったときの棚番号</caption>
+                <thead><tr><th scope="col">段階</th><th scope="col">便A</th><th scope="col">便B</th></tr></thead>
+                <tbody id="swap-trace"></tbody>
+              </table>
+              <p class="observation" id="swap-result" role="status">文①は通るでしょうか。AとBの棚番号を予想してください。</p>
+              <button type="button" class="primary" id="next-swap-step">文①のあとを見る</button>
+              <button type="button" class="secondary" id="reset-swap" hidden>最初から予想する</button>
+            </div>
+          </div>
+        </section>
+        <section id="quiz">
+          <p class="section-type">独自問題 · 四肢択一</p><h2>確認問題（4問）</h2>
+          <p>各問の資料を使い、ア〜エから一つ選んで「解答して解説を読む」を押してください。例題の設定は引き継ぎません。</p>
+          <div id="quiz-controls"></div>
+        </section>
+        <section id="review"><h2>復習と振り返り</h2><div id="review-controls"></div></section>
+        <section class="references"><h2>関連する公式問題</h2><p>本文のデータ・操作例題・確認問題は独自作成です。</p><div data-unit-sources></div></section>
+      </article>
+    </div>
+  </main>
+  <footer class="site-foot">データベーススペシャリスト試験　科目A-2 学習ノート</footer>
+</body>
+</html>

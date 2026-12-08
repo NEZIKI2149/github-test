@@ -72,3 +72,31 @@
 .lesson :is(#read-multiplicity, #unassigned, #key-minimality, #surrogate-keys) {
   scroll-margin-top: 18px;
 }
+.swap-plan { padding-inline-start: 1.6em }
+.swap-plan li { margin-block: 5px }
+.swap-plan code { overflow-wrap: anywhere }
+#swap-trace td:not(:first-child) { font-variant-numeric: tabular-nums }
+.route-tables {
+  display: grid;
+  grid-template-columns: minmax(0, .7fr) minmax(0, 1.35fr);
+  gap: 14px;
+  align-items: start;
+}
+.route-tables table { margin: 0 }
+.route-figure { margin: 14px 0 }
+.route-figure canvas {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+.route-figure figcaption { margin-top: 6px }
+.route-edge-list, .route-steps {
+  margin-block: 6px;
+  padding-inline-start: 1.5em;
+}
+@media (max-width: 520px) {
+  .route-tables { grid-template-columns: 1fr; gap: 9px }
+}

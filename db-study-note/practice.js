@@ -273,6 +273,11 @@ function startQuiz(questions) {
     feedback.append(why);
     if (q.optionIllustration) feedback.append(q.optionIllustration(q.correct));
     if (q.solutionTable) feedback.append(questionTable(q.solutionTable));
+    for (const [label, result] of q.solutionSteps ?? []) {
+      const step = makeNode("details", undefined, "sql-detail");
+      step.append(makeNode("summary", label), makeNode("p", result));
+      feedback.append(step);
+    }
     const revisit = Array.isArray(q.revisit) ? q.revisit[answer] : q.revisit;
     if (answer !== q.correct && revisit) {
       const para = document.createElement("p");
@@ -338,6 +343,7 @@ function startQuiz(questions) {
       jumps.append(practiceLink(label + "へ戻る", "#" + id));
     }
     if (q.table) addMaterial(questionTable(q.table), "q-material", "資料表");
+    if (q.materialIllustration) addMaterial(q.materialIllustration(), "q-diagram", "資料図");
     if (q.sql) {
       const sql = document.createElement("pre");
       sql.textContent = q.sql;
