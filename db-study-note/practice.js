@@ -183,10 +183,7 @@ function loadQuizState(questions, signature, raw) {
   try {
     const s = JSON.parse(raw);
     if (!validLessonAttempt(s, questions.map(q => q.options.length))) return null;
-    // 3-3 retained its choices and answers when the inline SQL comment moved into an optional hint.
-    const oldHint = currentUnit === "three-valued-logic" && s.v === 1 &&
-      s.signature === "3b2ae2ff" && signature === "bf734c5c";
-    if (s.signature !== signature && !oldHint) return null;
+    if (!compatibleQuizSignature(currentUnit, s, signature)) return null;
     if (s.v === 1) {
       s.orders = questions.map(sourceOrder);
       s.picks = questions.map(() => null);
@@ -243,13 +240,21 @@ function startQuiz(questions) {
   const current = () => inspecting ?? state.queue[state.at];
   const wrongIndices = () => allIndices.filter(i => state.answers[i] !== null && state.answers[i] !== questions[i].correct);
   const answerLetter = (index, original) => letters[state.orders[index].indexOf(original)];
-  function save() {
+  function save(active = false) {
     if (readUnitValue(currentUnit, "quiz") !== savedValue) { syncProgress(); return false; }
+    if (active) state.lastActivity = Date.now();
     byId("quiz-resume").hidden = true;
     const status = byId("quiz-storage");
     const value = JSON.stringify(state);
     status.hidden = writeUnitValue(currentUnit, "quiz", value);
-    if (status.hidden) savedValue = value;
+    if (status.hidden) {
+      savedValue = value;
+      const url = new URL(location.href);
+      if (active && url.searchParams.has("question")) {
+        url.searchParams.delete("question");
+        history.replaceState(history.state, "", url);
+      }
+    }
     if (!status.hidden) status.textContent = "このブラウザーでは確認問題の進み具合を保存できません。";
     return true;
   }
@@ -442,13 +447,13 @@ function startQuiz(questions) {
     }
     Object.assign(state, {queue, at: queue.indexOf(indices[0]), view: "question"});
     inspecting = null;
-    if (!save()) return;
+    if (!save(true)) return;
     renderQuestion(true);
   }
   byId("q-form").addEventListener("change", event => {
     if (!event.target.matches('input[name="choice"]') || state.answers[current()] !== null) return;
     state.picks[current()] = Number(event.target.value);
-    save();
+    save(true);
   });
   byId("q-form").addEventListener("submit", event => {
     event.preventDefault();
@@ -456,16 +461,26 @@ function startQuiz(questions) {
     if (choice === null || state.answers[current()] !== null || inspecting !== null) return;
     state.answers[current()] = Number(choice);
     state.picks[current()] = null;
-    if (!save()) return;
+    if (!save(true)) return;
     renderQuestion();
     byId("feedback").focus();
   });
-  byId("prev").addEventListener("click", () => { state.at--; if (save()) renderQuestion(true); });
+  byId("prev").addEventListener("click", () => {
+    state.at--;
+    if (hasLessonActivity(state)) {
+      if (!save(true)) return;
+    } else {
+      const url = new URL(location.href);
+      url.searchParams.set("question", String(current() + 1));
+      history.replaceState(history.state, "", url);
+    }
+    renderQuestion(true);
+  });
   byId("next").addEventListener("click", () => {
     if (state.at < state.queue.length - 1) state.at++;
     else if (state.answers.includes(null)) state.at = state.queue.findIndex(i => state.answers[i] === null);
     else state.view = "summary";
-    if (!save()) return;
+    if (!save(true)) return;
     if (state.view === "summary") renderSummary(true);
     else renderQuestion(true);
   });
@@ -496,18 +511,13 @@ function startQuiz(questions) {
   const target = Number(url.searchParams.get("question")) - 1;
   if (allIndices.includes(target) && url.searchParams.has("question")) {
     if (state.view === "summary" || !state.queue.includes(target)) inspecting = target;
-    else {
-      state.at = state.queue.indexOf(target);
-      save();
-    }
-    url.searchParams.delete("question");
-    history.replaceState(null, "", url);
+    // Looking up a question must not move the saved place until the learner acts.
+    else state.at = state.queue.indexOf(target);
   }
   if (state.view === "summary" && inspecting === null) renderSummary();
   else {
     renderQuestion();
-    const hasProgress = state.answers.some(a => a !== null) || state.picks.some(p => p !== null) || state.at > 0;
-    if (restored && hasProgress && inspecting === null && !allIndices.includes(target)) {
+    if (restored && hasLessonActivity(state) && inspecting === null && !allIndices.includes(target)) {
       byId("quiz-resume").hidden = false;
       byId("resume-label").textContent = "問" + (current() + 1) + "の記録があります。";
     }

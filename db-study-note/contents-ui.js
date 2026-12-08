@@ -235,11 +235,34 @@ function restoreToc() {
 
 document.getElementById(tocView === "review" ? "review-link" : tocView === "notes" ? "notes-link" : "home-link").setAttribute("aria-current","page");
 document.getElementById("outline-note").textContent = "全" + catalog.reduce((n,c)=>n+c.units.length,0) + "単元予定・現在" + lessonSlugs.size + "単元公開";
-const firstLesson = publishedLessons.find(lesson => lesson.number === "3-1") || publishedLessons[0];
-if (tocView === "all" && firstLesson) {
-  const start = tocLink(firstLesson.number + " " + firstLesson.name + "から始める", firstLesson.slug, "", "", "start-lesson");
-  document.getElementById("start-unit").append(start);
+function updateStartLink() {
+  if (tocView !== "all" || !publishedLessons.length) return;
+  let lesson = publishedLessons[0], question = 0, lastTime = -1;
+  for (const entry of publishedLessons) {
+    const raw = readUnitValue(entry.slug, "quiz");
+    if (!raw) continue;
+    let state;
+    try { state = JSON.parse(raw); } catch { continue; }
+    const meta = lessonSearchText[entry.slug];
+    if (!meta?.optionCounts || !validLessonAttempt(state, meta.optionCounts) ||
+        !compatibleQuizSignature(entry.slug, state, meta.signature) ||
+        state.view !== "question" || !state.answers.includes(null) || !hasLessonActivity(state)) continue;
+    // Older attempts have no timestamps. Keep the first in curriculum order when tied.
+    const time = Number.isSafeInteger(state.lastActivity) && state.lastActivity > 0 ? state.lastActivity : 0;
+    if (time <= lastTime) continue;
+    lesson = entry;
+    question = state.queue[state.at] + 1;
+    lastTime = time;
+  }
+  const label = lesson.number + " " + lesson.name + (question ? "　問" + question + "の続きから" : "から始める");
+  const existing = document.getElementById("start-lesson");
+  if (existing?.textContent === label) return;
+  const start = tocLink(label, lesson.slug, question ? "question=" + question : "", question ? "quiz" : "", "start-lesson");
+  const focused = document.activeElement === existing;
+  document.getElementById("start-unit").replaceChildren(start);
+  if (focused) start.focus({preventScroll:true});
 }
+updateStartLink();
 if (tocView !== "all") {
   const title = tocView === "notes" ? "学習メモ一覧" : "要復習";
   document.title = title + "｜データベーススペシャリスト 科目A-2 学習ノート";
@@ -247,6 +270,7 @@ if (tocView !== "all") {
   document.getElementById("chapters-title").textContent = tocView === "notes" ? "メモを書いた単元" : "復習する単元・問題";
   document.getElementById("outline-note").textContent = "このブラウザーの記録";
   document.getElementById("filter-label").hidden = true;
+  document.getElementById("chapter-practice-link").hidden = true;
   document.querySelector(".toc-aside").hidden = true;
   document.querySelector(".home-columns").classList.add("single");
   if (tocView === "notes") document.getElementById("notes-link").hidden = true;
@@ -254,8 +278,11 @@ if (tocView !== "all") {
 tocSearch.addEventListener("input", updateSearch);
 studyFilter.addEventListener("change", updateSearch);
 document.addEventListener("review-updated", renderContents);
-window.addEventListener("storage", event=>{ if (event.key?.endsWith(":memo")) renderContents(); });
-window.addEventListener("pageshow", restoreToc);
+window.addEventListener("storage", event => {
+  if (event.key?.endsWith(":memo")) renderContents();
+  if (!event.key || event.key.endsWith(":quiz")) updateStartLink();
+});
+window.addEventListener("pageshow", () => { updateStartLink(); restoreToc(); });
 renderContents();
 buildPastIndex();
 

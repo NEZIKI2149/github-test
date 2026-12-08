@@ -1,6 +1,6 @@
 .home-columns.single { grid-template-columns: minmax(0, 50rem) }
 .catalog-entry { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 15px; margin: -8px 0 12px }
-.catalog-entry a { display: inline-flex; align-items: center; padding-block: 5px; font-size: .94rem }
+.catalog-entry a { display: inline-flex; align-items: center; min-height: 44px; font-size: .94rem }
 .chapter-publication { color: var(--dim); white-space: nowrap; font-size: .8rem; font-variant-numeric: tabular-nums }
 .chapter-title { min-width: 0 }
 .empty > a { display: block; width: fit-content; margin-top: .45rem; padding-block: .25rem }

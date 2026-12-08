@@ -93,6 +93,14 @@ window.addEventListener("storage", event => {
 window.addEventListener("pageshow", refreshReview);
 
 // Answers and unsubmitted selections are original option indices, independent of display order.
+function compatibleQuizSignature(slug, state, signature) {
+  return state.signature === signature ||
+    (slug === "three-valued-logic" && state.v === 1 && state.signature === "3b2ae2ff" && signature === "bf734c5c");
+}
+function hasLessonActivity(state) {
+  return (Number.isSafeInteger(state.lastActivity) && state.lastActivity > 0) ||
+    state.answers.some(a => a !== null) || Boolean(state.pending) || Boolean(state.picks?.some(p => p !== null));
+}
 function validLessonAttempt(s, sizes) {
   const count = sizes.length;
   const validIndex = (i, length) => Number.isInteger(i) && i >= 0 && i < length;

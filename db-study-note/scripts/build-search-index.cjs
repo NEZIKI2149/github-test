@@ -25,7 +25,8 @@ function collectQuestions(questions) {
   const reading = [...document.querySelectorAll("#reading, #lab")].map(e=>e.textContent).join(" ");
   const marker = document.createElement("meta");
   marker.name = "compiled-search-data";
-  marker.content = encodeURIComponent(JSON.stringify({reading:clean(reading),questions:documents}));
+  marker.content = encodeURIComponent(JSON.stringify({reading:clean(reading), questions:documents,
+    signature:questionSignature(questions), optionCounts:questions.map(q => q.options.length)}));
   document.head.append(marker);
 }
 
