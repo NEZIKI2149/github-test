@@ -107,7 +107,8 @@
     let field = chapter.field;
     if (chapterNo === 8) field = unitNo === 1 ? "コンピュータ構成要素" : "システム構成要素";
     if (chapterNo === 9) field = unitNo < 3 ? "システム開発技術" : "ソフトウェア開発管理技術";
-    return {number, title, field, reference, slug: lessonSlugs.get(title)};
+    const slug = lessonSlugs.get(title);
+    return {number, title, field, slug, references: lessonReferences[slug] || (reference ? [reference] : [])};
   }
   function showClock() {
     const clock = el("clock");
@@ -184,7 +185,7 @@
       const u = unitInfo(number);
       const label = number + " " + u.title;
       links.append(makeLink(u.slug ? label : label + "（目次で確認）", u.slug ? u.slug + ".html" : "index.html?q=" + encodeURIComponent(number)));
-      if (u.reference) official.set(u.reference[0] + "-" + u.reference[1], u.reference);
+      for (const ref of u.references) official.set(ref[0] + "-" + ref[1], ref);
     }
     refs.append(links);
     if (official.size) {

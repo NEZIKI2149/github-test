@@ -23,7 +23,7 @@ const assessmentSet = {
     },
     {
       units:["3-1","3-6"], prompt:"二つの会場の得点を統合し、得点の高い順に順位を付ける。表中の1行は1回の記録である。UNION ALL の場合と、そこだけを UNION に替えた場合で、70点の順位はそれぞれ幾つか。",
-      tables:[{caption:"会場別の得点",head:["会場","記録された得点"],rows:[["A","90、80"],["B","90、70"]]}],
+      tables:[{caption:"会場別の得点",head:["会場","記録された得点"],rows:[["A","90"],["A","80"],["B","90"],["B","70"]]}],
       sql:"WITH 得点 AS (SELECT 点 FROM A UNION ALL SELECT 点 FROM B)\nSELECT 点, RANK() OVER (ORDER BY 点 DESC) AS 順位 FROM 得点;",
       choices:["3位 ／ 3位","4位 ／ 4位","3位 ／ 4位","4位 ／ 3位"], key:3,
       why:"UNION ALL の列は90・90・80・70。RANKは自分より上にある行数に1を加えるので70点は4位。UNIONの列は点数だけで、90の2行が同じになるので90・80・70の3行となり、70点は3位。DENSE_RANKと混同するとどちらも3位に見える。"
