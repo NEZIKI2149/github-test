@@ -154,7 +154,7 @@ function renderContents() {
     body.append(goalText);
     found.forEach(({number, title, slug}) => {
       const row = document.createElement(slug ? "a" : "div");
-      row.className = "unit" + (slug ? " live-unit" : "");
+      row.className = "unit";
       if (slug) {
         row.href = slug + ".html";
         row.addEventListener("click", () => rememberChapter(openKey, true));
@@ -164,9 +164,12 @@ function renderContents() {
       unitNumber.textContent = number;
       const label = document.createElement("span");
       label.textContent = title;
-      const state = document.createElement("small");
-      state.textContent = slug ? (markedUnits.has(slug) ? "要復習" : "学習する") : "作成予定";
-      row.append(unitNumber, label, state);
+      row.append(unitNumber, label);
+      if (!slug || markedUnits.has(slug)) {
+        const state = document.createElement("small");
+        state.textContent = slug ? "要復習" : "作成予定";
+        row.append(state);
+      }
       body.append(row);
     });
     if (!reviewOnly) {

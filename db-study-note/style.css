@@ -85,8 +85,8 @@ details[open] > summary .chevron { transform: rotate(225deg); margin-top: 4px }
 .unit { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 8px; min-height: 44px; padding: 8px 10px; border-top: 1px solid #e1e9e5; line-height: 1.55 }
 .unit-no { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: .88rem; font-weight: 600; color: #4f746a }
 .unit small { white-space: nowrap; color: #566963; font-size: .8rem }
-.live-unit { background: #e8f4ec; font-weight: 650; text-decoration: none }
-.live-unit small { color: var(--teal) }
+a.unit { color: inherit; text-decoration: none }
+a.unit:is(:hover, :focus-visible) { text-decoration: underline }
 .chapter-source { display: block; font-size: .86rem; padding: 10px 8px 2px }
 .empty, .exam { padding: 20px; background: #eef4f0; border: 1px solid var(--rule); border-radius: 9px }
 .exam h2 { font-size: 1.15rem }
