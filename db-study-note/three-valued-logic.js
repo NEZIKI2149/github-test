@@ -66,6 +66,7 @@ const reviewLinks = {
 
 startQuiz([
   {
+    purpose: "本文の確認",
     level: "基礎", title: "CとDの「遅延あり かつ 至急」は？", context: tripContext, table: tripTable,
     note: "Pを「遅延分 > 0」、Qを「至急 = 'はい'」として、P AND Q の値をC、Dの順に選びます。",
     options: ["不明、不明", "偽、偽", "真、偽", "不明、偽"], correct: 3,
@@ -74,6 +75,7 @@ startQuiz([
     hints: ["Dは至急が「いいえ」なので、AND全体は偽に決まります。", "Cの遅延分は未計測です。0分とみなして偽にはできません。", "Cが至急でも、遅延ありを確かめられないので真には決まりません。", ""]
   },
   {
+    purpose: "本文の確認",
     level: "否定と抽出", title: "計測済みで遅延が正ではない便は？", context: tripContext, table: tripTable,
     sql: "SELECT 便 FROM 配送 WHERE NOT (遅延分 > 0);",
     options: ["B・C・D", "A・E", "C・D", "B"], correct: 3,
@@ -82,6 +84,7 @@ startQuiz([
     hints: ["元のWHEREを通らなかった行をすべて選ぶと、不明だったCとDまで含まれます。", "A・Eは「遅延分 > 0」自体が真なので、否定すると偽です。", "CとDは未計測です。値を否定しても、計測済みのBと同じ真にはなりません。", ""]
   },
   {
+    purpose: "初見の条件",
     level: "要件から条件を選ぶ", title: "遅延が正の便と、未計測かつ至急の便を選ぶには？", context: tripContext, table: tripTable,
     note: "Pは遅延分 > 0、Qは至急 = 'はい'、Nは遅延分 IS NULLです。",
     options: ["P OR (N AND Q)", "(P OR N) AND Q", "P OR N", "P OR (遅延分 = NULL AND Q)"], correct: 0,
@@ -90,9 +93,11 @@ startQuiz([
     hints: ["", "この条件は全件にQを要求し、遅延が正でも至急でないEを落とします。", "未計測で至急でないDも含みます。", "Cでも「遅延分 = NULL」は不明です。NULLを調べるにはIS NULLを使います。"]
   },
   {
+    purpose: "初見の条件",
     level: "初見の条件", title: "除外リストにNULLがあると、誰がWHEREを通る？",
     context: "担当番号は甲＝7、乙＝9、丙＝NULL。除外リストは (7, NULL) です。",
-    sql: "WHERE 担当番号 NOT IN (7, NULL)\n-- (担当番号 <> 7) AND (担当番号 <> NULL) と同じ",
+    sql: "WHERE 担当番号 NOT IN (7, NULL)",
+    hintSql: "(担当番号 <> 7) AND (担当番号 <> NULL)",
     options: ["乙", "乙・丙", "該当なし", "甲"], correct: 2,
     why: "甲は偽 AND 不明で偽。乙は真 AND 不明、丙は不明 AND 不明で、どちらも不明です。真になる人はいません。",
     solutionTable: {

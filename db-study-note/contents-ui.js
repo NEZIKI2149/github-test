@@ -31,10 +31,15 @@ const catalog = chapters.map((chapter, i) => ({
       text: lessonSearchText[slug]};
   })
 }));
-function norm(text) { return String(text).normalize("NFKC").toLowerCase().replace(/[‐‑–－]/g, "-").trim(); }
+function norm(text) { return String(text).normalize("NFKC").toLowerCase().replace(/[‐‑–－−]/g, "-").trim(); }
 function interpretQuery(input) {
   let query = norm(input);
-  let year = null, q = null;
+  let year = null, q = null, unitNumber = null, lessonQ = null;
+  const unit = query.match(/(?:^|\s)(\d{1,2})\s*-\s*(\d{1,2})(?=\s|問|$)/);
+  if (unit) {
+    unitNumber = Number(unit[1]) + "-" + Number(unit[2]);
+    query = query.replace(unit[0], " ");
+  }
   const yearPattern = /(?:令和\s*0*(\d{1,2})|(?:^|\s)r\s*0*(\d{1,2})|\b(20[2-9]\d))(?:年度?|年)?\s*(?:秋期?)?/;
   const match = query.match(yearPattern);
   if (match) {
@@ -42,16 +47,20 @@ function interpretQuery(input) {
     query = query.replace(match[0], " ");
   }
   const num = query.match(/(?:第\s*)?(?:問|q)\s*0*(\d+)(?:番)?/);
-  if (num) { q = Number(num[1]); query = query.replace(num[0], " "); }
+  if (num) {
+    if (year === null && (unitNumber || studyFilter.value === "review")) lessonQ = Number(num[1]);
+    else q = Number(num[1]);
+    query = query.replace(num[0], " ");
+  }
   query = query.replace(/午前(?:ii|2)|データベーススペシャリスト試験/g, " ");
-  return {year, q, words: query.split(/\s+/).filter(Boolean)};
+  return {year, q, unitNumber, lessonQ, words: query.split(/\s+/).filter(Boolean)};
 }
 function studyFilterMatches(slug) {
   if (tocView === "notes") return slug && Boolean(readUnitValue(slug, "memo").trim());
   if (studyFilter.value === "all") return true;
   if (!slug) return false;
-  const studied = studiedUnits.has(slug), review = markedUnits.has(slug);
-  return {new: !studied, review, again: !studied || review, studied}[studyFilter.value];
+  const studied = studiedUnits.has(slug), review = hasReview(slug);
+  return {published: true, new: !studied, review, again: !studied || review, studied}[studyFilter.value];
 }
 function rememberOpen(key, open) {
   if (open) openChapters.add(key); else openChapters.delete(key);
@@ -83,12 +92,24 @@ function makeRow(unit, query) {
   if (!slug || markedUnits.has(slug)) row.append(makeNode("small", slug ? "要復習" : "作成予定"));
   const wrapper = makeNode("div");
   wrapper.append(row);
-  if (notes) wrapper.append(makeNode("p", readUnitValue(slug, "memo"), "memo-preview"));
-  if (query.words.length && !notes) {
+  if (notes) {
+    wrapper.append(makeNode("p", readUnitValue(slug, "memo"), "memo-preview"));
+  } else if (studyFilter.value === "review") {
+    const memo = firstMemoLine(slug);
+    if (memo) wrapper.append(makeNode("p", "メモ　" + memo, "memo-preview memo-first-line"));
+    const links = makeNode("div", undefined, "question-hits review-questions");
+    for (const n of markedQuestions.get(slug) || []) {
+      if (query.lessonQ !== null && query.lessonQ !== n) continue;
+      const label = number + " 問" + n + "　" + questions[n - 1][0];
+      links.append(tocLink(label, slug, "question=" + n, "quiz", "q-" + number + "-" + n));
+    }
+    if (links.childElementCount) wrapper.append(links);
+  } else if (query.words.length || query.lessonQ !== null) {
     const hits = makeNode("div", undefined, "question-hits");
     questions.forEach(([topic, words], i) => {
       const area = norm([topic, words, unit.text?.questions[i] || ""].join(" "));
-      if (query.words.some(word => area.includes(word)) &&
+      if ((query.lessonQ === null || query.lessonQ === i + 1) &&
+          (query.lessonQ === i + 1 || query.words.some(word => area.includes(word))) &&
           query.words.every(word => (area + " " + norm(number + " " + title + " " + unit.terms)).includes(word))) {
         hits.append(tocLink("問" + (i+1) + "　" + topic, slug, "question=" + (i+1), "quiz", "q-" + number + "-" + (i+1)));
       }
@@ -97,14 +118,21 @@ function makeRow(unit, query) {
   }
   return wrapper;
 }
+function firstMemoLine(slug) {
+  return readUnitValue(slug, "memo").trim().split(/\r\n?|\n/, 1)[0];
+}
 function findMatches(chapter, query) {
   return chapter.units.flatMap(unit => {
     if (!studyFilterMatches(unit.slug)) return [];
+    if (query.unitNumber && unit.number !== query.unitNumber) return [];
+    if (query.lessonQ !== null && (!unit.questions[query.lessonQ - 1] ||
+        (studyFilter.value === "review" && !markedQuestions.get(unit.slug)?.has(query.lessonQ)))) return [];
     const refs = unit.refs.filter(([year, num]) => (query.year === null || year === query.year) && (query.q === null || num === query.q));
     if ((query.year !== null || query.q !== null) && !refs.length) return [];
     const data = [chapter.field, chapter.name, unit.number, unit.title, unit.terms, ...unit.questions.flat(),
       unit.text?.reading, ...(unit.text?.questions || []), ...refs.map(ref=>ref[3])];
     if (tocView === "notes") data.push(readUnitValue(unit.slug, "memo"));
+    else if (studyFilter.value === "review") data.push(firstMemoLine(unit.slug));
     if (!query.words.every(word => norm(data.join(" ")).includes(word))) return [];
     return [{unit, refs}];
   });
@@ -114,12 +142,14 @@ function renderContents() {
   const searching = Boolean(tocSearch.value.trim());
   const filtered = tocView !== "all" || studyFilter.value !== "all";
   const sections = new Map();
-  let count = 0;
+  let published = 0, planned = 0;
   tocList.replaceChildren();
   catalog.forEach(chapter => {
     const found = findMatches(chapter, query);
     if (!found.length) return;
-    count += found.length;
+    const readable = found.filter(({unit}) => unit.slug).length;
+    published += readable;
+    planned += found.length - readable;
     let section = sections.get(chapter.field);
     if (!section) {
       section = makeNode("section", undefined, "exam-field");
@@ -131,7 +161,10 @@ function renderContents() {
     group.id = "chapter-" + chapter.number;
     group.open = filtered || searching || openChapters.has(chapter.openKey);
     const summary = makeNode("summary");
-    summary.append(makeNode("span", String(chapter.number).padStart(2,"0"), "chapter-no"), makeNode("span", chapter.name, "chapter-title"), makeNode("span", undefined, "chevron"));
+    const available = chapter.units.filter(unit => unit.slug).length;
+    const publication = available ? available + "/" + chapter.units.length + "公開" : "作成予定";
+    summary.append(makeNode("span", String(chapter.number).padStart(2,"0"), "chapter-no"), makeNode("span", chapter.name, "chapter-title"),
+      makeNode("small", publication, "chapter-publication"), makeNode("span", undefined, "chevron"));
     const body = makeNode("div", undefined, "chapter-body");
     body.append(makeNode("p", chapter.goal));
     found.forEach(({unit}) => body.append(makeRow(unit, query)));
@@ -146,11 +179,19 @@ function renderContents() {
     group.addEventListener("toggle", () => { if (group.isConnected && !searching && !filtered) rememberOpen(chapter.openKey, group.open); });
   });
   const empty = document.getElementById("empty"), matches = document.getElementById("matches");
+  const count = published + planned;
+  const review = studyFilter.value === "review" && tocView !== "notes";
+  const noMarks = review && !markedUnits.size && !markedQuestions.size;
   empty.hidden = Boolean(count);
-  empty.textContent = searching ? "一致する単元がありません。キーワードや学習状態を変えて検索できます。" : tocView === "notes" ? "各単元の「学習メモ」に書いた内容がここに並びます。" : studyFilter.value === "review" ? "要復習の単元はありません。単元の最後で「要復習にする」にチェックすると、ここから探せます。" : "この学習状態の単元はありません。";
+  empty.textContent = noMarks ? "要復習の登録はまだありません。単元の最後で「要復習にする」、または解説の「この問を復習」にチェックすると、ここから開けます。" :
+    searching ? "一致する単元がありません。キーワードや学習状態を変えて検索できます。" :
+    tocView === "notes" ? "各単元の「学習メモ」に書いた内容がここに並びます。" : "この学習状態の単元はありません。";
+  if (noMarks) empty.append(makeLink("公開中の単元を見る", "index.html?filter=published"));
   matches.hidden = !filtered && !searching;
-  matches.textContent = count + "単元" + (searching ? "が一致" : "");
-  document.getElementById("study-progress").textContent = "学習済み " + studiedUnits.size + " / " + lessonSlugs.size + " 単元";
+  matches.textContent = searching ? "公開中" + published + "件・作成予定" + planned + "件" :
+    review ? "登録済み　単元" + markedUnits.size + "件・問題" + questionMarkCount() + "件" : count + "単元";
+  document.getElementById("study-progress").textContent = "学習済み " + studiedUnits.size + " / 公開" + lessonSlugs.size + "単元";
+  document.getElementById("start-unit").hidden = filtered || searching;
 }
 function updateSearch() {
   const url = new URL(location.href);
@@ -182,7 +223,7 @@ function restoreToc() {
     const dest = document.getElementById(record.id);
     if (dest) {
       const chapter = dest.closest(".chapter");
-      chapter.open = true;
+      if (chapter) chapter.open = true;
       requestAnimationFrame(() => { dest.focus({preventScroll:true}); window.scrollTo(0, record.y || 0);
         const box = dest.getBoundingClientRect(); if (box.bottom < 0 || box.top > innerHeight) dest.scrollIntoView({block:"center"}); });
       return;
@@ -193,12 +234,17 @@ function restoreToc() {
 }
 
 document.getElementById(tocView === "review" ? "review-link" : tocView === "notes" ? "notes-link" : "home-link").setAttribute("aria-current","page");
-document.getElementById("outline-note").textContent = "全" + chapters.length + "章・" + catalog.reduce((n,c)=>n+c.units.length,0) + "単元";
+document.getElementById("outline-note").textContent = "全" + catalog.reduce((n,c)=>n+c.units.length,0) + "単元予定・現在" + lessonSlugs.size + "単元公開";
+const firstLesson = publishedLessons.find(lesson => lesson.number === "3-1") || publishedLessons[0];
+if (tocView === "all" && firstLesson) {
+  const start = tocLink(firstLesson.number + " " + firstLesson.name + "から始める", firstLesson.slug, "", "", "start-lesson");
+  document.getElementById("start-unit").append(start);
+}
 if (tocView !== "all") {
   const title = tocView === "notes" ? "学習メモ一覧" : "要復習";
   document.title = title + "｜データベーススペシャリスト 科目A-2 学習ノート";
   document.getElementById("page-title").textContent = title;
-  document.getElementById("chapters-title").textContent = tocView === "notes" ? "メモを書いた単元" : "復習する単元";
+  document.getElementById("chapters-title").textContent = tocView === "notes" ? "メモを書いた単元" : "復習する単元・問題";
   document.getElementById("outline-note").textContent = "このブラウザーの記録";
   document.getElementById("filter-label").hidden = true;
   document.querySelector(".toc-aside").hidden = true;

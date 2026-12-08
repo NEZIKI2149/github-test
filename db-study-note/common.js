@@ -11,9 +11,20 @@ const publishedLessons = [
 const lessonSlugs = new Map(publishedLessons.map(lesson => [lesson.name, lesson.slug]));
 const currentUnit = document.body.dataset.unit;
 const markedUnits = new Set();
+const markedQuestions = new Map();
 const studiedUnits = new Set();
 const unitKey = (slug, kind) => "db-a2-study:" + slug + ":" + kind;
 const reviewKey = slug => unitKey(slug, "review");
+const questionMark = number => "review-q" + number;
+
+function hasReview(slug) {
+  return markedUnits.has(slug) || Boolean(markedQuestions.get(slug)?.size);
+}
+function questionMarkCount() {
+  let total = 0;
+  for (const questions of markedQuestions.values()) total += questions.size;
+  return total;
+}
 
 function readUnitValue(slug, kind) {
   try { return localStorage.getItem(unitKey(slug, kind)) ?? ""; }
@@ -35,13 +46,26 @@ function readReview() {
       else markedUnits.delete(slug);
       if (localStorage.getItem(unitKey(slug, "studied")) === "1") studiedUnits.add(slug);
       else studiedUnits.delete(slug);
+      const questions = new Set();
+      for (let n = 1; n <= (lessonQuestionIndex[slug]?.length || 0); n++) {
+        if (localStorage.getItem(unitKey(slug, questionMark(n))) === "1") questions.add(n);
+      }
+      if (questions.size) markedQuestions.set(slug, questions);
+      else markedQuestions.delete(slug);
     }
   } catch { /* Use the current page's state when storage is unavailable. */ }
 }
 function showReviewState() {
-  document.querySelectorAll("[data-count]").forEach(el => { el.textContent = String(markedUnits.size); });
+  const count = questionMarkCount();
+  document.querySelectorAll("[data-count]").forEach(el => {
+    el.textContent = String(markedUnits.size + count);
+    el.closest("a")?.setAttribute("aria-label", "要復習（単元" + markedUnits.size + "件・問題" + count + "件）");
+  });
   document.querySelectorAll("[data-review-box]").forEach(el => { el.checked = markedUnits.has(currentUnit); });
   document.querySelectorAll("[data-studied-box]").forEach(el => { el.checked = studiedUnits.has(currentUnit); });
+  document.querySelectorAll("[data-review-question]").forEach(el => {
+    el.checked = Boolean(markedQuestions.get(currentUnit)?.has(Number(el.dataset.reviewQuestion)));
+  });
 }
 function refreshReview() {
   readReview();
@@ -51,19 +75,40 @@ function refreshReview() {
 readReview();
 showReviewState();
 document.addEventListener("change", event => {
-  if (!currentUnit || !event.target.matches("[data-review-box], [data-studied-box]")) return;
+  if (!currentUnit || !event.target.matches("[data-review-box], [data-studied-box], [data-review-question]")) return;
   const isReview = event.target.matches("[data-review-box]");
-  const kind = isReview ? "review" : "studied";
-  const label = isReview ? "要復習" : "学習済み";
+  const number = Number(event.target.dataset.reviewQuestion);
+  const kind = number ? questionMark(number) : isReview ? "review" : "studied";
+  const label = number ? "問" + number + "を要復習" : isReview ? "要復習" : "学習済み";
   const checked = event.target.checked;
   const saved = writeUnitValue(currentUnit, kind, checked ? "1" : "");
-  const status = document.getElementById("save-message");
-  if (status) status.textContent = saved
-    ? label + (checked ? "にしました。" : "を外しました。")
-    : "このブラウザーでは" + label + "を保存できません。";
+  const status = document.getElementById(number ? "question-review-status" : "save-message");
+  if (status) status.textContent = saved ? (checked ? label + "にしました。" : (number ? "問" + number + "の復習登録" : label) + "を外しました。")
+    : "このブラウザーには記録を保存できません。";
   refreshReview();
 });
 window.addEventListener("storage", event => {
-  if (event.key === null || /^db-a2-study:[\w-]+:(review|studied)$/.test(event.key)) refreshReview();
+  if (event.key === null || /^db-a2-study:[\w-]+:(review|studied|review-q\d+)$/.test(event.key)) refreshReview();
 });
 window.addEventListener("pageshow", refreshReview);
+
+// Answers and unsubmitted selections are original option indices, independent of display order.
+function validLessonAttempt(s, sizes) {
+  const count = sizes.length;
+  const validIndex = (i, length) => Number.isInteger(i) && i >= 0 && i < length;
+  if (!s || ![1, 2].includes(s.v) || typeof s.signature !== "string" ||
+      !Array.isArray(s.answers) || s.answers.length !== count ||
+      !s.answers.every((a,i) => a === null || validIndex(a, sizes[i])) ||
+      !Array.isArray(s.queue) || !s.queue.length || new Set(s.queue).size !== s.queue.length ||
+      !s.queue.every(i => validIndex(i, count)) || !validIndex(s.at, s.queue.length) ||
+      !["summary", "question"].includes(s.view) || (s.view === "summary" && s.answers.includes(null)) ||
+      s.answers.some((a,i) => a === null && !s.queue.includes(i))) return false;
+  if (s.v === 1) {
+    const p = s.pending;
+    return !p || (s.queue.includes(p.index) && s.answers[p.index] === null && validIndex(p.choice, sizes[p.index]));
+  }
+  return Array.isArray(s.orders) && s.orders.length === count && s.orders.every((order,i) =>
+    Array.isArray(order) && order.length === sizes[i] && new Set(order).size === sizes[i] && order.every(n => validIndex(n, sizes[i]))) &&
+    Array.isArray(s.picks) && s.picks.length === count && s.picks.every((p,i) =>
+      p === null || (s.answers[i] === null && validIndex(p, sizes[i])));
+}

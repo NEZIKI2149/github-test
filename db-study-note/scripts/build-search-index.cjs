@@ -20,7 +20,7 @@ function collectQuestions(questions) {
     value && typeof value === "object" ? Object.values(value).map(asText).join(" ") : value === null ? "NULL" : String(value ?? "");
   const clean = text => text.replace(/\s+/g," ").trim();
   const documents = questions.map(q => clean([
-    q.title, q.context, q.note, q.sql, q.table, q.tables, q.options, q.why, q.hints, q.solutionTable
+    q.title, q.context, q.note, q.sql, q.hintSql, q.table, q.tables, q.options, q.why, q.hints, q.solutionTable
   ].map(asText).join(" ")));
   const reading = [...document.querySelectorAll("#reading, #lab")].map(e=>e.textContent).join(" ");
   const marker = document.createElement("meta");

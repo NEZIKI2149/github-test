@@ -161,19 +161,40 @@ function questionSignature(questions) {
   return (hash >>> 0).toString(16);
 }
 
-function loadQuizState(questions, signature) {
-  const choiceInRange = (value, i) => Number.isInteger(value) && value >= 0 && value < questions[i].options.length;
+function sourceOrder(question) {
+  return question.options.map((_, i) => i);
+}
+function shuffleOptions(question, previous) {
+  const order = sourceOrder(question);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  if (previous && order.length > 1) {
+    const pos = order.indexOf(question.correct);
+    if (previous[pos] === question.correct) {
+      const other = (pos + 1 + Math.floor(Math.random() * (order.length - 1))) % order.length;
+      [order[pos], order[other]] = [order[other], order[pos]];
+    }
+  }
+  return order;
+}
+function loadQuizState(questions, signature, raw) {
   try {
-    const s = JSON.parse(readUnitValue(currentUnit, "quiz"));
-    if (!s || s.v !== 1 || s.signature !== signature || !Array.isArray(s.answers) || s.answers.length !== questions.length ||
-        !s.answers.every((answer, i) => answer === null || choiceInRange(answer, i)) ||
-        !Array.isArray(s.queue) || !s.queue.length || new Set(s.queue).size !== s.queue.length ||
-        !s.queue.every(index => Number.isInteger(index) && index >= 0 && index < questions.length) ||
-        !Number.isInteger(s.at) || s.at < 0 || s.at >= s.queue.length ||
-        !["question", "summary"].includes(s.view) || (s.view === "summary" && s.answers.includes(null)) ||
-        s.answers.some((answer, i) => answer === null && !s.queue.includes(i))) return null;
-    const p = s.pending;
-    if (!p || !s.queue.includes(p.index) || s.answers[p.index] !== null || !choiceInRange(p.choice, p.index)) delete s.pending;
+    const s = JSON.parse(raw);
+    if (!validLessonAttempt(s, questions.map(q => q.options.length))) return null;
+    // 3-3 retained its choices and answers when the inline SQL comment moved into an optional hint.
+    const oldHint = currentUnit === "three-valued-logic" && s.v === 1 &&
+      s.signature === "3b2ae2ff" && signature === "bf734c5c";
+    if (s.signature !== signature && !oldHint) return null;
+    if (s.v === 1) {
+      s.orders = questions.map(sourceOrder);
+      s.picks = questions.map(() => null);
+      if (s.pending) s.picks[s.pending.index] = s.pending.choice;
+      delete s.pending;
+      s.v = 2;
+      s.signature = signature;
+    }
     return s;
   } catch { return null; }
 }
@@ -195,7 +216,7 @@ function startQuiz(questions) {
         <button type="button" id="next" class="primary" hidden>次の問題</button>
         <button type="button" id="back-results" class="secondary" hidden>結果一覧へ戻る</button></div>
     </div>
-    <div id="summary" class="summary" tabindex="-1" hidden><h3>確認問題の結果</h3><p id="score"></p>
+    <div id="summary" class="summary" tabindex="-1" hidden><h3>確認問題の結果</h3><p id="score"></p><p id="score-by-purpose" class="muted"></p>
       <ol id="question-results" class="result-list"></ol><div id="mistakes"></div>
       <div class="actions"><button type="button" id="retry-wrong" class="primary">間違えた問題だけ解き直す</button>
         <button type="button" id="retry" class="secondary">全問を最初から解く</button>
@@ -212,27 +233,34 @@ function startQuiz(questions) {
   const allIndices = questions.map((_, i) => i);
   const signature = questionSignature(questions);
   function freshState() {
-    return {v: 1, signature, answers: Array(questions.length).fill(null), queue: [...allIndices], at: 0, view: "question"};
+    return {v: 2, signature, answers: questions.map(() => null), picks: questions.map(() => null),
+      orders: questions.map(q => shuffleOptions(q)), queue: [...allIndices], at: 0, view: "question"};
   }
-  const restored = loadQuizState(questions, signature);
+  let savedValue = readUnitValue(currentUnit, "quiz");
+  const restored = loadQuizState(questions, signature, savedValue);
   let state = restored || freshState();
   let inspecting = null;
   const current = () => inspecting ?? state.queue[state.at];
   const wrongIndices = () => allIndices.filter(i => state.answers[i] !== null && state.answers[i] !== questions[i].correct);
+  const answerLetter = (index, original) => letters[state.orders[index].indexOf(original)];
   function save() {
+    if (readUnitValue(currentUnit, "quiz") !== savedValue) { syncProgress(); return false; }
     byId("quiz-resume").hidden = true;
     const status = byId("quiz-storage");
-    status.hidden = writeUnitValue(currentUnit, "quiz", JSON.stringify(state));
+    const value = JSON.stringify(state);
+    status.hidden = writeUnitValue(currentUnit, "quiz", value);
+    if (status.hidden) savedValue = value;
     if (!status.hidden) status.textContent = "このブラウザーでは確認問題の進み具合を保存できません。";
+    return true;
   }
   function feedbackFor(q, answer, index) {
     const feedback = byId("feedback");
     const result = document.createElement("strong");
-    result.textContent = (answer === q.correct ? "正解" : "不正解") + "　答えは「" + letters[q.correct] + "」";
+    result.textContent = (answer === q.correct ? "正解" : "不正解") + "　答えは「" + answerLetter(index, q.correct) + "」";
     feedback.append(result);
     if (answer !== q.correct) {
       const hint = document.createElement("p");
-      hint.textContent = "選んだ「" + letters[answer] + "」について　" + q.hints[answer];
+      hint.textContent = "選んだ「" + answerLetter(index, answer) + "」について　" + q.hints[answer];
       feedback.append(hint);
     }
     const why = document.createElement("p");
@@ -245,12 +273,36 @@ function startQuiz(questions) {
       para.append(practiceLink(revisit.label, revisit.href));
       feedback.append(para);
     }
+    const reviewActions = document.createElement("div");
+    reviewActions.className = "question-review-actions";
+    const markLabel = document.createElement("label");
+    markLabel.className = "check";
+    const mark = document.createElement("input");
+    mark.type = "checkbox";
+    mark.dataset.reviewQuestion = String(index + 1);
+    mark.checked = Boolean(markedQuestions.get(currentUnit)?.has(index + 1));
+    markLabel.append(mark, "この問を復習");
+    reviewActions.append(markLabel, practiceLink("要復習一覧へ", "index.html?view=review"));
+    const status = document.createElement("span");
+    status.id = "question-review-status";
+    status.className = "muted";
+    status.setAttribute("role", "status");
+    reviewActions.append(status);
+    feedback.append(reviewActions);
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "secondary";
+    retry.textContent = "この問を解き直す";
+    retry.addEventListener("click", () => restart([index], true));
     const note = document.createElement("button");
     note.type = "button";
     note.className = "secondary";
     note.textContent = "問" + (index + 1) + "の感想を書く";
     note.addEventListener("click", () => openFeedback(index + 1));
-    feedback.append(note);
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    actions.append(retry, note);
+    feedback.append(actions);
   }
   function renderQuestion(focus = false) {
     const index = current();
@@ -285,6 +337,16 @@ function startQuiz(questions) {
       sql.textContent = q.sql;
       addMaterial(sql, "q-sql", "SQL");
     }
+    if (q.hintSql) {
+      const hint = document.createElement("details");
+      hint.className = "sql-detail";
+      const summary = document.createElement("summary");
+      summary.textContent = "ヒントを見る";
+      const formula = document.createElement("pre");
+      formula.textContent = q.hintSql;
+      hint.append(summary, "NOT IN の条件を比較式に展開すると、次のように書けます。", formula);
+      context.append(hint);
+    }
     if (q.note) {
       const note = document.createElement("p");
       note.textContent = q.note;
@@ -293,18 +355,18 @@ function startQuiz(questions) {
     jumps.hidden = !jumps.childElementCount;
     const options = byId("q-options");
     options.replaceChildren();
-    q.options.forEach((value, i) => {
+    state.orders[index].forEach((original, position) => {
       const label = document.createElement("label");
       label.className = "option";
       const input = document.createElement("input");
-      input.type = "radio"; input.name = "choice"; input.value = String(i);
+      input.type = "radio"; input.name = "choice"; input.value = String(original);
       input.required = true;
-      input.checked = graded ? answer === i : state.pending?.index === index && state.pending.choice === i;
+      input.checked = (graded ? answer : state.picks[index]) === original;
       input.disabled = graded;
       const letter = document.createElement("b");
-      letter.textContent = letters[i];
+      letter.textContent = letters[position];
       const text = document.createElement("span");
-      text.textContent = value;
+      text.textContent = q.options[original];
       label.append(input, letter, text);
       options.append(label);
     });
@@ -335,11 +397,20 @@ function startQuiz(questions) {
     byId("summary").hidden = false;
     const wrong = wrongIndices();
     byId("score").textContent = questions.length + "問中 " + (questions.length - wrong.length) + " 問正解";
+    const subtotals = [];
+    for (const purpose of ["本文の確認", "初見の条件"]) {
+      const indices = allIndices.filter(i => questions[i].purpose === purpose);
+      if (indices.length) subtotals.push(purpose + " " + indices.filter(i => state.answers[i] === questions[i].correct).length + "/" + indices.length + "問");
+    }
+    byId("score-by-purpose").textContent = subtotals.join("　");
     const results = byId("question-results");
     results.replaceChildren();
     allIndices.forEach(i => {
       const item = document.createElement("li");
-      item.append((wrong.includes(i) ? "不正解" : "正解") + "　" + questions[i].title + "　", explanationButton(i));
+      const purpose = document.createElement("small");
+      purpose.className = "question-purpose";
+      purpose.textContent = questions[i].purpose;
+      item.append((wrong.includes(i) ? "不正解" : "正解") + "　", purpose, "　" + questions[i].title + "　", explanationButton(i));
       results.append(item);
     });
     const mistakes = byId("mistakes");
@@ -351,7 +422,7 @@ function startQuiz(questions) {
       list.className = "result-list";
       wrong.forEach(i => {
         const item = document.createElement("li");
-        item.append("選択「" + letters[state.answers[i]] + "」 → 正解「" + letters[questions[i].correct] + "」　", explanationButton(i));
+        item.append("選択「" + answerLetter(i, state.answers[i]) + "」 → 正解「" + answerLetter(i, questions[i].correct) + "」　", explanationButton(i));
         list.append(item);
       });
       mistakes.append(heading, list);
@@ -359,19 +430,24 @@ function startQuiz(questions) {
     byId("retry-wrong").hidden = !wrong.length;
     if (focus) byId("summary").focus();
   }
-  function restart(onlyWrong) {
-    const queue = onlyWrong ? wrongIndices() : [...allIndices];
-    if (!queue.length) return;
-    queue.forEach(i => { state.answers[i] = null; });
-    delete state.pending;
-    Object.assign(state, {queue, at: 0, view: "question"});
+  function restart(indices, keepUnfinished = false) {
+    if (!indices.length) return;
+    // A single-question retry keeps any other unfinished questions and their selections.
+    const queue = keepUnfinished && state.answers.includes(null)
+      ? [...new Set([...state.queue, ...indices])] : [...indices];
+    for (const i of indices) {
+      state.orders[i] = shuffleOptions(questions[i], state.orders[i]);
+      state.answers[i] = null;
+      state.picks[i] = null;
+    }
+    Object.assign(state, {queue, at: queue.indexOf(indices[0]), view: "question"});
     inspecting = null;
-    save();
+    if (!save()) return;
     renderQuestion(true);
   }
   byId("q-form").addEventListener("change", event => {
     if (!event.target.matches('input[name="choice"]') || state.answers[current()] !== null) return;
-    state.pending = {index: current(), choice: Number(event.target.value)};
+    state.picks[current()] = Number(event.target.value);
     save();
   });
   byId("q-form").addEventListener("submit", event => {
@@ -379,17 +455,17 @@ function startQuiz(questions) {
     const choice = new FormData(event.currentTarget).get("choice");
     if (choice === null || state.answers[current()] !== null || inspecting !== null) return;
     state.answers[current()] = Number(choice);
-    delete state.pending;
-    save();
+    state.picks[current()] = null;
+    if (!save()) return;
     renderQuestion();
     byId("feedback").focus();
   });
-  byId("prev").addEventListener("click", () => { state.at--; save(); renderQuestion(true); });
+  byId("prev").addEventListener("click", () => { state.at--; if (save()) renderQuestion(true); });
   byId("next").addEventListener("click", () => {
     if (state.at < state.queue.length - 1) state.at++;
     else if (state.answers.includes(null)) state.at = state.queue.findIndex(i => state.answers[i] === null);
     else state.view = "summary";
-    save();
+    if (!save()) return;
     if (state.view === "summary") renderSummary(true);
     else renderQuestion(true);
   });
@@ -398,12 +474,15 @@ function startQuiz(questions) {
     if (state.view === "summary") renderSummary(true);
     else renderQuestion(true);
   });
-  byId("retry").addEventListener("click", () => restart(false));
-  byId("retry-wrong").addEventListener("click", () => restart(true));
-  byId("restart-quiz").addEventListener("click", () => restart(false));
+  byId("retry").addEventListener("click", () => restart(allIndices));
+  byId("retry-wrong").addEventListener("click", () => restart(wrongIndices()));
+  byId("restart-quiz").addEventListener("click", () => restart(allIndices));
   byId("resume-quiz").addEventListener("click", () => { byId("quiz-resume").hidden = true; renderQuestion(true); });
   function syncProgress() {
-    state = loadQuizState(questions, signature) || freshState();
+    const raw = readUnitValue(currentUnit, "quiz");
+    if (raw === savedValue) return;
+    savedValue = raw;
+    state = loadQuizState(questions, signature, raw) || freshState();
     inspecting = null;
     if (state.view === "summary") renderSummary();
     else renderQuestion();
@@ -412,6 +491,7 @@ function startQuiz(questions) {
     if (!event.key || event.key === unitKey(currentUnit, "quiz")) syncProgress();
   });
   window.addEventListener("pageshow", event => { if (event.persisted) syncProgress(); });
+  if (!restored) save();
   const url = new URL(location.href);
   const target = Number(url.searchParams.get("question")) - 1;
   if (allIndices.includes(target) && url.searchParams.has("question")) {
@@ -426,7 +506,8 @@ function startQuiz(questions) {
   if (state.view === "summary" && inspecting === null) renderSummary();
   else {
     renderQuestion();
-    if (restored && inspecting === null && !allIndices.includes(target)) {
+    const hasProgress = state.answers.some(a => a !== null) || state.picks.some(p => p !== null) || state.at > 0;
+    if (restored && hasProgress && inspecting === null && !allIndices.includes(target)) {
       byId("quiz-resume").hidden = false;
       byId("resume-label").textContent = "問" + (current() + 1) + "の記録があります。";
     }

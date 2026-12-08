@@ -54,8 +54,10 @@
   function ownedKey(key) {
     if (key === themeKey || key === prefix + "assessment:chapter-3:v1" || key === prefix + "assessment:mock:v1") return true;
     const parts = key.split(":");
-    return parts.length === 3 && parts[0] === "db-a2-study" && [...lessonSlugs.values()].includes(parts[1])
-      && ["studied", "review", "memo", "feedback", "quiz"].includes(parts[2]);
+    if (parts.length !== 3 || parts[0] !== "db-a2-study" || !publishedLessons.some(lesson => lesson.slug === parts[1])) return false;
+    const question = parts[2].match(/^review-q([1-9]\d*)$/);
+    if (question) return Number(question[1]) <= (lessonQuestionIndex[parts[1]]?.length || 0);
+    return ["studied", "review", "memo", "feedback", "quiz"].includes(parts[2]);
   }
   function collectRecords() {
     const entries = {};
@@ -69,19 +71,14 @@
   function validRecord(key, value) {
     if (typeof value !== "string") return false;
     if (key === themeKey) return ["light","dark","system"].includes(value);
-    if (/:(studied|review)$/.test(key)) return value === "1";
+    if (/:(studied|review|review-q\d+)$/.test(key)) return value === "1";
     if (key.endsWith(":memo")) return true;
     const data = JSON.parse(value);
     if (!data || typeof data !== "object" || Array.isArray(data)) return false;
     if (key.endsWith(":feedback")) return Object.entries(data).every(([k,v])=>/^[0-4]$/.test(k) && typeof v === "string");
     if (key.endsWith(":quiz")) {
-      return data.v === 1 && typeof data.signature === "string" && data.answers?.length === 4 && data.answers.every(option) &&
-        Array.isArray(data.queue) && data.queue.length > 0 && data.queue.length <= 4 && new Set(data.queue).size === data.queue.length &&
-        data.queue.every(x=>Number.isInteger(x) && x>=0 && x<4) && Number.isInteger(data.at) && data.at>=0 && data.at<data.queue.length &&
-        ["question","summary"].includes(data.view) && (data.view !== "summary" || !data.answers.includes(null)) &&
-        data.answers.every((answer,i) => answer !== null || data.queue.includes(i)) &&
-        (!data.pending || (data.queue.includes(data.pending.index) &&
-          data.answers[data.pending.index] === null && Number.isInteger(data.pending.choice) && option(data.pending.choice)));
+      const questions = lessonQuestionIndex[key.split(":")[1]];
+      return Boolean(questions) && validLessonAttempt(data, questions.map(() => 4));
     }
     const timed = key === prefix + "assessment:mock:v1";
     return data.version === 1 && typeof data.id === "string" && Number.isSafeInteger(data.started) && data.started > 0
@@ -132,7 +129,7 @@
     dialog.innerHTML = '<div class="tool-heading"><h2 id="tool-title">学習ツール</h2><button type="button" class="secondary" id="close-tools">閉じる</button></div>' +
       '<label class="theme-control">画面の配色 <select id="theme-select"><option value="system">端末に合わせる</option><option value="light">明るい</option><option value="dark">暗い</option></select></label>' +
       '<button type="button" class="secondary" id="open-calc">電卓を開く</button>' +
-      '<details class="source-detail" id="transfer"><summary>学習記録の引き継ぎ</summary><p>学習状態・解答・メモ・感想の下書き・演習の記録と配色をファイルで移せます。</p>' +
+      '<details class="source-detail" id="transfer"><summary>学習記録の引き継ぎ</summary><p>学習状態、単元・問題の復習登録、解答、メモ、感想の下書き、演習の記録と配色を移せます。</p>' +
       '<button type="button" class="secondary" id="save-records">記録を書き出す</button><label class="import-file">記録を読み込む<input type="file" id="load-records" accept=".json,application/json"></label>' +
       '<div id="import-preview" hidden><label>読み込み方法 <select id="import-mode"><option value="merge">現在の記録とまとめる</option><option value="replace">この教材の記録を置き換える</option></select></label><p id="import-description"></p><button type="button" class="primary" id="apply-import">読み込みを確定</button></div>' +
       '<p role="status" id="transfer-status"></p></details>';

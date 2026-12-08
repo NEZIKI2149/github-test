@@ -73,6 +73,7 @@ const reviewLinks = {
 
 const questions = [
   {
+    purpose: "本文の確認",
     level: "基礎", title: "受付のない丘は何件になる？",
     context: "台帳の3拠点に、ONで完了した受付だけを結合します。丘の COUNT(*)、COUNT(t.受付ID)、AVG(t.分数) の順に選んでください。",
     table: ticketTable,
@@ -82,6 +83,7 @@ const questions = [
     hints: ["結合相手がなくても、左側の丘を表す行が1行できます。", "補われた行には受付IDも実測値もありません。", "", "平均の分母に入る値が0個なら、平均はNULLです。"]
   },
   {
+    purpose: "本文の確認",
     level: "条件変更", title: "完了条件をWHEREへ移すと、どの拠点が残る？",
     context: "拠点IDだけで左外部結合し、その後 WHERE t.状態 = '完了' で絞ります。月報に載る拠点を選んでください。",
     table: ticketTable,
@@ -91,6 +93,7 @@ const questions = [
     hints: ["", "受付IDがあっても、港の状態は「対応中」です。", "丘の行は結合直後には存在しますが、WHEREの判定を通りません。", "左外部結合で残した行にも、その後のWHEREがかかります。"]
   },
   {
+    purpose: "初見の条件",
     level: "応用", title: "0分と未計測が混ざったら、どの拠点が残る？",
     context: "港にT4・T5を追加しました。ONで完了だけを結合し、受付件数を COUNT(t.受付ID)、平均を AVG(t.分数) で求めます。下のHAVINGを通る拠点と、その受付件数・平均時間を選んでください。",
     table: {...ticketTable, rows: [...ticketRows, ["T4", "B", "完了", 0], ["T5", "B", "完了", null]]},
@@ -109,6 +112,7 @@ const questions = [
     hints: ["T4は実測0分です。値があるので港はHAVINGを満たします。", "T5は未計測でも受付IDを持つため、受付件数に入ります。", "", "丘のグループはできますが、COUNT(t.分数)が0なのでHAVINGで外れます。"]
   },
   {
+    purpose: "初見の条件",
     level: "要件からSQLを選ぶ", title: "未計測を平均から外し、実測なしの拠点に0を表示するには？",
     context: "別の月の月報です。全拠点を載せ、完了した実測値だけを平均します。実測が1件もない拠点は0分と表示します。拠点台帳を左に置くLEFT JOINで、完了条件の位置と平均の式を選んでください。",
     table: {caption: "別の月の受付状況", headers: ["拠点", "完了した受付の分数", "ほかの受付"], rows: [

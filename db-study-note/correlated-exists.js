@@ -68,6 +68,7 @@ const reviewLinks = {
 
 startQuiz([
   {
+    purpose: "本文の確認",
     level: "基礎", title: "合格した履歴がある機器は、何行ずつ返る？",
     context: "台帳は1台1行です。SQLが返す機器IDを行順に選んでください。同じIDが2回あれば、その機器が2行出るという意味です。",
     table: inspectionTable, sql: inspectionSql("EXISTS", false),
@@ -77,6 +78,7 @@ startQuiz([
     hints: ["D1の内側には2件あります。EXISTSは、その2件を台帳に結合せず、D1を残せるか一度だけ判定します。", "", "D2もH4の1件で十分です。", "D3のH6は再検です。合格の行はありません。"]
   },
   {
+    purpose: "初見の条件",
     level: "相関条件の変更", title: "機器IDを照合する条件を外すと、どの機器が残る？",
     context: "通信の合格を探すSQLから h.機器ID = d.機器ID だけを削除しました。次のSQLの結果を選んでください。",
     table: inspectionTable,
@@ -87,6 +89,7 @@ startQuiz([
     hints: ["D1だけになるのは、H3を自機の履歴に限定した場合です。", "D1・D2は、自機の合格を項目不問で探した場合です。", "履歴がある台だけを選ぶ条件はありません。D4を判定するときにもH3が見つかります。", ""]
   },
   {
+    purpose: "初見の条件",
     level: "履歴を追加", title: "H7を加えたあと、通信の合格が一度もない機器は？",
     context: "D2にH7（通信・合格）を追加しました。過去の履歴もすべて有効です。自機の通信合格が0件の機器を選んでください。",
     table: {...inspectionTable, rows: [...inspectionRows, ["H7", "D2", "通信", "合格"]]},
@@ -97,6 +100,7 @@ startQuiz([
     hints: ["D4は履歴がないので、通信の合格も0件です。", "D2のH5が再検でも、H7の合格が1件あります。", "", "D3には履歴があっても、H6は再検なので残ります。"]
   },
   {
+    purpose: "初見の条件",
     level: "すべての必須項目", title: "電源・通信ともに合格した機器を返すには？",
     context: "必須表は電源・通信の2行です。H1〜H6を使い、SQLの①と②を選んでください。②の「機器を照合」は h.機器ID = d.機器ID、「項目を照合」は h.項目 = s.項目 で、両方ならANDでつなぎます。",
     table: inspectionTable,

@@ -55,6 +55,7 @@ const reviewLinks = {
 
 startQuiz([
   {
+    purpose: "本文の確認",
     level: "基礎", title: "拠点列を合わせると、それぞれ何行？", context: logContext, table: logTable,
     note: "UNION ALL、UNIONの順に行数を選んでください。",
     options: ["4、3", "6、3", "6、2", "3、6"], correct: 1,
@@ -63,6 +64,7 @@ startQuiz([
     hints: ["4は拠点と経路の組の種類数です。UNION ALLでは午前の青葉2行も両方数えます。", "", "2は両方のログに共通する拠点数です。UNIONでは丘も残ります。", "全行を返す方がUNION ALL、重複を除く方がUNIONです。"]
   },
   {
+    purpose: "本文の確認",
     level: "列の選び方", title: "午前のログだけにある組は？", context: logContext, table: logTable,
     sql: "SELECT 拠点, 経路 FROM 午前ログ\nEXCEPT\nSELECT 拠点, 経路 FROM 午後ログ;",
     options: ["港・アプリと丘・アプリ", "港・メール", "青葉・メール", "0行"], correct: 1,
@@ -71,6 +73,7 @@ startQuiz([
     hints: ["その2組は午後だけの組です。EXCEPTは左から右を引きます。", "", "青葉・メールは午後1にもあるため、差から消えます。", "拠点名が同じ港でも、午前と午後で経路が違います。"]
   },
   {
+    purpose: "初見の条件",
     level: "条件変更", title: "午後に「港・メール」を1行追加したら？", context: "午後4を追加した後のログです。拠点と経路の2列でINTERSECTを取ると、どの組が残りますか。",
     table: {...logTable, caption: "午後4を追加した送信ログ", rows: [...logTable.rows, ["午後4", "港", "メール"]]},
     options: ["青葉・メールだけ", "青葉・メールが2行、港・メールが1行", "青葉と港の2行（拠点列だけ）", "青葉・メールと港・メールが各1行"], correct: 3,
@@ -88,6 +91,7 @@ startQuiz([
     hints: ["追加した港・メールは午前3にもあります。", "午前1・2が同じ組でも、INTERSECTの結果で青葉・メールは1行です。", "今回は拠点と経路の両方を選んでいるので、結果にも経路が入ります。", ""]
   },
   {
+    purpose: "初見の条件",
     level: "要件から選ぶ", title: "2倉庫の商品コードを各1行にするには？",
     context: "各倉庫内にも倉庫間にも重複があり得ます。どちらかの倉庫で扱う全コードを、どんな入力でも各1行にする手順を選んでください。",
     options: ["各倉庫内でDISTINCTをかけ、UNION ALL", "両倉庫のINTERSECT", "UNION ALLの結果全体にDISTINCT", "UNION ALLの結果をコード順に整列"], correct: 2,
