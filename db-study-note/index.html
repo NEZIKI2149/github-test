@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#143f46">
   <title>学習目次｜データベーススペシャリスト 科目A-2 学習ノート</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
   <script defer src="common.js"></script>
-  <script defer src="contents.js?v=2"></script>
+  <script defer src="contents.js?v=3"></script>
 </head>
 <body>
   <a class="skip" href="#main">本文へ</a>
@@ -18,7 +18,7 @@
   <main id="main" class="wrap">
     <div class="page-heading"><div class="kicker"><span class="rule"></span>令和8年度 後期</div><h1 id="page-title" tabindex="-1">学習目次</h1></div>
     <div class="home-columns">
-      <section aria-labelledby="chapters-title"><div class="section-head"><h2 id="chapters-title">IPAの出題分野から探す</h2><span id="outline-note">全8章の構成案</span></div>
+      <section aria-labelledby="chapters-title"><div class="section-head"><h2 id="chapters-title">IPAの出題分野から探す</h2><span id="outline-note"></span></div>
         <label class="search"><span class="magnify" aria-hidden="true"></span><input type="search" id="search" aria-label="分野名・章名・単元名・キーワードで検索" placeholder="分野・単元を検索（例：外部結合）"></label>
         <p id="matches" role="status" class="muted" hidden></p>
         <div id="chapters"></div><noscript>目次の検索と要復習の記録にはJavaScriptが必要です。</noscript>
@@ -26,11 +26,12 @@
       </section>
       <aside class="exam" aria-labelledby="exam-title"><h2 id="exam-title">科目A-2の試験情報</h2>
         <dl><dt>受験期間</dt><dd>2027年2月20日〜3月2日</dd><dt>解答形式</dt><dd>四肢択一 · 25問 / 40分</dd></dl>
-        <p>重点分野はデータベースとセキュリティです。コンピュータ・システムの構成要素と開発技術も出題範囲に含まれます。</p>
+        <p>試験要綱の6分野のうち、重点分野はデータベースとセキュリティです。目次の分野名はIPAに合わせ、章と単元は旧午前Ⅱで問われた内容をもとに、この教材で組み立てています。</p>
         <div class="ref-list"><a href="https://www.ipa.go.jp/shiken/kubun/db.html">IPA 試験情報</a><a href="https://www.ipa.go.jp/shiken/2026/ap_koudo_sc_kikan.html">令和8年度の実施期間・CBT方式</a><a href="https://www.ipa.go.jp/shiken/syllabus/rcu1hd00000141gq-att/youkou_ver5_6.pdf#page=30">試験要綱 Ver.5.6（冊子23ページ）</a><a href="https://www.ipa.go.jp/shiken/syllabus/nq6ept00000014bm-att/syllabus_db_ver4_1.pdf">DBシラバス Ver.4.1</a></div>
         <details class="source-detail"><summary>目次のもとにした公式問題</summary>
           <p>令和8年度のCBT問題は非公開です。IPAが出題範囲・形式を引き継ぐとしている旧午前Ⅱから、次の判断を教材に取り入れています。</p>
-          <ul><li>表を分解して、元の関係を復元できるか。<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_db_am2_qs.pdf#page=5">令和5年秋 問6・7</a></li>
+          <ul><li>外側の行から条件を満たす行を探す。<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_db_am2_qs.pdf#page=8">令和4年秋 問8</a></li>
+          <li>表を分解して、元の関係を復元できるか。<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_db_am2_qs.pdf#page=5">令和5年秋 問6・7</a></li>
           <li>結合した行から平均の分母を決める。<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_db_am2_qs.pdf#page=7">令和6年秋 問7</a></li>
           <li>二つの表を集合として比較するSQLを選ぶ。<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_db_am2_qs.pdf#page=8">令和7年秋 問9</a></li></ul>
         </details>

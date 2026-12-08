@@ -73,9 +73,9 @@ th { font-weight: 600; background: #edf4f1; color: #3c5956 }
 .exam-field + .exam-field { margin-top: 22px }
 .exam-field h3 { margin: 0 0 9px; padding-left: 10px; border-left: 3px solid var(--teal); color: var(--teal); font-size: 1rem; line-height: 1.6; text-wrap: balance }
 .chapter { border: 1px solid var(--rule); border-radius: 7px; background: white; margin-bottom: 8px }
-.chapter summary { padding: 14px 18px; display: flex; align-items: center; gap: 14px; line-height: 1.5; list-style: none; min-height: 56px }
-.chapter summary::-webkit-details-marker { display: none }
-.chapter summary:hover { background: #f1f7f3 }
+.chapter > summary { padding: 14px 18px; display: flex; align-items: center; gap: 14px; line-height: 1.5; list-style: none; min-height: 56px }
+.chapter > summary::-webkit-details-marker { display: none }
+.chapter > summary:hover { background: #f1f7f3 }
 .chapter-no { font-size: .88rem; font-weight: 600; color: #4f746a; letter-spacing: .03em }
 .chapter-title { font-weight: 650; flex: 1 }
 .chevron { border: solid #487267; border-width: 0 1.7px 1.7px 0; height: 8px; width: 8px; transform: rotate(45deg); margin: -3px 4px 0 }
