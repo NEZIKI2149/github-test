@@ -85,6 +85,8 @@ th { font-weight: 600; background: #edf4f1; color: #3c5956 }
 .search input:focus-visible { outline: none }
 .magnify { width: 15px; height: 15px; border: 1.7px solid #516c63; border-radius: 50%; position: relative; flex: 0 0 auto }
 .magnify::after { content: ""; width: 7px; height: 1.8px; display: block; position: absolute; right: -5px; bottom: -3px; background: #516c63; transform: rotate(47deg) }
+.exam-field + .exam-field { margin-top: 22px }
+.exam-field h3 { margin: 0 0 9px; padding-left: 10px; border-left: 3px solid var(--teal); color: var(--teal); font-size: 1rem; line-height: 1.6; text-wrap: balance }
 .chapter { border: 1px solid var(--rule); border-radius: 7px; background: white; margin-bottom: 8px }
 .chapter summary { padding: 14px 18px; display: flex; align-items: center; gap: 14px; line-height: 1.5; list-style: none; min-height: 56px }
 .chapter summary::-webkit-details-marker { display: none }

@@ -1,21 +1,21 @@
 "use strict";
 
 const chapters = [
-  ["データモデルと業務ルール", "業務で許される組合せを、図とキーで表す。", [
+  ["データベース", "データモデルと業務ルール", "業務で許される組合せを、図とキーで表す。", [
     ["実体・関連・多重度", "ER図 UML カーディナリティ"], ["候補キーと参照整合性", "主キー 複合キー 外部キー 削除規則"], ["関係モデルとグラフモデル", "NoSQL プロパティグラフ"]]],
-  ["関数従属と正規化", "何が決まると、どの値が一つに決まるかを追う。", [
+  ["データベース", "関数従属と正規化", "何が決まると、どの値が一つに決まるかを追う。", [
     ["関数従属と候補キーの導出", "閉包"], ["第1〜第3正規形と更新時異状", "部分従属 推移従属 3NF"], ["無損失分解と従属性の保存", "BCNF ボイス・コッド 多値従属 第4正規形"]]],
-  ["関係演算とSQL", "結合や集計の途中にできる行から、問い合わせの結果を読む。", [
+  ["データベース", "関係演算とSQL", "結合や集計の途中にできる行から、問い合わせの結果を読む。", [
     ["集合演算と関係除算", "UNION EXCEPT INTERSECT 商 射影"], ["左外部結合と集計", "外部結合 LEFT JOIN OUTER ON WHERE GROUP BY HAVING COUNT AVG NULL 平均"], ["副問合せと順位付け", "相関 EXISTS ウィンドウ関数 RANK PARTITION"]]],
-  ["トランザクションと回復", "並行実行や障害の前後で、どの値が確定するかを追う。", [
+  ["データベース", "トランザクションと回復", "並行実行や障害の前後で、どの値が確定するかを追う。", [
     ["分離レベルと直列化可能性", "ACID MVCC ダーティリード"], ["ロックの競合とデッドロック", "待ちグラフ 排他制御"], ["ログ・チェックポイントと復旧", "REDO UNDO バックアップ ロールフォワード"]]],
-  ["物理設計・性能と分散", "読取り量や更新頻度から格納方法を選ぶ。", [
+  ["データベース", "物理設計・性能と分散", "読取り量や更新頻度から格納方法を選ぶ。", [
     ["索引の選択と実行計画", "B木 B+木 B-tree インデックス 結合方式"], ["容量見積りと分割", "パーティション ページ I/O"], ["分散DBとデータ活用", "レプリケーション 2相コミット DWH OLAP"]]],
-  ["セキュリティ", "機密性・完全性の要件に合う仕組みを選ぶ。", [
+  ["セキュリティ", "セキュリティ", "機密性・完全性の要件に合う仕組みを選ぶ。", [
     ["認証・権限と監査ログ", "アクセス制御 ロール GRANT"], ["暗号・署名と鍵管理", "公開鍵 前方秘匿性"], ["入力の安全性とデータ保護", "パラメータ化 マスキング"]]],
-  ["コンピュータとシステム構成", "構成図や数値から、性能と可用性を求める。", [
+  ["コンピュータ構成要素・システム構成要素", "コンピュータとシステム構成", "構成図や数値から、性能と可用性を求める。", [
     ["キャッシュと平均アクセス時間", "主記憶 ヒット率"], ["ストレージと冗長化", "RAID パリティ"], ["システム構成と稼働率", "可用性 クラスタ 性能"]]],
-  ["システム開発と開発管理", "仕様・テスト・変更に合わせて開発手法を選ぶ。", [
+  ["システム開発技術・ソフトウェア開発管理技術", "システム開発と開発管理", "仕様・テスト・変更に合わせて開発手法を選ぶ。", [
     ["要件・設計とオブジェクト指向", "抽象クラス 継承 UML"], ["テスト設計と品質評価", "結合テスト"], ["開発手法と構成管理", "アジャイル XP 継続的インテグレーション"]]]
 ];
 const sample = "左外部結合と集計";
@@ -54,10 +54,11 @@ function renderContents() {
   const words = normalise(search.value).split(/\s+/).filter(Boolean);
   let count = 0;
   list.replaceChildren();
-  chapters.forEach(([name, goal, units], index) => {
+  const sections = new Map();
+  chapters.forEach(([field, name, goal, units], index) => {
     const found = units.filter(([title, terms]) =>
       (!reviewOnly || (marked && title === sample)) &&
-      words.every(word => normalise(name + " " + title + " " + terms).includes(word)));
+      words.every(word => normalise(field + " " + name + " " + title + " " + terms).includes(word)));
     if (!found.length) return;
     count += found.length;
     const group = document.createElement("details");
@@ -92,7 +93,16 @@ function renderContents() {
       body.append(ref);
     }
     group.append(body);
-    list.append(group);
+    if (!sections.has(field)) {
+      const section = document.createElement("section");
+      section.className = "exam-field";
+      const heading = document.createElement("h3");
+      heading.textContent = field;
+      section.append(heading);
+      list.append(section);
+      sections.set(field, section);
+    }
+    sections.get(field).append(group);
     group.addEventListener("toggle", () => {
       if (!group.isConnected || reviewOnly || words.length) return;
       if (group.open) opened.add(index); else opened.delete(index);
