@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#143f46">
+  <title>学習目次｜データベーススペシャリスト 科目A-2 学習ノート</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="common.js"></script>
+  <script defer src="contents.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ</a>
+  <header class="top"><div class="bar">
+    <a class="brand" href="./"><span class="db-mark" aria-hidden="true"><i></i></span><span>データベーススペシャリスト<small>科目A-2 学習ノート</small></span></a>
+    <nav aria-label="学習ナビ"><a id="home-link" href="./">学習目次</a><a id="review-link" href="?view=review">要復習<span class="count" data-count>0</span></a></nav>
+  </div></header>
+  <main id="main" class="wrap">
+    <div class="page-heading"><div class="kicker"><span class="rule"></span>令和8年度 後期</div><h1 id="page-title" tabindex="-1">学習目次</h1></div>
+    <section id="featured" class="feature" aria-labelledby="feature-title">
+      <div class="feature-copy"><p class="overline">試せる単元 <span>/</span> SQL</p>
+        <h2 id="feature-title">左外部結合と集計</h2>
+        <p>完了した受付が0件の拠点も、集計表に残すには？<br class="wide"> 3拠点のデータで、条件を置く場所と結果の関係を確かめます。</p>
+        <a class="primary on-dark" href="outer-join.html">単元を開く</a><span class="feature-meta">操作例題 · 確認4問</span>
+      </div>
+      <div class="feature-figure"><table><caption>完了した受付の拠点別集計</caption><thead><tr><th>拠点</th><th>受付件数</th><th>平均時間</th></tr></thead>
+        <tbody><tr><td>青葉</td><td>2 件</td><td>20 分</td></tr><tr><td>港</td><td>0 件</td><td><code>NULL</code></td></tr><tr><td>丘</td><td>0 件</td><td><code>NULL</code></td></tr></tbody>
+      </table></div>
+    </section>
+    <div class="home-columns">
+      <section aria-labelledby="chapters-title"><div class="section-head"><h2 id="chapters-title">章から探す</h2><span id="outline-note">全8章の構成案</span></div>
+        <label class="search"><span class="magnify" aria-hidden="true"></span><input type="search" id="search" aria-label="章名・単元名・キーワードで検索" placeholder="単元を検索（例：外部結合、ロック）"></label>
+        <p id="matches" role="status" class="muted" hidden></p>
+        <div id="chapters"></div><noscript>目次の検索と要復習の記録にはJavaScriptが必要です。</noscript>
+        <p id="empty" class="empty" hidden></p>
+      </section>
+      <aside class="exam" aria-labelledby="exam-title"><h2 id="exam-title">科目A-2の試験情報</h2>
+        <dl><dt>受験期間</dt><dd>2027年2月20日〜3月2日</dd><dt>解答形式</dt><dd>四肢択一 · 25問 / 40分</dd></dl>
+        <p>重点分野はデータベースとセキュリティです。コンピュータ・システムの構成要素と開発技術も出題範囲に含まれます。</p>
+        <div class="ref-list"><a href="https://www.ipa.go.jp/shiken/kubun/db.html">IPA 試験情報</a><a href="https://www.ipa.go.jp/shiken/2026/ap_koudo_sc_kikan.html">令和8年度の実施期間・CBT方式</a><a href="https://www.ipa.go.jp/shiken/syllabus/rcu1hd00000141gq-att/youkou_ver5_6.pdf#page=30">試験要綱 Ver.5.6（冊子23ページ）</a><a href="https://www.ipa.go.jp/shiken/syllabus/nq6ept00000014bm-att/syllabus_db_ver4_1.pdf">DBシラバス Ver.4.1</a></div>
+        <details class="source-detail"><summary>目次のもとにした公式問題</summary>
+          <p>令和8年度のCBT問題は非公開です。IPAが出題範囲・形式を引き継ぐとしている旧午前Ⅱから、次の判断を教材に取り入れています。</p>
+          <ul><li>表を分解して、元の関係を復元できるか。<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_db_am2_qs.pdf#page=5">令和5年秋 問6・7</a></li>
+          <li>結合した行から平均の分母を決める。<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_db_am2_qs.pdf#page=7">令和6年秋 問7</a></li>
+          <li>二つの表を集合として比較するSQLを選ぶ。<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_db_am2_qs.pdf#page=8">令和7年秋 問9</a></li></ul>
+        </details>
+      </aside>
+    </div>
+  </main>
+  <footer class="site-foot">データベーススペシャリスト試験　科目A-2 学習ノート</footer>
+</body>
+</html>
