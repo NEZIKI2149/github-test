@@ -10,7 +10,7 @@
   <script defer src="practice.js?v=20261209f"></script>
   <script defer src="correlated-exists.js?v=20261209c"></script>
   <link rel="stylesheet" href="tools.css?v=20261209d">
-  <script src="tools.js?v=20261209c"></script>
+  <script src="tools.js?v=20261209h"></script>
   <link rel="stylesheet" href="learner.css?v=20261209c">
 </head>
 <body data-unit="correlated-exists">
@@ -61,7 +61,9 @@
             </details>
             <button type="button" id="reset-lab" class="secondary">初期条件に戻す</button>
           </div></div>
-          <p>問4では、<a href="relational-division.html">3-2で調べた「必要なものがすべてそろう」条件</a>を、「合格が見つからない必須項目が一つもない」と読み替えます。</p>
+          <h3 id="no-missing-requirement">二重のNOT EXISTSで、不足する必須項目を探す</h3>
+          <p>電源と通信が必須のとき、内側の <code>NOT EXISTS</code> は「この機器の合格履歴がない必須項目」を選びます。D2の電源はH4で合格、通信はH5の再検だけです。不足として通信が1件残るため、外側の <code>NOT EXISTS</code> は偽になります。D1にはH1とH3の合格があり、不足が0件なので結果に残ります。</p>
+          <p>必須項目が最初から0件なら、点検履歴のない機器にも不足はありません。<a href="relational-division.html#empty-requirements">3-2の研修例でも、候補の名簿と必須の集合を分けて考えます。</a></p>
         </section>
         <section id="quiz"><p class="section-type">独自問題 · 四肢択一</p><h2>確認問題</h2>
           <p>各問でア〜エから一つ選び、「解答して解説を読む」を押してください。同じ挑戦中は選択肢の順序が保たれ、解き直すと変わります。問題文に書かれた条件で考えます。上の例題の設定は引き継ぎません。</p>

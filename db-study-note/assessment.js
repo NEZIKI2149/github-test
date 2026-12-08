@@ -183,8 +183,10 @@
     const official = new Map();
     for (const number of q.units) {
       const u = unitInfo(number);
-      const label = number + " " + u.title;
-      links.append(makeLink(u.slug ? label : label + "（目次で確認）", u.slug ? u.slug + ".html" : "index.html?q=" + encodeURIComponent(number)));
+      const section = q.reviewSections?.[number];
+      const label = number + " " + (section?.[1] || u.title);
+      const target = u.slug ? u.slug + ".html" + (section ? "#" + section[0] : "") : "index.html?q=" + encodeURIComponent(number);
+      links.append(makeLink(u.slug ? label : label + "（目次で確認）", target));
       for (const ref of u.references) official.set(ref[0] + "-" + ref[1], ref);
     }
     refs.append(links);

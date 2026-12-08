@@ -10,7 +10,7 @@
   <script defer src="practice.js?v=20261209f"></script>
   <script defer src="relational-division.js?v=20261209c"></script>
   <link rel="stylesheet" href="tools.css?v=20261209d">
-  <script src="tools.js?v=20261209c"></script>
+  <script src="tools.js?v=20261209h"></script>
   <link rel="stylesheet" href="learner.css?v=20261209c">
 </head>
 <body data-unit="relational-division">
@@ -48,8 +48,9 @@
           </div></div>
           <details class="sql-detail"><summary>同じ手順を関係演算の式で読む</summary>
             <p>名簿を C、必須研修を S、修了表を R とすると、全員に必要な組は直積 C × S、不足する組は差 (C × S) − R です。不足表から人の列だけを取り出す操作を「射影」といいます。その人たちを C から除くと推薦者が残ります。</p>
-            <p>通常の関係除算 R ÷ S では候補を R に現れる人から取ります。必須が空なら不足する組も0組。名簿を出発点にした例題では蘭も含む4人、修了表を出発点にした除算では記録のある3人が答えです。</p>
           </details>
+          <h3 id="empty-requirements">必須研修が0件なら、誰が残る？</h3>
+          <p>必須が空なら、誰にも不足する研修はありません。名簿の4人から始めると、修了記録のない蘭も含めて4人全員が推薦者です。通常の関係除算（修了表 ÷ 必須研修）では、候補は修了表に現れる3人なので、この3人全員が残ります。</p>
         </section>
         <section id="quiz"><p class="section-type">独自問題 · 四肢択一</p><h2>確認問題</h2>
           <p>各問でア〜エから一つ選び、「解答して解説を読む」を押してください。同じ挑戦中は選択肢の順序が保たれ、解き直すと変わります。問題文に書かれた条件で考えます。上の例題の設定は引き継ぎません。</p>

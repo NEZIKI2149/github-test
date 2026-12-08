@@ -57,6 +57,7 @@
     if (parts.length !== 3 || parts[0] !== "db-a2-study" || !publishedLessons.some(lesson => lesson.slug === parts[1])) return false;
     const question = parts[2].match(/^review-q([1-9]\d*)$/);
     if (question) return Number(question[1]) <= (lessonQuestionIndex[parts[1]]?.length || 0);
+    if (parts[2] === "chapter-check") return parts[1] === "relational-graph-models";
     return ["studied", "review", "memo", "feedback", "quiz"].includes(parts[2]);
   }
   function collectRecords() {
@@ -76,6 +77,7 @@
     const data = JSON.parse(value);
     if (!data || typeof data !== "object" || Array.isArray(data)) return false;
     if (key.endsWith(":feedback")) return Object.entries(data).every(([k,v])=>/^[0-4]$/.test(k) && typeof v === "string");
+    if (key.endsWith(":chapter-check")) return validLessonAttempt(data, [4]);
     if (key.endsWith(":quiz")) {
       const questions = lessonQuestionIndex[key.split(":")[1]];
       return Boolean(questions) && validLessonAttempt(data, questions.map(() => 4));

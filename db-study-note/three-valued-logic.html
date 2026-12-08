@@ -10,7 +10,7 @@
   <script defer src="practice.js?v=20261209f"></script>
   <script defer src="three-valued-logic.js?v=20261209c"></script>
   <link rel="stylesheet" href="tools.css?v=20261209d">
-  <script src="tools.js?v=20261209c"></script>
+  <script src="tools.js?v=20261209h"></script>
   <link rel="stylesheet" href="learner.css?v=20261209c">
 </head>
 <body data-unit="three-valued-logic">
@@ -25,7 +25,7 @@
     <div class="lesson-layout">
       <aside class="lesson-nav"><nav aria-label="単元の中の目次"><strong>この単元</strong><a href="#reading">未計測と実測0分</a><a href="#lab">条件を変える例題</a><a href="#quiz">確認問題（4問）</a><a href="#review">復習と振り返り</a></nav></aside>
       <article class="lesson">
-        <section id="reading"><h2>「0分」と「まだ分からない」を区別する</h2>
+        <section id="reading"><h2 id="measured-zero">「0分」と「まだ分からない」を区別する</h2>
           <p>配送記録の一行は1便です。遅延分の <code>NULL</code> は未計測を表します。「至急」には全件で「はい」か「いいえ」が入っています。</p>
           <table><caption>初期の配送記録</caption><thead><tr><th scope="col">便</th><th scope="col">遅延分</th><th scope="col">至急</th></tr></thead><tbody id="flights"></tbody></table>
           <p>Bは実測0分なので「遅延分 &gt; 0」は偽です。CとDは分数が分からないので、同じ比較の結果は<strong>不明</strong>（UNKNOWN）です。公式問題では「不定」と表記されています。SQLの <code>WHERE</code> が通すのは条件が真の行だけです。</p>

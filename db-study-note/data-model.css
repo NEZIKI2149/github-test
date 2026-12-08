@@ -93,6 +93,8 @@
   border-radius: 6px;
 }
 .route-figure figcaption { margin-top: 6px }
+#assignment-choices { display: grid; gap: 7px; margin: 12px 0 16px }
+#assignment-result th[scope=row] { width: 7.5em }
 .route-edge-list, .route-steps {
   margin-block: 6px;
   padding-inline-start: 1.5em;

@@ -10,7 +10,7 @@
   <script defer src="practice.js?v=20261209f"></script>
   <script defer src="group-ranking.js?v=20261209c"></script>
   <link rel="stylesheet" href="tools.css?v=20261209d">
-  <script src="tools.js?v=20261209c"></script>
+  <script src="tools.js?v=20261209h"></script>
   <link rel="stylesheet" href="learner.css?v=20261209c">
 </head>
 <body data-unit="group-ranking">
@@ -25,7 +25,7 @@
     <div class="lesson-layout">
       <aside class="lesson-nav"><nav aria-label="単元の中の目次"><strong>この単元</strong><a href="#reading">同点の順位</a><a href="#lab">条件を変える例題</a><a href="#quiz">確認問題（4問）</a><a href="#review">復習と振り返り</a></nav></aside>
       <article class="lesson">
-        <section id="reading"><h2>同点の二人の上に、何人いるか</h2>
+        <section id="reading"><h2 id="higher-count">同点の二人の上に、何人いるか</h2>
           <p>技能審査の1行は1人分の確定した得点です。受験番号は全体で一意です。まず甲班だけを見て、12番・13番より得点が高い人と、14番より得点が高い人を数えてください。</p>
           <table><caption>技能審査の得点</caption><thead><tr><th scope="col">班</th><th scope="col">受験番号</th><th scope="col">得点</th></tr></thead><tbody id="scores"></tbody></table>
           <p>12番と13番はどちらも85点で、上には11番の1人だけ。2人とも2位です。14番の上には11・12・13番の3人がいるので4位です。このように「上にいる人数＋1」を順位にする関数が <code>RANK()</code> です。</p>

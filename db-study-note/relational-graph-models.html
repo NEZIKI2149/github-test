@@ -8,12 +8,13 @@
   <link rel="stylesheet" href="style.css?v=20261209a">
   <link rel="stylesheet" href="tools.css?v=20261209d">
   <link rel="stylesheet" href="learner.css?v=20261209c">
-  <link rel="stylesheet" href="data-model.css?v=20261209f">
+  <link rel="stylesheet" href="data-model.css?v=20261209h">
   <script defer src="study-catalog.js?v=20261209f"></script>
   <script defer src="common.js?v=20261209f"></script>
   <script defer src="practice.js?v=20261209f"></script>
   <script defer src="relational-graph-models.js?v=20261209f"></script>
-  <script src="tools.js?v=20261209c"></script>
+  <script defer src="chapter-1-check.js?v=20261209h"></script>
+  <script src="tools.js?v=20261209h"></script>
 </head>
 <body data-unit="relational-graph-models">
   <a class="skip" href="#main">本文へ</a>
@@ -29,7 +30,7 @@
     </div>
     <div class="lesson-layout">
       <aside class="lesson-nav"><nav aria-label="単元の中の目次">
-        <strong>この単元</strong><a href="#reading">表の行とグラフの辺</a><a href="#lab">条件を変える例題</a><a href="#quiz">確認問題（4問）</a><a href="#review">復習と振り返り</a>
+        <strong>この単元</strong><a href="#reading">表の行とグラフの辺</a><a href="#lab">条件を変える例題</a><a href="#quiz">確認問題（4問）</a><a href="#review">復習と振り返り</a><a href="#chapter-check">第1章の仕上げ（1問）</a>
       </nav></aside>
       <article class="lesson">
         <section id="reading">
@@ -82,6 +83,53 @@
           <div id="quiz-controls"></div>
         </section>
         <section id="review"><h2>復習と振り返り</h2><div id="review-controls"></div></section>
+        <section id="chapter-check" aria-labelledby="chapter-check-title">
+          <p class="section-type">第1章の仕上げ · 独自問題 · 四肢択一</p>
+          <h2 id="chapter-check-title">社員の最後の所属を削除できる？</h2>
+          <p>兼務はできます。同じ社員を同じ部署に二重登録することは禁止です。異動処理の途中で所属が0件になることはありますが、処理を確定するときには全社員に少なくとも一つの所属が必要です。</p>
+          <table><caption>異動前の所属表（1行が一つの所属）</caption>
+            <thead><tr><th scope="col">社員番号</th><th scope="col">部署番号</th></tr></thead>
+            <tbody><tr><td>E01</td><td>D10</td></tr><tr><td>E02</td><td>D10</td></tr><tr><td>E02</td><td>D20</td></tr></tbody>
+          </table>
+          <p>社員表にいるのはE01・E02、部署表にあるのはD10・D20だけです。所属表の主キーは <strong>（社員番号, 部署番号）</strong> の組で、各列はそれぞれ社員表・部署表の主キーを参照します。ほかの制約やトリガーはありません。</p>
+          <table><caption>各操作は元の表から別々に試し、その1操作で確定する</caption>
+            <thead><tr><th scope="col">操作</th><th scope="col">所属表の変更</th></tr></thead>
+            <tbody><tr><th scope="row">①</th><td>E01 を D20 にも登録する</td></tr>
+              <tr><th scope="row">②</th><td>E02 を D10 にもう一度登録する</td></tr>
+              <tr><th scope="row">③</th><td>E01 の D10 所属を削除する</td></tr>
+              <tr><th scope="row">④</th><td>E99 を D20 に登録する</td></tr></tbody>
+          </table>
+          <form id="assignment-check" class="quiz-card">
+            <fieldset><legend>主キー・外部キーだけで拒否される操作と、業務ルールを守るために追加の検査で止める操作の組合せはどれですか。</legend>
+              <p>ア〜エから一つ選んで「解答して解説を読む」を押してください。</p>
+              <div id="assignment-choices">
+                <label class="option"><input required type="radio" name="assignment" value="0"><b></b><span>キーで拒否 ②・④ ／ 追加で止める ③</span></label>
+                <label class="option"><input required type="radio" name="assignment" value="1"><b></b><span>キーで拒否 ②・③・④ ／ 追加で止める操作なし</span></label>
+                <label class="option"><input required type="radio" name="assignment" value="2"><b></b><span>キーで拒否 ①・②・④ ／ 追加で止める ③</span></label>
+                <label class="option"><input required type="radio" name="assignment" value="3"><b></b><span>キーで拒否 ② ／ 追加で止める ③・④</span></label>
+              </div>
+            </fieldset>
+            <button class="primary" type="submit">解答して解説を読む</button>
+          </form>
+          <div id="assignment-result" hidden>
+            <h3 id="assignment-verdict" tabindex="-1"></h3><p id="assignment-hint"></p>
+            <table><caption>確定しようとしたときの4操作の結果</caption>
+              <thead><tr><th scope="col">操作</th><th scope="col">どの行を確かめるか</th></tr></thead>
+              <tbody><tr><th scope="row">① 通る</th><td>（E01, D20）は新しい組。E01の所属は2件になり、兼務できます。</td></tr>
+                <tr><th scope="row">② 主キー違反</th><td>（E02, D10）はすでにあります。2列とも同じ2行目は登録できません。</td></tr>
+                <tr><th scope="row">③ 追加の検査</th><td>削除後も社員表にはE01がいます。所属表に残るのはE02の2行だけで、いずれも参照先が存在します。外部キーの検査は通りますが、E01は未配属になります。</td></tr>
+                <tr><th scope="row">④ 外部キー違反</th><td>追加する所属行の社員番号E99に対応する行が、社員表にありません。</td></tr></tbody>
+            </table>
+            <p>所属表の外部キーは、<strong>各所属行から社員表を引いて</strong>参照先の存在を確かめます。未配属を防ぐには逆向きに、<strong>社員ごとに所属行が1件以上あるか</strong>を異動の確定時に検査します。③の後、確定前にE01の新しい所属を登録すれば、この業務ルールを満たせます。</p>
+            <nav aria-label="仕上げ問題の復習先"><ul>
+              <li><a href="entity-relationships.html#read-multiplicity">1-1　社員1人に必要な所属数を読む</a></li>
+              <li><a href="candidate-keys.html#key-minimality">1-2　2列の組で1行を区別する</a></li>
+              <li><a href="constraint-timing.html#delete-references">1-3　削除する行と外部キーの向きを確かめる</a></li>
+            </ul></nav>
+            <button id="assignment-retry" class="secondary" type="button">仕上げ問題を解き直す</button>
+          </div>
+          <p class="muted" role="status" id="assignment-save"></p>
+        </section>
         <section class="references"><h2>関連する公式問題</h2><p>本文のデータ・操作例題・確認問題は独自作成です。</p><div data-unit-sources></div></section>
       </article>
     </div>

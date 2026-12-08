@@ -168,6 +168,11 @@ function renderContents() {
     const body = makeNode("div", undefined, "chapter-body");
     body.append(makeNode("p", chapter.goal));
     found.forEach(({unit}) => body.append(makeRow(unit, query)));
+    if (chapter.number === 1 && tocView === "all" && !searching && ["all", "published"].includes(studyFilter.value)) {
+      const practice = tocLink("第1章の仕上げ（1問）　社員と所属", "relational-graph-models", "", "chapter-check", "chapter-1-check");
+      practice.className = "chapter-exercise";
+      body.append(practice);
+    }
     const refs = found.flatMap(hit => hit.refs);
     if (refs.length && tocView === "all") {
       const detail = makeNode("details", undefined, "source-detail");
@@ -191,7 +196,7 @@ function renderContents() {
   matches.textContent = searching ? "公開中" + published + "件・作成予定" + planned + "件" :
     review ? "登録済み　単元" + markedUnits.size + "件・問題" + questionMarkCount() + "件" : count + "単元";
   document.getElementById("study-progress").textContent = "学習済み " + studiedUnits.size + " / 公開" + lessonSlugs.size + "単元";
-  document.getElementById("start-unit").hidden = filtered || searching;
+  document.getElementById("start-unit").hidden = filtered || searching || !document.getElementById("start-lesson");
 }
 function updateSearch() {
   const url = new URL(location.href);
@@ -237,7 +242,7 @@ document.getElementById(tocView === "review" ? "review-link" : tocView === "note
 document.getElementById("outline-note").textContent = "全" + catalog.reduce((n,c)=>n+c.units.length,0) + "単元予定・現在" + lessonSlugs.size + "単元公開";
 function updateStartLink() {
   if (tocView !== "all" || !publishedLessons.length) return;
-  let lesson = publishedLessons[0], question = 0, lastTime = -1;
+  let lesson = publishedLessons.find(entry => !studiedUnits.has(entry.slug)), question = 0, lastTime = -1;
   for (const entry of publishedLessons) {
     const raw = readUnitValue(entry.slug, "quiz");
     if (!raw) continue;
@@ -254,12 +259,19 @@ function updateStartLink() {
     question = state.queue[state.at] + 1;
     lastTime = time;
   }
-  const label = lesson.number + " " + lesson.name + (question ? "　問" + question + "の続きから" : "から始める");
+  const container = document.getElementById("start-unit");
   const existing = document.getElementById("start-lesson");
+  container.hidden = !lesson || Boolean(tocSearch.value.trim()) || studyFilter.value !== "all";
+  if (!lesson) {
+    existing?.remove();
+    return;
+  }
+  const title = lesson.number + " " + lesson.name;
+  const label = question ? title + "　問" + question + "の続きから" : studiedUnits.size ? "次に学ぶ　" + title : title + "から始める";
   if (existing?.textContent === label) return;
   const start = tocLink(label, lesson.slug, question ? "question=" + question : "", question ? "quiz" : "", "start-lesson");
   const focused = document.activeElement === existing;
-  document.getElementById("start-unit").replaceChildren(start);
+  container.replaceChildren(start);
   if (focused) start.focus({preventScroll:true});
 }
 updateStartLink();
@@ -277,7 +289,7 @@ if (tocView !== "all") {
 }
 tocSearch.addEventListener("input", updateSearch);
 studyFilter.addEventListener("change", updateSearch);
-document.addEventListener("review-updated", renderContents);
+document.addEventListener("review-updated", () => { updateStartLink(); renderContents(); });
 window.addEventListener("storage", event => {
   if (event.key?.endsWith(":memo")) renderContents();
   if (!event.key || event.key.endsWith(":quiz")) updateStartLink();
