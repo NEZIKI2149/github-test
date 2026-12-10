@@ -145,6 +145,16 @@
       .strategy-compact tr > :first-child { min-width: 2.5em; }
     }
     .controls { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .65rem; }
+    .quiz-pager {
+      position: sticky; top: 0; z-index: 1;
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .35rem;
+      padding-block: .3rem; border-bottom: 1px solid var(--line); background: var(--paper);
+    }
+    .quiz-pager button { padding-inline: .55rem; font-size: .9rem; }
+    .quiz-pager [data-previous] { justify-self: start; }
+    .quiz-pager [data-next] { justify-self: end; }
+    .quiz-pager [data-quiz-position] { font-variant-numeric: tabular-nums; }
+    .quiz-pager + form { display: flow-root; }
     button, .action {
       display: inline-block; border: 1px solid #9fb4c7; border-radius: .45rem; padding: .4rem .75rem;
       min-height: 2.75rem; background: white; color: var(--ink); cursor: pointer; text-decoration: none;
@@ -12888,7 +12898,11 @@ WHERE p.点検月 = :対象月</code></pre></div>
     <h2>確認問題</h2>
     <p>1問ずつ解答と解説を確認し、最後に正答数を表示します。</p>
     <div class="panel">
-      <p data-quiz-position class="context"></p>
+      <div class="quiz-pager" role="group" aria-label="確認問題の移動">
+        <button type="button" data-previous disabled>前の問題</button>
+        <span data-quiz-position class="context" aria-live="polite" aria-atomic="true"></span>
+        <button type="button" data-next disabled>次の問題</button>
+      </div>
       <form>
         <div data-question-context tabindex="-1" hidden></div>
         <fieldset>
@@ -12911,10 +12925,8 @@ WHERE p.点検月 = :対象月</code></pre></div>
           <div data-options></div>
         </fieldset>
         <div class="controls">
-          <button type="button" data-previous hidden>前の問題</button>
           <button type="button" data-reveal hidden>選択肢を表示</button>
           <button type="submit" class="primary">解答する</button>
-          <button type="button" data-next hidden>次の問題</button>
         </div>
       </form>
       <div class="answer-note-review" data-note-review role="group" aria-label="解答の振り返り" tabindex="-1" hidden>
@@ -27887,8 +27899,9 @@ WHERE p.点検月 = :対象月</code></pre></div>
       const options = form.querySelector("[data-options]");
       const reveal = form.querySelector("[data-reveal]");
       const grade = form.querySelector('button[type="submit"]');
-      const previous = form.querySelector("[data-previous]");
-      const next = form.querySelector("[data-next]");
+      const pager = practice.querySelector(".quiz-pager");
+      const previous = pager.querySelector("[data-previous]");
+      const next = pager.querySelector("[data-next]");
       const feedback = practice.querySelector("[data-feedback]");
       const solution = practice.querySelector("[data-solution]");
       const result = practice.querySelector("[data-result]");
@@ -27923,13 +27936,6 @@ WHERE p.点検月 = :対象月</code></pre></div>
       }
       startQuestionOrder();
       const responses = [];
-
-      if (isSubjectB && questions.some(question => question.selfCheck?.length)) {
-        const navigation = document.createElement("div");
-        navigation.className = "controls";
-        navigation.append(previous, next);
-        solution.after(navigation);
-      }
 
       function updateNoteCount() {
         const { prompt, noteLimitPart } = questions[questionIndex];
@@ -27966,7 +27972,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
         return { optionOrder, selected: null, graded: false, revealed: false, note: "", checks: [] };
       }
 
-      function renderQuestion(moveFocus) {
+      function renderQuestion() {
         const question = questions[questionIndex];
         const response = responses[questionIndex] ??= newResponse(question);
         position.textContent = (questionIndex + 1) + " / " + questions.length + "問";
@@ -28054,14 +28060,13 @@ WHERE p.点検月 = :対象月</code></pre></div>
         options.hidden = hideChoices;
         reveal.hidden = !hideChoices;
         grade.hidden = hideChoices;
-        previous.hidden = questionIndex === 0;
-        next.hidden = true;
+        previous.disabled = questionIndex === 0;
+        next.disabled = !response.graded || questionIndex === questions.length - 1;
         feedback.hidden = true;
         solution.replaceChildren();
         result.hidden = true;
         if (response.graded) showGrading(question, response, false);
         updateWrittenGrading();
-        if (moveFocus) (context.hidden ? legend : context).focus();
       }
       reveal.addEventListener("click", () => {
         responses[questionIndex].revealed = true;
@@ -28126,7 +28131,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
           solution.append(link);
         }
         if (questionIndex + 1 < questions.length) {
-          next.hidden = false;
+          next.disabled = false;
           if (moveFocus && selfCheck.hidden) next.focus({ preventScroll: true });
         } else {
           const correctCount = responses.filter((item, index) => item.graded && item.selected === questions[index].answer).length;
@@ -28139,28 +28144,44 @@ WHERE p.点検月 = :対象月</code></pre></div>
         if (moveFocus && !selfCheck.hidden) noteReview.focus();
       }
 
-      function moveTo(index) {
+      function showQuestionAt(pagerTop, button) {
+        const reader = byId("main");
+        const article = practice.closest("article");
+        article.style.paddingBlockEnd = "";
+        renderQuestion();
+        // Align the start of the new question with the bar's original on-screen position.
+        const scrollTop = reader.scrollTop + form.getBoundingClientRect().top - pager.offsetHeight - pagerTop;
+        const shortfall = Math.ceil(scrollTop + reader.clientHeight - reader.scrollHeight);
+        if (shortfall > 0) article.style.paddingBlockEnd = shortfall + "px";
+        reader.scrollTop = scrollTop;
+        const focusTarget = button && !button.disabled ? button : (context.hidden ? legend : context);
+        focusTarget.focus({ preventScroll: true });
+      }
+
+      function moveTo(index, button) {
+        const pagerTop = pager.getBoundingClientRect().top;
         const response = responses[questionIndex];
         const selected = options.querySelector("input:checked");
         response.selected = selected ? Number(selected.value) : null;
         response.note = noteInput.value;
         response.checks = Array.from(selfCheckItems.querySelectorAll("input"), input => input.checked);
         questionIndex = index;
-        renderQuestion(true);
+        showQuestionAt(pagerTop, button);
       }
       previous.addEventListener("click", () => {
-        if (questionIndex > 0) moveTo(questionIndex - 1);
+        if (questionIndex > 0) moveTo(questionIndex - 1, previous);
       });
       next.addEventListener("click", () => {
-        if (responses[questionIndex].graded && questionIndex + 1 < questions.length) moveTo(questionIndex + 1);
+        if (responses[questionIndex].graded && questionIndex + 1 < questions.length) moveTo(questionIndex + 1, next);
       });
       practice.querySelector("[data-retry]").addEventListener("click", () => {
         startQuestionOrder();
         questionIndex = 0;
         responses.length = 0;
-        renderQuestion(true);
+        const reader = byId("main");
+        showQuestionAt(reader.getBoundingClientRect().top + reader.clientTop);
       });
-      renderQuestion(false);
+      renderQuestion();
     }
 
     const template = byId("practice-template");
