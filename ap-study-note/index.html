@@ -168,6 +168,15 @@
     .answer-note textarea { display: block; box-sizing: border-box; width: 100%; margin-block: .3rem .2rem; padding: .45rem .6rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--paper); color: var(--ink); font: inherit; font-size: max(16px, 1em); resize: vertical; }
     .answer-note-count { margin: 0 0 .65rem; color: var(--muted); font-size: .875rem; font-variant-numeric: tabular-nums; }
     .answer-note-count[data-over-limit] { color: var(--ink); font-weight: 700; }
+    [data-written-grading] { margin-block: .4rem 1rem; }
+    [data-written-grading] small { display: block; margin-block: .25rem; color: var(--muted); }
+    [data-ai-auth]:not([hidden]) { display: block; margin-block: .5rem; }
+    [data-ai-auth] input { max-width: 100%; box-sizing: border-box; font: inherit; font-size: max(1em, 16px); }
+    [data-ai-message]:empty, [data-ai-feedback]:empty { display: none; }
+    [data-ai-feedback]:not(:empty) { padding: .6rem .8rem; border-inline-start: 3px solid var(--line); overflow-wrap: anywhere; }
+    [data-ai-feedback] dl { margin: .4rem 0 0; }
+    [data-ai-feedback] dt { font-weight: bold; }
+    [data-ai-feedback] dd { margin: 0 0 .4rem; }
     .answer-note-review { margin-block: .65rem; }
     .answer-note-review p { margin: .25rem 0 .65rem; overflow-wrap: anywhere; }
     [data-note-written], #b-8-6 [data-note-model], #b-8-6 [data-options] label { white-space: pre-wrap; }
@@ -12892,6 +12901,13 @@ WHERE p.点検月 = :対象月</code></pre></div>
             </label>
             <p class="answer-note-count" data-note-count></p>
           </div>
+          <div data-written-grading hidden>
+            <label data-ai-auth hidden>採点用の合言葉 <input type="password" autocomplete="off" maxlength="160"></label>
+            <button type="button" data-ai-submit>AIで採点する</button>
+            <small>採点時に答案をOpenAIに送信します。講評は学習用です。</small>
+            <p data-ai-message role="status"></p>
+            <div data-ai-feedback aria-live="polite"></div>
+          </div>
           <div data-options></div>
         </fieldset>
         <div class="controls">
@@ -12951,6 +12967,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
     </section>
     <p id="study-transfer-status" role="status"></p>
   </dialog>
+  <script src="written-grading.js"></script>
   <script>
     const byId = (id) => document.getElementById(id);
     const lessons = Array.from(document.querySelectorAll("#toc > details > a"), link => byId(link.hash.slice(1)));
@@ -27876,6 +27893,17 @@ WHERE p.点検月 = :対象月</code></pre></div>
       const solution = practice.querySelector("[data-solution]");
       const result = practice.querySelector("[data-result]");
       const score = practice.querySelector("[data-score]");
+      const aiArea = practice.querySelector("[data-written-grading]");
+      let aiControl;
+      function updateWrittenGrading() {
+        const question = questions[questionIndex];
+        const eligible = isSubjectB && question.thinkFirst === true && window.APWrittenGrading;
+        aiArea.hidden = !eligible || (responses[questionIndex].graded && !noteInput.value.trim());
+        if (aiArea.hidden) return;
+        aiControl ??= window.APWrittenGrading.attach(aiArea, noteInput);
+        const lesson = practice.closest("article").id;
+        aiControl.show(responses[questionIndex], { lesson, index: questionSets[lesson].indexOf(question), prompt: question.prompt });
+      }
       let questionIndex = 0;
       const mixedLesson = practice.closest("article[data-shuffle-questions]");
       const showChoiceScore = isSubjectB || practice.closest("article[data-choice-score]") !== null;
@@ -28032,6 +28060,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
         solution.replaceChildren();
         result.hidden = true;
         if (response.graded) showGrading(question, response, false);
+        updateWrittenGrading();
         if (moveFocus) (context.hidden ? legend : context).focus();
       }
       reveal.addEventListener("click", () => {
@@ -28050,6 +28079,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
         response.selected = Number(selected);
         response.graded = true;
         showGrading(questions[questionIndex], response, true);
+        updateWrittenGrading();
       });
 
       function showGrading(question, response, moveFocus) {
