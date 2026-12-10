@@ -12894,7 +12894,12 @@ WHERE p.点検月 = :対象月</code></pre></div>
           </div>
           <div data-options></div>
         </fieldset>
-        <div class="controls"><button type="button" data-reveal hidden>選択肢を表示</button><button type="submit" class="primary">解答する</button><button type="button" data-next hidden>次の問題</button></div>
+        <div class="controls">
+          <button type="button" data-previous hidden>前の問題</button>
+          <button type="button" data-reveal hidden>選択肢を表示</button>
+          <button type="submit" class="primary">解答する</button>
+          <button type="button" data-next hidden>次の問題</button>
+        </div>
       </form>
       <div class="answer-note-review" data-note-review role="group" aria-label="解答の振り返り" tabindex="-1" hidden>
         <p data-choice-result></p>
@@ -27865,6 +27870,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
       const options = form.querySelector("[data-options]");
       const reveal = form.querySelector("[data-reveal]");
       const grade = form.querySelector('button[type="submit"]');
+      const previous = form.querySelector("[data-previous]");
       const next = form.querySelector("[data-next]");
       const feedback = practice.querySelector("[data-feedback]");
       const solution = practice.querySelector("[data-solution]");
@@ -27888,10 +27894,13 @@ WHERE p.点検月 = :対象月</code></pre></div>
         mixedLesson.querySelector(".sources").hidden = true;
       }
       startQuestionOrder();
-      let correctCount = 0;
+      const responses = [];
 
       if (isSubjectB && questions.some(question => question.selfCheck?.length)) {
-        solution.after(next);
+        const navigation = document.createElement("div");
+        navigation.className = "controls";
+        navigation.append(previous, next);
+        solution.after(navigation);
       }
 
       function updateNoteCount() {
@@ -27918,8 +27927,20 @@ WHERE p.点検月 = :対象月</code></pre></div>
         noteInput.addEventListener("input", updateNoteCount);
       }
 
+      function newResponse(question) {
+        const optionOrder = question.options.map((_, index) => index);
+        if (shuffleOptions) {
+          for (let last = optionOrder.length - 1; last > 0; last--) {
+            const randomIndex = Math.floor(Math.random() * (last + 1));
+            [optionOrder[last], optionOrder[randomIndex]] = [optionOrder[randomIndex], optionOrder[last]];
+          }
+        }
+        return { optionOrder, selected: null, graded: false, revealed: false, note: "", checks: [] };
+      }
+
       function renderQuestion(moveFocus) {
         const question = questions[questionIndex];
+        const response = responses[questionIndex] ??= newResponse(question);
         position.textContent = (questionIndex + 1) + " / " + questions.length + "問";
         legend.textContent = question.prompt;
         context.textContent = question.context ?? "";
@@ -27965,21 +27986,14 @@ WHERE p.点検月 = :対象月</code></pre></div>
           }
         }
         context.hidden = !question.context && contextIds.length === 0;
-        // Keep the original option index for grading after shuffling.
-        const optionOrder = question.options.map((_, index) => index);
-        if (shuffleOptions) {
-          for (let last = optionOrder.length - 1; last > 0; last--) {
-            const randomIndex = Math.floor(Math.random() * (last + 1));
-            [optionOrder[last], optionOrder[randomIndex]] = [optionOrder[randomIndex], optionOrder[last]];
-          }
-        }
-        options.replaceChildren(...optionOrder.map(index => {
+        options.replaceChildren(...response.optionOrder.map(index => {
           const label = document.createElement("label");
           label.className = "option";
           const input = document.createElement("input");
           input.type = "radio";
           input.name = "answer";
           input.value = index;
+          input.checked = index === response.selected;
           input.required = true;
           const figureId = question.optionFigureIds?.[index];
           if (figureId) {
@@ -27992,10 +28006,10 @@ WHERE p.点検月 = :対象月</code></pre></div>
           }
           return label;
         }));
-        const hideChoices = question.thinkFirst === true;
-        const showNote = isSubjectB && hideChoices;
+        const hideChoices = question.thinkFirst === true && !response.revealed;
+        const showNote = isSubjectB && question.thinkFirst === true;
         answerNote.hidden = !showNote;
-        noteInput.value = "";
+        noteInput.value = response.note;
         if (showNote) updateNoteCount();
         noteReview.hidden = true;
         selfCheck.hidden = true;
@@ -28012,13 +28026,16 @@ WHERE p.点検月 = :対象月</code></pre></div>
         options.hidden = hideChoices;
         reveal.hidden = !hideChoices;
         grade.hidden = hideChoices;
+        previous.hidden = questionIndex === 0;
         next.hidden = true;
         feedback.hidden = true;
         solution.replaceChildren();
         result.hidden = true;
+        if (response.graded) showGrading(question, response, false);
         if (moveFocus) (context.hidden ? legend : context).focus();
       }
       reveal.addEventListener("click", () => {
+        responses[questionIndex].revealed = true;
         options.hidden = false;
         grade.hidden = false;
         thinkFirst.hidden = true;
@@ -28028,10 +28045,15 @@ WHERE p.点検月 = :対象月</code></pre></div>
       form.addEventListener("submit", (event) => {
         event.preventDefault();
         const selected = new FormData(form).get("answer");
-        if (selected === null || grade.hidden) return;
-        const question = questions[questionIndex];
-        const correct = Number(selected) === question.answer;
-        if (correct) correctCount += 1;
+        const response = responses[questionIndex];
+        if (selected === null || grade.hidden || response.graded) return;
+        response.selected = Number(selected);
+        response.graded = true;
+        showGrading(questions[questionIndex], response, true);
+      });
+
+      function showGrading(question, response, moveFocus) {
+        const correct = response.selected === question.answer;
         for (const input of options.querySelectorAll("input")) input.disabled = true;
         grade.hidden = true;
         if (!answerNote.hidden) {
@@ -28039,11 +28061,12 @@ WHERE p.点検月 = :対象月</code></pre></div>
           ownNote.hidden = !writtenNote.textContent;
           modelAnswer.textContent = question.options[question.answer];
           if (question.selfCheck?.length) {
-            for (const criterion of question.selfCheck) {
+            for (const [index, criterion] of question.selfCheck.entries()) {
               const label = document.createElement("label");
               label.className = "option";
               const checkbox = document.createElement("input");
               checkbox.type = "checkbox";
+              checkbox.checked = response.checks[index] === true;
               label.append(checkbox, criterion);
               selfCheckItems.append(label);
             }
@@ -28074,24 +28097,37 @@ WHERE p.点検月 = :対象月</code></pre></div>
         }
         if (questionIndex + 1 < questions.length) {
           next.hidden = false;
-          if (selfCheck.hidden) next.focus({ preventScroll: true });
+          if (moveFocus && selfCheck.hidden) next.focus({ preventScroll: true });
         } else {
+          const correctCount = responses.filter((item, index) => item.graded && item.selected === questions[index].answer).length;
           const count = correctCount + " / " + questions.length + "問";
           if (mixedLesson) mixedLesson.querySelector(".sources").hidden = false;
           score.textContent = showChoiceScore ? "選択肢での正答数　" + count : count + " 正解";
           result.hidden = false;
-          if (selfCheck.hidden) score.focus({ preventScroll: true });
+          if (moveFocus && selfCheck.hidden) score.focus({ preventScroll: true });
         }
-        if (!selfCheck.hidden) noteReview.focus();
+        if (moveFocus && !selfCheck.hidden) noteReview.focus();
+      }
+
+      function moveTo(index) {
+        const response = responses[questionIndex];
+        const selected = options.querySelector("input:checked");
+        response.selected = selected ? Number(selected.value) : null;
+        response.note = noteInput.value;
+        response.checks = Array.from(selfCheckItems.querySelectorAll("input"), input => input.checked);
+        questionIndex = index;
+        renderQuestion(true);
+      }
+      previous.addEventListener("click", () => {
+        if (questionIndex > 0) moveTo(questionIndex - 1);
       });
       next.addEventListener("click", () => {
-        questionIndex += 1;
-        renderQuestion(true);
+        if (responses[questionIndex].graded && questionIndex + 1 < questions.length) moveTo(questionIndex + 1);
       });
       practice.querySelector("[data-retry]").addEventListener("click", () => {
         startQuestionOrder();
         questionIndex = 0;
-        correctCount = 0;
+        responses.length = 0;
         renderQuestion(true);
       });
       renderQuestion(false);
