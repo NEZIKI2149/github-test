@@ -1,0 +1,103 @@
+(() => {
+  const endpoint = "https://ap-written-answer-grader.minorchameleon.chatgpt.site/grade";
+  const labels = { strength: "合っている点", missing: "足りない点", revision: "どう直すか" };
+  const errors = {
+    passphrase: "合言葉が違います。確認して入力してください。",
+    limit: "利用者全員で使える採点枠を使い切りました。解答例とセルフチェックは引き続き使えます。",
+    version: "教材が更新されました。答案を控えてからページを再読み込みしてください。",
+    too_long: "答案を短くして、もう一度採点してください。",
+    provider: "AIの講評を取得できませんでした。答案はこの画面に残っています。",
+    unavailable: "現在、AI採点は利用できません。解答例で振り返ることができます。"
+  };
+  let passphrase = "";
+
+  function attach(area, note) {
+    const button = area.querySelector("[data-ai-submit]");
+    const auth = area.querySelector("[data-ai-auth]");
+    const password = auth.querySelector("input");
+    const message = area.querySelector("[data-ai-message]");
+    const output = area.querySelector("[data-ai-feedback]");
+    let response, question;
+
+    function draw() {
+      const answer = note.value.trim();
+      const state = response.ai;
+      const matches = state?.answer === answer;
+      const feedback = matches && state.feedback;
+      const tooLong = [...answer].length > 1200;
+      button.disabled = !answer || tooLong || !!state?.pending || !!feedback;
+      button.textContent = state?.pending ? "採点中…" : "AIで採点する";
+      message.textContent = tooLong ? "AI採点には1,200字までの答案を送れます。" :
+        state?.pending ? "答案を採点しています。" : matches && state.error ? state.error : "";
+      output.replaceChildren();
+      if (!feedback) return;
+      const heading = document.createElement("strong");
+      heading.textContent = "AIの講評　" + feedback.grade;
+      const list = document.createElement("dl");
+      for (const [key, label] of Object.entries(labels)) {
+        const term = document.createElement("dt");
+        const description = document.createElement("dd");
+        term.textContent = label;
+        description.textContent = feedback[key];
+        list.append(term, description);
+      }
+      output.append(heading, list);
+    }
+
+    async function submit() {
+      if (button.disabled || area.hidden) return;
+      const code = password.value.trim() || passphrase;
+      if (!code || !/^[!-~]{1,160}$/.test(code)) {
+        auth.hidden = false;
+        message.textContent = "採点用の合言葉を入力してください。";
+        password.focus();
+        return;
+      }
+      const target = response;
+      const answer = note.value.trim();
+      const state = target.ai = { answer, pending: true };
+      auth.hidden = true;
+      password.value = "";
+      draw();
+      try {
+        const result = await fetch(endpoint, {
+          method: "POST", credentials: "omit", referrerPolicy: "no-referrer", redirect: "error",
+          headers: { "Content-Type": "application/json", "X-Grading-Passphrase": code },
+          body: JSON.stringify({ ...question, answer, requestId: crypto.randomUUID() }),
+          signal: AbortSignal.timeout(42000)
+        });
+        const data = await result.json();
+        if (!result.ok) {
+          if (result.status === 401) {
+            if (code === passphrase) passphrase = "";
+            if (target === response && !area.hidden) { auth.hidden = false; password.focus(); }
+          }
+          state.error = errors[data.error] || errors.unavailable;
+        } else {
+          state.feedback = data.feedback;
+          passphrase = code;
+        }
+      } catch {
+        state.error = "採点結果を受信できませんでした。答案はこの画面に残っています。";
+      } finally {
+        state.pending = false;
+        if (target === response && !area.hidden) draw();
+      }
+    }
+
+    button.addEventListener("click", submit);
+    password.addEventListener("keydown", event => {
+      if (event.key === "Enter" && !event.isComposing) { event.preventDefault(); submit(); }
+    });
+    note.addEventListener("input", draw);
+    return {
+      show(next, metadata) {
+        if (next !== response) { auth.hidden = true; password.value = ""; }
+        response = next;
+        question = metadata;
+        draw();
+      }
+    };
+  }
+  window.APWrittenGrading = { attach };
+})();
