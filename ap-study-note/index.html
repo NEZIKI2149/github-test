@@ -458,6 +458,65 @@
       .calc-keys button { min-height: clamp(2rem, 5.5dvh, 2.8rem); }
       .calc-display { margin: .25rem 0; padding-block: .1rem; }
     }
+    #schedule-resources .pm-gantt { margin: .9rem 0; }
+    #schedule-resources .pm-gantt figcaption { font-weight: 600; }
+    #schedule-resources .pm-gantt :is(.pm-gantt-days, .pm-gantt-track) { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); text-align: center; }
+    #schedule-resources .pm-gantt ul { list-style: none; margin: 0; padding: 0; }
+    #schedule-resources .pm-gantt li { margin-block: .35rem; }
+    #schedule-resources .pm-gantt-track { height: .6rem; background: var(--wash); border-block-end: 1px solid var(--line); }
+    #schedule-resources .pm-gantt-track > span { background: var(--accent); border-radius: .18rem; }
+    #earned-value .evm-report { width: 100%; min-width: 0; }
+    #earned-value .evm-report :is(th, td) { padding-inline: .35rem; }
+    .ap10-pareto { margin-inline: 0; }
+    .ap10-pareto-plot {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: .15rem .35rem;
+      grid-template-rows: 9.45rem auto;
+      max-width: 27rem;
+      margin-block-start: .7rem;
+    }
+    .ap10-pareto-axis {
+      display: grid;
+      grid-template-rows: 1.4rem repeat(5, 1.75rem);
+      justify-items: end;
+      height: 9.1rem;
+      font-size: .78rem;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.4rem;
+    }
+    .ap10-pareto-axis:nth-child(3) { justify-items: start; }
+    .ap10-pareto-chart {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: end;
+      height: 7rem;
+      margin-block-start: 2.1rem;
+      border-block-end: 1px solid var(--muted);
+      border-inline-start: 1px solid var(--muted);
+      background: repeating-linear-gradient(to top, var(--line) 0 1px, transparent 1px 25%);
+    }
+    .ap10-pareto-chart > span {
+      width: 58%;
+      height: var(--ap10-count);
+      justify-self: center;
+      border: 1px solid var(--accent);
+      background: var(--wash);
+    }
+    .ap10-pareto-chart::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--ink);
+      clip-path: var(--ap10-trace);
+    }
+    .ap10-pareto-labels {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-column: 2;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
@@ -639,6 +698,9 @@
         <a href="#work-breakdown">A-10-2　成果物と作業分解（WBS）</a>
         <a href="#project-estimation">A-10-3　規模・工数・費用の見積り</a>
         <a href="#critical-path">A-10-4　作業の依存関係とクリティカルパス</a>
+        <a href="#schedule-resources">A-10-5　日程の短縮と要員の割当て</a>
+        <a href="#earned-value">A-10-6　進捗とコストを測るEVM</a>
+        <a href="#project-quality">A-10-7　品質の計画と改善</a>
       </details>
       <details><summary>A-11　ITサービス運用と監査</summary>
         <a href="#service-level">A-11-1　サービス水準の合意と評価</a>
@@ -8605,6 +8667,284 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
           <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ug65p90000002h5m-att/2012h24a_ap_am_qs.pdf">IPA 平成24年度秋期・午前 問52</a>
           <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_qs.pdf">IPA 令和7年度春期・午後 問9</a>
         </footer>
+      </article>
+      <article id="schedule-resources" data-lesson data-shuffle-options data-choice-score>
+        <p class="context">A-10　プロジェクトマネジメント</p>
+        <h1 tabindex="-1">A-10-5　日程の短縮と要員の割当て</h1>
+        <p class="lead">工程図では並べて実施できる作業も、同じ人が担当すると開始日が変わります。担当者の空きと各作業の前後関係を合わせて、実行できる日程を組みます。</p>
+        <h2>ガントチャートに担当者を重ねる</h2>
+        <p>店舗の受注システムを切り替えます。1日目の朝に開始し、各作業は最終日の夕方に完了します。後続は翌営業日から着手できます。担当者は同日に一つの作業を担当し、途中で交代・中断できません。</p>
+        <div class="table-wrap"><table>
+          <caption>作業・担当者・前後関係</caption>
+          <thead><tr><th scope="col">作業</th><th scope="col">担当</th><th scope="col">先行</th><th scope="col">所要</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">A 接続確認</th><td>技師X</td><td>なし</td><td>2日</td></tr>
+            <tr><th scope="row">B 連動試験</th><td>試験班</td><td>A</td><td>4日</td></tr>
+            <tr><th scope="row">C 帳票照合</th><td>技師X</td><td>なし</td><td>2日</td></tr>
+            <tr><th scope="row">D 照合結果の整理</th><td>事務班</td><td>C</td><td>1日</td></tr>
+            <tr><th scope="row">E 受入れ</th><td>利用部門</td><td>B・D</td><td>1日</td></tr>
+          </tbody>
+        </table></div>
+          <figure class="pm-gantt">
+            <figcaption>依存関係だけで組んだ日程（横軸は営業日）</figcaption>
+            <div class="pm-gantt-days" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div>
+            <ul>
+              <li><span>A 接続確認（1〜2日目）</span><span class="pm-gantt-track" aria-hidden="true"><span style="grid-column: 1 / 3"></span></span></li>
+              <li><span>B 連動試験（3〜6日目）</span><span class="pm-gantt-track" aria-hidden="true"><span style="grid-column: 3 / 7"></span></span></li>
+              <li><span>C 帳票照合（1〜2日目）</span><span class="pm-gantt-track" aria-hidden="true"><span style="grid-column: 1 / 3"></span></span></li>
+              <li><span>D 照合結果の整理（3日目）</span><span class="pm-gantt-track" aria-hidden="true"><span style="grid-column: 3 / 4"></span></span></li>
+              <li><span>E 受入れ（7日目）</span><span class="pm-gantt-track" aria-hidden="true"><span style="grid-column: 7 / 8"></span></span></li>
+            </ul>
+          </figure>
+        <p>横棒は開始日から終了日までを表します。技師Xが競合する日を見つけて、元の納期を守れる担当順を考えてください。</p>
+        <details name="pm-schedule-variants">
+          <summary>技師XがAから始める場合</summary>
+          <figure class="pm-gantt">
+            <figcaption>A → C の実行日程</figcaption>
+            <div class="pm-gantt-days" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div>
+            <ul>
+              <li><span>A 接続確認（1〜2日目）</span><span class="pm-gantt-track" aria-hidden="true"><span style="grid-column: 1 / 3"></span></span></li>
+              <li><span>B 連動試験（3〜6日目）</span><span class="pm-gantt-track" aria-hidden="true"><span style="grid-column: 3 / 7"></span></span></li>
+              <li><span>C 帳票照合（3〜4日目）</span><span class="pm-gantt-track" aria-hidden="true"><span style="grid-column: 3 / 5"></span></span></li>
+              <li><span>D 照合結果の整理（5日目）</span><span class="pm-gantt-track" aria-hidden="true"><span style="grid-column: 5 / 6"></span></span></li>
+              <li><span>E 受入れ（7日目）</span><span class="pm-gantt-track" aria-hidden="true"><span style="grid-column: 7 / 8"></span></span></li>
+            </ul>
+          </figure>
+          <p>Aの後にCを3〜4日目へ移すとDは5日目。試験班のBは3〜6日目に実施でき、両方を待つEは7日目に完了します。Cの元の総余裕3日のうち2日を使っています。余裕内で担当の負荷を調整して完了日を保つ方法を<strong>資源円滑化</strong>と呼びます。</p>
+        </details>
+        <details name="pm-schedule-variants">
+          <summary>技師XがCから始める場合</summary>
+          <figure class="pm-gantt">
+            <figcaption>C → A の実行日程</figcaption>
+            <div class="pm-gantt-days" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div>
+            <ul>
+              <li><span>A 接続確認（3〜4日目）</span><span class="pm-gantt-track" aria-hidden="true"><span style="grid-column: 3 / 5"></span></span></li>
+              <li><span>B 連動試験（5〜8日目）</span><span class="pm-gantt-track" aria-hidden="true"><span style="grid-column: 5 / 9"></span></span></li>
+              <li><span>C 帳票照合（1〜2日目）</span><span class="pm-gantt-track" aria-hidden="true"><span style="grid-column: 1 / 3"></span></span></li>
+              <li><span>D 照合結果の整理（3日目）</span><span class="pm-gantt-track" aria-hidden="true"><span style="grid-column: 3 / 4"></span></span></li>
+              <li><span>E 受入れ（9日目）</span><span class="pm-gantt-track" aria-hidden="true"><span style="grid-column: 9 / 10"></span></span></li>
+            </ul>
+          </figure>
+          <p>Cが1〜2日目、Aが3〜4日目になると、Bは5〜8日目でEは9日目です。<strong>資源平準化</strong>では、使える人数を優先して日程を組みます。余裕が足りなければ、完了日も延びます。</p>
+        </details>
+        <details name="pm-schedule-variants">
+          <summary>Aから始め、追加費用を掛けてBを2日短くする場合</summary>
+          <figure class="pm-gantt">
+            <figcaption>短縮後の日程</figcaption>
+            <div class="pm-gantt-days" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div>
+            <ul>
+              <li><span>A 接続確認（1〜2日目）</span><span class="pm-gantt-track" aria-hidden="true"><span style="grid-column: 1 / 3"></span></span></li>
+              <li><span>B 連動試験（3〜4日目）</span><span class="pm-gantt-track" aria-hidden="true"><span style="grid-column: 3 / 5"></span></span></li>
+              <li><span>C 帳票照合（3〜4日目）</span><span class="pm-gantt-track" aria-hidden="true"><span style="grid-column: 3 / 5"></span></span></li>
+              <li><span>D 照合結果の整理（5日目）</span><span class="pm-gantt-track" aria-hidden="true"><span style="grid-column: 5 / 6"></span></span></li>
+              <li><span>E 受入れ（6日目）</span><span class="pm-gantt-track" aria-hidden="true"><span style="grid-column: 6 / 7"></span></span></li>
+            </ul>
+          </figure>
+          <p>Bは4日目に終わります。Eは5日目の夕方に終わるDも待つので、6日目に完了します。Bの作業期間は2日縮まっても、全体で縮まるのは1日です。</p>
+        </details>
+        <h2>短縮の方法と影響を比べる</h2>
+        <ul>
+          <li><strong>クラッシング</strong>は追加の技術者や設備に費用を掛けて、完了日を決めている作業の期間を縮める方法です。短縮するたびに、どの経路が完了日を決めるかを計算し直します。</li>
+          <li><strong>ファストトラッキング</strong>では、先行作業で確定した成果物を使い、後続の一部を先に始めます。例えば承認済みの部分仕様だけでできる試験を設計中に進めます。後から仕様が変わると、その試験をやり直すことがあります。</li>
+        </ul>
+        <h2>引継ぎの日は実働と人件費を分ける</h2>
+        <p>1人が1日働く作業量が1人日です。途中で人が抜ける場合は、人数が変わる日で期間を区切り、実働人数×日数を足します。残工数に足りなければ、不足する人日を追加要員1人の実働日数で割り、端数は切り上げます。人件費の計算では、有給の引継ぎ日や待機日も支払対象に含めます。</p>
+        <div data-practice></div>
+        <template id="schedule-resources-staff-capacity">
+          <div class="table-wrap"><table>
+            <caption>既存要員と新人1人当たりの実働</caption>
+            <thead><tr><th scope="col">期間</th><th scope="col">既存要員</th><th scope="col">新人1人当たり</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">1〜2日目</th><td>4人×2日＝8人日</td><td>参加前</td></tr>
+              <tr><th scope="row">3日目</th><td>2人×1日＝2人日</td><td>自習のため0人日</td></tr>
+              <tr><th scope="row">4〜7日目</th><td>2人×4日＝8人日</td><td>1人×4日＝4人日</td></tr>
+            </tbody>
+          </table></div>
+        </template>
+        <template id="schedule-resources-handover-cost">
+          <div class="table-wrap"><table>
+            <caption>新人を2人追加した場合の実働と給与</caption>
+            <thead><tr><th scope="col">期間</th><th scope="col">作業できる人数</th><th scope="col">給与を払う人数</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">1〜2日目</th><td>既存4人</td><td>既存4人</td></tr>
+              <tr><th scope="row">3日目</th><td>既存3人</td><td>既存4人＋新人2人</td></tr>
+              <tr><th scope="row">4〜8日目</th><td>既存3人＋新人2人</td><td>既存3人＋新人2人</td></tr>
+            </tbody>
+          </table></div>
+          <details><summary>引継ぎが不要で、新旧の要員が3日目も通常どおり働けたら？</summary><p>既存要員は4×3＋3×5＝27人日を処理できます。残り5人日に対し、新人1人は3〜8日目の6日間働けるので1人で足ります。支払対象は27＋6＝33人日。当初の32人日との差は<strong>4万円</strong>です。</p></details>
+        </template>
+        <footer class="sources">確認問題は本教材の独自問題です。日程の短縮方法と要員の途中離脱を問う公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=27">令和7年春・午前問53</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf">公式解答</a>・<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=25">令和7年秋・午前問53</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf">公式解答</a></footer>
+      </article>
+      <article id="earned-value" data-lesson data-shuffle-options data-choice-score>
+        <p class="context">A-10　プロジェクトマネジメント</p>
+        <h1 tabindex="-1">A-10-6　進捗とコストを測るEVM</h1>
+        <p class="lead">予定より支出が少なくても、終えた仕事に対して割高なことがあります。予定した量、完了を認めた量、実際に掛かった費用の三つを、同じ基準日で照合します。</p>
+        <h2>何の数字を基準日に集めるか</h2>
+        <p><strong>EVM（出来高管理）</strong>では、予定と実績の作業量を承認済み計画の予算単価で金額に換算し、同じ基準日までの実コストと比べます。データ移行の例では、各作業内の予算単価は一定で、完成して検証できた件数に比例して完了率を認定します。</p>
+        <small class="term-name" lang="en">EVM — Earned Value Management</small>
+        <div class="table-wrap"><table class="evm-report">
+          <caption>基準日までの累計（金額は万円）</caption>
+          <thead><tr><th scope="col">作業</th><th scope="col">総予算</th><th scope="col">計画率</th><th scope="col">認定率</th><th scope="col">実コスト</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">仕様確認</th><td>60</td><td>100％</td><td>100％</td><td>65</td></tr>
+            <tr><th scope="row">データ変換</th><td>120</td><td>50％</td><td>25％</td><td>40</td></tr>
+            <tr><th scope="row">検証</th><td>120</td><td>25％</td><td>25％</td><td>30</td></tr>
+          </tbody>
+        </table></div>
+        <ul>
+          <li><strong>計画価値（PV）</strong>は、基準日までに終える予定の仕事の予算額です。各作業の総予算×計画率を足し、60＋60＋30＝150万円。<small class="term-name" lang="en">PV — Planned Value</small></li>
+          <li><strong>出来高（EV）</strong>は、基準日までに完了を認めた仕事の予算額です。各作業の総予算×認定率を足し、60＋30＋30＝120万円。<small class="term-name" lang="en">EV — Earned Value</small></li>
+          <li><strong>実コスト（AC）</strong>には、出来高をまだ認めていない作業への準備費など、基準日までに発生済みの費用も含めます。65＋40＋30＝135万円。<small class="term-name" lang="en">AC — Actual Cost</small></li>
+        </ul>
+        <h2>同じ出来高を、異なる基準と比べる</h2>
+        <div class="table-wrap"><table>
+          <caption>差異と効率の見方</caption>
+          <thead><tr><th scope="col">比較先</th><th scope="col">差異</th><th scope="col">効率</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">計画の作業量（PV）</th><td>SV＝EV−PV<br>−30万円</td><td>SPI＝EV÷PV<br>0.80</td></tr>
+            <tr><th scope="row">実際の費用（AC）</th><td>CV＝EV−AC<br>−15万円</td><td>CPI＝EV÷AC<br>8/9</td></tr>
+          </tbody>
+        </table></div>
+        <small class="term-name" lang="en">SV — Schedule Variance<br>CV — Cost Variance<br>SPI — Schedule Performance Index<br>CPI — Cost Performance Index</small>
+        <p>SPI＝0.80は、予定した作業の予算額に対して80％の出来高を得たという意味です。CPI＝8/9は、費用1万円につき予算額で約0.89万円分の作業を終えたことを示します。135万円の支出はPVの150万円より少ないものの、完了分の予算額EVの120万円を15万円上回っています。SVの単位は予算額です。全体の納期に何日響くかは、遅れた作業の余裕を<a href="#critical-path">工程図</a>で確認します。</p>
+        <p>元の資料から一つだけ訂正すると、どの値が変わるでしょうか。</p>
+        <details name="pm-evm-variants">
+          <summary>基準日までの変換の認定率を25％から50％に訂正</summary>
+          <p>変換のEVが120×(0.50−0.25)＝30万円増え、EVは<strong>150万円</strong>。PV＝150万円、AC＝135万円のままなので、SV＝0万円、CV＝＋15万円です。</p>
+        </details>
+        <details name="pm-evm-variants">
+          <summary>基準日までに発生した請求15万円の計上漏れを訂正</summary>
+          <p>元の完了率に戻して考えます。ACは<strong>150万円</strong>、PV＝150万円、EV＝120万円なので、SVは−30万円のまま、CVは−30万円に広がります。</p>
+        </details>
+        <h2>残作業の単価を仮定して、完成時の費用を予測する</h2>
+        <p>総予算（BAC）は300万円です。元の表の出来高は120万円なので、残作業の予算価値は300−120＝180万円です。完成時の総コスト見積り（EAC）は、発生済み135万円に、今後必要と見込む費用を足します。</p>
+        <small class="term-name" lang="en">BAC — Budget at Completion<br>EAC — Estimate at Completion</small>
+        <ul>
+          <li>残作業を計画単価で進められる場合は、135＋180＝<strong>315万円</strong>。</li>
+          <li>現在のCPI＝8/9が続く場合は、135＋180÷(8/9)＝<strong>337.5万円</strong>。</li>
+        </ul>
+        <p>予測とは別に、予算内に収めるために必要な効率を逆算できます。<strong>残作業効率指数（TCPI）</strong>は、当初予算を目標にするなら (BAC−EV)÷(BAC−AC) です。残予算は300−135＝165万円なので、TCPIは180÷165≒1.09。残予算1万円当たり、予算価値で約1.09万円分の仕事を終える必要があります。</p>
+        <small class="term-name" lang="en">TCPI — To-Complete Performance Index</small>
+        <div data-practice></div>
+        <template id="earned-value-quiz-report">
+          <div class="table-wrap"><table class="evm-report">
+            <caption>基準日までの累計（金額は万円）</caption>
+            <thead><tr><th scope="col">作業</th><th scope="col">総予算</th><th scope="col">計画率</th><th scope="col">認定率</th><th scope="col">実コスト</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">設計</th><td>40</td><td>100％</td><td>100％</td><td>38</td></tr>
+              <tr><th scope="row">改修</th><td>100</td><td>60％</td><td>40％</td><td>48</td></tr>
+              <tr><th scope="row">教育</th><td>60</td><td>0％</td><td>0％</td><td>6</td></tr>
+            </tbody>
+          </table></div>
+        </template>
+        <template id="earned-value-forecast-check"><details><summary>今までと同じ費用効率で進めたら、総費用は幾らになる？</summary><p>現在のCPIは150÷180＝5/6です。残り150万円分の仕事には150÷(5/6)＝180万円掛かるので、完成時の予測は180＋180＝<strong>360万円</strong>。当初予算300万円との差は60万円です。設問の1.25は、残りを120万円で終えるために必要な効率です。</p></details></template>
+        <template id="earned-value-quiz-period">
+          <div class="table-wrap"><table>
+            <caption>各月末までの累計（万円）</caption>
+            <thead><tr><th scope="col">基準日</th><th scope="col">PV</th><th scope="col">EV</th><th scope="col">AC</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">先月末</th><td>80</td><td>60</td><td>75</td></tr>
+              <tr><th scope="row">今月末</th><td>180</td><td>160</td><td>155</td></tr>
+            </tbody>
+          </table></div>
+        </template>
+        <footer class="sources">確認問題は本教材の独自問題です。スケジュール差異と残作業に必要な効率を問う公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf#page=27">令和5年秋・午前問52</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_ans.pdf">公式解答</a>・<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=27">令和7年春・午前問52</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf">公式解答</a></footer>
+      </article>
+      <article id="project-quality" data-lesson data-shuffle-options data-choice-score>
+        <p class="context">A-10　プロジェクトマネジメント</p>
+        <h1 tabindex="-1">A-10-7　品質の計画と改善</h1>
+        <p class="lead">欠陥12件の機能と6件の機能では、どちらから調べるべきでしょうか。規模当たりの数に直し、テストの量と観点から調査する箇所を絞ります。</p>
+        <h2>件数を改修規模で割って比べる</h2>
+        <p>商品券の精算システムで、販売登録と払戻しを同じ観点で一巡しました。重複報告をまとめた欠陥数と、実施済みのテストケース数を集計します。この案件では両方とも、改修したコードの千行当たりで比べます。</p>
+        <ul>
+          <li><strong>テスト密度</strong>＝実施ケース数÷改修規模。調査基準は12ケース／千行以上。</li>
+          <li><strong>検出欠陥密度</strong>＝検出欠陥数÷改修規模。調査基準は0.8件／千行以上、1.6件／千行未満。</li>
+        </ul>
+        <div class="table-wrap"><table>
+          <caption>結合テストの実績</caption>
+          <thead><tr><th scope="col">機能</th><th scope="col">改修規模<br>（千行）</th><th scope="col">実施<br>ケース数</th><th scope="col">検出欠陥<br>（件）</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">販売登録</th><td>12</td><td>144</td><td>12</td></tr>
+            <tr><th scope="row">払戻し</th><td>3</td><td>42</td><td>6</td></tr>
+          </tbody>
+        </table></div>
+        <p>二つの密度を計算し、どちらの機能を先に調べるか決めてください。</p>
+        <details name="project-quality-density"><summary>元のデータで判定する</summary>
+          <p>販売登録は144÷12＝12ケース／千行、12÷12＝1.0件／千行で、どちらも基準内です。払戻しは42÷3＝14ケース／千行、6÷3＝2.0件／千行です。欠陥密度が上限以上になる払戻しの欠陥票を先に調べます。</p>
+        </details>
+        <details name="project-quality-density"><summary>払戻しの欠陥が2件なら？</summary>
+          <p>実施密度は14ケース／千行のままです。欠陥密度は2÷3≒0.67件／千行で下限を割ります。実施ケースが十分でも、試験観点が正常系に偏っている可能性があります。要求と試験観点を突き合わせ、例外系・境界値の抜けがあるか確かめます。</p>
+        </details>
+        <p>調査の要否を決めたら、出荷の可否は案件の出荷条件で別に判断します。例えば、重大欠陥の未解決件数や必須試験の合否を確認します。</p>
+        <h2>件数の偏りを読み、原因を確かめる</h2>
+        <details><summary>元の18件をパレート図で見る</summary>
+          <figure class="ap10-pareto">
+            <figcaption>パレート図　分類ごとの件数（棒）と累積比率（折れ線）</figcaption>
+            <div class="ap10-pareto-plot" aria-hidden="true">
+              <div class="ap10-pareto-axis"><span>件</span><span>18</span><span></span><span>9</span><span></span><span>0</span></div>
+              <div class="ap10-pareto-chart" aria-hidden="true" style="--ap10-trace:polygon(12.5% 54%,37.5% 26%,62.5% 9%,87.5% 0%,87.5% 2%,62.5% 13%,37.5% 30%,12.5% 58%)">
+                <span style="--ap10-count:44.44%"></span><span style="--ap10-count:27.78%"></span><span style="--ap10-count:16.67%"></span><span style="--ap10-count:11.11%"></span>
+              </div>
+              <div class="ap10-pareto-axis"><span>％</span><span>100</span><span>75</span><span>50</span><span>25</span><span>0</span></div>
+              <div class="ap10-pareto-labels" aria-hidden="true"><span>取消</span><span>端数</span><span>権限</span><span>表示</span></div>
+            </div>
+            <div class="table-wrap"><table>
+              <thead><tr><th scope="col">欠陥の分類</th><th scope="col">件数</th><th scope="col">累積比率</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">取消時の集計漏れ</th><td>8</td><td>約44％</td></tr>
+                <tr><th scope="row">端数処理</th><td>5</td><td>約72％</td></tr>
+                <tr><th scope="row">権限判定</th><td>3</td><td>約89％</td></tr>
+                <tr><th scope="row">表示形式</th><td>2</td><td>100％</td></tr>
+              </tbody>
+            </table></div>
+          </figure>
+          <p>パレート図は分類別の件数を多い順に並べ、その時点までの累積比率を重ねます。取消と端数の2分類で13÷18≒72％。件数を減らす目的では、この2分類から調べます。</p>
+        </details>
+        <p><strong>特性要因図</strong>では、一つの結果に対して、起こり得る原因を系統ごとに枝分かれさせます。「取消時に集計がずれる」という結果なら、仕様書で取消を定義したか、引継ぎで最新版の仕様を渡したか、試験データに取消の入力があったかを候補にします。まず仕様書と実装の版、失敗した入力を確認し、条件を一つだけ変える再試験で仮説を確かめます。</p>
+        <h2>計画・保証・管理で見る記録を分ける</h2>
+        <dl>
+          <dt><strong>品質計画</strong></dt><dd>何を測るか、どの範囲なら合格か、基準外のとき誰が調べるかを事前に決める。</dd>
+          <dt><strong>品質保証</strong></dt><dd>決めた品質の作り方を点検する。例えば品質担当がレビュー手順どおりの承認記録があるか調べる。</dd>
+          <dt><strong>品質管理</strong></dt><dd>成果物を検査し、実測した値を基準と照合する。</dd>
+        </dl>
+        <p>欠陥修正後は、発生原因に対応する手順も改めます。取消の要件がレビューで抜けたなら、承認前に仕様と試験観点を照合する手順を加え、要求が抜けたサンプルを使って検出できるか試します。</p>
+        <div data-practice></div>
+        <template id="project-quality-refund">
+          <div class="table-wrap"><table>
+            <caption>同じ検出手順で調べた改修</caption>
+            <thead><tr><th scope="col">機能</th><th scope="col">規模（千行）</th><th scope="col">検出欠陥（件）</th></tr></thead>
+            <tbody><tr><th scope="row">請求</th><td>10</td><td>20</td></tr><tr><th scope="row">返金</th><td>3</td><td>9</td></tr></tbody>
+          </table></div>
+        </template>
+        <template id="project-quality-triage">
+          <div class="table-wrap"><table>
+            <caption>連携処理5千行の試験実績と品質計画</caption>
+            <thead><tr><th scope="col">指標</th><th scope="col">実績件数</th><th scope="col">基準値（千行当たり）</th></tr></thead>
+            <tbody><tr><th scope="row">テスト密度</th><td>100ケース</td><td>25ケース</td></tr><tr><th scope="row">検出欠陥密度</th><td>2件</td><td>1件</td></tr></tbody>
+          </table></div>
+        </template>
+        <template id="project-quality-counts">
+          <div class="table-wrap"><table>
+            <caption>重複のない欠陥分類</caption>
+            <thead><tr><th scope="col">分類</th><th scope="col">欠陥（件）</th></tr></thead>
+            <tbody><tr><th scope="row">入力</th><td>20</td></tr><tr><th scope="row">帳票</th><td>12</td></tr><tr><th scope="row">照合</th><td>8</td></tr><tr><th scope="row">権限</th><td>4</td></tr></tbody>
+          </table></div>
+        </template>
+        <template id="project-quality-counts-answer">
+          <figure class="ap10-pareto">
+            <figcaption>パレート図　件数と累積比率</figcaption>
+            <div class="ap10-pareto-plot" aria-hidden="true">
+              <div class="ap10-pareto-axis"><span>件</span><span>44</span><span>33</span><span>22</span><span>11</span><span>0</span></div>
+              <div class="ap10-pareto-chart" aria-hidden="true" style="--ap10-trace:polygon(12.5% 53%,37.5% 25%,62.5% 7%,87.5% 0%,87.5% 2%,62.5% 11%,37.5% 29%,12.5% 57%)">
+                <span style="--ap10-count:45.45%"></span><span style="--ap10-count:27.27%"></span><span style="--ap10-count:18.18%"></span><span style="--ap10-count:9.09%"></span>
+              </div>
+              <div class="ap10-pareto-axis"><span>％</span><span>100</span><span>75</span><span>50</span><span>25</span><span>0</span></div>
+              <div class="ap10-pareto-labels" aria-hidden="true"><span>入力</span><span>帳票</span><span>照合</span><span>権限</span></div>
+            </div>
+            <p>累積比率は順に約45％、73％、91％、100％です。優先順位に重大度も使う場合は、案件の判定基準を確かめます。</p>
+          </figure>
+        </template>
+        <footer class="sources">確認問題は本教材の独自問題です。関連する公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=28">令和7年春・午前問54</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf">公式解答</a>・<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf#page=37">令和5年秋・午前問76</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_ans.pdf">公式解答</a></footer>
       </article>
       <article id="availability" data-lesson>
         <p class="context">A-4　システム構成・性能・信頼性</p>
@@ -25790,6 +26130,171 @@ WHERE p.点検月 = :対象月</code></pre></div>
           answer: 1,
           explanation: "Cが8日になり、④への到達はA→Cが経過11日、B→Dが経過10日です。Eの2日を足すと13日目の終了時点に完了し、クリティカルパスはA→C→Eに変わります。Cの延長がちょうど3日なら④への到達がそろい、クリティカルパスは2本です。",
           solutionId: "schedule-delay"
+        }
+      ],
+      "schedule-resources": [
+        {
+          prompt: "1　設置を先にする案と、台帳整備を先にする案の引渡し完了日は、それぞれ何日目か。",
+          context: "設備担当者1人が設置2日と台帳整備3日を兼務する。どちらも1日目から着手できるが、同日には兼務できず、中断もしない。設置完了の翌日から別担当が試運転を4日間行う。台帳整備と試運転が両方終わった翌日に、引渡しを1日で行う。",
+          thinkFirst: true,
+          thinkFirstPrompt: "それぞれの担当者の開始日と終了日を並べて考えてください。",
+          options: ["設置先行6日目・台帳先行9日目", "設置先行7日目・台帳先行7日目", "設置先行7日目・台帳先行10日目", "設置先行10日目・台帳先行7日目"],
+          answer: 2,
+          explanation: "設置を先にすると試運転は3〜6日目、台帳整備は3〜5日目で、引渡しは7日目です。台帳を先にすると設置は4〜5日目、試運転は6〜9日目で、引渡しは10日目です。",
+          optionFeedback: ["6日目と9日目は両方の先行作業がそろう日です。引渡しにさらに1日掛かります。", "台帳を先にすると、設置は台帳完了の翌日である4日目まで始められません。", "", "試運転を早く始められるのは設置先行です。二つの日付の対応を見直してください。"]
+        },
+        {
+          prompt: "2　全体を8日以内に終える候補のうち、追加費用が最も小さいのはどれか。",
+          context: "別班が甲を8日、乙を7日で並行実施し、両方の完了後に共通審査を2日で行う。甲は最大2日まで、乙は最大1日まで、それぞれ1日当たり3万円で短縮できる。共通審査は5万円で1日短縮できる。",
+          thinkFirst: true,
+          thinkFirstPrompt: "納期を守れる候補と、それぞれの追加費用を考えてください。",
+          options: ["短縮日数　甲2・乙0・審査0", "短縮日数　甲0・乙0・審査1", "短縮日数　甲2・乙1・審査0", "短縮日数　甲1・乙0・審査1"],
+          answer: 3,
+          explanation: "甲は7日、乙も7日で終わり、審査に1日掛かるので合計8日です。追加費用は甲3万円＋審査5万円＝8万円です。",
+          optionFeedback: ["甲を6日にしても乙に7日掛かるので、全体は7＋2＝9日です。", "審査を1日にしても、甲の8日を待つので全体は9日です。", "両方の作業が6日、審査が2日で条件内です。追加費用は3×3＝9万円で、甲と審査を各1日縮める案より高くなります。", ""]
+        },
+        {
+          prompt: "3　これまで直列だった2作業を行う方法と、変更後の所要日数の組合せはどれか。",
+          context: "別班が設計4日と検証3日を担当する。承認済みの部分仕様を2日目の夕方に渡せば、検証のうち2日分を翌日から行える。残る検証1日分は設計全体と先行分の検証が両方終わった翌日に行う。人員の追加や手戻りはない。",
+          options: ["クラッシング・5日", "ファストトラッキング・5日", "クラッシング・6日", "ファストトラッキング・6日"],
+          answer: 1,
+          explanation: "設計3〜4日目と先に行う検証2日分を重ね、最後の検証を5日目に行います。既存の作業を部分的に重ねる方法はファストトラッキングです。",
+          optionFeedback: ["5日は合っています。設計と検証の期間を重ねており、短縮のための人員や設備は追加していません。", "", "実施方法はファストトラッキングです。3日目と4日目の両方で検証を進めるので、5日で終わります。", "設計中に重ねられる検証は2日分です。最後に必要な検証は1日だけです。"]
+        },
+        {
+          prompt: "4　7営業日で残作業を完了するために必要な追加要員は、最少で何人か。",
+          context: "残りは33人日。既存要員は1〜2日目は4人、3〜7日目は2人で、各人は1日当たり1人日を処理できる。追加要員は全員3日目から参加するが、初日は自習に専念し、4日目から同じ生産性で働く。既存要員の指導時間は不要で、作業は自由に分担できる。",
+          solutionId: "schedule-resources-staff-capacity",
+          thinkFirst: true,
+          options: ["4人", "3人", "2人", "5人"],
+          answer: 0,
+          explanation: "既存要員の実働は4×2＋2×5＝18人日で、15人日不足します。追加要員1人が作業できるのは4〜7日目の4日です。15÷4を切り上げると最少4人です。",
+          optionFeedback: ["", "追加要員3人の実働は12人日で、あと3人日足りません。", "既存要員全員が最後まで残ると、必要な追加人数を少なく見積もってしまいます。3日目から既存は2人です。", "4日目から7日目までは4日間です。4人で16人日を確保できます。"]
+        },
+        {
+          prompt: "5　納期に間に合う最少人数の新人を入れた場合、人件費は当初より幾ら増えるか。",
+          context: "当初は4人で8日間働き、32人日を完了する計画だった。1人が3日目終了時に離脱し、この案件での給与計上も同日で終わる。3日目は離脱する1人と新人全員が引継ぎ専任、既存の残り3人は通常稼働。新人の契約は3〜8日目で、4〜8日目は1人1日当たり1人日を処理できる。作業は自由に分担でき、全員1人日当たり4万円を、引継ぎ日と作業が早く終わった後も含めて契約日数分支払う。",
+          solutionId: "schedule-resources-handover-cost",
+          thinkFirst: true,
+          thinkFirstPrompt: "実働日で最少人数を求め、その後、全員の支払対象日を数えてください。",
+          options: ["48万円", "156万円", "20万円", "28万円"],
+          answer: 3,
+          explanation: "既存要員の実働は4×2＋3×1＋3×5＝26人日。残り6人日には、実働が5日ずつの新人が2人必要です。変更後は既存27人日分と新人12人日分を支払うので、当初32人日分との差は7人日。7×4＝28万円増えます。",
+          optionFeedback: ["48万円は新人2人分の人件費です。離脱する1人分で減る支払額も反映します。", "156万円は変更後の総額です。当初の128万円との差を求めます。", "新人2人の引継ぎ日も有給です。2人日分の8万円が追加で掛かります。", ""]
+        }
+      ],
+      "earned-value": [
+        {
+          prompt: "1　基準日のPV・EV・ACはそれぞれ幾らか。",
+          context: "予算に計画完了率を掛けてPV、認定完了率を掛けてEVを求める。表の教育費6万円は先行準備の費用で、基準日までに発生済みである。",
+          contextId: "earned-value-quiz-report",
+          thinkFirst: true,
+          options: ["PV 80万円・EV 100万円・AC 92万円", "PV 100万円・EV 80万円・AC 86万円", "PV 100万円・EV 80万円・AC 92万円", "PV 80万円・EV 100万円・AC 86万円"],
+          answer: 2,
+          explanation: "PVは40＋100×0.60＝100万円、EVは40＋100×0.40＝80万円です。ACは38＋48＋6＝92万円です。",
+          optionFeedback: ["改修の計画率60％がPV、認定率40％がEVに使われます。二つの率を取り違えています。", "教育の認定率は0％でも、先行準備の6万円は既に発生しているのでACに含めます。", "", "改修の予定は60％、認定は40％です。さらに、ACには教育の準備費6万円も含めます。"]
+        },
+        {
+          prompt: "2　現在の進捗と、完了した作業量に対する費用の組合せはどれか。",
+          context: "基準日までに12件の検査を終える計画で、1件の予算は5万円。合格時に100％の出来高を認定する。10件は合格し、残り2件はそれぞれ8割まで進んでいるが未合格。検査全体の実コストは45万円だった。",
+          options: ["計画より先行・費用は割高", "計画より遅れ・費用は割安", "計画より遅れ・費用は割高", "計画より先行・費用は割安"],
+          answer: 1,
+          explanation: "合格分のEVは10×5＝50万円。PV＝12×5＝60万円より10万円少なく、進捗は遅れています。EVはAC＝45万円より5万円大きく、完了した作業の予算額より支出が少ない状態です。",
+          optionFeedback: ["出来高を認めるのは10件分です。予定は12件分で、実コストは出来高50万円を下回っています。", "", "遅れは合っています。完了した10件の予算額50万円に対して、支出は45万円です。", "費用の判定は合っています。計画の完了件数12件のうち、出来高を認められるのは10件です。"]
+        },
+        {
+          prompt: "3　今月単月のSPIとCPIを、小数第3位を四捨五入して求めると幾つか。",
+          contextId: "earned-value-quiz-period",
+          thinkFirst: true,
+          thinkFirstPrompt: "各月末の累計から、今月に増えた三つの値を求めてください。",
+          options: ["SPI 0.89・CPI 1.03", "SPI 1.00・CPI 0.80", "SPI 1.25・CPI 1.00", "SPI 1.00・CPI 1.25"],
+          answer: 3,
+          explanation: "今月増えたPV・EV・ACは順に100・100・80万円です。SPIは今月のEV÷PV＝100÷100＝1.00、CPIは今月のEV÷AC＝100÷80＝1.25です。",
+          optionFeedback: ["今月末までの累計を使った値です。問われているのは先月末から今月末に増えた分です。", "0.80は今月のACをEVで割った値です。CPIは分子がEV、分母がACです。", "今月分の計算は合っています。計画と比べるSPIが1.00、費用と比べるCPIが1.25です。", ""]
+        },
+        {
+          prompt: "4　甲と乙それぞれの完成時総コスト見積り（EAC）は幾らか。",
+          context: "総予算BACは500万円、基準日の出来高EVは200万円、実コストACは250万円。甲の見通しでは現在と同じCPIが残作業にも続く。乙の見通しでは一時的な割増が解消し、残作業は計画単価どおりに進む。",
+          thinkFirst: true,
+          options: ["甲625万円・乙550万円", "甲550万円・乙625万円", "甲375万円・乙300万円", "甲625万円・乙300万円"],
+          answer: 0,
+          explanation: "残作業の予算価値は500−200＝300万円で、現在のCPIは200÷250＝0.80です。甲は250＋300÷0.80＝625万円、乙は250＋300＝550万円です。",
+          optionFeedback: ["", "費用効率が0.80のまま続く甲の方が、計画に戻る乙よりも今後の費用が大きくなります。", "どちらも今後の費用までの値です。完成時の総額には実コスト250万円を加えます。", "乙も既に250万円を支出しています。残作業分の300万円を加えた総額は550万円です。"]
+        },
+        {
+          prompt: "5　現在の進捗、当初予算内に収めるためのTCPI、今後の判断の組合せはどれか。",
+          solutionId: "earned-value-forecast-check",
+          context: "BAC＝300万円、PV＝125万円、EV＝150万円、AC＝180万円。残作業で実現できるCPIは最大1.10と確認されている。",
+          thinkFirst: true,
+          thinkFirstPrompt: "残作業の予算価値と残予算を別々に求め、必要な効率を見通しと比較してください。",
+          options: ["先行・0.80・現予算で進行", "遅れ・1.25・工期の短縮を先に検討", "先行・1.25・予算や対策を再検討", "遅れ・0.80・現予算で進行"],
+          answer: 2,
+          explanation: "EVがPVを25万円上回るので、基準日現在の進捗は先行しています。残作業の予算価値は150万円、残予算は120万円で、必要な効率は150÷120＝1.25。見通しの上限1.10を超えるので、予算や対応策を再検討します。",
+          optionFeedback: ["0.80は残予算を残作業の予算価値で割った値です。必要な効率は1.25で、見通しの上限を超えます。", "進捗はEVがPVを上回っているので先行しています。期間を短くしても、必要な費用効率が上がるとは限りません。", "", "進捗の比較対象はPVです。残予算120万円で予算価値150万円分を仕上げる必要があり、0.80では届きません。"]
+        },
+        {
+          prompt: "6　甲と乙では、当初の最短完了日から全体が何営業日遅れるか。",
+          context: "甲も乙も基準日時点のSVは−12万円。遅れているのは作業Xだけで、当初の最早完了予定から1営業日延びると判明した。Xの元の総余裕は甲で2営業日、乙では0営業日。他の作業は予定どおりで、余裕を消費する別の遅れや回復策はない。",
+          options: ["甲1日・乙0日", "甲0日・乙1日", "甲1日・乙1日", "甲0日・乙0日"],
+          answer: 1,
+          explanation: "甲は余裕2日の中に1日の遅れが収まり、全体は遅れません。乙は余裕0日なので、作業Xが1日延びると完了日も1日延びます。",
+          optionFeedback: ["余裕を持つのは甲で、乙は余裕0日です。二つの完了日の対応が逆です。", "", "甲は余裕が2日あり、1日の遅れを吸収できます。", "乙は余裕が0日のため、作業Xの遅れが完了日にも及びます。"]
+        }
+      ],
+      "project-quality": [
+        {
+          prompt: "1　欠陥密度が2.5件／千行以上の機能だけを優先調査する。該当する機能はどれか。",
+          contextId: "project-quality-refund",
+          thinkFirst: true,
+          thinkFirstPrompt: "各機能の改修規模で欠陥件数を割って比べてください。",
+          options: ["請求だけ", "返金だけ", "両方", "該当なし"],
+          answer: 1,
+          explanation: "請求は20÷10＝2件／千行、返金は9÷3＝3件／千行です。2.5件／千行以上になるのは返金だけです。",
+          optionFeedback: ["請求は総件数では最多ですが、規模で割った値は2件／千行です。", "", "返金は基準以上ですが、請求は2.5件／千行に届きません。", "返金は3件／千行なので調査基準に該当します。"]
+        },
+        {
+          prompt: "2　二つの密度を基準と比べた結果、まず確認することはどれか。",
+          context: "この案件では、テスト密度が基準値の80％以上なら実施量は十分とする。検出欠陥密度は基準値の60％以上140％未満を調査不要の範囲とする。各密度は実績件数を改修規模で割って求める。",
+          contextId: "project-quality-triage",
+          thinkFirst: true,
+          options: ["基準に足りないテストの実施数を補う", "欠陥が多発した箇所とその共通点を調べる", "両指標とも基準内なので個別調査を終える", "例外系の試験観点に抜けがないか調べる"],
+          answer: 3,
+          explanation: "テスト密度は100÷5＝20ケース／千行。必要量は25×0.8＝20で、「以上」なのでちょうど条件を満たします。欠陥密度は2÷5＝0.4件／千行。調査不要の範囲は1×0.6＝0.6以上、1×1.4＝1.4未満なので下限を割ります。製品自体に欠陥が少ない可能性と、試験観点が足りず見つけられていない可能性があるので、要求と試験観点を照合します。",
+          optionFeedback: ["必要な実施量は25×0.8＝20ケース／千行です。100ケースを5千行で割ると、ちょうど必要量に達しています。", "欠陥密度は上限を超えておらず、下限より小さくなっています。", "欠陥密度0.4件／千行は下限0.6件／千行に達していません。", ""]
+        },
+        {
+          prompt: "3　件数の多い順に分類を選ぶ。全欠陥の75％以上を占めるには、最少で何分類を選べばよいか。",
+          contextId: "project-quality-counts",
+          solutionId: "project-quality-counts-answer",
+          thinkFirst: true,
+          options: ["2分類", "3分類", "4分類", "1分類"],
+          answer: 1,
+          explanation: "全件は20＋12＋8＋4＝44件、その75％は33件です。上位2分類は32件、上位3分類では40件で、ここで初めて33件以上になります。",
+          optionFeedback: ["上位2分類の32件は、約73％です。", "", "全4分類で100％になりますが、上位3分類の40件で条件を満たします。", "最多の入力だけでは20件で、33件に届きません。"]
+        },
+        {
+          prompt: "4　原因候補を整理する図と、その後に仮説を確かめる方法の組はどれか。",
+          context: "棚卸票の数量ずれが増えた。分類別件数は集計済みで、次は起こり得る原因を系統別に整理し、「旧換算表を使ったときだけずれる」という仮説を検証したい。",
+          options: ["特性要因図／同じ入力で新旧の表を切り替えて再試験", "パレート図／同じ入力で新旧の表を切り替えて再試験", "特性要因図／分類ごとの件数を多い順に再集計", "パレート図／分類ごとの件数を多い順に再集計"],
+          answer: 0,
+          explanation: "特性要因図で数量ずれにつながる原因を系統別に整理します。入力をそろえた再試験で新旧の換算表だけを変えれば、その差で結果が変わるかを確かめられます。",
+          optionFeedback: ["", "再試験の方法は合っています。パレート図から分かるのは分類ごとの件数や累積比率です。", "図は合っています。件数を並べ直しても、どちらの換算表を使ったかによる差は検証できません。", "パレート図と件数集計では件数の偏りまでが分かります。原因候補の整理と条件をそろえた試験が必要です。"]
+        },
+        {
+          prompt: "5　①と②を品質保証と品質管理に分類した組合せはどれか。",
+          context: "出荷前に、①品質担当が複数チームのレビュー承認記録を監査した。②試験担当が完成品で読取誤差を測定し、規格値と照合した。",
+          options: ["①品質保証、②品質保証", "①品質管理、②品質保証", "①品質管理、②品質管理", "①品質保証、②品質管理"],
+          answer: 3,
+          explanation: "①は決めたレビュー手順が守られた証拠を確認する品質保証です。②は完成品の測定結果を規格に照らす品質管理です。",
+          optionFeedback: ["②は完成品の実測値を使って個々の製品が規格を満たすか調べています。", "①は手順の遵守、②は完成品の規格への適合を調べています。", "①が見ているのは規格値との照合結果ではなく、各チームの手順の運用記録です。", ""]
+        },
+        {
+          prompt: "6　次の改定で同じ漏れを早期に見つけられるか確かめるには、何をするか。",
+          context: "運賃の改定日当日に旧料金が表示された。承認済み仕様は正しく、原因は改定日の境界チェックがレビュー手順から漏れたことだった。現行版は修正し、当日の料金表示も検証済みである。",
+          options: ["修正後の結果を不具合票に添え、今回の対応を完了する", "今回の修正版で改定当日の料金を再計算し、修正前と比較する", "境界日をレビュー項目に加え、漏れのある見本で検出を試す", "次版のテスト件数を前回とそろえ、計画した件数の消化を確認する"],
+          answer: 2,
+          explanation: "原因に対応してレビュー手順を改めます。境界日の検討が抜けた見本を使えば、次の改定前に新手順でその漏れを指摘できるか試せます。",
+          optionFeedback: ["今回の対応を記録する作業です。次の改定での検出を確かめるための手順にはなりません。", "再計算は今回の版の修正確認です。次の版をレビューする方法は変わりません。", "", "件数からは、境界日のチェックをレビューで実施したか分かりません。"]
         }
       ],
       availability: [
