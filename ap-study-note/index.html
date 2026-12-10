@@ -467,7 +467,7 @@
     #schedule-resources .pm-gantt-track > span { background: var(--accent); border-radius: .18rem; }
     #earned-value .evm-report { width: 100%; min-width: 0; }
     #earned-value .evm-report :is(th, td) { padding-inline: .35rem; }
-    .ap10-pareto { margin-inline: 0; }
+    .ap10-pareto, .ap10-tree { margin-inline: 0; }
     .ap10-pareto-plot {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr) auto;
@@ -517,6 +517,12 @@
       grid-column: 2;
       text-align: center;
     }
+    .ap10-tree figcaption { margin-block-end: .5rem; }
+    .ap10-decision { display: inline-block; border: 1px solid var(--muted); padding: .1rem .4rem; }
+    .ap10-tree ul { list-style: none; margin-block: .35rem .55rem; padding-inline-start: 1.2rem; }
+    .ap10-tree ul ul { border-inline-start: 1px solid var(--muted); margin-inline-start: .4rem; padding-inline-start: .85rem; }
+    .ap10-tree ul ul > li::before { content: ""; display: inline-block; width: .5rem; margin-inline: -.85rem .35rem; border-block-start: 1px solid var(--muted); vertical-align: .25em; }
+    .ap10-chance { color: var(--muted); }
   </style>
 </head>
 <body>
@@ -701,6 +707,9 @@
         <a href="#schedule-resources">A-10-5　日程の短縮と要員の割当て</a>
         <a href="#earned-value">A-10-6　進捗とコストを測るEVM</a>
         <a href="#project-quality">A-10-7　品質の計画と改善</a>
+        <a href="#project-risk">A-10-8　リスクの見積りと対応</a>
+        <a href="#project-stakeholders">A-10-9　関係者との合意と外部委託の管理</a>
+        <a href="#project-change-closure">A-10-10　変更管理とプロジェクトの終結</a>
       </details>
       <details><summary>A-11　ITサービス運用と監査</summary>
         <a href="#service-level">A-11-1　サービス水準の合意と評価</a>
@@ -8945,6 +8954,264 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
           </figure>
         </template>
         <footer class="sources">確認問題は本教材の独自問題です。関連する公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=28">令和7年春・午前問54</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf">公式解答</a>・<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf#page=37">令和5年秋・午前問76</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_ans.pdf">公式解答</a></footer>
+      </article>
+      <article id="project-risk" data-lesson data-shuffle-options data-choice-score>
+        <p class="context">A-10　プロジェクトマネジメント</p>
+        <h1 tabindex="-1">A-10-8　リスクの見積りと対応</h1>
+        <p class="lead">部品の遅配で現地試験が止まるかもしれません。まだ遅配していないときに備えることと、遅配が確定してから動くことを考えます。</p>
+        <h2>発生確率と影響から対策を比べる</h2>
+        <p>入退館ゲート用の読取機は、25％の確率で納入期限に遅れます。遅れたときだけ追加費用80万円が発生します。事前に出荷検査を依頼すると検査費6万円がかかり、遅れる確率は10％に下がります。将来の平均費用を比べると、どちらを選びますか。</p>
+        <details name="project-risk-check"><summary>検査費6万円で比べる</summary>
+          <p>無対策の期待総費用は0.25×80＝20万円です。出荷検査を依頼すると6＋0.10×80＝<strong>14万円</strong>です。期待総費用では依頼が有利です。検査費6万円は、納入が遅れても間に合っても支払います。</p>
+        </details>
+        <details name="project-risk-check"><summary>検査費13万円で比べる</summary>
+          <p>検査を依頼したときの期待総費用は13＋0.10×80＝21万円です。無対策の20万円が下回ります。検査で減る期待損失は（0.25−0.10）×80＝12万円。検査費が12万円なら両案の期待総費用は同じです。</p>
+        </details>
+        <h2>何が起きたら、誰が動くかを決める</h2>
+        <dl>
+          <dt><strong>回避</strong></dt><dd>外部の読取機を使う計画を取りやめ、手持ちの適合機に切り替える。</dd>
+          <dt><strong>低減</strong></dt><dd>出荷検査で遅れる確率を下げる。予備機を確保して遅れた場合の影響を小さくする方法もある。</dd>
+          <dt><strong>転嫁</strong></dt><dd>遅配時の会場延長料を補償する契約を結び、対象費用の負担を他者へ移す。試験が遅れる可能性は残る。</dd>
+          <dt><strong>受容</strong></dt><dd>追加の予防策を取らずに残るリスクを引き受け、必要に応じて予備費や発動条件を定める。</dd>
+        </dl>
+        <p>この案件では調達担当が毎日12時に出荷を確認します。<strong>納入期限の前日12時に未出荷</strong>なら、期限内に届く可能性が残る段階で予備機を仮予約します。<strong>納入期限を過ぎて未着</strong>なら、遅配を発生済みの課題として記録し、試験責任者が予備機を正式手配して試験の日程を更新します。</p>
+        <h2>デシジョンツリーで期待金額価値を求める</h2>
+        <p>展示の受託に向けて甲か乙を選びます。下の四角は自分で案を決める点、<strong>丸</strong>は採択・不採択に確率で分かれる点です。末端の金額は準備費を引く前で、準備費は採否にかかわらず一度支払います。</p>
+        <figure class="ap10-tree">
+          <figcaption>提案を選んだ後の分岐（金額は万円）</figcaption>
+          <div class="ap10-decision">案を選ぶ</div>
+          <ul>
+            <li><strong>甲・準備費18万円</strong> <span class="ap10-chance" aria-hidden="true">○</span>
+              <ul><li>採択 60％　＋78万円</li><li>不採択 40％　−12万円</li></ul>
+            </li>
+            <li><strong>乙・準備費6万円</strong> <span class="ap10-chance" aria-hidden="true">○</span>
+              <ul><li>採択 60％　＋48万円</li><li>不採択 40％　−2万円</li></ul>
+            </li>
+          </ul>
+        </figure>
+        <p>各結果の純損益にその確率を掛けて足した値が、<strong>期待金額価値（EMV）</strong>です。案ごとに計算し、利益が大きい案を求めてください。</p>
+        <small class="term-name" lang="en">EMV — Expected Monetary Value</small>
+        <details name="project-risk-selection"><summary>採択率60％でEMVを比べる</summary>
+          <div class="table-wrap"><table>
+            <caption>準備費を一度だけ引いた終点（万円）</caption>
+            <thead><tr><th scope="col">案</th><th scope="col">採択時の純損益</th><th scope="col">不採択時の純損益</th></tr></thead>
+            <tbody><tr><th scope="row">甲</th><td>＋60</td><td>−30</td></tr><tr><th scope="row">乙</th><td>＋42</td><td>−8</td></tr></tbody>
+          </table></div>
+          <p>甲は0.60×60＋0.40×(−30)＝<strong>24万円</strong>、乙は0.60×42＋0.40×(−8)＝22万円です。甲の方が上回ります。甲を費用控除前の数値から求めても、0.60×78＋0.40×(−12)−18＝24万円になります。</p>
+        </details>
+        <details name="project-risk-selection"><summary>採択率40％でEMVを比べる</summary>
+          <p>甲は0.40×60＋0.60×(−30)＝6万円、乙は0.40×42＋0.60×(−8)＝<strong>12万円</strong>です。採択率が下がると、不採択時の損失が小さい乙の方が上回ります。</p>
+        </details>
+        <p>確率は各案の分岐で合計100％になります。分岐が二段あるときは、経路上の確率を掛けてその結果に至る確率を求めます。最大損失などの制限が指定された場合は、その制限を満たす案の中でEMVを比べます。</p>
+        <div data-practice></div>
+        <template id="project-risk-conditional">
+          <figure class="ap10-tree">
+            <figcaption>短期受託の結果（全費用控除後）</figcaption>
+            <ul>
+              <li><strong>採択 60％</strong> <span class="ap10-chance" aria-hidden="true">○</span>
+                <ul><li>通常作業 80％　＋50万円</li><li>追加作業 20％　＋10万円</li></ul>
+              </li>
+              <li><strong>不採択 40％</strong>　−5万円</li>
+            </ul>
+          </figure>
+        </template>
+        <template id="project-risk-loss-limit">
+          <div class="table-wrap"><table>
+            <caption>切替方法ごとの純損益（全費用控除後）</caption>
+            <thead><tr><th scope="col">案</th><th scope="col">確率80％の結果</th><th scope="col">確率20％の結果</th></tr></thead>
+            <tbody><tr><th scope="row">甲</th><td>＋50万円</td><td>−40万円</td></tr><tr><th scope="row">乙</th><td>＋30万円</td><td>−10万円</td></tr><tr><th scope="row">丙</th><td>＋35万円</td><td>−20万円</td></tr></tbody>
+          </table></div>
+        </template>
+        <footer class="sources">確認問題は本教材の独自問題です。デシジョンツリーから期待金額価値を求める公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=26">令和7年秋・午前問54</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf">公式解答</a></footer>
+      </article>
+      <article id="project-stakeholders" data-lesson data-shuffle-options data-choice-score>
+        <p class="context">A-10　プロジェクトマネジメント</p>
+        <h1 tabindex="-1">A-10-9　関係者との合意と外部委託の管理</h1>
+        <p class="lead">委託先から「納期に間に合わないかもしれない」と連絡が来ました。誰に事実を確かめ、誰にいつ知らせ、誰が変更を承認するかを資料から判断します。</p>
+        <h2>相手と役割を確かめる</h2>
+        <p><strong>ステークホルダー（利害関係者）</strong>は、案件に影響を与える、または案件から影響を受ける人や組織です。同じ切替でも、現場の責任者は業務への影響、試験担当はテストの前提、契約責任者は対外的な約束を知る必要があります。</p>
+        <p>責任分担表の一つである<strong>RACI</strong>では、作業ごとに次の役割を割り当てます。</p>
+        <div class="table-wrap"><table>
+          <caption>責任分担表の四つの役割</caption>
+          <thead><tr><th scope="col">記号</th><th scope="col">役割</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">R<small class="term-name" lang="en">Responsible</small></th><td>実行する人。例として、試験を行う担当。</td></tr>
+            <tr><th scope="row">A<small class="term-name" lang="en">Accountable</small></th><td>最終的に説明責任を負う人。例として、試験結果を確定する検査責任者。</td></tr>
+            <tr><th scope="row">C<small class="term-name" lang="en">Consulted</small></th><td>判断前に意見を求める相手。例として、切替案の影響を相談する現場責任者。</td></tr>
+            <tr><th scope="row">I<small class="term-name" lang="en">Informed</small></th><td>進捗や決定を知らせる相手。例として、確定した切替日を受け取る窓口。</td></tr>
+          </tbody>
+        </table></div>
+        <p>この節の例では各作業にRを1人以上、Aを1人置きます。契約変更や検収書への署名は、どの作業の責任か、契約上の権限は誰にあるかまで確かめます。</p>
+        <h2>納品見込みと契約納期を照合する</h2>
+        <p>配送センターが、荷物のラベル発行機能を外部に委託しました。</p>
+        <div class="table-wrap"><table>
+          <caption>配送センターの契約と連絡計画</caption>
+          <thead><tr><th scope="col">項目</th><th scope="col">定めた内容</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">契約納期</th><td>6月18日。変更は両社の契約責任者が新しい期限を書面で合意したときに成立する。</td></tr>
+            <tr><th scope="row">進捗の確認</th><td>委託先リーダーが、試験結果、未処理件数、残作業、遅れを取り戻す案を発注側のプロジェクトマネージャ（PM）に報告する。</td></tr>
+            <tr><th scope="row">報告と切替判断</th><td>定例は金曜。納期超過の見込みが出たらPMが物流部長に当日速報し、物流部長が操業への影響を踏まえて切替日を決める。</td></tr>
+            <tr><th scope="row">検収</th><td>発注側の検査担当が納品版で「通常・再発行・取消」の全試験の合格を確認する。その記録を根拠に、物流部長が検収書に署名する。</td></tr>
+          </tbody>
+        </table></div>
+        <p>火曜日、委託先から「不具合票に未解消2件。解消を織り込むと6月19日に納品できる見込み」と連絡がありました。記録から確認できる事実、予測、当日必要な対応を考えてみましょう。</p>
+        <details name="stakeholders-date"><summary>見込みが6月19日の場合</summary>
+          <ul>
+            <li>確認できる事実は、未解消の不具合が2件登録されていることと、契約納期が6月18日であること。</li>
+            <li>納品見込みは6月19日。進捗表には「契約6月18日／見込み6月19日」と記録します。</li>
+            <li>PMは委託先に残作業、見積りの根拠、遅れを取り戻す案を確認します。物流部長には当日中に、現時点の予測と切替への影響を速報します。</li>
+          </ul>
+          <p>物流部長が切替日を決めた後も、契約納期の変更には両社の契約責任者の合意が必要です。</p>
+        </details>
+        <details name="stakeholders-date"><summary>最初の納品見込みが6月18日だった場合</summary>
+          <p>期限に収まる見込みなので、ほかの速報条件もなければ、金曜の定例で残作業と見込みを報告します。予測が後日19日に変わったら、その日に速報します。</p>
+        </details>
+        <h2>受け取った版で検収条件を満たしたか</h2>
+        <p><strong>検収</strong>では、受け取った成果物が契約の条件を満たすかを確認し、案件で決めた権限者が受入れを記録します。配送センターには6月18日にv3が届きました。次の証拠で検収できるでしょうか。</p>
+        <div class="table-wrap"><table>
+          <caption>6月18日に受け取った試験記録と検収書</caption>
+          <thead><tr><th scope="col">記録</th><th scope="col">内容</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">通常・再発行</th><td>v3で合格</td></tr>
+            <tr><th scope="row">取消</th><td>v2で合格、v3の結果は未記録</td></tr>
+            <tr><th scope="row">検収書</th><td>物流部長の署名前</td></tr>
+          </tbody>
+        </table></div>
+        <details name="stakeholders-acceptance"><summary>いまある証拠で判定する</summary>
+          <p>納品は済んでいます。検収は保留です。納品版v3での取消の合格記録が必要で、物流部長もまだ署名していません。</p>
+        </details>
+        <details name="stakeholders-acceptance"><summary>v3の取消合格が確認され、物流部長が署名した場合</summary>
+          <p>納品版v3の全3試験の合格を検査担当が確認し、物流部長が署名しました。この時点で検収が成立します。</p>
+        </details>
+        <div data-practice></div>
+        <template id="stakeholders-quiz-raci">
+          <div class="table-wrap"><table>
+            <caption>変更前の責任分担表</caption>
+            <thead><tr><th scope="col">役割の割当先</th><th scope="col">試験実施</th><th scope="col">結果の確定</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">開発班</th><td>R</td><td>C</td></tr>
+              <tr><th scope="row">検査班</th><td>R</td><td>R</td></tr>
+              <tr><th scope="row">業務部長</th><td>A</td><td>A</td></tr>
+              <tr><th scope="row">窓口</th><td>I</td><td>A</td></tr>
+            </tbody>
+          </table></div>
+        </template>
+        <template id="stakeholders-quiz-message">
+          <div class="table-wrap"><table>
+            <caption>印刷装置の委託案件で確認したこと</caption>
+            <thead><tr><th scope="col">項目</th><th scope="col">内容</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">水曜の状況</th><td>受領台帳では部品が未着。委託先は翌週の試験開始に間に合わないと見込む。</td></tr>
+              <tr><th scope="row">役割</th><td>入荷見込みの確認先は委託先責任者。代替試験の判断者は試験統括。</td></tr>
+              <tr><th scope="row">速報の条件</th><td>試験開始が遅れる可能性が出た当日に、確認済みの事実と予測を分けて知らせる。</td></tr>
+            </tbody>
+          </table></div>
+        </template>
+        <template id="stakeholders-quiz-progress">
+          <div class="table-wrap"><table>
+            <caption>同じ重みの帳票12種類の状況</caption>
+            <thead><tr><th scope="col">状況</th><th scope="col">種類数</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">レビュー合格</th><td>8</td></tr>
+              <tr><th scope="row">作成済み、レビュー待ち</th><td>2</td></tr>
+              <tr><th scope="row">作成中</th><td>2</td></tr>
+            </tbody>
+          </table></div>
+        </template>
+        <footer class="sources">確認問題は本教材の独自問題です。責任分担表と関係者への働きかけを扱うIPA公式問題　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000d5ru-att/2021r03h_ap_am_qs.pdf#page=28">令和3年春・午前問52</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000d5ru-att/2021r03h_ap_am_ans.pdf">公式解答</a>・<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_pm_qs.pdf#page=48">令和6年秋・午後問9の関係者資料</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_pm_qs.pdf#page=49">設問2</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_pm_ans.pdf#page=5">公式解答例</a></footer>
+      </article>
+      <article id="project-change-closure" data-lesson data-shuffle-options data-choice-score>
+        <p class="context">A-10　プロジェクトマネジメント</p>
+        <h1 tabindex="-1">A-10-10　変更管理とプロジェクトの終結</h1>
+        <p class="lead">追加要望がいつ正式な計画に入り、何がそろえば受入れと引継ぎを終えられるか。変更の記録と受入条件から判断します。</p>
+        <h2>受け付けた変更をいつ計画に反映するか</h2>
+        <p><strong>ベースライン</strong>は、実績や見込みと比較するために承認した基準です。変更の承認を得たら、対象範囲、費用、日程のうち承認を受けた項目を改訂します。依頼の理由、影響、承認・却下・保留の結果は<strong>変更登録簿</strong>に残します。作業の削除でも、合意済みの対象範囲を変える場合は変更要求として扱います。</p>
+        <p>修理受付システムの第1版は、窓口での受付・検索、予算240万円、納期11月20日、必須試験10件です。利用部門から、月末の集計を短くするため修理履歴を出力したいと要求C17が届きました。</p>
+        <div class="table-wrap"><table>
+          <caption>要求C17の影響調査</caption>
+          <thead><tr><th scope="col">候補</th><th scope="col">費用・納期・受入試験への影響</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">概要出力</th><td>開発＋12万円、追加試験＋4万円。納期は維持し、必須試験を2件追加。</td></tr>
+            <tr><th scope="row">明細出力</th><td>開発＋22万円、追加試験＋6万円。納期は2営業日延長、必須試験を4件追加。</td></tr>
+          </tbody>
+        </table></div>
+        <p>この案件ではPMが影響と代案をまとめ、対象範囲を変える場合は変更管理委員会（CCB）が承認します。承認後にPMが対象範囲、費用、日程、受入試験を改訂し、開発・検査・受入れの各担当に通知してから着手を指示します。</p>
+        <small class="term-name" lang="en">CCB — Change Control Board</small>
+        <p>受付直後、影響調査後、承認後のそれぞれで、有効な計画と着手できる作業を考えてみましょう。</p>
+        <details name="change-baseline"><summary>受付直後と影響調査を終えた時点</summary>
+          <p>要求をC17として登録し、費用・納期・品質への影響を調べます。候補がそろった時点でも、承認までは第1版の受付・検索、240万円、11月20日、必須試験10件が有効です。既存計画の作業は進められます。追加の開発と試験は承認を待ちます。</p>
+        </details>
+        <details name="change-baseline"><summary>委員会が概要出力を承認した場合</summary>
+          <p>第2版は概要出力を含み、予算は240＋12＋4＝<strong>256万円</strong>、納期は11月20日、必須試験は12件です。承認されたC17と第1版をたどれる状態にし、新版を各担当に通知してから着手します。</p>
+        </details>
+        <details name="change-baseline"><summary>委員会が明細出力を承認した場合</summary>
+          <p>第2版は明細出力を含み、予算は240＋22＋6＝<strong>268万円</strong>、納期は11月20日から2営業日延長、必須試験は14件です。追加試験の条件も開発・検査・受入れの各担当に伝えます。</p>
+        </details>
+        <details name="change-baseline"><summary>委員会が判断を保留した場合</summary>
+          <p>保留の理由と、再審議に必要な情報を変更登録簿に残します。引き続き第1版が有効で、出力機能の開発と追加試験は着手を待ちます。</p>
+        </details>
+        <h2>終結前に受入れと残件の行き先を確認する</h2>
+        <p>概要出力を採用し、第2版の必須12試験に合格しました。手引きには軽微な表記の不備が1件あります。この案件では、軽微な残件に限り、回避手順・担当・期限を受入責任者と運用責任者が書面で合意すれば、署名に進めます。</p>
+        <div class="table-wrap"><table>
+          <caption>終結に向けて確認する記録</caption>
+          <thead><tr><th scope="col">記録</th><th scope="col">何が分かるか</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">検査記録</th><td>承認された版の試験が合格したか。</td></tr>
+            <tr><th scope="row">最終受入れの署名</th><td>受入責任者が成果物を受け入れたか。</td></tr>
+            <tr><th scope="row">残件の引継ぎ</th><td>受入責任者と運用責任者が合意した回避手順、引受担当、期限。</td></tr>
+            <tr><th scope="row">教訓</th><td>次の案件の計画に使う改善策。例として、概要出力を見積もる時点で追加試験も洗い出す。</td></tr>
+          </tbody>
+        </table></div>
+        <details name="change-acceptance"><summary>検査記録しかそろっていない場合</summary>
+          <p>必須12試験の合格は確認できています。書面で残件を引き継ぎ、受入責任者の署名を得ます。ほかの終結条件もそろったら、PMは実績・引受先・教訓を終結報告にまとめ、承認・受入れに使った記録を保管します。</p>
+        </details>
+        <details name="change-acceptance"><summary>残件1件が必須試験の不合格だった場合</summary>
+          <p>必須試験は11件合格、1件不合格です。表記不備のように引き継げる例外の範囲を外れるため、受入れの前に修正して再試験します。</p>
+        </details>
+        <div data-practice></div>
+        <template id="change-quiz-parallel">
+          <div class="table-wrap"><table>
+            <caption>変更案による作業の延長と追加費用</caption>
+            <thead><tr><th scope="col">項目</th><th scope="col">当初</th><th scope="col">変更案の影響</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">作業甲</th><td>10日</td><td>変更なし</td></tr>
+              <tr><th scope="row">作業乙</th><td>8日</td><td>3日延長（追加試験の日数を含む）</td></tr>
+              <tr><th scope="row">総予算</th><td>180万円</td><td>開発＋18万円、追加試験＋6万円</td></tr>
+            </tbody>
+          </table></div>
+        </template>
+        <template id="change-quiz-parallel-solution">
+          <div class="table-wrap"><table>
+            <caption>全体の完了日を決める作業</caption>
+            <thead><tr><th scope="col">時点</th><th scope="col">甲の完了</th><th scope="col">乙の完了</th><th scope="col">全体の完了</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">変更前</th><td>10日目</td><td>8日目</td><td>10日目（甲）</td></tr>
+              <tr><th scope="row">変更後</th><td>10日目</td><td>11日目</td><td>11日目（乙）</td></tr>
+            </tbody>
+          </table></div>
+        </template>
+        <template id="change-quiz-approval">
+          <div class="table-wrap"><table>
+            <caption>画面の文言変更による影響</caption>
+            <thead><tr><th scope="col">項目</th><th scope="col">X案</th><th scope="col">Y案</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">追加費用</th><td>0円</td><td>0円</td></tr>
+              <tr><th scope="row">納期</th><td>同じ</td><td>同じ</td></tr>
+              <tr><th scope="row">受入条件</th><td>変更なし</td><td>1件変更</td></tr>
+            </tbody>
+          </table></div>
+        </template>
+        <template id="change-quiz-acceptance">
+          <div class="table-wrap"><table>
+            <caption>引継ぎの書面合意まで済んだ2案件</caption>
+            <thead><tr><th scope="col">案件</th><th scope="col">必須試験</th><th scope="col">未解決の1件</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">甲</th><td>全件合格</td><td>軽微な表示不備</td></tr>
+              <tr><th scope="row">乙</th><td>1件不合格</td><td>必須機能の不具合</td></tr>
+            </tbody>
+          </table></div>
+        </template>
+        <footer class="sources">確認問題は本教材の独自問題です。対象範囲の変更と承認権限の参考　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ug65p90000001dzu-att/2014h26h_ap_am_qs.pdf#page=25">平成26年春・午前問51</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ug65p90000001dzu-att/2014h26h_ap_am_ans.pdf">公式解答</a>・<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_qs.pdf#page=56">令和7年秋・午後問9の変更規定</a>。終結の用語と範囲　<a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf#page=84">IPAシラバスのプロジェクトの統合</a></footer>
       </article>
       <article id="availability" data-lesson>
         <p class="context">A-4　システム構成・性能・信頼性</p>
@@ -26295,6 +26562,174 @@ WHERE p.点検月 = :対象月</code></pre></div>
           answer: 2,
           explanation: "原因に対応してレビュー手順を改めます。境界日の検討が抜けた見本を使えば、次の改定前に新手順でその漏れを指摘できるか試せます。",
           optionFeedback: ["今回の対応を記録する作業です。次の改定での検出を確かめるための手順にはなりません。", "再計算は今回の版の修正確認です。次の版をレビューする方法は変わりません。", "", "件数からは、境界日のチェックをレビューで実施したか分かりません。"]
+        }
+      ],
+      "project-risk": [
+        {
+          prompt: "1　無対策と事前点検を選んだときの期待総費用（万円）はそれぞれ幾らか。",
+          context: "無対策では検査装置の再校正が必要になる確率は30％で、発生すると50万円がかかる。事前点検を購入すると発生率が12％に下がり、発生の有無にかかわらず点検費4万円がかかる。",
+          thinkFirst: true,
+          options: ["無対策15・点検6", "無対策15・点検10", "無対策50・点検10", "無対策15・点検19"],
+          answer: 1,
+          explanation: "無対策は0.30×50＝15万円です。事前点検は常に4万円を払い、再校正の期待費用は0.12×50＝6万円なので、合計10万円です。",
+          optionFeedback: ["6万円は再校正の期待費用だけです。点検費4万円も加えます。", "", "50万円は再校正が発生したときの費用です。無対策の期待費用には発生確率を掛けます。", "点検後の費用の計算では、変更後の発生率12％を使います。"]
+        },
+        {
+          prompt: "2　借用装置の遅配と会場延長料に対する甲案・乙案は、どの対応の組合せか。",
+          context: "甲案では装置の借用をやめて手持ちの装置を使う。乙案では借用し、遅配時の会場延長料を契約の上限内で全額補償してもらう。補償の有無で装置の到着日は変わらない。",
+          options: ["甲は低減、乙は転嫁", "甲は回避、乙は受容", "甲は回避、乙は転嫁", "甲は低減、乙は受容"],
+          answer: 2,
+          explanation: "甲は借用自体を取りやめるので、借用装置の遅配を回避します。乙は指定された費用の負担を補償側に移す転嫁です。試験が遅れる可能性は残ります。",
+          optionFeedback: ["甲では借用を続けた上で確率を下げるのではなく、原因となる借用を計画から外しています。", "乙では会場延長料の負担を契約で他者に移しています。", "", "甲は借用を外し、乙は会場延長料の負担を他者に移しています。"]
+        },
+        {
+          prompt: "3　当日の現地試験に向け、試験責任者が取る対応はどれか。",
+          context: "校正器の納入期限は火曜17時。水曜9時も未着で、業者から最速で木曜着と連絡があった。現地試験は水曜13時から。試験責任者は代替機を確保でき、手配期限は水曜10時である。",
+          options: ["到着見込みを再計算し、木曜まで出荷状態を監視する", "木曜着の連絡を登録し、週次会議で試験日程を協議する", "評価を高リスクに変更し、次回から使う業者を再選定する", "未着を課題に登録し、10時までに代替機を確保する"],
+          answer: 3,
+          explanation: "納入期限を過ぎているので遅配は発生済みです。課題として記録し、水曜13時の試験に向けて10時までに代替機を手配します。",
+          optionFeedback: ["木曜は試験予定の後です。確率や到着見込みを更新するだけでは当日の試験に間に合いません。", "週次会議を待つと、水曜10時の代替機の手配期限を過ぎます。", "次回の業者を選び直しても、今回の試験に必要な校正器を用意できません。", ""]
+        },
+        {
+          prompt: "4　出展案の期待純利益は幾らか。",
+          context: "採択率は50％。準備費を引く前の収支は採択時＋75万円、不採択時−5万円である。準備費15万円は採否によらず一度だけ支払う。",
+          thinkFirst: true,
+          thinkFirstPrompt: "不採択時の符号と、準備費を引く回数を確かめてください。",
+          options: ["20万円", "25万円", "35万円", "5万円"],
+          answer: 0,
+          explanation: "0.50×75＋0.50×(−5)−15＝20万円です。準備費を先に各枝から引くなら、採択時＋60万円、不採択時−20万円に確率を掛けて足します。",
+          optionFeedback: ["", "25万円は、不採択時の損失5万円を利益として足した値です。", "35万円は準備費を引く前の期待値です。", "5万円は準備費を2回引いた値です。一度だけ差し引きます。"]
+        },
+        {
+          prompt: "5　短期受託の提案を出す案の期待純利益は幾らか。",
+          context: "提案の採択後に限り、通常作業・追加作業へ確率で分かれる。",
+          contextId: "project-risk-conditional",
+          thinkFirst: true,
+          thinkFirstPrompt: "三つの終点までの経路確率を求めてください。",
+          options: ["42万円", "25.2万円", "23.2万円", "27.2万円"],
+          answer: 2,
+          explanation: "通常作業への確率は0.60×0.80＝0.48、追加作業は0.60×0.20＝0.12、不採択は0.40です。三つの合計は1で、期待純利益は0.48×50＋0.12×10＋0.40×(−5)＝23.2万円です。",
+          optionFeedback: ["42万円は、採択されたことを前提とした期待値です。提案する時点では不採択もあり得ます。", "25.2万円は採択側だけの寄与です。不採択の損失分も足します。", "", "27.2万円は、不採択時の損失5万円の符号を正にして計算した値です。"]
+        },
+        {
+          prompt: "6　最大損失が20万円以下の案に限り、期待金額価値が最大の案を選ぶ。案と金額の組合せはどれか。",
+          contextId: "project-risk-loss-limit",
+          options: ["甲・32万円", "丙・24万円", "乙・22万円", "丙・32万円"],
+          answer: 1,
+          explanation: "甲は最大損失40万円で候補から外れます。損失20万円ちょうどの丙は候補に残ります。乙は0.8×30−0.2×10＝22万円、丙は0.8×35−0.2×20＝24万円なので丙を選びます。上限が「20万円未満」なら丙も外れ、乙に変わります。",
+          optionFeedback: ["甲の期待金額価値は32万円ですが、起こり得る40万円の損失は上限を超えます。", "", "乙は条件内ですが、同じく条件を満たす丙の期待金額価値24万円を下回ります。", "丙の悪い結果は損失です。0.8×35に0.2×20を足すと32万円になりますが、ここでは引きます。"]
+        }
+      ],
+      "project-stakeholders": [
+        {
+          prompt: "1　どの欄を一つ直せば、二つの作業の責任分担が規則を満たすか。",
+          context: "各欄には一つの記号を割り当てる。各作業にR（実行する担当）が1人以上、A（最終的な説明責任を負う担当）がちょうど1人必要。Cは相談先、Iは通知先。試験要領では結果を確定する権限は業務部長にあり、窓口は確定後の通知を受ける。",
+          contextId: "stakeholders-quiz-raci",
+          options: ["結果確定の業務部長をAからIに変更", "結果確定の検査班をRからCに変更", "結果確定の窓口をAからIに変更", "試験実施の窓口をIからAに変更"],
+          answer: 2,
+          explanation: "窓口をAからIに直すと、試験実施はRが2・Aが1、結果の確定はRが1・Aが1になります。結果を確定する業務部長にAが残り、窓口は通知を受けるIになります。",
+          optionFeedback: ["人数の条件は満たしますが、結果確定のAが窓口に残ります。試験要領でその権限を持つのは業務部長です。", "結果の確定から唯一のRが消え、Aが2つ残ります。", "", "試験実施にAが2つになり、結果の確定にもAが2つ残ります。"]
+        },
+        {
+          prompt: "2　発注側の連絡担当者は、誰に何を確かめ、誰へいつ報告するか。",
+          contextId: "stakeholders-quiz-message",
+          options: ["委託先に入荷見込みを確認し、試験統括に当日速報する", "委託先に入荷見込みを確認し、試験統括に確定後報告する", "試験統括に入荷見込みを確認し、委託先に当日決裁を求める", "試験統括に入荷見込みを確認し、委託先に確定後報告する"],
+          answer: 0,
+          explanation: "部品が未着である事実と、翌週の試験が遅れる見込みを分けます。委託先が入荷の情報を持ち、試験統括が代替試験を判断します。遅れる可能性が出た当日に速報する取り決めです。",
+          optionFeedback: ["", "入荷の確認先は合っています。速報は遅延の可能性が出た当日なので、日程の確定を待つと遅れます。", "入荷を確認できるのは委託先です。代替試験の判断権は発注側の試験統括が持ちます。", "試験統括には遅れの可能性を当日知らせます。入荷見込みを確認できるのは委託先です。"]
+        },
+        {
+          prompt: "3　進捗表の「契約納期／最新の納品見込み」は、どの組合せか。",
+          context: "契約納期は7月10日。委託先の担当者は最新見込みとして12日を報告し、利用部署は「12日でも支障なし」と返信した。契約納期の変更には双方の契約責任者の署名が必要で、まだどちらも署名していない。",
+          options: ["10日／10日", "12日／12日", "12日／10日", "10日／12日"],
+          answer: 3,
+          explanation: "両社の契約責任者がまだ署名していないので、契約納期は10日です。進捗報告の見込みには最新の12日を記録します。",
+          optionFeedback: ["10日は契約上の期限です。委託先は見込みを12日に更新しています。", "12日は担当者の見込みです。利用部署の同意だけで契約納期が変わる条件はありません。", "契約上の期限と担当者の見込みが逆です。署名がないため契約納期は10日です。", ""]
+        },
+        {
+          prompt: "4　契約上の進捗率と、最終納品条件を満たしたかの組合せはどれか。",
+          context: "進捗率はレビュー合格数を全種類数で割って求める。最終納品には全種類のレビュー合格と手引きの提出が必要で、手引きは未提出。進捗率は整数％に四捨五入する。",
+          contextId: "stakeholders-quiz-progress",
+          thinkFirst: true,
+          thinkFirstPrompt: "進捗率に数える帳票と、最終納品に必要な記録を考えてください。",
+          options: ["約83％・最終納品可", "約67％・最終納品不可", "約83％・最終納品不可", "約67％・最終納品可"],
+          answer: 1,
+          explanation: "合格した帳票は12種類のうち8種類で、8÷12≒67％です。レビュー合格が全種類に達しておらず、手引きも未提出です。",
+          optionFeedback: ["約83％はレビュー待ち2種類を合格に含めた値です。最終納品には全種類の合格と手引きが必要です。", "", "最終納品不可は合っています。進捗率に数えるのはレビューまで合格した8種類です。", "進捗率は合っています。約67％では全種類合格に届かず、手引きもありません。"]
+        },
+        {
+          prompt: "5　この契約で検収の成立を確認できる記録はどれか。",
+          context: "契約では、発注側の検査責任者が納品版v3で必須8試験の合格を確認し、その後、受入部長が検収書に署名する。",
+          options: ["v3で7件合格、検査責任者が確認、受入部長が署名", "v2で8件合格、検査責任者が確認、受入部長が署名", "v3で8件合格、検査責任者が確認、受入部長が署名", "v3で8件合格、検査責任者が確認、委託先部長が署名"],
+          answer: 2,
+          explanation: "納品版v3の必須8試験について検査責任者の確認があり、受入部長の署名もそろっています。",
+          optionFeedback: ["納品版と署名者は合っています。必須試験の合格が1件足りません。", "8件すべての合格記録はありますが、旧版v2の結果です。契約で求めているのは受け取ったv3の結果です。", "", "試験結果はそろっています。検収権限を持つ受入部長の署名が必要です。"]
+        },
+        {
+          prompt: "6　切替会議までに支店の懸念を確認し、対策を審議に載せる方法はどれか。",
+          context: "支店の業務責任者は来週のシステム切替会議で承認に参加する。繁忙日に操作が増えることを心配して賛成を保留している。試行報告には通常日と繁忙日の処理時間が別々に載っている。",
+          options: ["支店に繁忙日の結果を示し、代案を会議前にすり合わせる", "支店に全日平均を送り、切替決定後に繁忙日の影響を確かめる", "試行担当に繁忙日の結果を示し、支店に代わって承認を求める", "切替会議に全日平均を示し、支店への結果説明は議決後に行う"],
+          answer: 0,
+          explanation: "懸念の対象は繁忙日です。承認に参加する支店の業務責任者と繁忙日のデータで意見を合わせ、必要なら会議前に対策を準備します。",
+          optionFeedback: ["", "全日平均では繁忙日だけの負荷を確認できません。決定後の相談では、次の会議に対策を出せません。", "試行担当はデータの確認を助けられますが、支店責任者に代わって切替を承認する役割は示されていません。", "全日平均には通常日も含まれます。議決後に説明すると、今回の会議で繁忙日の対策を審議できません。"]
+        }
+      ],
+      "project-change-closure": [
+        {
+          prompt: "1　各依頼を不具合票と変更要求票のどちらで受け付けるか。",
+          context: "予約端末の承認済み仕様は取消控えの発行と日報の印刷を含み、英語画面は対象外。①取消控えが発行されない、②英語画面を追加したい、③使われていない日報印刷を仕様から外したい、の3件が届いた。",
+          options: ["①不具合・②変更・③不具合", "①不具合・②変更・③変更", "①変更・②不具合・③変更", "①不具合・②不具合・③変更"],
+          answer: 1,
+          explanation: "①は承認された仕様を満たさないため不具合票へ。②は対象範囲の拡大、③は縮小なので、どちらも変更要求票へ記録します。利用実績がなくても、削除が承認されるまでは日報印刷は対象に含まれます。不具合の修正のために納期などの基準を変える必要が生じたときは、その変更を別に審議します。",
+          optionFeedback: ["③は日報印刷の故障報告ではなく、承認済みの機能を削る依頼です。", "", "②と③はいずれも承認済み仕様を変える依頼です。仕様どおりに動いていないのは①です。", "英語画面は対象範囲外です。②は予定していた機能の欠落には当たりません。"]
+        },
+        {
+          prompt: "2　変更案を採用した後の総予算と、全体の延長日数は幾らか。",
+          context: "作業甲と作業乙は同じ日に並行して開始し、両方が終わると全体が完了する。表にある項目以外の変更はない。",
+          contextId: "change-quiz-parallel",
+          solutionId: "change-quiz-parallel-solution",
+          thinkFirst: true,
+          thinkFirstPrompt: "追加費用を合計し、変更前後でどちらの作業が最後に終わるか確かめてください。",
+          options: ["198万円・1日延長", "204万円・3日延長", "198万円・3日延長", "204万円・1日延長"],
+          answer: 3,
+          explanation: "総予算は180＋18＋6＝204万円です。全体は、変更前の10日から、乙の終了に合わせて11日になります。",
+          optionFeedback: ["延長日数は合っています。開発の18万円に加えて、追加試験の6万円も含めます。", "3日は乙の作業の延長です。変更前は甲が10日で最後に終わっていたので、全体の延長は11−10＝1日です。", "試験の追加費用6万円も足します。全体の日数は各案で最後に終わる作業から求めます。", ""]
+        },
+        {
+          prompt: "3　画面の文言を変えるX案とY案の承認者は、どの組合せか。",
+          context: "この案件では、費用・納期・受入条件への影響がすべてなければチーム責任者が承認する。いずれかに影響があれば変更管理委員会が承認する。",
+          contextId: "change-quiz-approval",
+          options: ["Xはチーム責任者、Yは委員会", "XもYもチーム責任者", "XもYも委員会", "Xは委員会、Yはチーム責任者"],
+          answer: 0,
+          explanation: "Xは3項目とも影響がないのでチーム責任者が承認します。Yは費用と納期に影響がなくても、受入条件を変更するため、委員会の承認が必要です。",
+          optionFeedback: ["", "Yは受入条件を1件変更します。影響が一項目でもあれば委員会に上げます。", "Xはすべて影響がないので、この案件ではチーム責任者に承認権限があります。", "XとYの扱いが逆です。受入条件に影響するYが委員会の承認対象です。"]
+        },
+        {
+          prompt: "4　計画をどう改訂し、どの変更の着手を通知するか。",
+          context: "現行の計画第3版は予算320万円。影響調査後、変更C4（追加15万円）は承認され、変更C5（追加8万円）は保留となった。規程では、承認済みの変更を反映した新しい版を通知してから、その変更作業に着手する。",
+          thinkFirst: true,
+          thinkFirstPrompt: "どの費用を承認済みの基準に足すか考えてください。",
+          options: ["第4版343万円、C4とC5の着手を通知", "第3版320万円、C4の着手を通知", "第4版335万円、C4の着手を通知", "第4版328万円、C5の着手を通知"],
+          answer: 2,
+          explanation: "承認済みのC4だけを反映した第4版の予算は320＋15＝335万円です。C5は保留理由と再審議の時期を変更登録簿に残します。",
+          optionFeedback: ["C5は保留です。追加8万円を基準に含めたり、着手を通知したりする段階ではありません。", "C4の着手前に、承認された変更を反映した新版を通知する必要があります。", "", "承認されたのはC4です。328万円は保留中のC5だけを反映した値です。"]
+        },
+        {
+          prompt: "5　受入責任者が署名できる案件はどれか。",
+          context: "署名には必須試験の全件合格が必要である。全件合格後に残る軽微な表示不備は、運用担当・期限・回避策を文書で合意すれば引き継げる。",
+          contextId: "change-quiz-acceptance",
+          options: ["甲も乙も署名できる", "甲だけ署名できる", "乙だけ署名できる", "甲も乙も署名できない"],
+          answer: 1,
+          explanation: "甲は必須試験に合格済みで、表示不備は書面合意した軽微な残件です。乙の必須試験の不合格には同じ例外を適用できません。",
+          optionFeedback: ["乙の引継ぎに合意しても、必須試験の全件合格という条件は残ります。", "", "乙は必須試験不合格で、甲には軽微な表示不備を引き継げる条件がそろっています。", "甲の表示不備は、設問で認められた範囲内です。必須試験は全件合格しており、引継ぎにも合意済みです。"]
+        },
+        {
+          prompt: "6　残件台帳と、次の案件に残す教訓に、それぞれ何を書くか。",
+          context: "最終受入れは署名済み。運用班が12月8日までに手引きの索引を補うと合意した。振返りでは、検査用サンプルの手配担当を決めていなかったため、試験開始が2日遅れたと分かった。",
+          options: ["残件は索引の担当・期限、教訓は計画時に検査準備の担当を決める", "残件は試験の遅延日数、教訓は手引きの索引を補う担当とその期限", "残件は索引の担当・期限、教訓は今回予定より試験が遅れた日数", "残件は試験の遅延日数、教訓は計画時に検査準備の担当を決める"],
+          answer: 0,
+          explanation: "引継ぎ後も追うのは運用班の索引作業です。教訓には、同じ遅れを防ぐために次の計画へ取り入れる手順を書きます。",
+          optionFeedback: ["", "遅延日数は今回の実績です。索引の担当・期限は今回の未完作業なので、残件台帳に残します。", "残件台帳の内容は合っています。今回遅れた日数に加え、原因に対して何を変えるかまで教訓に書きます。", "教訓は合っています。残件台帳には、運用班が引き受けた索引作業と期限が必要です。"]
         }
       ],
       availability: [
