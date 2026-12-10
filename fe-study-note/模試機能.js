@@ -88,10 +88,12 @@ function createMockExam(mockExam,entrySelector){
  }
  function refreshWarning(){const notice=document.querySelector('#mock-shell .mock-warning');if(notice)notice.textContent=warning;}
  function tick(){const ended=expire();if(activeMockExamId!==mockExam.id||!document.querySelector('#mock-shell'))return;if(ended){render();$('#content').focus({preventScroll:true});}else{const clock=document.querySelector('#mock-clock');if(clock&&state?.status==='running')clock.textContent=timeText();}}
- $(entrySelector).addEventListener('click',open);
+ const visitExam=()=>visitStudyPage(mockExam.id,open);
+ examPageRenderers.set(mockExam.id,open);
+ $(entrySelector).addEventListener('click',visitExam);
  $('#content').addEventListener('click',event=>{
   const jump=event.target.closest('[data-exam-goto]'),button=event.target.closest('[data-exam-action]');
-  if(button?.dataset.examAction==='open'){if((button.dataset.examId||'b-01')===mockExam.id)open();return;}
+  if(button?.dataset.examAction==='open'){if((button.dataset.examId||'b-01')===mockExam.id)visitExam();return;}
   if(activeMockExamId!==mockExam.id)return;
   if(jump&&!jump.disabled&&state){
    expire();
@@ -499,7 +501,9 @@ function setupCompletionStudy(editions) {
   const button = $(entry);
   if (!button) continue;
   const session = createCompletionAttempt(exam, () => localStorage);
-  button.addEventListener('click', () => open({exam, images, session}));
+  const openEdition = () => open({exam, images, session});
+  examPageRenderers.set(entry, openEdition);
+  button.addEventListener('click', () => visitStudyPage(entry, openEdition));
  }
 
  main.addEventListener('change', event => {

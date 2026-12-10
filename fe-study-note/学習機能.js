@@ -692,20 +692,77 @@ function studyCheckChanges(before,after){
  return changes;
 }
 
-$('#tree').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)openUnit(b.dataset.id);});
+const examPageRenderers = new Map();
+
+function studyView(page) {
+ const tocOpen = !$('#app-layout').classList.contains('toc-collapsed');
+ const categories = treeFiltered ? [...expandedCategories] :
+  [...document.querySelectorAll('#tree details[open]')].map(item => item.dataset.category);
+ return {page, query: $('#search').value, filter: $('#filter').value, categories, tocOpen,
+  tocTop: tocOpen ? $('#toc').scrollTop : savedTocScrollTop, contentTop: $('#content').scrollTop};
+}
+
+function visitStudyPage(page, render, toggleMobileToc = false) {
+ if (typeof history === 'undefined') { render(); return; }
+ const previous = history.state?.feStudy;
+ const leaving = previous && studyView(previous.page);
+ if (leaving) {
+  // input/change fires after the field changes. The departing entry owns the old query.
+  leaving.query = previous.query;
+  leaving.filter = previous.filter;
+ }
+ render();
+ const next = studyView(page);
+ if (previous?.page === page && !toggleMobileToc && previous.tocOpen === next.tocOpen)
+  history.replaceState({feStudy: next}, '');
+ else {
+  if (leaving) history.replaceState({feStudy: leaving}, '');
+  history.pushState({feStudy: next}, '');
+ }
+}
+
+function restoreStudyView(view) {
+ $('#search').value = view.query;
+ $('#filter').value = view.filter;
+ expandedCategories = new Set(view.categories);
+ treeFiltered = true; // The incoming entry supplies the categories for the next render.
+ if (byId.has(view.page)) openUnit(view.page);
+ else if (examPageRenderers.has(view.page)) examPageRenderers.get(view.page)();
+ else if (view.page === 'search') changeSearch();
+ else showPlaceholder();
+ setTocOpen(view.tocOpen);
+ savedTocScrollTop = view.tocTop;
+ if (view.tocOpen) $('#toc').scrollTop = view.tocTop;
+ $('#content').scrollTop = view.contentTop;
+ if (view.tocOpen && matchMedia('(max-width:750px)').matches)
+  $('#toc-toggle').focus({preventScroll:true});
+}
+
+function initStudyHistory() {
+ if (typeof history === 'undefined') return;
+ if (history.state?.feStudy) restoreStudyView(history.state.feStudy);
+ else history.replaceState({feStudy: studyView('home')}, '');
+ window.addEventListener('popstate', event => {
+  if (event.state?.feStudy) restoreStudyView(event.state.feStudy);
+ });
+}
+
+$('#tree').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)visitStudyPage(b.dataset.id,()=>openUnit(b.dataset.id));});
 // 補足と本編を行き来したときも、目次で移動先と現在位置を確認できるようにする。
 $('#content').addEventListener('click',e=>{
- const button=e.target.closest('button[data-related-study]');
+ const button=e.target.closest('button[data-related-study], button[data-start]');
  if(!button)return;
- const unit=byId.get(button.dataset.relatedStudy);
+ const unit=byId.get(button.dataset.relatedStudy || button.dataset.start);
  if(!unit)return;
- if(!visible(unit)){
-  $('#search').value='';$('#filter').value='all';
-  renderTree();
- }
- const category=$(`#tree button[data-id="${unit.id}"]`)?.closest('details');
- if(category)category.open=true;
- openUnit(unit.id);
+ visitStudyPage(unit.id, () => {
+  if(!visible(unit)){
+   $('#search').value='';$('#filter').value='all';
+   renderTree();
+  }
+  const category=$(`#tree button[data-id="${unit.id}"]`)?.closest('details');
+  if(category)category.open=true;
+  openUnit(unit.id);
+ });
 });
 let savedTocScrollTop=0;
 function setTocOpen(open){
@@ -715,9 +772,15 @@ function setTocOpen(open){
  $('#toc-toggle').setAttribute('aria-expanded',String(open));
  $('#toc-toggle').textContent=open?'目次を閉じる':'目次を開く';
 }
-$('#toc-toggle').addEventListener('click',()=>setTocOpen($('#app-layout').classList.contains('toc-collapsed')));
-$('#search').addEventListener('input',changeSearch);$('#filter').addEventListener('change',changeSearch);
-$('#clear').addEventListener('click',()=>{$('#search').value='';$('#filter').value='all';changeSearch();$('#search').focus();});
+$('#toc-toggle').addEventListener('click',()=>{
+ const toggle=()=>setTocOpen($('#app-layout').classList.contains('toc-collapsed'));
+ if(typeof history!=='undefined' && matchMedia('(max-width:750px)').matches)
+  visitStudyPage(history.state?.feStudy?.page || 'home',toggle,true);
+ else toggle();
+});
+const visitSearch=()=>visitStudyPage('search',changeSearch);
+$('#search').addEventListener('input',visitSearch);$('#filter').addEventListener('change',visitSearch);
+$('#clear').addEventListener('click',()=>{$('#search').value='';$('#filter').value='all';visitSearch();$('#search').focus();});
 $('#progress-export').addEventListener('click',exportProgressImages);
 $('#progress-dialog-close').addEventListener('click',()=>$('#progress-dialog').close());
 
@@ -807,3 +870,4 @@ $('#transfer-restore').addEventListener('click',()=>previewCheckTransfer('restor
 $('#transfer-cancel').addEventListener('click',()=>{cancelCheckTransfer();$('#transfer-status').textContent='キャンセルしました。記録は変更していません。';});
 $('#transfer-apply').addEventListener('click',applyCheckTransfer);
 showPlaceholder();
+if (typeof window !== 'undefined') window.addEventListener('DOMContentLoaded', initStudyHistory);
