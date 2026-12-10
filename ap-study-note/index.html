@@ -635,6 +635,9 @@
       </details>
       <h3 class="toc-field">マネジメント系</h3>
       <details><summary>A-10　プロジェクトマネジメント</summary>
+        <a href="#project-charter">A-10-1　プロジェクトの目的と責任分担</a>
+        <a href="#work-breakdown">A-10-2　成果物と作業分解（WBS）</a>
+        <a href="#project-estimation">A-10-3　規模・工数・費用の見積り</a>
         <a href="#critical-path">A-10-4　作業の依存関係とクリティカルパス</a>
       </details>
       <details><summary>A-11　ITサービス運用と監査</summary>
@@ -8303,6 +8306,199 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
         <template id="residual-defects-result-4"><div class="table-wrap"><table><caption>判断の根拠</caption><thead><tr><th scope="col">照合する項目</th><th scope="col">結果</th></tr></thead><tbody><tr><th scope="row">前週</th><td>8÷200×100＝4件</td></tr><tr><th scope="row">今週</th><td>3÷50×100＝6件</td></tr></tbody></table></div></template>
         <template id="residual-defects-result-5"><div class="table-wrap"><table><caption>判断の根拠</caption><thead><tr><th scope="col">照合する項目</th><th scope="col">結果</th></tr></thead><tbody><tr><th scope="row">必須</th><td>9/10、未達</td></tr><tr><th scope="row">重大未解決</th><td>1件、未達</td></tr><tr><th scope="row">未発見推定</th><td>4件、現時点は基準内</td></tr></tbody></table></div></template>
         <footer class="sources">確認問題は本教材の独自問題です。公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=23">令和7年秋・午前問48</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf">公式解答</a></footer>
+      </article>
+      <article id="project-charter" data-lesson data-shuffle-options data-choice-score>
+        <p class="context">A-10　プロジェクトマネジメント</p>
+        <h1 tabindex="-1">A-10-1　プロジェクトの目的と責任分担</h1>
+        <p class="lead">予約システムを引き渡せた日と、電話対応が減ったと分かる日は違います。何を納めるか、いつ効果を測るか、誰が判断するかを資料から読み取ります。</p>
+        <h2>憲章で目的・受入条件・決裁者を確かめる</h2>
+        <p><strong>プロジェクト憲章</strong>は、立上げを正式に認め、プロジェクトマネージャ（PM）が使える権限を示す文書です。次の案件では、受入れと効果測定を別の時点で行います。</p>
+        <small class="term-name" lang="en">PM — Project Manager</small>
+        <div class="table-wrap"><table>
+          <caption>店舗予約システムの憲章の抜粋</caption>
+          <thead><tr><th scope="col">項目</th><th scope="col">合意した内容</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">目的と効果</th><td>電話受付の負担を減らす。導入前は比較対象の4週で週平均100件。稼働後の指定4週で週平均75件以下を目指す。</td></tr>
+            <tr><th scope="row">成果物と受入条件</th><td>2店舗で使える予約・取消機能。受入シナリオ12件がすべて合格したら、利用部門長が受入れに署名する。</td></tr>
+            <tr><th scope="row">期限と予算</th><td>9月末まで、600万円以内。</td></tr>
+            <tr><th scope="row">スポンサー</th><td>予算の増額と期限の変更を承認する。</td></tr>
+            <tr><th scope="row">PM</th><td>承認範囲内で担当者や作業日程を調整する。</td></tr>
+            <tr><th scope="row">利用部門長</th><td>受入れに署名し、稼働後の効果を測る。</td></tr>
+          </tbody>
+        </table></div>
+        <p>受入試験は12件すべて合格しました。稼働前のこの日に、どこまで判断できるでしょうか。</p>
+        <details><summary>受入れと効果判定の時点を確かめる</summary>
+          <p>利用部門長は受入れに署名できます。電話件数の効果を判断できるのは、稼働後の指定4週を測り終えてからです。予算や期限を変更する場合は、PMが影響を整理してスポンサーに承認を求めます。</p>
+        </details>
+        <h2>最後の週が変わると効果判定はどうなるか</h2>
+        <div class="table-wrap"><table>
+          <caption>稼働後の電話受付件数（件）</caption>
+          <thead><tr><th scope="col">測定週</th><th scope="col">実績</th><th scope="col">条件変更</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">第1週</th><td>80</td><td>80</td></tr>
+            <tr><th scope="row">第2週</th><td>72</td><td>72</td></tr>
+            <tr><th scope="row">第3週</th><td>76</td><td>76</td></tr>
+            <tr><th scope="row">第4週</th><td>68</td><td>80</td></tr>
+          </tbody>
+        </table></div>
+        <p>それぞれの週平均を求め、75件以下の目標を満たすか考えます。</p>
+        <details name="charter-outcome"><summary>実績で判定する</summary><p>（80＋72＋76＋68）÷4＝<strong>74件／週</strong>。目標達成です。</p></details>
+        <details name="charter-outcome"><summary>第4週を80件に変えて判定する</summary><p>（80＋72＋76＋80）÷4＝<strong>77件／週</strong>。目標には届きません。署名済みの受入れと、この効果判定は別々に記録します。</p></details>
+        <h2>チームの段階は行動から読む</h2>
+        <p>タックマンモデルでは、チームの様子を五つの段階で捉えます。同じ段階でも日本語の呼び方は複数あります。意見が割れたとき、調整のルールをこれから決めるのか、既に使えているのかに注目します。</p>
+        <div class="table-wrap"><table>
+          <caption>チームで観察できる変化</caption>
+          <thead><tr><th scope="col">段階</th><th scope="col">行動の例</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">形成期・成立期<small class="term-name" lang="en">Forming</small></th><td>互いに担当や目標を確認する。</td></tr>
+            <tr><th scope="row">混乱期・動乱期<small class="term-name" lang="en">Storming</small></th><td>店側と開発側が優先事項を巡って対立し、調整手順がまだない。</td></tr>
+            <tr><th scope="row">統一期・安定期<small class="term-name" lang="en">Norming</small></th><td>対立時の判断手順に合意し、実際に使い始める。規範形成期とも呼ぶ。</td></tr>
+            <tr><th scope="row">機能期・遂行期<small class="term-name" lang="en">Performing</small></th><td>共通の手順でメンバーが自律的に問題を解く。</td></tr>
+            <tr><th scope="row">散会期<small class="term-name" lang="en">Adjourning</small></th><td>成果や残件を引き継いで解散する。</td></tr>
+          </tbody>
+        </table></div>
+        <p>混乱期に優先順位が決まらないときは、PMが双方の根拠を聞き、共通の目的と優先順位の決め方を合意します。意見が一度割れただけなら、既に合意した手順で解決できているかも確かめます。</p>
+        <div data-practice></div>
+        <template id="charter-quiz-authority">
+          <div class="table-wrap"><table>
+            <caption>受付システムの追加対応に関する役割表</caption>
+            <thead><tr><th scope="col">担当</th><th scope="col">役割</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">PM</th><td>費用と影響を整理し、追加費用20万円以下なら決裁。20万円超なら上申。</td></tr>
+              <tr><th scope="row">運営委員会</th><td>追加費用20万円超を決裁。</td></tr>
+              <tr><th scope="row">業務主任</th><td>業務上の必要性を確認。</td></tr>
+              <tr><th scope="row">受託会社</th><td>費用を見積もり、承認後に対応。</td></tr>
+            </tbody>
+          </table></div>
+        </template>
+        <footer class="sources">確認問題は本教材の独自問題です。チームの発展段階を問う公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=24">令和7年秋・午前問52</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf">公式解答</a></footer>
+      </article>
+      <article id="work-breakdown" data-lesson data-shuffle-options data-choice-score>
+        <p class="context">A-10　プロジェクトマネジメント</p>
+        <h1 tabindex="-1">A-10-2　成果物と作業分解（WBS）</h1>
+        <p class="lead">「予約を取り込む」という作業で、移行前後の照合まで済むでしょうか。合意した成果物から末端の作業をたどると、作業漏れと二重計上を見分けられます。</p>
+        <h2>合意した成果物を、管理できる単位に分ける</h2>
+        <p><strong>WBS（作業分解構成図）</strong>は、プロジェクトの対象範囲（スコープ）に含まれる作業全体を、管理しやすい単位まで階層的に分けたものです。最下位で担当・工数・完了条件を決める単位を<strong>ワークパッケージ</strong>と呼びます。</p>
+        <small class="term-name" lang="en">WBS — Work Breakdown Structure</small>
+        <p>店舗予約システムで引き渡すのは、動作確認済みの予約機能、既存予約を移して照合した記録、承認済みの店舗向け手引きです。販促メールは対象外です。</p>
+        <div class="table-wrap"><table>
+          <caption>作成途中のWBS（工数は人日）</caption>
+          <thead><tr><th scope="col">枝と小計</th><th scope="col">末端作業と工数</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1 予約機能<br>8人日</th><td>1.1 実装 5人日<br>1.2 動作確認 3人日</td></tr>
+            <tr><th scope="row">2 データ移行<br>4人日</th><td>2.1 既存予約の取込み 4人日</td></tr>
+            <tr><th scope="row">3 手引き<br>3人日</th><td>3.1 原稿作成 2人日<br>3.2 店舗責任者の確認・承認 1人日</td></tr>
+          </tbody>
+        </table></div>
+        <p>2.1には移行前後の照合を含みません。照合と記録作成に2人日かかる場合、どこに追加し、全体で何人日になりますか。</p>
+        <details name="wbs-scenario"><summary>枝2に照合を足す場合</summary>
+          <p>2.2として照合と記録作成を追加します。枝2は4＋2＝6人日、全体は8＋6＋3＝<strong>17人日</strong>です。親の小計を使うなら、同じ子の工数を再度足す必要はありません。</p>
+        </details>
+        <details name="wbs-scenario"><summary>同じ照合を枝1にも載せた場合</summary>
+          <p>一度だけ作る照合記録を二つの枝で数えると、見掛け上は<strong>19人日</strong>になります。同じ作業なので、枝1は照合記録を参照するだけにします。第三者が別の結果を出す独立した検証が必要なら、その検証には別途工数を見積もります。</p>
+        </details>
+        <h2>何ができれば完了かを書き添える</h2>
+        <p>作業ごとの担当・入力・完了条件は、WBS辞書で確認できます。移行照合の例では、移行担当者が前後の予約台帳を使い、全予約の同じIDに対応する日時・店舗が一致することを確認し、差異0件の記録を残します。前後の件数が同じでも日時がずれていれば完了条件を満たしません。</p>
+        <small class="term-name" lang="en">ID — Identifier</small>
+        <p>WBSの枝番号から分かるのは、どの作業がどの枝に含まれるかです。開始順を決めるには、どの後続作業がその結果を待つかを確認します。</p>
+        <div data-practice></div>
+        <template id="wbs-quiz-plans">
+          <div class="table-wrap"><table>
+            <caption>図書館の貸出システム移行で使う資料</caption>
+            <thead><tr><th scope="col">資料</th><th scope="col">記載内容</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">甲</th><td>「システム移行」の内訳は「データ移行」と「手引き作成」。「データ移行」の内訳は「台帳変換」と「貸出照合」で、ここが末端。</td></tr>
+              <tr><th scope="row">乙</th><td>責任者の下に移行班と教育班があり、移行班に変換担当と照合担当が所属する。</td></tr>
+              <tr><th scope="row">丙</th><td>6月3日に台帳変換を開始し、6月7日を貸出照合の完了日とする。</td></tr>
+            </tbody>
+          </table></div>
+        </template>
+        <template id="wbs-quiz-migration-cost">
+          <div class="table-wrap"><table>
+            <caption>移行と教育の作業一覧</caption>
+            <thead><tr><th scope="col">記載内容</th><th scope="col">工数</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">親「移行」の小計</th><td>12人日</td></tr>
+              <tr><th scope="row">子「抽出・変換・照合」</th><td>順に3・5・4人日</td></tr>
+              <tr><th scope="row">別の枝に再掲した同じ照合</th><td>4人日</td></tr>
+              <tr><th scope="row">教育</th><td>2人日</td></tr>
+            </tbody>
+          </table></div>
+        </template>
+        <footer class="sources">確認問題は本教材の独自問題です。WBSの管理対象と末端の呼び方を問う公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=24">令和7年秋・午前問51</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf">公式解答</a>・<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=26">令和6年秋・午前問52</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_ans.pdf">公式解答</a></footer>
+      </article>
+      <article id="project-estimation" data-lesson data-shuffle-options data-choice-score>
+        <p class="context">A-10　プロジェクトマネジメント</p>
+        <h1 tabindex="-1">A-10-3　規模・工数・費用の見積り</h1>
+        <p class="lead">同じ規模のシステムでも、1人月に作れる機能が増えれば工数は減ります。機能の規模・投入する工数・費用・カレンダー上の期間を、単位で区別します。</p>
+        <h2>手元にある根拠から見積り方を選ぶ</h2>
+        <div class="table-wrap"><table>
+          <caption>情報が増えると使える見積り方も増える</caption>
+          <thead><tr><th scope="col">手法</th><th scope="col">見積りの根拠</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">類推法</th><td>似た案件の実績を基に、対象規模や難しさの違いを補正する。</td></tr>
+            <tr><th scope="row">積上げ法</th><td>作業分解構成図（WBS）の末端作業ごとに見積もり、重複を除いて足す。</td></tr>
+            <tr><th scope="row">係数を使う方法</th><td>数量に単位当たりの実績を掛ける。例えば20表×0.5人日／表＝10人日。</td></tr>
+          </tbody>
+        </table></div>
+        <h2>機能を数え、規模から工数と費用に直す</h2>
+        <p><strong>ファンクションポイント（FP）</strong>は利用者から見た機能規模の尺度です。外部入力（登録など）、外部出力（加工した帳票など）、外部照会（検索など）、内部論理ファイル（対象システムが管理するデータ）、外部インタフェースファイル（他のシステムが管理し、対象システムから参照するデータ）を分類します。ここでは表にある機能だけを数え、問題で指定された重みを使います。</p>
+        <small class="term-name" lang="en">FP — Function Point</small>
+        <div class="table-wrap"><table>
+          <caption>店舗予約の追加機能</caption>
+          <thead><tr><th scope="col">種別</th><th scope="col">件数</th><th scope="col">重み<br>（FP／件）</th><th scope="col">規模<br>（FP）</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">外部入力</th><td>4</td><td>3</td><td>12</td></tr>
+            <tr><th scope="row">外部出力</th><td>2</td><td>5</td><td>10</td></tr>
+            <tr><th scope="row">外部照会</th><td>2</td><td>4</td><td>8</td></tr>
+          </tbody>
+        </table></div>
+        <p>規模は12＋10＋8＝30 FPです。1人月は1人が1か月働く作業量です。開発の生産性が10 FP／人月なら、開発工数は30÷10＝3人月です。教育に0.5人月かかり、どちらも80万円／人月、固定の機材費が20万円なら、総費用は（3＋0.5）×80＋20＝<strong>300万円</strong>です。</p>
+        <p>次の条件を元の見積りに一つずつ適用します。どの量から変わるかを確かめます。</p>
+        <details name="estimation-scenario"><summary>外部出力を1件増やす</summary><p>5 FPを加えて35 FP。開発は35÷10＝3.5人月、教育を加えて4人月。総費用は4×80＋20＝<strong>340万円</strong>です。</p></details>
+        <details name="estimation-scenario"><summary>開発の生産性を15 FP／人月に上げる</summary><p>機能は同じなので30 FP。開発は30÷15＝2人月、教育を加えて2.5人月。総費用は2.5×80＋20＝<strong>220万円</strong>です。</p></details>
+        <h2>日数を求めるときは、先行条件と分担を読む</h2>
+        <p>三点見積りでは、順調な場合（楽観値）、最も起こりやすい場合（最頻値）、手間がかかる場合（悲観値）の三つを用意します。例えば3日・6日・15日なら、単純平均は8日です。最頻値を4倍する式が指定されたときは（3＋4×6＋15）÷6＝7日になります。</p>
+        <p>工数を日数に直すには、何人が同時に作業できるか、どの作業が先行するかも必要です。1人で進める審査の完了を待って入力を始めるなら、審査中は入力担当者を増やしても完了日は早まりません。次の単元では、こうした前後関係を工程図で読みます。</p>
+        <div data-practice></div>
+        <template id="estimation-quiz-methods">
+          <div class="table-wrap"><table>
+            <caption>案件ごとに現在使える資料</caption>
+            <thead><tr><th scope="col">案件</th><th scope="col">分かっていること</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">A</th><td>対象業務と類似3案件の実績。作業明細はこれから作る。</td></tr>
+              <tr><th scope="row">B</th><td>末端作業は抽出3人日、変換5人日、検証2人日。この3作業をまとめた小計10人日も載っている。</td></tr>
+              <tr><th scope="row">C</th><td>移行対象は18表。1表当たりの標準工数は0.4人日で、全ての表に適用できる。</td></tr>
+            </tbody>
+          </table></div>
+        </template>
+        <template id="estimation-quiz-fp">
+          <div class="table-wrap"><table>
+            <caption>検品システムの機能</caption>
+            <thead><tr><th scope="col">種別</th><th scope="col">件数</th><th scope="col">重み（FP／件）</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">入力</th><td>3</td><td>4</td></tr>
+              <tr><th scope="row">出力</th><td>2</td><td>6</td></tr>
+            </tbody>
+          </table></div>
+        </template>
+        <template id="estimation-quiz-team">
+          <div class="table-wrap"><table>
+            <caption>設定変更プロジェクトの作業と担当</caption>
+            <thead><tr><th scope="col">工程</th><th scope="col">件数</th><th scope="col">担当と処理能力</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">設計</th><td>12件</td><td>専任1人が3件／日</td></tr>
+              <tr><th scope="row">設定</th><td>24件</td><td>上級者1人が4件／日、初級者1人が2件／日</td></tr>
+            </tbody>
+          </table></div>
+        </template>
+        <template id="estimation-quiz-staff-change">
+          <details>
+            <summary>設定に初級者をもう1人加えると、全体で何日早まる？</summary>
+            <p>設計の4日は同じです。設定の処理能力は4＋2＋2＝8件／日になり、設定は24÷8＝3日です。全体は8日から7日になり、短縮できるのは1日です。</p>
+          </details>
+        </template>
+        <footer class="sources">確認問題は本教材の独自問題です。工程ごとの生産性、見積手法の考え方を問う公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_am_qs.pdf#page=26">令和4年秋・午前問53</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_am_ans.pdf">公式解答</a>・<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000d5ru-att/2021r03h_ap_pm_qs.pdf#page=46">令和3年春・午後問9</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000d5ru-att/2021r03h_ap_pm_ans.pdf#page=5">公式解答例</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000d5ru-att/2021r03h_ap_pm_cmnt.pdf#page=3">採点講評</a></footer>
       </article>
       <article id="critical-path" data-lesson>
         <p class="context">A-10　プロジェクトマネジメント</p>
@@ -25405,6 +25601,157 @@ WHERE p.点検月 = :対象月</code></pre></div>
           explanation: "端末だけで保証できるのは入力内容の保存までです。復帰時の実在庫は1個なので2個の確保には失敗します。依頼の受理や残数の照会だけでは全数を確保したことになりません。"
         }
       ],
+      "project-charter": [
+        {
+          prompt: "1　効果目標を判定するために集める記録はどれか。",
+          context: "新しい検品端末を配布した。翌月の検品待ち時間の中央値を5分以下にすることが効果目標である。",
+          options: ["翌月の対象全件の待ち時間", "予定数と実際の端末配布台数", "現場の研修予定と実際の出席率", "翌月の待ち時間の最短記録"],
+          answer: 0,
+          explanation: "対象全件の待ち時間を短い順に並べ、中央値が5分以下かを確認します。奇数件なら中央の1件、偶数件なら中央の2件の平均です。",
+          optionFeedback: ["", "配布台数で確認できるのは端末が届いたことです。", "研修の出席率から待ち時間の中央値は求められません。", "最短値は一番早かった記録だけです。"]
+        },
+        {
+          prompt: "2　現時点で利用部門が報告できることはどれか。",
+          context: "受入条件は受入試験10件の全件合格で、10件とも期限内に合格した。効果目標は稼働後4週間を通じた再入力率が2％以下になること。現在は稼働から1週間が経ち、初週の再入力率は1％だった。",
+          options: ["受入れは可。効果は初週の実績で達成と報告する", "受入れは可。効果は4週分の記録で判定する", "受入れは保留。効果は初週の実績で達成と報告する", "受入れは保留。効果は4週分の記録で判定する"],
+          answer: 1,
+          explanation: "10件の合格で受入条件は満たしています。効果は、評価期間として合意した4週間の記録を集めてから判定します。",
+          optionFeedback: ["初週の1％だけでは、残り3週も含む再入力率を確定できません。", "", "受入れに必要な10件は合格済みです。一方、初週の1％だけでは4週全体での効果は分かりません。", "4週分の記録が必要なのは効果判定です。受入条件の10件は既に合格しています。"]
+        },
+        {
+          prompt: "3　費用24万円の恒久対応を進めるとき、次に取る行動はどれか。",
+          context: "業務主任は恒久対応の必要性を確認した。追加費用以外の承認条件はない。",
+          contextId: "charter-quiz-authority",
+          options: ["業務主任の確認を決裁として着手を指示する", "見積りを出した受託会社に決裁を任せる", "PMが影響を整理し、運営委員会に上申する", "PMが承認し、運営委員会には事後報告する"],
+          answer: 2,
+          explanation: "24万円は20万円を超えます。PMが費用と影響を整理して運営委員会の決裁を求めます。",
+          optionFeedback: ["業務主任の確認対象は、業務上の必要性です。", "受託会社は見積りを出し、発注側が承認した後に対応します。", "", "PMの決裁権は20万円以下です。事後報告では着手前の承認になりません。"]
+        },
+        {
+          prompt: "4　追加費用がちょうど20万円の場合、役割表で着手前に必要とされる手続はどれか。",
+          context: "費用の再見積り後も対応範囲と納期は同じで、追加費用以外の承認条件はない。",
+          contextId: "charter-quiz-authority",
+          options: ["利用部門が成果物を受け入れた後で着手する", "費用を記録し、個別の決裁を省いて着手する", "PMが上申し、運営委員会の決裁を得て着手する", "PMが影響を整理し、自分の権限で決裁する"],
+          answer: 3,
+          explanation: "20万円以下には、ちょうど20万円も入ります。この金額はPMの決裁枠内です。",
+          optionFeedback: ["成果物の受入れと、着手前の費用決裁は別の手続です。", "この場合はPMが決裁できますが、決裁手続そのものは必要です。", "運営委員会へ上げる境界は20万円超です。", ""]
+        },
+        {
+          prompt: "5　チームの発展段階と、PMの行動の組合せはどれか。",
+          context: "担当者の紹介は済んだ。納品の速さと品質のどちらを優先すべきかで対立が続き、調整のルールはまだ決まっていない。",
+          options: ["成立期。互いの担当範囲を再確認し、役割表を配る", "遂行期。優先順位の調整をメンバーに委ね、結果を受け取る", "動乱期。双方の根拠を聞き、優先順位の決め方に合意する", "安定期。合意済みの基準を使い、両案に優先順位を付ける"],
+          answer: 2,
+          explanation: "意見の相違が表面化し、共通の調整手順がまだないので動乱期（混乱期）です。共通の目標を確認してから、判断の手順を決めます。",
+          optionFeedback: ["対立の内容は互いの担当が分からないことではなく、判断基準の食い違いです。", "自律的に調整するのに必要な共通の手順がまだありません。", "", "資料には優先順位のルールが未合意とあります。"]
+        }
+      ],
+      "work-breakdown": [
+        {
+          prompt: "1　対象範囲を分解した資料から、担当と工数を割り当てる最下位の作業を一つ選ぶ。その作業と呼び名の組合せはどれか。",
+          contextId: "wbs-quiz-plans",
+          options: ["乙の「照合担当」／ワークパッケージ", "甲の「貸出照合」／マイルストーン", "丙の「照合完了日」／マイルストーン", "甲の「貸出照合」／ワークパッケージ"],
+          answer: 3,
+          explanation: "甲は対象範囲を分解したWBSです。「貸出照合」は「データ移行」に含まれる最下位の作業なので、ワークパッケージとして工数と担当を決められます。",
+          optionFeedback: ["乙は組織図です。「照合担当」は誰が作業するかを示します。", "甲の作業は合っています。マイルストーンは工程上の節目で、作業をまとめる単位とは区別します。", "丙の完了日は工程上の節目です。何を実施するかを分解した資料は甲です。", ""]
+        },
+        {
+          prompt: "2　合意した成果物をそろえるため、WBSに追加すべき作業はどれか。",
+          context: "納品するのは、照合済みの貸出データと、図書館長が承認した操作手引きである。貸出画面は現行のまま使う。移行班の担当は取込みから差異記録の提出まで、執筆班の担当は手引きの原稿提出まで。WBSの末端はこの二つである。",
+          options: ["操作手引きの確認と承認", "貸出データの照合と差異の記録", "貸出画面のデザインと変更", "手引き執筆担当者の日程変更"],
+          answer: 0,
+          explanation: "必要なのは承認済みの操作手引きです。執筆だけでは承認まで届かないので、確認と承認を作業に含めます。",
+          optionFeedback: ["", "差異記録を含む照合は、既存の末端作業に含まれています。", "貸出画面の変更は、この案件で合意した対象の外です。", "執筆の日程を変えても、確認・承認の作業は加わりません。"]
+        },
+        {
+          prompt: "3　実施する作業を重複なく数えると、総工数は幾らか。",
+          context: "再掲の照合は担当・入力・作成物とも同じで、実施は一度だけとする。",
+          contextId: "wbs-quiz-migration-cost",
+          thinkFirst: true,
+          thinkFirstPrompt: "親の小計と子の工数の関係を確かめてください。",
+          options: ["10人日", "14人日", "18人日", "26人日"],
+          answer: 1,
+          explanation: "抽出3＋変換5＋照合4＋教育2＝14人日です。",
+          optionFeedback: ["照合は重複分だけ除き、実施する1回の4人日は数えます。", "", "別の枝に再掲された照合の4人日を二重に足しています。", "親の小計12人日には、子の3＋5＋4人日が入っています。"]
+        },
+        {
+          prompt: "4　「貸出の移行照合」が完了した証拠になる記録はどれか。",
+          context: "完了条件は、対象100件の貸出IDが移行前後で一致し、それぞれのIDに対応する貸出期限も一致することである。",
+          options: ["移行前後で、貸出IDと期限の記入件数がどちらも100件", "全100件の貸出IDを突き合わせ、IDの差異は0件", "抽出した20件で貸出IDと期限を突き合わせ、差異0件", "全100件を貸出IDで突き合わせ、ID・期限とも差異0件"],
+          answer: 3,
+          explanation: "対象100件の全件と、貸出ID・貸出期限の両方を確認した記録が必要です。",
+          optionFeedback: ["件数が等しくても、個々のIDや期限が違う可能性があります。", "貸出期限の値が確認されていません。", "対象の一部だけなので、残りの記録の一致が分かりません。", ""]
+        },
+        {
+          prompt: "5　同じWBSを使う甲案と乙案で、データ抽出と手引き作成をいつ始められるか。",
+          context: "2.1「データ抽出」と2.2「手引き作成」は別担当で、両者とも初日から空いている。甲案の手引きは確定済みの仕様書から作る。乙案では、抽出完了時に初めて得られる一覧が手引きの作成開始に必要となる。ほかに先行条件はない。",
+          options: ["甲も乙も、抽出完了後に手引きを始める", "甲は抽出完了後に手引きを始め、乙は同時に始められる", "甲は同時に始められ、乙は抽出完了後に手引きを始める", "甲も乙も、抽出と手引きを同時に始められる"],
+          answer: 2,
+          explanation: "枝番号が同じでも、手引きの入力が違います。甲の仕様書は初日から使えます。乙の一覧は抽出完了時にできるので、それまで作成を始められません。",
+          optionFeedback: ["甲で手引きに使う仕様書は確定済みです。2.1という番号は2.2の先行条件を表しません。", "待つ必要があるのは、抽出結果を使う乙の担当者です。甲の担当者は初日から仕様書を使えます。", "", "別担当なら人の取り合いはありませんが、乙の担当者には抽出後の一覧が必要です。"]
+        }
+      ],
+      "project-estimation": [
+        {
+          prompt: "1　現在使える資料によると、Aの見積手法と、B・Cの見積工数の組合せはどれか。",
+          contextId: "estimation-quiz-methods",
+          options: ["Aは積上げ法、Bは20人日、Cは7.2人日", "Aは類推法、Bは20人日、Cは18人日", "Aは類推法、Bは10人日、Cは7.2人日", "Aは積上げ法、Bは10人日、Cは18人日"],
+          answer: 2,
+          explanation: "Aでは類似案件の実績を今回との違いに応じて補正します。Bは末端作業を足して3＋5＋2＝10人日。Cは18表×0.4人日／表＝7.2人日です。",
+          optionFeedback: ["Aには積上げに必要な作業明細がまだありません。Bの20人日は、明細とその小計を二重に数えています。", "Bでは明細と同じ工数を小計でもう一度数えています。Cの18は表の数で、1表当たりの標準工数を掛ける必要があります。", "", "Bの10人日は合っています。Aは明細が未作成で、Cは表の数をそのまま人日に置き換えることはできません。"]
+        },
+        {
+          prompt: "2　機能規模、工数、費用の組合せはどれか。",
+          context: "表の機能だけを数える。全工程込みの生産性は8 FP／人月、単価は90万円／人月で、追加費用はない。",
+          contextId: "estimation-quiz-fp",
+          thinkFirst: true,
+          thinkFirstPrompt: "規模・工数・費用を、それぞれの単位で求めてください。",
+          options: ["24 FP、3人月、270万円", "5 FP、0.625人月、56.25万円", "24 FP、192人月、17,280万円", "24 FP、3人月、2,160万円"],
+          answer: 0,
+          explanation: "3×4＋2×6＝24 FP。24 FP÷（8 FP／人月）＝3人月、3人月×90万円／人月＝270万円です。",
+          optionFeedback: ["", "5は機能の件数です。種別ごとに重みを掛けると機能規模になります。", "規模を工数に直すときは、1人月に作れる量で割ります。", "単価を掛けるのは24 FPではなく、工数3人月です。"]
+        },
+        {
+          prompt: "3　管理工数と固定費を含めた総費用は幾らか。",
+          context: "開発に5人月かかる。管理工数は開発工数と管理工数の合計の20％である。開発も管理も単価80万円／人月、固定費は10万円である。",
+          thinkFirst: true,
+          thinkFirstPrompt: "20％を掛ける対象を式にしてから求めてください。",
+          options: ["490万円", "500万円", "410万円", "510万円"],
+          answer: 3,
+          explanation: "開発5人月が合計の80％を占めます。合計は5÷0.8＝6.25人月、費用は6.25×80＋10＝510万円です。",
+          optionFeedback: ["20％を開発の5人月だけに掛けると6人月になります。設問では分母に管理工数も含めます。", "人件費は500万円です。ここに固定費10万円を足します。", "開発分と固定費だけを数えています。管理工数も費用に含まれます。", ""]
+        },
+        {
+          prompt: "4　指定式による所要日数の見積りは幾らか。",
+          context: "見積りは楽観2日、最頻5日、悲観14日。今回は（楽観値＋4×最頻値＋悲観値）÷6を使う。",
+          thinkFirst: true,
+          options: ["5日", "8日", "6日", "7日"],
+          answer: 2,
+          explanation: "（2＋4×5＋14）÷6＝6日です。単純平均を使う指定なら（2＋5＋14）÷3＝7日になります。",
+          optionFeedback: ["5日は最頻値です。指定式では楽観と悲観も使います。", "8日は楽観と悲観だけの平均です。最頻値に4倍の重みを付けます。", "", "7日は三つの値を同じ重みで平均した値です。"]
+        },
+        {
+          prompt: "5　すべての作業が終わる最短日数は幾らか。",
+          context: "審査は1人で2人日かかり、分割できない。審査後の入力作業は6人日で、均等分割できる。全期間3人を使え、各人は1日当たり1人日の作業を進められる。",
+          thinkFirst: true,
+          thinkFirstPrompt: "誰が同時に作業できるかを、審査と入力に分けて考えてください。",
+          options: ["2日", "4日", "3日", "8日"],
+          answer: 1,
+          explanation: "審査は1人で2日。審査後は3人で入力を分担して6÷3＝2日。順に実施するので合計4日です。",
+          optionFeedback: ["入力だけなら2日ですが、開始前に審査が必要です。", "", "全8人日を一度に3人で分ける計算では、審査の先行条件と分割不可を反映できません。", "8日は入力も1人で進めた場合です。審査後の入力は3人に分けられます。"]
+        },
+        {
+          prompt: "6　設計開始から設定完了まで最短で何日か。",
+          context: "設定は設計の完了後に始める。設定担当の2人は並行して作業できる。引継ぎ時間はなく、記載の処理能力は一定とする。",
+          contextId: "estimation-quiz-team",
+          solutionId: "estimation-quiz-staff-change",
+          thinkFirst: true,
+          thinkFirstPrompt: "各工程の1日当たりの処理件数を求めてから期間に直してください。",
+          options: ["7日", "10日", "4日", "8日"],
+          answer: 3,
+          explanation: "設計は12÷3＝4日。設定は1日当たり4＋2＝6件なので24÷6＝4日。順に行うため合計8日です。",
+          optionFeedback: ["二人とも4件／日として計算すると7日です。初級者は2件／日です。", "10日は設定を上級者1人だけで行う場合です。初級者も並行して作業できます。", "設計と設定を同時に進めた場合の値です。設定は設計を待ちます。", ""]
+        }
+      ],
       "critical-path": [
         {
           contextId: "schedule-question",
@@ -28113,6 +28460,10 @@ WHERE p.点検月 = :対象月</code></pre></div>
           feedback.textContent = "解説　" + question.explanation;
         } else {
           feedback.textContent = (correct ? "正解。" : "正解は " + question.options[question.answer] + "。") + question.explanation;
+        }
+        const selectedFeedback = question.optionFeedback?.[response.selected];
+        if (!correct && selectedFeedback) {
+          feedback.append(document.createElement("br"), "選んだ答えについて　" + selectedFeedback);
         }
         for (const name of question.termNames ?? []) {
           const caption = document.createElement("small");
