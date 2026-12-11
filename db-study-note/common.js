@@ -20,7 +20,9 @@ publishedLessons.push(
   {"number":"4-1","name":"読み取りの異常と分離レベル","slug":"unit-4-1"},
   {"number":"4-2","name":"実行順序と直列化可能性","slug":"unit-4-2"},
   {"number":"4-3","name":"ロックの競合とデッドロック","slug":"unit-4-3"},
-  {"number":"4-4","name":"ログ・チェックポイントと障害回復","slug":"unit-4-4"}
+  {"number":"4-4","name":"ログ・チェックポイントと障害回復","slug":"unit-4-4"},
+  {"number":"5-1","name":"B+木索引の探索と更新","slug":"unit-5-1"},
+  {"number":"5-2","name":"索引の選択と実行計画","slug":"unit-5-2"}
 );
 publishedLessons.sort((a, b) => a.number.localeCompare(b.number, 'en', {numeric:true}));
 // Generated case lessons end
