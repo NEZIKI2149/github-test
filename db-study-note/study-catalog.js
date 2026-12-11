@@ -90,6 +90,10 @@ lessonQuestionIndex["unit-2-2"] = [["商品名が繰り返される原因","基�
 lessonReferences["unit-2-2"] = [];
 lessonQuestionIndex["unit-2-3"] = [["再結合で追加される指示","基本 情報無損失分解 自然結合 BCNF ボイス・コッド 多値従属 第4正規形"],["共通列で無損失を保証する","理解 情報無損失分解 自然結合 BCNF ボイス・コッド 多値従属 第4正規形"],["別々の検査を通過する反例","応用 情報無損失分解 自然結合 BCNF ボイス・コッド 多値従属 第4正規形"],["分解後の二つの規則をつなぐ","総合 情報無損失分解 自然結合 BCNF ボイス・コッド 多値従属 第4正規形"]];
 lessonReferences["unit-2-3"] = [[5,6,5,"分解後も元の関係と関数従属性を保てるか判断する"]];
+lessonQuestionIndex["unit-4-1"] = [["取消し前の在庫","基本 隔離性水準 ダーティリード 反復不能読取り ファントムリード READ COMMITTED REPEATABLE READ SERIALIZABLE MVCC"],["同じ行を再び読む","理解 隔離性水準 ダーティリード 反復不能読取り ファントムリード READ COMMITTED REPEATABLE READ SERIALIZABLE MVCC"],["受理済み案件が1件増える","応用 隔離性水準 ダーティリード 反復不能読取り ファントムリード READ COMMITTED REPEATABLE READ SERIALIZABLE MVCC"],["同じ確定版を読む仕組み","総合 隔離性水準 ダーティリード 反復不能読取り ファントムリード READ COMMITTED REPEATABLE READ SERIALIZABLE MVCC"]];
+lessonReferences["unit-4-1"] = [[7,15,12,"読み直した値が変わる現象を防ぐ分離レベルを選ぶ"]];
+lessonQuestionIndex["unit-4-2"] = [["競合する二操作","基本 スケジュール 並行実行 直列実行 競合 先行グラフ"],["一方向だけの履歴","理解 スケジュール 並行実行 直列実行 競合 先行グラフ"],["三つの取引の先行関係","応用 スケジュール 並行実行 直列実行 競合 先行グラフ"],["最終値だけで判定できるか","総合 スケジュール 並行実行 直列実行 競合 先行グラフ"]];
+lessonReferences["unit-4-2"] = [[7,16,12,"順番に実行した場合と同じ結果になる性質を判断する"]];
 // Generated case lessons end
 function makeNode(tag, text, className) {
   const node = document.createElement(tag);

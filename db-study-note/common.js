@@ -16,7 +16,9 @@ const publishedLessons = [
 publishedLessons.push(
   {"number":"2-1","name":"関数従属から候補キーを導く","slug":"unit-2-1"},
   {"number":"2-2","name":"第1〜第3正規形と更新時異状","slug":"unit-2-2"},
-  {"number":"2-3","name":"無損失分解と関数従属性の保存","slug":"unit-2-3"}
+  {"number":"2-3","name":"無損失分解と関数従属性の保存","slug":"unit-2-3"},
+  {"number":"4-1","name":"読み取りの異常と分離レベル","slug":"unit-4-1"},
+  {"number":"4-2","name":"実行順序と直列化可能性","slug":"unit-4-2"}
 );
 publishedLessons.sort((a, b) => a.number.localeCompare(b.number, 'en', {numeric:true}));
 // Generated case lessons end

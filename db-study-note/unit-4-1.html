@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#143f46">
+  <title>4-1 読み取りの異常と分離レベル｜データベーススペシャリスト 科目A-2 学習ノート</title>
+  <link rel="stylesheet" href="style.css?v=20261209a">
+  <script defer src="study-catalog.js?v=20261212ch4a"></script>
+  <script defer src="common.js?v=20261212ch4a"></script>
+  <script defer src="practice.js?v=20261209f"></script>
+  <script defer src="case-lesson.js"></script>
+  <script defer src="unit-4-1.js"></script>
+  <link rel="stylesheet" href="tools.css?v=20261209d">
+  <script src="tools.js?v=20261212ch4a"></script>
+  <link rel="stylesheet" href="learner.css?v=20261209c">
+</head>
+<body data-unit="unit-4-1">
+  <a class="skip" href="#main">本文へ</a>
+  <header class="top"><div class="bar">
+    <a class="brand" href="index.html"><span class="db-mark" aria-hidden="true"><i></i></span><span>データベーススペシャリスト<small>科目A-2 学習ノート</small></span></a>
+    <nav aria-label="学習ナビ"><a href="index.html">学習目次</a><a href="index.html?view=review">要復習<span class="count" data-count>0</span></a></nav>
+  </div></header>
+  <main class="wrap" id="main">
+    <div class="page-heading"><div class="kicker"><span class="rule"></span>第4章　トランザクションと回復</div><h1>4-1 読み取りの異常と分離レベル</h1><p class="intro">同じ在庫を2回読んだところ、10個から7個に変わりました。別の担当者の確定が、どちらの読取りの前にあるかを調べます。</p></div>
+    <div class="lesson-layout"><aside class="lesson-nav"><nav aria-label="単元の中の目次"><strong>この単元</strong><a href="#reading">本文と資料</a><a href="#lab">条件を変える例題</a><a href="#quiz">確認問題（4問）</a><a href="#review">復習と振り返り</a></nav></aside>
+    <article class="lesson"><section id="reading"><h2>読んだ行と、相手が確定した時点に印を付ける</h2>
+    <p>在庫表のPは10個です。担当Aの集計中に担当Bが3個を出荷します。一まとまりで確定したり取り消したりする処理をトランザクションと呼びます。表を上から追ってください。</p><table><caption>初期在庫はPが10個</caption><thead><tr><th scope="col">時点</th><th scope="col">担当A</th><th scope="col">担当B</th></tr></thead><tbody><tr><td>1</td><td>Pを読む → 10</td><td>―</td></tr>
+<tr><td>2</td><td>―</td><td>Pを7に更新（未確定）</td></tr>
+<tr><td>3</td><td>―</td><td>COMMIT</td></tr>
+<tr><td>4</td><td>Pをもう一度読む</td><td>―</td></tr></tbody></table>
+    <p>Bが取り消すかもしれない7をAが読めばダーティリードです。対して、Aが10を読み、Bが7を確定し、Aが同じPを読み直して7になれば反復不能読取りです。違いは2回目の読取りまでにBが確定したかです。</p>
+<p>Aが『在庫10個以上』を再検索し、新たに登録された商品Qが増えていればファントムリードです。着目するのは検索条件を満たす行の集合です。</p>
+<p>SQL規格の最低保証ではREAD COMMITTEDは未確定値の読取りを、REPEATABLE READはさらに反復不能読取りを、SERIALIZABLEはさらにファントムや直列実行と矛盾する結果を防ぎます。製品がより強く防ぐ場合もあります。MVCCでは古い確定版を保持し、読取りが参照する時点に合う版を選べます。</p>
+    </section><section id="lab"><p class="section-type">操作例題</p><h2>相手の確定と、2回目に読む対象を変える</h2>
+    <p>各条件でAが観察した変化に名前を付けてください。ここでは観察された値が明示された履歴を扱います。</p><div class="lab-box"><fieldset class="lab-controls"><legend>試す条件</legend><div class="segments" id="case-choices"></div></fieldset>
+    <div class="lab-output"><button id="case-reveal" class="secondary" type="button">予想した結果を確かめる</button><div id="case-output" hidden><h3 tabindex="-1" id="case-result-title">途中の判断と結果</h3><div id="case-table"></div><p class="observation" id="case-why"></p><button class="secondary" type="button" id="case-again">もう一度予想する</button></div></div></div></section>
+    <section id="quiz"><p class="section-type">独自問題 · 四肢択一</p><h2>確認問題（4問）</h2><p>各問の条件を読み、ア〜エから一つ選んで「解答して解説を読む」を押してください。問3・4では資料や条件が変わります。</p><div id="quiz-controls"></div></section>
+    <section id="review"><h2>復習と振り返り</h2><div id="review-controls"></div></section><section class="references"><h2>関連する公式問題</h2><p>この単元の例題と確認問題は独自作成です。</p><div data-unit-sources></div></section></article></div></main><footer class="site-foot">データベーススペシャリスト試験　科目A-2 学習ノート</footer></body></html>
