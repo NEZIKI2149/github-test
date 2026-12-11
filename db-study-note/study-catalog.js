@@ -134,6 +134,10 @@ lessonQuestionIndex["unit-8-1"] = [["ミス経路の合計","基本 主記憶 �
 lessonReferences["unit-8-1"] = [[7,22,14,"ミス率から平均アクセス時間を求める"]];
 lessonQuestionIndex["unit-8-2"] = [["ミラー二組の利用可能容量","基本 RAID ミラーリング ストライピング パリティ ディスク"],["同時故障に耐える組合せ","理解 RAID ミラーリング ストライピング パリティ ディスク"],["容量と2本故障の保証","応用 RAID ミラーリング ストライピング パリティ ディスク"],["誤削除した表の回復","総合 RAID ミラーリング ストライピング パリティ ディスク"]];
 lessonReferences["unit-8-2"] = [];
+lessonQuestionIndex["unit-8-3"] = [["並列の両停止","基本 可用性 直列構成 並列構成 クラスタ MTBF MTTR"],["必須の共有DB","理解 可用性 直列構成 並列構成 クラスタ MTBF MTTR"],["修理時間を短くした装置","応用 可用性 直列構成 並列構成 クラスタ MTBF MTTR"],["共通電源を1回数える","総合 可用性 直列構成 並列構成 クラスタ MTBF MTTR"]];
+lessonReferences["unit-8-3"] = [];
+lessonQuestionIndex["unit-8-4"] = [["同じIDで見つからない理由","基本 セッション共有 セッション引継ぎ 引き継ぎ フェイルオーバ ロードバランサ"],["A故障後も継続する条件","理解 セッション共有 セッション引継ぎ 引き継ぎ フェイルオーバ ロードバランサ"],["非同期複製の時間差","応用 セッション共有 セッション引継ぎ 引き継ぎ フェイルオーバ ロードバランサ"],["共有ストアの停止","総合 セッション共有 セッション引継ぎ 引き継ぎ フェイルオーバ ロードバランサ"]];
+lessonReferences["unit-8-4"] = [[6,23,15,"別のサーバーでも同じセッションを扱える構成を選ぶ"]];
 // Generated case lessons end
 function makeNode(tag, text, className) {
   const node = document.createElement(tag);

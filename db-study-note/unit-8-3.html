@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#143f46">
+  <title>8-3 システム構成と稼働率｜データベーススペシャリスト 科目A-2 学習ノート</title>
+  <link rel="stylesheet" href="style.css?v=20261209a">
+  <script defer src="study-catalog.js?v=20261212ch8b"></script>
+  <script defer src="common.js?v=20261212ch8b"></script>
+  <script defer src="practice.js?v=20261209f"></script>
+  <script defer src="case-lesson.js"></script>
+  <script defer src="unit-8-3.js"></script>
+  <link rel="stylesheet" href="tools.css?v=20261209d">
+  <script src="tools.js?v=20261212ch8b"></script>
+  <link rel="stylesheet" href="learner.css?v=20261209c">
+</head>
+<body data-unit="unit-8-3">
+  <a class="skip" href="#main">本文へ</a>
+  <header class="top"><div class="bar">
+    <a class="brand" href="index.html"><span class="db-mark" aria-hidden="true"><i></i></span><span>データベーススペシャリスト<small>科目A-2 学習ノート</small></span></a>
+    <nav aria-label="学習ナビ"><a href="index.html">学習目次</a><a href="index.html?view=review">要復習<span class="count" data-count>0</span></a></nav>
+  </div></header>
+  <main class="wrap" id="main">
+    <div class="page-heading"><div class="kicker"><span class="rule"></span>第8章　コンピュータとシステム構成</div><h1>8-3 システム構成と稼働率</h1><p class="intro">受付サーバが2台あっても、共通のDBが止まれば注文できません。注文を完了できる組合せを書いてから稼働率を求めます。</p></div>
+    <div class="lesson-layout"><aside class="lesson-nav"><nav aria-label="単元の中の目次"><strong>この単元</strong><a href="#reading">本文と資料</a><a href="#lab">条件を変える例題</a><a href="#quiz">確認問題（4問）</a><a href="#review">復習と振り返り</a></nav></aside>
+    <article class="lesson"><section id="reading"><h2>全台必要か、どれか1台で足りるかを先に表す</h2>
+    <p>入口AとBはどちらか1台で全負荷を扱えます。各稼働率は0.9。DBの稼働率は0.99で、注文には必須です。故障は互いに独立で、切替えは確実、その他の停止はないとします。</p><table><caption>注文サービスの稼働条件</caption><thead><tr><th scope="col">部分</th><th scope="col">稼働率</th><th scope="col">継続条件</th></tr></thead><tbody><tr><td>入口A</td><td>0.90</td><td>AかBの少なくとも1台</td></tr>
+<tr><td>入口B</td><td>0.90</td><td>同上</td></tr>
+<tr><td>共有DB</td><td>0.99</td><td>必須</td></tr></tbody></table>
+    <p>AとBの両方が停止する確率は0.1×0.1＝0.01。少なくとも1台が動く確率は1−0.01＝0.99です。この入口とDBは両方必要なので、全体は0.99×0.99＝0.9801になります。</p>
+<p>修理して使い続ける単一装置では、平均稼働時間MTBFと平均修理時間MTTRから稼働率を MTBF÷(MTBF＋MTTR) と見積もります。冗長化した2台でも電源を共有すれば、共通電源の停止を独立な装置故障のように2回掛けてはいけません。</p>
+    </section><section id="lab"><p class="section-type">操作例題</p><h2>継続に必要な資源の組合せを替える</h2>
+    <p>独立という条件の下で、先に同時停止の確率を考えます。</p><div class="lab-box"><fieldset class="lab-controls"><legend>試す条件</legend><div class="segments" id="case-choices"></div></fieldset>
+    <div class="lab-output"><button id="case-reveal" class="secondary" type="button">予想した結果を確かめる</button><div id="case-output" hidden><h3 tabindex="-1" id="case-result-title">途中の判断と結果</h3><div id="case-table"></div><p class="observation" id="case-why"></p><button class="secondary" type="button" id="case-again">もう一度予想する</button></div></div></div></section>
+    <section id="quiz"><p class="section-type">独自問題 · 四肢択一</p><h2>確認問題（4問）</h2><p>各問の条件を読み、ア〜エから一つ選んで「解答して解説を読む」を押してください。問3・4では資料や条件が変わります。</p><div id="quiz-controls"></div></section>
+    <section id="review"><h2>復習と振り返り</h2><div id="review-controls"></div></section></article></div></main><footer class="site-foot">データベーススペシャリスト試験　科目A-2 学習ノート</footer></body></html>

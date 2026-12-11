@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#143f46">
+  <title>8-4 負荷分散とセッションの引継ぎ｜データベーススペシャリスト 科目A-2 学習ノート</title>
+  <link rel="stylesheet" href="style.css?v=20261209a">
+  <script defer src="study-catalog.js?v=20261212ch8b"></script>
+  <script defer src="common.js?v=20261212ch8b"></script>
+  <script defer src="practice.js?v=20261209f"></script>
+  <script defer src="case-lesson.js"></script>
+  <script defer src="unit-8-4.js"></script>
+  <link rel="stylesheet" href="tools.css?v=20261209d">
+  <script src="tools.js?v=20261212ch8b"></script>
+  <link rel="stylesheet" href="learner.css?v=20261209c">
+</head>
+<body data-unit="unit-8-4">
+  <a class="skip" href="#main">本文へ</a>
+  <header class="top"><div class="bar">
+    <a class="brand" href="index.html"><span class="db-mark" aria-hidden="true"><i></i></span><span>データベーススペシャリスト<small>科目A-2 学習ノート</small></span></a>
+    <nav aria-label="学習ナビ"><a href="index.html">学習目次</a><a href="index.html?view=review">要復習<span class="count" data-count>0</span></a></nav>
+  </div></header>
+  <main class="wrap" id="main">
+    <div class="page-heading"><div class="kicker"><span class="rule"></span>第8章　コンピュータとシステム構成</div><h1>8-4 負荷分散とセッションの引継ぎ</h1><p class="intro">同じブラウザーで申込みを続けているのに、次の要求が別サーバへ届くと入力内容が消えました。識別子と入力内容がそれぞれどこにあるかを追います。</p></div>
+    <div class="lesson-layout"><aside class="lesson-nav"><nav aria-label="単元の中の目次"><strong>この単元</strong><a href="#reading">本文と資料</a><a href="#lab">条件を変える例題</a><a href="#quiz">確認問題（4問）</a><a href="#review">復習と振り返り</a></nav></aside>
+    <article class="lesson"><section id="reading"><h2>識別子が届いても、対応する状態を読めるとは限らない</h2>
+    <p>1回目はアプリAがセッションID S7を発行し、配送先を記録しました。ブラウザーは次の要求に同じS7を付けます。S7が単なる参照用の識別子なら、S7だけに配送先は含まれません。</p><table><caption>2回の要求</caption><thead><tr><th scope="col">時点</th><th scope="col">行先</th><th scope="col">ブラウザーから見えるもの</th></tr></thead><tbody><tr><td>1回目</td><td>A</td><td>識別子S7を受領。配送先を登録</td></tr>
+<tr><td>2回目</td><td>B</td><td>同じS7を送信</td></tr></tbody></table>
+    <p>ロードバランサが2回目をBへ送ったとき、記録がAのメモリだけならBは配送先を読めません。共有ストアへ保存済みなら、AでもBでも同じS7から状態を取得できます。</p>
+<p>同一利用者を同じサーバへ送る方式（セッション固定）は、Aが健全な間の再アクセスに役立ちます。A故障時も継続するには、共有ストアの可用性や、複製の反映時点まで含めて状態が残る設計が必要です。</p>
+    </section><section id="lab"><p class="section-type">操作例題</p><h2>処理先がAからBに替わる直前を比べる</h2>
+    <p>S7を送ったBが最新の配送先を取り出せるかを予想してください。</p><div class="lab-box"><fieldset class="lab-controls"><legend>試す条件</legend><div class="segments" id="case-choices"></div></fieldset>
+    <div class="lab-output"><button id="case-reveal" class="secondary" type="button">予想した結果を確かめる</button><div id="case-output" hidden><h3 tabindex="-1" id="case-result-title">途中の判断と結果</h3><div id="case-table"></div><p class="observation" id="case-why"></p><button class="secondary" type="button" id="case-again">もう一度予想する</button></div></div></div></section>
+    <section id="quiz"><p class="section-type">独自問題 · 四肢択一</p><h2>確認問題（4問）</h2><p>各問の条件を読み、ア〜エから一つ選んで「解答して解説を読む」を押してください。問3・4では資料や条件が変わります。</p><div id="quiz-controls"></div></section>
+    <section id="review"><h2>復習と振り返り</h2><div id="review-controls"></div></section><section class="references"><h2>関連する公式問題</h2><p>この単元の例題と確認問題は独自作成です。</p><div data-unit-sources></div></section></article></div></main><footer class="site-foot">データベーススペシャリスト試験　科目A-2 学習ノート</footer></body></html>
