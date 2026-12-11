@@ -27,7 +27,10 @@ publishedLessons.push(
   {"number":"5-4","name":"表の分割と検索範囲","slug":"unit-5-4"},
   {"number":"6-1","name":"分散配置と複製","slug":"unit-6-1"},
   {"number":"6-2","name":"分散更新と2相コミット","slug":"unit-6-2"},
-  {"number":"6-3","name":"分析データの格納先","slug":"unit-6-3"}
+  {"number":"6-3","name":"分析データの格納先","slug":"unit-6-3"},
+  {"number":"6-4","name":"分析用の表設計","slug":"unit-6-4"},
+  {"number":"6-5","name":"データの出所と加工履歴","slug":"unit-6-5"},
+  {"number":"6-6","name":"複合イベント処理","slug":"unit-6-6"}
 );
 publishedLessons.sort((a, b) => a.number.localeCompare(b.number, 'en', {numeric:true}));
 // Generated case lessons end
