@@ -52,7 +52,7 @@
     return String(Number(result.toPrecision(14)));
   }
   function ownedKey(key) {
-    if (key === themeKey || key === monthlyReportKey || key === prefix + "assessment:chapter-3:v1" || key === prefix + "assessment:mock:v1") return true;
+    if (key === themeKey || key === monthlyReportKey || key === prefix + "assessment:chapter-2-check:v1" || key === prefix + "assessment:chapter-3:v1" || key === prefix + "assessment:mock:v1") return true;
     const parts = key.split(":");
     if (parts.length !== 3 || parts[0] !== "db-a2-study" || !publishedLessons.some(lesson => lesson.slug === parts[1])) return false;
     const question = parts[2].match(/^review-q([1-9]\d*)$/);
@@ -86,7 +86,7 @@
     const timed = key === prefix + "assessment:mock:v1";
     return data.version === 1 && typeof data.id === "string" && Number.isSafeInteger(data.started) && data.started > 0
       && data.deadline === (timed ? data.started + 40 * 60000 : 0) && (timed || data.finish !== "timeout")
-      && Array.isArray(data.answers) && data.answers.length === (timed ? 25 : 6) && data.answers.every(option) && Array.isArray(data.flags) && data.flags.length === data.answers.length
+      && Array.isArray(data.answers) && data.answers.length === (timed ? 25 : key === prefix + "assessment:chapter-2-check:v1" ? 1 : 6) && data.answers.every(option) && Array.isArray(data.flags) && data.flags.length === data.answers.length
       && data.flags.every(x=>typeof x === "boolean") && Number.isInteger(data.index) && data.index>=0 && data.index<data.answers.length
       && ["","manual","timeout"].includes(data.finish);
   }

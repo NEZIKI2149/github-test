@@ -83,6 +83,14 @@ const lessonQuestionIndex = {
   ]
 };
 
+// Generated case lessons begin
+lessonQuestionIndex["unit-2-1"] = [["矢印をどちらにたどるか","基本 属性閉包 閉包 極小性 推論 冗長な従属"],["外しても決まる列","理解 属性閉包 閉包 極小性 推論 冗長な従属"],["部署内で再利用する作業番号","応用 属性閉包 閉包 極小性 推論 冗長な従属"],["候補キーが二つある受付","総合 属性閉包 閉包 極小性 推論 冗長な従属"]];
+lessonReferences["unit-2-1"] = [[4,3,4,"与えられた属性から決まる属性をたどる"]];
+lessonQuestionIndex["unit-2-2"] = [["商品名が繰り返される原因","基本 部分関数従属 部分従属 推移的関数従属 推移従属 更新異常 1NF 2NF 3NF"],["削除で失われた事実","理解 部分関数従属 部分従属 推移的関数従属 推移従属 更新異常 1NF 2NF 3NF"],["単一キーでも残る従属","応用 部分関数従属 部分従属 推移的関数従属 推移従属 更新異常 1NF 2NF 3NF"],["複数候補キーと第3正規形","総合 部分関数従属 部分従属 推移的関数従属 推移従属 更新異常 1NF 2NF 3NF"]];
+lessonReferences["unit-2-2"] = [];
+lessonQuestionIndex["unit-2-3"] = [["再結合で追加される指示","基本 情報無損失分解 自然結合 BCNF ボイス・コッド 多値従属 第4正規形"],["共通列で無損失を保証する","理解 情報無損失分解 自然結合 BCNF ボイス・コッド 多値従属 第4正規形"],["別々の検査を通過する反例","応用 情報無損失分解 自然結合 BCNF ボイス・コッド 多値従属 第4正規形"],["分解後の二つの規則をつなぐ","総合 情報無損失分解 自然結合 BCNF ボイス・コッド 多値従属 第4正規形"]];
+lessonReferences["unit-2-3"] = [[5,6,5,"分解後も元の関係と関数従属性を保てるか判断する"]];
+// Generated case lessons end
 function makeNode(tag, text, className) {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#143f46">
+  <title>2-1 関数従属から候補キーを導く｜データベーススペシャリスト 科目A-2 学習ノート</title>
+  <link rel="stylesheet" href="style.css?v=20261209a">
+  <script defer src="study-catalog.js?v=20261212ch2"></script>
+  <script defer src="common.js?v=20261212ch2"></script>
+  <script defer src="practice.js?v=20261209f"></script>
+  <script defer src="case-lesson.js"></script>
+  <script defer src="unit-2-1.js"></script>
+  <link rel="stylesheet" href="tools.css?v=20261209d">
+  <script src="tools.js?v=20261212ch2"></script>
+  <link rel="stylesheet" href="learner.css?v=20261209c">
+</head>
+<body data-unit="unit-2-1">
+  <a class="skip" href="#main">本文へ</a>
+  <header class="top"><div class="bar">
+    <a class="brand" href="index.html"><span class="db-mark" aria-hidden="true"><i></i></span><span>データベーススペシャリスト<small>科目A-2 学習ノート</small></span></a>
+    <nav aria-label="学習ナビ"><a href="index.html">学習目次</a><a href="index.html?view=review">要復習<span class="count" data-count>0</span></a></nav>
+  </div></header>
+  <main class="wrap" id="main">
+    <div class="page-heading"><div class="kicker"><span class="rule"></span>第2章　関数従属と正規化</div><h1>2-1 関数従属から候補キーを導く</h1><p class="intro">受注10には明細が2行あります。どの列が分かれば、数量まで一つに決まるでしょうか。</p></div>
+    <div class="lesson-layout"><aside class="lesson-nav"><nav aria-label="単元の中の目次"><strong>この単元</strong><a href="#reading">本文と資料</a><a href="#lab">条件を変える例題</a><a href="#quiz">確認問題（4問）</a><a href="#review">復習と振り返り</a></nav></aside>
+    <article class="lesson"><section id="reading"><h2>値を一つ決めるたびに、次に決まる列を足す</h2>
+    <p>受注は一人の顧客が行い、各顧客の地区は一つです。商品に商品名が一つあり、数量は受注と商品の組ごとに記録します。この四つが業務上の決まりです。</p><table><caption>受注明細（同一受注に同じ商品は1行まで）</caption><thead><tr><th scope="col">受注</th><th scope="col">商品</th><th scope="col">顧客</th><th scope="col">地区</th><th scope="col">商品名</th><th scope="col">数量</th></tr></thead><tbody><tr><td>10</td><td>P</td><td>C1</td><td>東</td><td>ペン</td><td>2</td></tr>
+<tr><td>10</td><td>N</td><td>C1</td><td>東</td><td>ノート</td><td>1</td></tr>
+<tr><td>20</td><td>P</td><td>C2</td><td>西</td><td>ペン</td><td>5</td></tr></tbody></table>
+    <p>「同じ受注なら必ず同じ顧客」を 受注→顧客 と書きます。この関係が関数従属です。受注10から顧客C1、C1から地区「東」へとたどれます。一方、受注10の数量には2と1があり、一つに決まりません。</p>
+<p>出発点の列を紙に書き、矢印の左側がすべてそろったら右側を追加します。増えなくなるまで繰り返した集合を属性閉包と呼びます。全列がそろえばスーパーキーです。そこからどの1列を外しても全列に届かない組が候補キーです。</p>
+<p>表でたまたま数量がすべて異なっても、明日の受注で同じ数量は使えます。候補キーを決める根拠には、将来も守る業務規則を使います。</p>
+    </section><section id="lab"><p class="section-type">操作例題</p><h2>出発する列を替えて、閉包を作る</h2>
+    <p>数量を追加できるのはどの段階か、出発点を一つ選び、予想してください。</p><div class="lab-box"><fieldset class="lab-controls"><legend>試す条件</legend><div class="segments" id="case-choices"></div></fieldset>
+    <div class="lab-output"><button id="case-reveal" class="secondary" type="button">予想した結果を確かめる</button><div id="case-output" hidden><h3 tabindex="-1" id="case-result-title">途中の判断と結果</h3><div id="case-table"></div><p class="observation" id="case-why"></p><button class="secondary" type="button" id="case-again">もう一度予想する</button></div></div></div></section>
+    <section id="quiz"><p class="section-type">独自問題 · 四肢択一</p><h2>確認問題（4問）</h2><p>各問の条件を読み、ア〜エから一つ選んで「解答して解説を読む」を押してください。問3・4では資料や条件が変わります。</p><div id="quiz-controls"></div></section>
+    <section id="review"><h2>復習と振り返り</h2><div id="review-controls"></div></section><section class="references"><h2>関連する公式問題</h2><p>この単元の例題と確認問題は独自作成です。</p><div data-unit-sources></div></section></article></div></main><footer class="site-foot">データベーススペシャリスト試験　科目A-2 学習ノート</footer></body></html>

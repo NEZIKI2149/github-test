@@ -12,6 +12,14 @@ const publishedLessons = [
   {number: "3-5", name: "相関副問合せとEXISTS", slug: "correlated-exists"},
   {number: "3-6", name: "グループ内の順位付け", slug: "group-ranking"}
 ];
+// Generated case lessons begin
+publishedLessons.push(
+  {"number":"2-1","name":"関数従属から候補キーを導く","slug":"unit-2-1"},
+  {"number":"2-2","name":"第1〜第3正規形と更新時異状","slug":"unit-2-2"},
+  {"number":"2-3","name":"無損失分解と関数従属性の保存","slug":"unit-2-3"}
+);
+publishedLessons.sort((a, b) => a.number.localeCompare(b.number, 'en', {numeric:true}));
+// Generated case lessons end
 const lessonSlugs = new Map(publishedLessons.map(lesson => [lesson.name, lesson.slug]));
 const currentUnit = document.body.dataset.unit;
 const markedUnits = new Set();

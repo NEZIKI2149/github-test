@@ -168,10 +168,13 @@ function renderContents() {
     const body = makeNode("div", undefined, "chapter-body");
     body.append(makeNode("p", chapter.goal));
     found.forEach(({unit}) => body.append(makeRow(unit, query)));
-    if ([1, 3].includes(chapter.number) && tocView === "all" && !searching && ["all", "published"].includes(studyFilter.value)) {
-      const practice = chapter.number === 1
-        ? tocLink("第1章の仕上げ（1問）　社員と所属", "relational-graph-models", "", "chapter-check", "chapter-1-check")
-        : tocLink("第3章の仕上げ（1題）　拠点別の完了月報", "chapter-3-report", "", "", "chapter-3-check");
+    const chapterChecks = {
+      1: ["第1章の仕上げ（1問）　社員と所属", "relational-graph-models", "", "chapter-check", "chapter-1-check"],
+      2: ["第2章の仕上げ（1問）　受注明細の分解", "chapter-2-check", "", "", "chapter-2-check"],
+      3: ["第3章の仕上げ（1題）　拠点別の完了月報", "chapter-3-report", "", "", "chapter-3-check"]
+    };
+    if (chapterChecks[chapter.number] && tocView === "all" && !searching && ["all", "published"].includes(studyFilter.value)) {
+      const practice = tocLink(...chapterChecks[chapter.number]);
       practice.className = "chapter-exercise";
       body.append(practice);
     }
