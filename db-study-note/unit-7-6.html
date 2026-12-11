@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#143f46">
+  <title>7-6 インシデントの検知・初動・対応｜データベーススペシャリスト 科目A-2 学習ノート</title>
+  <link rel="stylesheet" href="style.css?v=20261209a">
+  <script defer src="study-catalog.js?v=20261212ch7b"></script>
+  <script defer src="common.js?v=20261212ch7b"></script>
+  <script defer src="practice.js?v=20261209f"></script>
+  <script defer src="case-lesson.js"></script>
+  <script defer src="unit-7-6.js"></script>
+  <link rel="stylesheet" href="tools.css?v=20261209d">
+  <script src="tools.js?v=20261212ch7b"></script>
+  <link rel="stylesheet" href="learner.css?v=20261209c">
+</head>
+<body data-unit="unit-7-6">
+  <a class="skip" href="#main">本文へ</a>
+  <header class="top"><div class="bar">
+    <a class="brand" href="index.html"><span class="db-mark" aria-hidden="true"><i></i></span><span>データベーススペシャリスト<small>科目A-2 学習ノート</small></span></a>
+    <nav aria-label="学習ナビ"><a href="index.html">学習目次</a><a href="index.html?view=review">要復習<span class="count" data-count>0</span></a></nav>
+  </div></header>
+  <main class="wrap" id="main">
+    <div class="page-heading"><div class="kicker"><span class="rule"></span>第7章　セキュリティ</div><h1>7-6 インシデントの検知・初動・対応</h1><p class="intro">夜間、普段と違う大量の出力が見つかりました。通報、証拠の保存、被害を広げない処置、業務再開を、分かっている事実に合わせて進めます。</p></div>
+    <div class="lesson-layout"><aside class="lesson-nav"><nav aria-label="単元の中の目次"><strong>この単元</strong><a href="#reading">本文と資料</a><a href="#lab">条件を変える例題</a><a href="#quiz">確認問題（4問）</a><a href="#review">復習と振り返り</a></nav></aside>
+    <article class="lesson"><section id="reading"><h2>検知した事実と、その時点で止めるべき影響を分ける</h2>
+    <p>21:10に監視担当が一つの業務IDによる大量出力を検知しました。最初の受付記録には検知時刻、対象ID、観測した操作、出典を残します。誰が何をしたか未確認の推測は事実と区別します。</p><table><caption>夜間の受付記録</caption><thead><tr><th scope="col">時刻</th><th scope="col">確認された事実</th></tr></thead><tbody><tr><td>21:10</td><td>監視がID Sの連続出力を検知</td></tr>
+<tr><td>21:12</td><td>担当作業の予定がなく、出力が続く</td></tr>
+<tr><td>21:15</td><td>対象セッションを停止、監査ログを保全</td></tr></tbody></table>
+    <p>責任者・対応チーム（CSIRT）は、対象データと現在も続く影響から優先度を決めます。漏えいのおそれが続く場合は、関連ログの保全と並行し、手順に従って対象のセッションや出力経路を制限して被害拡大を抑えます。</p>
+<p>封じ込めの後は侵害された認証情報や原因となった設定などを調べて取り除き、安全を確認した状態へ復旧します。監視を強めて再発や業務の異常がないか確認し、対応後に手順を改善します。状況に応じて調査と封じ込めは並行します。</p>
+    </section><section id="lab"><p class="section-type">操作例題</p><h2>証拠と対応状況に応じて次の行動を変える</h2>
+    <p>いま何が確認でき、何が継続中かを先に見てください。</p><div class="lab-box"><fieldset class="lab-controls"><legend>試す条件</legend><div class="segments" id="case-choices"></div></fieldset>
+    <div class="lab-output"><button id="case-reveal" class="secondary" type="button">予想した結果を確かめる</button><div id="case-output" hidden><h3 tabindex="-1" id="case-result-title">途中の判断と結果</h3><div id="case-table"></div><p class="observation" id="case-why"></p><button class="secondary" type="button" id="case-again">もう一度予想する</button></div></div></div></section>
+    <section id="quiz"><p class="section-type">独自問題 · 四肢択一</p><h2>確認問題（4問）</h2><p>各問の条件を読み、ア〜エから一つ選んで「解答して解説を読む」を押してください。問3・4では資料や条件が変わります。</p><div id="quiz-controls"></div></section>
+    <section id="review"><h2>復習と振り返り</h2><div id="review-controls"></div></section><section class="references"><h2>関連する公式問題</h2><p>この単元の例題と確認問題は独自作成です。</p><div data-unit-sources></div></section></article></div></main><footer class="site-foot">データベーススペシャリスト試験　科目A-2 学習ノート</footer></body></html>

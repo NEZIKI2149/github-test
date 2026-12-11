@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#143f46">
+  <title>7-5 脅威の特徴と対策｜データベーススペシャリスト 科目A-2 学習ノート</title>
+  <link rel="stylesheet" href="style.css?v=20261209a">
+  <script defer src="study-catalog.js?v=20261212ch7b"></script>
+  <script defer src="common.js?v=20261212ch7b"></script>
+  <script defer src="practice.js?v=20261209f"></script>
+  <script defer src="case-lesson.js"></script>
+  <script defer src="unit-7-5.js"></script>
+  <link rel="stylesheet" href="tools.css?v=20261209d">
+  <script src="tools.js?v=20261212ch7b"></script>
+  <link rel="stylesheet" href="learner.css?v=20261209c">
+</head>
+<body data-unit="unit-7-5">
+  <a class="skip" href="#main">本文へ</a>
+  <header class="top"><div class="bar">
+    <a class="brand" href="index.html"><span class="db-mark" aria-hidden="true"><i></i></span><span>データベーススペシャリスト<small>科目A-2 学習ノート</small></span></a>
+    <nav aria-label="学習ナビ"><a href="index.html">学習目次</a><a href="index.html?view=review">要復習<span class="count" data-count>0</span></a></nav>
+  </div></header>
+  <main class="wrap" id="main">
+    <div class="page-heading"><div class="kicker"><span class="rule"></span>第7章　セキュリティ</div><h1>7-5 脅威の特徴と対策</h1><p class="intro">DBを使うサービスが急に応答できなくなりました。入口の回線、アプリの処理時間、DBの待機を見比べ、観測に合う対策を選びます。</p></div>
+    <div class="lesson-layout"><aside class="lesson-nav"><nav aria-label="単元の中の目次"><strong>この単元</strong><a href="#reading">本文と資料</a><a href="#lab">条件を変える例題</a><a href="#quiz">確認問題（4問）</a><a href="#review">復習と振り返り</a></nav></aside>
+    <article class="lesson"><section id="reading"><h2>止まっている場所と、集中している資源を特定する</h2>
+    <p>例では外部から多数の通信が同時に届き、入口回線を使い切ります。DBのCPUは平常のままです。多くの送信元からサービスの可用性を損なうDDoSの疑いがあり、回線の手前の通信事業者で流量を緩和する必要があります。</p><table><caption>観測した二つの時間帯</caption><thead><tr><th scope="col">指標</th><th scope="col">平常</th><th scope="col">障害中</th></tr></thead><tbody><tr><td>外部入口回線</td><td>20%</td><td>100%</td></tr>
+<tr><td>DBのCPU</td><td>30%</td><td>31%</td></tr>
+<tr><td>DB内のロック待ち</td><td>低い</td><td>低い</td></tr></tbody></table>
+    <p>多数の外部サービスから、こちらが要求していない応答が大量に届く観測なら、第三者からの応答を利用する反射型の妨害（DRDoS）が候補です。ログの見かけの送信元がそのまま実行者の身元だとは断定できません。</p>
+<p>一方、入力や秘密の値によって処理時間などが規則的に変わると、正規の出力以外の観測から情報が推測される場合があります。このサイドチャネルの対策には、秘密に依存する観測差を減らす実装などを選びます。現象を見分け、失われている性質と対策を結び付けます。</p>
+    </section><section id="lab"><p class="section-type">操作例題</p><h2>障害中の追加観測から、先に対処する場所を選ぶ</h2>
+    <p>追加の記録に基づいて、何を根拠にどの対策を選ぶか予想してください。</p><div class="lab-box"><fieldset class="lab-controls"><legend>試す条件</legend><div class="segments" id="case-choices"></div></fieldset>
+    <div class="lab-output"><button id="case-reveal" class="secondary" type="button">予想した結果を確かめる</button><div id="case-output" hidden><h3 tabindex="-1" id="case-result-title">途中の判断と結果</h3><div id="case-table"></div><p class="observation" id="case-why"></p><button class="secondary" type="button" id="case-again">もう一度予想する</button></div></div></div></section>
+    <section id="quiz"><p class="section-type">独自問題 · 四肢択一</p><h2>確認問題（4問）</h2><p>各問の条件を読み、ア〜エから一つ選んで「解答して解説を読む」を押してください。問3・4では資料や条件が変わります。</p><div id="quiz-controls"></div></section>
+    <section id="review"><h2>復習と振り返り</h2><div id="review-controls"></div></section><section class="references"><h2>関連する公式問題</h2><p>この単元の例題と確認問題は独自作成です。</p><div data-unit-sources></div></section></article></div></main><footer class="site-foot">データベーススペシャリスト試験　科目A-2 学習ノート</footer></body></html>

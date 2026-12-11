@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#143f46">
+  <title>7-4 機密データの保護と持ち出し対策｜データベーススペシャリスト 科目A-2 学習ノート</title>
+  <link rel="stylesheet" href="style.css?v=20261209a">
+  <script defer src="study-catalog.js?v=20261212ch7b"></script>
+  <script defer src="common.js?v=20261212ch7b"></script>
+  <script defer src="practice.js?v=20261209f"></script>
+  <script defer src="case-lesson.js"></script>
+  <script defer src="unit-7-4.js"></script>
+  <link rel="stylesheet" href="tools.css?v=20261209d">
+  <script src="tools.js?v=20261212ch7b"></script>
+  <link rel="stylesheet" href="learner.css?v=20261209c">
+</head>
+<body data-unit="unit-7-4">
+  <a class="skip" href="#main">本文へ</a>
+  <header class="top"><div class="bar">
+    <a class="brand" href="index.html"><span class="db-mark" aria-hidden="true"><i></i></span><span>データベーススペシャリスト<small>科目A-2 学習ノート</small></span></a>
+    <nav aria-label="学習ナビ"><a href="index.html">学習目次</a><a href="index.html?view=review">要復習<span class="count" data-count>0</span></a></nav>
+  </div></header>
+  <main class="wrap" id="main">
+    <div class="page-heading"><div class="kicker"><span class="rule"></span>第7章　セキュリティ</div><h1>7-4 機密データの保護と持ち出し対策</h1><p class="intro">契約を照合する画面では電話番号の末尾4桁で足ります。帳票、端末、外部への送信で、同じ対策がどこまで効くかを調べます。</p></div>
+    <div class="lesson-layout"><aside class="lesson-nav"><nav aria-label="単元の中の目次"><strong>この単元</strong><a href="#reading">本文と資料</a><a href="#lab">条件を変える例題</a><a href="#quiz">確認問題（4問）</a><a href="#review">復習と振り返り</a></nav></aside>
+    <article class="lesson"><section id="reading"><h2>見える値、取り出せる元データ、外へ流れる経路を分ける</h2>
+    <p>契約担当が本人確認に使うのは契約番号と電話の末尾4桁です。画面に末尾だけを出すマスキングで、通常の照合中に見える個人情報を減らせます。元データを必要とする業務は権限を別にし、照合担当のAPIやCSVにも必要な列だけを出します。</p><table><caption>照合業務で扱う資料（架空）</caption><thead><tr><th scope="col">経路</th><th scope="col">照合担当が必要とする値</th></tr></thead><tbody><tr><td>画面</td><td>契約K31、電話末尾1234</td></tr>
+<tr><td>CSV</td><td>契約番号と照合結果</td></tr>
+<tr><td>私用メール</td><td>業務ファイルの送信は不要</td></tr></tbody></table>
+    <p>送信するファイルを分類し、宛先や内容に応じて外部送信を止める仕組みがDLP（データ損失防止）です。保管時暗号化は失われた媒体からの読出しを抑えますが、正規に復号した後にアプリが作るCSVには別の制御が必要です。</p>
+<p>どの利用者がどの経路で、元の値を取り出せるかを一段ずつ確認します。置換用の対応表を保管して後で元に戻せるデータは、その対応表の権限と保護も重要です。</p>
+    </section><section id="lab"><p class="section-type">操作例題</p><h2>情報が通る経路を替えて、対策の効く範囲を追う</h2>
+    <p>電話番号全体を扱う必要がない業務です。未対策の経路が残るかを予想してください。</p><div class="lab-box"><fieldset class="lab-controls"><legend>試す条件</legend><div class="segments" id="case-choices"></div></fieldset>
+    <div class="lab-output"><button id="case-reveal" class="secondary" type="button">予想した結果を確かめる</button><div id="case-output" hidden><h3 tabindex="-1" id="case-result-title">途中の判断と結果</h3><div id="case-table"></div><p class="observation" id="case-why"></p><button class="secondary" type="button" id="case-again">もう一度予想する</button></div></div></div></section>
+    <section id="quiz"><p class="section-type">独自問題 · 四肢択一</p><h2>確認問題（4問）</h2><p>各問の条件を読み、ア〜エから一つ選んで「解答して解説を読む」を押してください。問3・4では資料や条件が変わります。</p><div id="quiz-controls"></div></section>
+    <section id="review"><h2>復習と振り返り</h2><div id="review-controls"></div></section><section class="references"><h2>関連する公式問題</h2><p>この単元の例題と確認問題は独自作成です。</p><div data-unit-sources></div></section></article></div></main><footer class="site-foot">データベーススペシャリスト試験　科目A-2 学習ノート</footer></body></html>

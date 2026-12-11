@@ -33,7 +33,10 @@ publishedLessons.push(
   {"number":"6-6","name":"複合イベント処理","slug":"unit-6-6"},
   {"number":"7-1","name":"認証・権限と監査ログ","slug":"unit-7-1"},
   {"number":"7-2","name":"暗号・署名と鍵管理","slug":"unit-7-2"},
-  {"number":"7-3","name":"SQLへの入力とパラメータ化","slug":"unit-7-3"}
+  {"number":"7-3","name":"SQLへの入力とパラメータ化","slug":"unit-7-3"},
+  {"number":"7-4","name":"機密データの保護と持ち出し対策","slug":"unit-7-4"},
+  {"number":"7-5","name":"脅威の特徴と対策","slug":"unit-7-5"},
+  {"number":"7-6","name":"インシデントの検知・初動・対応","slug":"unit-7-6"}
 );
 publishedLessons.sort((a, b) => a.number.localeCompare(b.number, 'en', {numeric:true}));
 // Generated case lessons end
