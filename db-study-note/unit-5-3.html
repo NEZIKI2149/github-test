@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#143f46">
+  <title>5-3 ページ数と必要容量の見積り｜データベーススペシャリスト 科目A-2 学習ノート</title>
+  <link rel="stylesheet" href="style.css?v=20261209a">
+  <script defer src="study-catalog.js?v=20261212ch5b"></script>
+  <script defer src="common.js?v=20261212ch5b"></script>
+  <script defer src="practice.js?v=20261209f"></script>
+  <script defer src="case-lesson.js"></script>
+  <script defer src="unit-5-3.js"></script>
+  <link rel="stylesheet" href="tools.css?v=20261209d">
+  <script src="tools.js?v=20261212ch5b"></script>
+  <link rel="stylesheet" href="learner.css?v=20261209c">
+</head>
+<body data-unit="unit-5-3">
+  <a class="skip" href="#main">本文へ</a>
+  <header class="top"><div class="bar">
+    <a class="brand" href="index.html"><span class="db-mark" aria-hidden="true"><i></i></span><span>データベーススペシャリスト<small>科目A-2 学習ノート</small></span></a>
+    <nav aria-label="学習ナビ"><a href="index.html">学習目次</a><a href="index.html?view=review">要復習<span class="count" data-count>0</span></a></nav>
+  </div></header>
+  <main class="wrap" id="main">
+    <div class="page-heading"><div class="kicker"><span class="rule"></span>第5章　物理設計と性能</div><h1>5-3 ページ数と必要容量の見積り</h1><p class="intro">1ページに4行入るつもりで見積もったのに、最後の1行が入りません。先に1ページの有効なバイト数を確かめます。</p></div>
+    <div class="lesson-layout"><aside class="lesson-nav"><nav aria-label="単元の中の目次"><strong>この単元</strong><a href="#reading">本文と資料</a><a href="#lab">条件を変える例題</a><a href="#quiz">確認問題（4問）</a><a href="#review">復習と振り返り</a></nav></aside>
+    <article class="lesson"><section id="reading"><h2>各ページで使えない領域を引いてから、行数を切り捨てる</h2>
+    <p>ページの大きさは1,024 B。先頭の管理情報64 Bと、将来更新のための空き領域160 Bを毎ページに確保します。行はページをまたがず、固定長190 Bで、行ごとの管理領域10 Bも必要です。</p><table><caption>ページと明細の条件</caption><thead><tr><th scope="col">項目</th><th scope="col">値</th></tr></thead><tbody><tr><td>ページ／ページ管理</td><td>1,024 B ／ 64 B</td></tr>
+<tr><td>毎ページに確保する空き</td><td>160 B</td></tr>
+<tr><td>行本体／行管理</td><td>190 B ／ 10 B</td></tr>
+<tr><td>明細数</td><td>17行</td></tr></tbody></table>
+    <p>1ページで行に使えるのは1,024−64−160＝800 B。1行分200 Bなので4行です。17行なら4枚に16行、最後の1枚に1行。確保する全体容量は5×1,024＝5,120 Bです。</p>
+<p>割り切れない場合は、1ページ当たりの収容行数を切り捨て、全行を入れる総ページ数は切り上げます。ページ内の端数は次のページに持ち越せません。以下はデータページだけを見積もります。</p>
+    </section><section id="lab"><p class="section-type">操作例題</p><h2>行の長さと予約領域を切り替える</h2>
+    <p>17行を保存するのに必要なページ数を予想してください。</p><div class="lab-box"><fieldset class="lab-controls"><legend>試す条件</legend><div class="segments" id="case-choices"></div></fieldset>
+    <div class="lab-output"><button id="case-reveal" class="secondary" type="button">予想した結果を確かめる</button><div id="case-output" hidden><h3 tabindex="-1" id="case-result-title">途中の判断と結果</h3><div id="case-table"></div><p class="observation" id="case-why"></p><button class="secondary" type="button" id="case-again">もう一度予想する</button></div></div></div></section>
+    <section id="quiz"><p class="section-type">独自問題 · 四肢択一</p><h2>確認問題（4問）</h2><p>各問の条件を読み、ア〜エから一つ選んで「解答して解説を読む」を押してください。問3・4では資料や条件が変わります。</p><div id="quiz-controls"></div></section>
+    <section id="review"><h2>復習と振り返り</h2><div id="review-controls"></div></section></article></div></main><footer class="site-foot">データベーススペシャリスト試験　科目A-2 学習ノート</footer></body></html>
