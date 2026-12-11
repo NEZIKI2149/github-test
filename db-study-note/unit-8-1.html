@@ -5,13 +5,13 @@
   <meta name="theme-color" content="#143f46">
   <title>8-1 キャッシュと平均アクセス時間｜データベーススペシャリスト 科目A-2 学習ノート</title>
   <link rel="stylesheet" href="style.css?v=20261209a">
-  <script defer src="study-catalog.js?v=20261212ch9a"></script>
-  <script defer src="common.js?v=20261212ch9a"></script>
+  <script defer src="study-catalog.js?v=20261212all"></script>
+  <script defer src="common.js?v=20261212all"></script>
   <script defer src="practice.js?v=20261209f"></script>
   <script defer src="case-lesson.js"></script>
   <script defer src="unit-8-1.js"></script>
   <link rel="stylesheet" href="tools.css?v=20261209d">
-  <script src="tools.js?v=20261212ch9a"></script>
+  <script src="tools.js?v=20261212all"></script>
   <link rel="stylesheet" href="learner.css?v=20261209c">
 </head>
 <body data-unit="unit-8-1">
@@ -28,6 +28,7 @@
 <tr><td>ミス</td><td>20%</td><td>照合10ns＋追加90ns</td></tr></tbody></table>
     <p>ヒット時の全所要時間をH、ミス時の全所要時間をM、ヒット率をhとすると平均は hH＋(1−h)M です。毎回まずキャッシュを読む直列の方式で、ミス時だけ追加時間Pなら H＋(1−h)P とも書けます。</p>
 <p>設問によって『ミス時90ns』が、照合込みの全所要時間か、照合後の追加時間かが違います。各経路の開始から終了までを一度だけ数えてから平均してください。</p>
+    
     </section><section id="lab"><p class="section-type">操作例題</p><h2>ヒット率と、ミス時間の意味を変える</h2>
     <p>経路ごとの確率と全所要時間を予想してください。</p><div class="lab-box"><fieldset class="lab-controls"><legend>試す条件</legend><div class="segments" id="case-choices"></div></fieldset>
     <div class="lab-output"><button id="case-reveal" class="secondary" type="button">予想した結果を確かめる</button><div id="case-output" hidden><h3 tabindex="-1" id="case-result-title">途中の判断と結果</h3><div id="case-table"></div><p class="observation" id="case-why"></p><button class="secondary" type="button" id="case-again">もう一度予想する</button></div></div></div></section>

@@ -5,13 +5,13 @@
   <meta name="theme-color" content="#143f46">
   <title>4-3 ロックの競合とデッドロック｜データベーススペシャリスト 科目A-2 学習ノート</title>
   <link rel="stylesheet" href="style.css?v=20261209a">
-  <script defer src="study-catalog.js?v=20261212ch9a"></script>
-  <script defer src="common.js?v=20261212ch9a"></script>
+  <script defer src="study-catalog.js?v=20261212all"></script>
+  <script defer src="common.js?v=20261212all"></script>
   <script defer src="practice.js?v=20261209f"></script>
   <script defer src="case-lesson.js"></script>
   <script defer src="unit-4-3.js"></script>
   <link rel="stylesheet" href="tools.css?v=20261209d">
-  <script src="tools.js?v=20261212ch9a"></script>
+  <script src="tools.js?v=20261212all"></script>
   <link rel="stylesheet" href="learner.css?v=20261209c">
 </head>
 <body data-unit="unit-4-3">
@@ -31,6 +31,7 @@
     <p>表のT1が棚Bを要求した時点では、T2がBを解放すれば進めます。T2もAを要求すると、T1→T2とT2→T1の輪ができ、自力でどちらも進めなくなります。これがデッドロックです。</p>
 <p>待ちグラフでは待つ側から保持側へ矢印を引きます。輪に含まれない取引が巻き添えで待つこともあります。輪の一つの取引をロールバックしてロックを解放させれば、他方が進めます。すべての取引が同じ順で資源を取得する設計も循環待ちを予防します。</p>
 <p>二相ロックでは、新しいロックを取得する段階と、解放する段階を分けます。一つでも解放した後で新規取得しません。競合直列化可能性を保証しますが、取得順が食い違えば待ちの輪は生じ得ます。</p>
+    
     </section><section id="lab"><p class="section-type">操作例題</p><h2>どの時点で待ちが輪になるか</h2>
     <p>要求を一つずつ加えます。待ちグラフの矢印を書いてから結果を開いてください。</p><div class="lab-box"><fieldset class="lab-controls"><legend>試す条件</legend><div class="segments" id="case-choices"></div></fieldset>
     <div class="lab-output"><button id="case-reveal" class="secondary" type="button">予想した結果を確かめる</button><div id="case-output" hidden><h3 tabindex="-1" id="case-result-title">途中の判断と結果</h3><div id="case-table"></div><p class="observation" id="case-why"></p><button class="secondary" type="button" id="case-again">もう一度予想する</button></div></div></div></section>

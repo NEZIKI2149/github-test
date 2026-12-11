@@ -5,13 +5,13 @@
   <meta name="theme-color" content="#143f46">
   <title>2-2 第1〜第3正規形と更新時異状｜データベーススペシャリスト 科目A-2 学習ノート</title>
   <link rel="stylesheet" href="style.css?v=20261209a">
-  <script defer src="study-catalog.js?v=20261212ch9a"></script>
-  <script defer src="common.js?v=20261212ch9a"></script>
+  <script defer src="study-catalog.js?v=20261212all"></script>
+  <script defer src="common.js?v=20261212all"></script>
   <script defer src="practice.js?v=20261209f"></script>
   <script defer src="case-lesson.js"></script>
   <script defer src="unit-2-2.js"></script>
   <link rel="stylesheet" href="tools.css?v=20261209d">
-  <script src="tools.js?v=20261212ch9a"></script>
+  <script src="tools.js?v=20261212all"></script>
   <link rel="stylesheet" href="learner.css?v=20261209c">
 </head>
 <body data-unit="unit-2-2">
@@ -30,6 +30,7 @@
     <p>一つの欄に商品を列挙せず、商品ごとに行を分けると、商品や数量は一つの値として扱えます（第1正規形）。それでも受注10と20で商品Pの名前が繰り返されます。片方だけ直すと同じ商品の名前が食い違います。</p>
 <p>商品名はキーの一部「商品」だけで決まります。どの候補キーについても、このような一部からキーに含まれない列が決まる関係をなくすと第2正規形です。商品と商品名を商品表へ、受注と顧客・地区を受注表へ移し、明細には受注・商品・数量を残します。</p>
 <p>次に受注表を見ると、受注→顧客→地区と、顧客の事実まで抱えています。顧客と地区を顧客表に移すと、地区変更は顧客ごとに1か所で済みます。第3正規形を厳密に判定するには、右側を1属性にした各非自明な従属 X→A で、Xがスーパーキーか、Aがいずれかの候補キーに含まれるかを調べます。</p>
+    
     </section><section id="lab"><p class="section-type">操作例題</p><h2>変更・削除・追加で困る行を見つける</h2>
     <p>元の明細だけで次の操作をしたら、どの行を変え、どんな事実が残るでしょうか。</p><div class="lab-box"><fieldset class="lab-controls"><legend>試す条件</legend><div class="segments" id="case-choices"></div></fieldset>
     <div class="lab-output"><button id="case-reveal" class="secondary" type="button">予想した結果を確かめる</button><div id="case-output" hidden><h3 tabindex="-1" id="case-result-title">途中の判断と結果</h3><div id="case-table"></div><p class="observation" id="case-why"></p><button class="secondary" type="button" id="case-again">もう一度予想する</button></div></div></div></section>

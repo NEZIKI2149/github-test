@@ -5,13 +5,13 @@
   <meta name="theme-color" content="#143f46">
   <title>5-1 B+木索引の探索と更新｜データベーススペシャリスト 科目A-2 学習ノート</title>
   <link rel="stylesheet" href="style.css?v=20261209a">
-  <script defer src="study-catalog.js?v=20261212ch9a"></script>
-  <script defer src="common.js?v=20261212ch9a"></script>
+  <script defer src="study-catalog.js?v=20261212all"></script>
+  <script defer src="common.js?v=20261212all"></script>
   <script defer src="practice.js?v=20261209f"></script>
   <script defer src="case-lesson.js"></script>
   <script defer src="unit-5-1.js"></script>
   <link rel="stylesheet" href="tools.css?v=20261209d">
-  <script src="tools.js?v=20261212ch9a"></script>
+  <script src="tools.js?v=20261212all"></script>
   <link rel="stylesheet" href="learner.css?v=20261209c">
 </head>
 <body data-unit="unit-5-1">
@@ -30,6 +30,7 @@
 <tr><td>右の葉</td><td>60・75</td></tr></tbody></table>
     <p>32なら中央の葉を探します。範囲検索なら最初のキーの葉まで降り、以後はキー順につながる隣の葉をたどれます。</p>
 <p>以下では葉は最大3キー。4個にあふれたら整列し、先頭2個と末尾2個に分け、右側の先頭を親へ写します。親に空きがなければ分割が上へ伝わり、根の分割で高さが1増えます。分割の境界はこの規則で求めてください。</p>
+    
     </section><section id="lab"><p class="section-type">操作例題</p><h2>1件を挿入した後の葉と親を予想する</h2>
     <p>毎回、挿入前の木から始めます。新しい葉を作るか、どのキーが親に載るか予想してください。</p><div class="lab-box"><fieldset class="lab-controls"><legend>試す条件</legend><div class="segments" id="case-choices"></div></fieldset>
     <div class="lab-output"><button id="case-reveal" class="secondary" type="button">予想した結果を確かめる</button><div id="case-output" hidden><h3 tabindex="-1" id="case-result-title">途中の判断と結果</h3><div id="case-table"></div><p class="observation" id="case-why"></p><button class="secondary" type="button" id="case-again">もう一度予想する</button></div></div></div></section>

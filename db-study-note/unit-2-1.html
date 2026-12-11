@@ -5,13 +5,13 @@
   <meta name="theme-color" content="#143f46">
   <title>2-1 関数従属から候補キーを導く｜データベーススペシャリスト 科目A-2 学習ノート</title>
   <link rel="stylesheet" href="style.css?v=20261209a">
-  <script defer src="study-catalog.js?v=20261212ch9a"></script>
-  <script defer src="common.js?v=20261212ch9a"></script>
+  <script defer src="study-catalog.js?v=20261212all"></script>
+  <script defer src="common.js?v=20261212all"></script>
   <script defer src="practice.js?v=20261209f"></script>
   <script defer src="case-lesson.js"></script>
   <script defer src="unit-2-1.js"></script>
   <link rel="stylesheet" href="tools.css?v=20261209d">
-  <script src="tools.js?v=20261212ch9a"></script>
+  <script src="tools.js?v=20261212all"></script>
   <link rel="stylesheet" href="learner.css?v=20261209c">
 </head>
 <body data-unit="unit-2-1">
@@ -30,6 +30,7 @@
     <p>「同じ受注なら必ず同じ顧客」を 受注→顧客 と書きます。この関係が関数従属です。受注10から顧客C1、C1から地区「東」へとたどれます。一方、受注10の数量には2と1があり、一つに決まりません。</p>
 <p>出発点の列を紙に書き、矢印の左側がすべてそろったら右側を追加します。増えなくなるまで繰り返した集合を属性閉包と呼びます。全列がそろえばスーパーキーです。そこからどの1列を外しても全列に届かない組が候補キーです。</p>
 <p>表でたまたま数量がすべて異なっても、明日の受注で同じ数量は使えます。候補キーを決める根拠には、将来も守る業務規則を使います。</p>
+    
     </section><section id="lab"><p class="section-type">操作例題</p><h2>出発する列を替えて、閉包を作る</h2>
     <p>数量を追加できるのはどの段階か、出発点を一つ選び、予想してください。</p><div class="lab-box"><fieldset class="lab-controls"><legend>試す条件</legend><div class="segments" id="case-choices"></div></fieldset>
     <div class="lab-output"><button id="case-reveal" class="secondary" type="button">予想した結果を確かめる</button><div id="case-output" hidden><h3 tabindex="-1" id="case-result-title">途中の判断と結果</h3><div id="case-table"></div><p class="observation" id="case-why"></p><button class="secondary" type="button" id="case-again">もう一度予想する</button></div></div></div></section>

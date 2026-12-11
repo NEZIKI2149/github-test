@@ -5,13 +5,13 @@
   <meta name="theme-color" content="#143f46">
   <title>8-2 ストレージと冗長化｜データベーススペシャリスト 科目A-2 学習ノート</title>
   <link rel="stylesheet" href="style.css?v=20261209a">
-  <script defer src="study-catalog.js?v=20261212ch9a"></script>
-  <script defer src="common.js?v=20261212ch9a"></script>
+  <script defer src="study-catalog.js?v=20261212all"></script>
+  <script defer src="common.js?v=20261212all"></script>
   <script defer src="practice.js?v=20261209f"></script>
   <script defer src="case-lesson.js"></script>
   <script defer src="unit-8-2.js"></script>
   <link rel="stylesheet" href="tools.css?v=20261209d">
-  <script src="tools.js?v=20261212ch9a"></script>
+  <script src="tools.js?v=20261212all"></script>
   <link rel="stylesheet" href="learner.css?v=20261209c">
 </head>
 <body data-unit="unit-8-2">
@@ -28,6 +28,8 @@
 <tr><td>組2</td><td>C・D</td><td>2TB</td></tr></tbody></table>
     <p>RAID 0はデータを分散して容量を使う一方、冗長情報を持ちません。RAID 5は分散パリティを持ち、同容量N本ならデータ容量は(N−1)本分、任意の1本故障を補えます。RAID 6は二重のパリティを持ち、(N−2)本分で任意の2本故障を補えます。</p>
 <p>これらは同容量ディスク・予備ディスクなし、管理領域を無視した計算です。ミラー等は誤削除も複製するので、過去時点への復元には独立した履歴やバックアップを使います。</p>
+    <details class="source-detail"><summary>ミラーの組をRAID 5の組に替えると？</summary><p>A・B・CとD・E・Fの二組がそれぞれRAID 5で、二組に異なるデータを分散する構成（RAID 5+0）を考えます。各ディスク2TBなら利用可能容量は（3−1）×2TB×2組＝8TBです。</p>
+<p>AとDなら各組1本の故障で済みます。AとBなら第1組で同時に2本を失い、単一パリティでは回復できません。全体の故障本数が同じでも、どの組に集中したかで結果が変わります。</p></details>
     </section><section id="lab"><p class="section-type">操作例題</p><h2>2本故障の組合せを替えて、残るコピーを追う</h2>
     <p>故障後の再構築前です。組1と組2の双方に正常なコピーがあるかを予想してください。</p><div class="lab-box"><fieldset class="lab-controls"><legend>試す条件</legend><div class="segments" id="case-choices"></div></fieldset>
     <div class="lab-output"><button id="case-reveal" class="secondary" type="button">予想した結果を確かめる</button><div id="case-output" hidden><h3 tabindex="-1" id="case-result-title">途中の判断と結果</h3><div id="case-table"></div><p class="observation" id="case-why"></p><button class="secondary" type="button" id="case-again">もう一度予想する</button></div></div></div></section>

@@ -42,7 +42,9 @@ publishedLessons.push(
   {"number":"8-3","name":"システム構成と稼働率","slug":"unit-8-3"},
   {"number":"8-4","name":"負荷分散とセッションの引継ぎ","slug":"unit-8-4"},
   {"number":"9-1","name":"要件・設計とオブジェクト指向","slug":"unit-9-1"},
-  {"number":"9-2","name":"テスト設計と品質評価","slug":"unit-9-2"}
+  {"number":"9-2","name":"テスト設計と品質評価","slug":"unit-9-2"},
+  {"number":"9-3","name":"開発手法と構成管理","slug":"unit-9-3"},
+  {"number":"9-4","name":"ステージング環境とリリース前の検証","slug":"unit-9-4"}
 );
 publishedLessons.sort((a, b) => a.number.localeCompare(b.number, 'en', {numeric:true}));
 // Generated case lessons end

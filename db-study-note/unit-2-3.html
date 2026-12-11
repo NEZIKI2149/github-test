@@ -5,13 +5,13 @@
   <meta name="theme-color" content="#143f46">
   <title>2-3 無損失分解と関数従属性の保存｜データベーススペシャリスト 科目A-2 学習ノート</title>
   <link rel="stylesheet" href="style.css?v=20261209a">
-  <script defer src="study-catalog.js?v=20261212ch9a"></script>
-  <script defer src="common.js?v=20261212ch9a"></script>
+  <script defer src="study-catalog.js?v=20261212all"></script>
+  <script defer src="common.js?v=20261212all"></script>
   <script defer src="practice.js?v=20261209f"></script>
   <script defer src="case-lesson.js"></script>
   <script defer src="unit-2-3.js"></script>
   <link rel="stylesheet" href="tools.css?v=20261209d">
-  <script src="tools.js?v=20261212ch9a"></script>
+  <script src="tools.js?v=20261212all"></script>
   <link rel="stylesheet" href="learner.css?v=20261209c">
 </head>
 <body data-unit="unit-2-3">
@@ -29,6 +29,8 @@
     <p>受注・商品を取り出すと（10,P）と（20,P）。商品・倉庫を取り出すと（P,東）と（P,西）。共通列Pで自然結合すると、受注10は東だけでなく西にも、受注20は西だけでなく東にも結び付きます。元の2行を含む4行になり、どの指示が本物か特定できません。</p>
 <p>規則を守るどの元表でも、分解して自然結合すれば元の行だけに戻る性質が無損失分解です。関数従属を前提とする二表への分解では、共通の列が、少なくとも片方の表の全列を決めれば無損失です。</p>
 <p>もう一つ、分解先それぞれで検査できる従属を合わせて、元の業務規則をすべて導けるかを調べます。これが関数従属性の保存です。元の表を復元できても、ある規則の検査に二表の照合が必要な場合があります。</p>
+    <details class="source-detail"><summary>独立な二つの対応を分けるとき（第4正規形）</summary><p>社員Sが扱う言語は日本語・英語、担当製品はA・Bとします。どの言語でも全担当製品を扱える業務規則なら、（S,日本語,A）（S,日本語,B）（S,英語,A）（S,英語,B）の4行が必要です。言語を1種類追加するたび、すべての製品との組を追加します。</p>
+<p>社員ごとに言語の集合が製品と独立に決まる性質を多値従属と呼びます。社員・言語と社員・製品の二表に分けると、社員で自然結合して元の4行だけを復元できます。第4正規形では非自明な多値従属の左辺がスーパーキーであることを求めます。もし『英語で扱えるのはAだけ』なら独立ではなく、同じ分解は英語・Bという偽の組を生みます。</p></details>
     </section><section id="lab"><p class="section-type">操作例題</p><h2>どの規則が、余分な行を防ぐか</h2>
     <p>共通列と業務規則を選び、表にない組が現れるか考えてください。</p><div class="lab-box"><fieldset class="lab-controls"><legend>試す条件</legend><div class="segments" id="case-choices"></div></fieldset>
     <div class="lab-output"><button id="case-reveal" class="secondary" type="button">予想した結果を確かめる</button><div id="case-output" hidden><h3 tabindex="-1" id="case-result-title">途中の判断と結果</h3><div id="case-table"></div><p class="observation" id="case-why"></p><button class="secondary" type="button" id="case-again">もう一度予想する</button></div></div></div></section>

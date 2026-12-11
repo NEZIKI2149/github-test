@@ -5,13 +5,13 @@
   <meta name="theme-color" content="#143f46">
   <title>7-2 暗号・署名と鍵管理｜データベーススペシャリスト 科目A-2 学習ノート</title>
   <link rel="stylesheet" href="style.css?v=20261209a">
-  <script defer src="study-catalog.js?v=20261212ch9a"></script>
-  <script defer src="common.js?v=20261212ch9a"></script>
+  <script defer src="study-catalog.js?v=20261212all"></script>
+  <script defer src="common.js?v=20261212all"></script>
   <script defer src="practice.js?v=20261209f"></script>
   <script defer src="case-lesson.js"></script>
   <script defer src="unit-7-2.js"></script>
   <link rel="stylesheet" href="tools.css?v=20261209d">
-  <script src="tools.js?v=20261212ch9a"></script>
+  <script src="tools.js?v=20261212all"></script>
   <link rel="stylesheet" href="learner.css?v=20261209c">
 </head>
 <body data-unit="unit-7-2">
@@ -29,6 +29,7 @@
 <tr><td>鍵を登録する</td><td>鍵と相手の対応</td></tr></tbody></table>
     <p>署名された本文を平文のまま配れば他の人にも読めます。店舗だけに復号させるには、店舗の公開鍵を使う暗号化方式を用い、店舗の秘密鍵で復号します。大きな本文は共通鍵で暗号化し、その鍵を受信者に安全に届ける方式もあります。</p>
 <p>公開鍵が本当に本人のものかも確認します。証明書の検証や信頼できる別経路による照合がなければ、別人の鍵との組合せで検証できても、本社の確認にはなりません。秘密鍵の利用を制限し、漏えい時は失効・交換と影響調査を行います。</p>
+    
     </section><section id="lab"><p class="section-type">操作例題</p><h2>文書・鍵・目的を一つ替える</h2>
     <p>価格表に添えた署名と、鍵の持ち主を意識して結果を予想してください。</p><div class="lab-box"><fieldset class="lab-controls"><legend>試す条件</legend><div class="segments" id="case-choices"></div></fieldset>
     <div class="lab-output"><button id="case-reveal" class="secondary" type="button">予想した結果を確かめる</button><div id="case-output" hidden><h3 tabindex="-1" id="case-result-title">途中の判断と結果</h3><div id="case-table"></div><p class="observation" id="case-why"></p><button class="secondary" type="button" id="case-again">もう一度予想する</button></div></div></div></section>

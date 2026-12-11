@@ -5,13 +5,13 @@
   <meta name="theme-color" content="#143f46">
   <title>7-1 認証・権限と監査ログ｜データベーススペシャリスト 科目A-2 学習ノート</title>
   <link rel="stylesheet" href="style.css?v=20261209a">
-  <script defer src="study-catalog.js?v=20261212ch9a"></script>
-  <script defer src="common.js?v=20261212ch9a"></script>
+  <script defer src="study-catalog.js?v=20261212all"></script>
+  <script defer src="common.js?v=20261212all"></script>
   <script defer src="practice.js?v=20261209f"></script>
   <script defer src="case-lesson.js"></script>
   <script defer src="unit-7-1.js"></script>
   <link rel="stylesheet" href="tools.css?v=20261209d">
-  <script src="tools.js?v=20261212ch9a"></script>
+  <script src="tools.js?v=20261212all"></script>
   <link rel="stylesheet" href="learner.css?v=20261209c">
 </head>
 <body data-unit="unit-7-1">
@@ -28,6 +28,7 @@
 <tr><td>訂正</td><td>林</td><td>更新</td></tr></tbody></table>
     <p>販売ロールには注文の参照だけを付与。訂正担当には注文の更新を追加します。権限表は許可のある操作だけを示し、記載のない操作は拒否します。ロールを複数持つ場合、ここでは許可の和を取り、明示的拒否はないものとします。</p>
 <p>監査ログに時刻・個人ID・対象・操作・結果を記録すれば、誰がどの注文に何をしたか確認できます。権限剥奪では直接付与だけでなく、ロール経由で残る経路も点検します。</p>
+    
     </section><section id="lab"><p class="section-type">操作例題</p><h2>個人・操作・ロールの経路を替える</h2>
     <p>認証は成功済みです。誰のどの権限を使って判定するかを予想してください。</p><div class="lab-box"><fieldset class="lab-controls"><legend>試す条件</legend><div class="segments" id="case-choices"></div></fieldset>
     <div class="lab-output"><button id="case-reveal" class="secondary" type="button">予想した結果を確かめる</button><div id="case-output" hidden><h3 tabindex="-1" id="case-result-title">途中の判断と結果</h3><div id="case-table"></div><p class="observation" id="case-why"></p><button class="secondary" type="button" id="case-again">もう一度予想する</button></div></div></div></section>

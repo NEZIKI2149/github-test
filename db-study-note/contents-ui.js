@@ -244,7 +244,10 @@ function restoreToc() {
 }
 
 document.getElementById(tocView === "review" ? "review-link" : tocView === "notes" ? "notes-link" : "home-link").setAttribute("aria-current","page");
-document.getElementById("outline-note").textContent = "全" + catalog.reduce((n,c)=>n+c.units.length,0) + "単元予定・現在" + lessonSlugs.size + "単元公開";
+const totalUnits = catalog.reduce((n, chapter) => n + chapter.units.length, 0);
+document.getElementById("outline-note").textContent = lessonSlugs.size === totalUnits
+  ? "全" + catalog.length + "章・" + totalUnits + "単元を公開中"
+  : "全" + totalUnits + "単元予定・現在" + lessonSlugs.size + "単元公開";
 function updateStartLink() {
   if (tocView !== "all" || !publishedLessons.length) return;
   let lesson = publishedLessons.find(entry => !studiedUnits.has(entry.slug)), question = 0, lastTime = -1;

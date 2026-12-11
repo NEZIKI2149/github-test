@@ -5,13 +5,13 @@
   <meta name="theme-color" content="#143f46">
   <title>9-2 テスト設計と品質評価｜データベーススペシャリスト 科目A-2 学習ノート</title>
   <link rel="stylesheet" href="style.css?v=20261209a">
-  <script defer src="study-catalog.js?v=20261212ch9a"></script>
-  <script defer src="common.js?v=20261212ch9a"></script>
+  <script defer src="study-catalog.js?v=20261212all"></script>
+  <script defer src="common.js?v=20261212all"></script>
   <script defer src="practice.js?v=20261209f"></script>
   <script defer src="case-lesson.js"></script>
   <script defer src="unit-9-2.js"></script>
   <link rel="stylesheet" href="tools.css?v=20261209d">
-  <script src="tools.js?v=20261212ch9a"></script>
+  <script src="tools.js?v=20261212all"></script>
   <link rel="stylesheet" href="learner.css?v=20261209c">
 </head>
 <body data-unit="unit-9-2">
@@ -29,6 +29,7 @@
 <tr><td>会員</td><td>1,000円</td><td>0円</td></tr></tbody></table>
     <p>2,999円と3,001円だけだと、実装が『3,000円より大きいとき』になっていても発見できません。また会員だけで金額を変えると、会員優遇によって金額条件の誤りが隠れます。</p>
 <p>送料関数だけに値を渡す単体テストと、注文APIから会員区分や金額が正しく渡るかを調べる結合テストは、見つけたい不具合が違います。全分岐を通ったという指標だけで、仕様のすべての境界や組合せが正しいとは証明できません。</p>
+    <details class="source-detail"><summary>分岐の網羅率と、変更の影響を測る数値</summary><p>10分岐のうち9分岐を通せば分岐網羅率は90%です。一方で、1件の仕様変更につき平均何モジュールの修正や再試験が必要だったかは、変更の影響の広がりを検討する別の手掛かりです。同じ規模の変更に対して2か所で済む場合と12か所に波及する場合を比べます。どの指標でも単独で品質全体を断定することはできません。</p></details>
     </section><section id="lab"><p class="section-type">操作例題</p><h2>どの値を1件足すと、境界の誤りが表れるか</h2>
     <p>実装が誤って『購入額＞3,000』としている場合を比べてください。</p><div class="lab-box"><fieldset class="lab-controls"><legend>試す条件</legend><div class="segments" id="case-choices"></div></fieldset>
     <div class="lab-output"><button id="case-reveal" class="secondary" type="button">予想した結果を確かめる</button><div id="case-output" hidden><h3 tabindex="-1" id="case-result-title">途中の判断と結果</h3><div id="case-table"></div><p class="observation" id="case-why"></p><button class="secondary" type="button" id="case-again">もう一度予想する</button></div></div></div></section>

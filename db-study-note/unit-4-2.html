@@ -5,13 +5,13 @@
   <meta name="theme-color" content="#143f46">
   <title>4-2 実行順序と直列化可能性｜データベーススペシャリスト 科目A-2 学習ノート</title>
   <link rel="stylesheet" href="style.css?v=20261209a">
-  <script defer src="study-catalog.js?v=20261212ch9a"></script>
-  <script defer src="common.js?v=20261212ch9a"></script>
+  <script defer src="study-catalog.js?v=20261212all"></script>
+  <script defer src="common.js?v=20261212all"></script>
   <script defer src="practice.js?v=20261209f"></script>
   <script defer src="case-lesson.js"></script>
   <script defer src="unit-4-2.js"></script>
   <link rel="stylesheet" href="tools.css?v=20261209d">
-  <script src="tools.js?v=20261212ch9a"></script>
+  <script src="tools.js?v=20261212all"></script>
   <link rel="stylesheet" href="learner.css?v=20261209c">
 </head>
 <body data-unit="unit-4-2">
@@ -30,6 +30,7 @@
 <tr><td>4</td><td>T2が書く</td><td>Y</td></tr></tbody></table>
     <p>別の取引が同じ項目を操作し、少なくとも片方が書込みなら競合します。XをT1が読んだ後でT2が書いたら、順番を保つためにT1→T2の矢印を引きます。同じXを二者が読むだけなら順番を入れ替えられます。</p>
 <p>すべての競合から作った先行グラフに一周する道（閉路）がなければ、矢印を全部守る直列順を作れます。これが競合直列化可能性です。実行が交互でも成立し、一つの初期値で最終値が同じという観測だけでは保証できません。</p>
+    
     </section><section id="lab"><p class="section-type">操作例題</p><h2>最後の二操作を替え、矢印の向きを確かめる</h2>
     <p>XではT1→T2です。Yから加わる矢印はどちら向きでしょうか。</p><div class="lab-box"><fieldset class="lab-controls"><legend>試す条件</legend><div class="segments" id="case-choices"></div></fieldset>
     <div class="lab-output"><button id="case-reveal" class="secondary" type="button">予想した結果を確かめる</button><div id="case-output" hidden><h3 tabindex="-1" id="case-result-title">途中の判断と結果</h3><div id="case-table"></div><p class="observation" id="case-why"></p><button class="secondary" type="button" id="case-again">もう一度予想する</button></div></div></div></section>

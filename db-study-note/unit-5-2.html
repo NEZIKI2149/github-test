@@ -5,13 +5,13 @@
   <meta name="theme-color" content="#143f46">
   <title>5-2 索引の選択と実行計画｜データベーススペシャリスト 科目A-2 学習ノート</title>
   <link rel="stylesheet" href="style.css?v=20261209a">
-  <script defer src="study-catalog.js?v=20261212ch9a"></script>
-  <script defer src="common.js?v=20261212ch9a"></script>
+  <script defer src="study-catalog.js?v=20261212all"></script>
+  <script defer src="common.js?v=20261212all"></script>
   <script defer src="practice.js?v=20261209f"></script>
   <script defer src="case-lesson.js"></script>
   <script defer src="unit-5-2.js"></script>
   <link rel="stylesheet" href="tools.css?v=20261209d">
-  <script src="tools.js?v=20261212ch9a"></script>
+  <script src="tools.js?v=20261212all"></script>
   <link rel="stylesheet" href="learner.css?v=20261209c">
 </head>
 <body data-unit="unit-5-2">
@@ -29,6 +29,8 @@
 <tr><td>処理済み全件</td><td>8,000行</td><td>99ページ</td></tr></tbody></table>
     <p>同じ10件でも、同じページに集まればデータ側は1ページ、散らばれば最大10ページです。クラスタ化は関連するキーの行を近いデータページに配置するので、範囲検索の読出しをまとめやすくなります。</p>
 <p>実行計画には走査方法や結合方法、見積行数が現れます。実測行数とのずれが大きければ、値の偏りや統計の鮮度を確かめます。索引を増やすと更新時には索引の更新も必要です。</p>
+    <details class="source-detail"><summary>計画に現れる結合方式と索引の種類</summary><p>店の表から1店舗だけ選び、売上表に店舗番号の索引があれば、選んだ店ごとに対応する売上を索引で探す入れ子ループ結合が候補です。反対に両表の多くを等値結合するときは、一方からキー別のハッシュ表を作り他方を照合するハッシュ結合も候補です。見積行数、メモリ、入出力などで費用を比べます。</p>
+<p>文章中の単語から文書IDを引く検索では、単語→含む文書の一覧を持つ転置索引が使えます。文書1『港 東』、文書2『港 西』なら、『港』は1・2、『東』は1。両語を含むのは共通する文書1です。</p></details>
     </section><section id="lab"><p class="section-type">操作例題</p><h2>条件を替えて、二つの計画の読出しを比べる</h2>
     <p>索引の3ページを忘れずに加え、全表100ページと比べてください。</p><div class="lab-box"><fieldset class="lab-controls"><legend>試す条件</legend><div class="segments" id="case-choices"></div></fieldset>
     <div class="lab-output"><button id="case-reveal" class="secondary" type="button">予想した結果を確かめる</button><div id="case-output" hidden><h3 tabindex="-1" id="case-result-title">途中の判断と結果</h3><div id="case-table"></div><p class="observation" id="case-why"></p><button class="secondary" type="button" id="case-again">もう一度予想する</button></div></div></div></section>

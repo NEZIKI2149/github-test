@@ -5,13 +5,13 @@
   <meta name="theme-color" content="#143f46">
   <title>4-1 読み取りの異常と分離レベル｜データベーススペシャリスト 科目A-2 学習ノート</title>
   <link rel="stylesheet" href="style.css?v=20261209a">
-  <script defer src="study-catalog.js?v=20261212ch9a"></script>
-  <script defer src="common.js?v=20261212ch9a"></script>
+  <script defer src="study-catalog.js?v=20261212all"></script>
+  <script defer src="common.js?v=20261212all"></script>
   <script defer src="practice.js?v=20261209f"></script>
   <script defer src="case-lesson.js"></script>
   <script defer src="unit-4-1.js"></script>
   <link rel="stylesheet" href="tools.css?v=20261209d">
-  <script src="tools.js?v=20261212ch9a"></script>
+  <script src="tools.js?v=20261212all"></script>
   <link rel="stylesheet" href="learner.css?v=20261209c">
 </head>
 <body data-unit="unit-4-1">
@@ -31,6 +31,7 @@
     <p>Bが取り消すかもしれない7をAが読めばダーティリードです。対して、Aが10を読み、Bが7を確定し、Aが同じPを読み直して7になれば反復不能読取りです。違いは2回目の読取りまでにBが確定したかです。</p>
 <p>Aが『在庫10個以上』を再検索し、新たに登録された商品Qが増えていればファントムリードです。着目するのは検索条件を満たす行の集合です。</p>
 <p>SQL規格の最低保証ではREAD COMMITTEDは未確定値の読取りを、REPEATABLE READはさらに反復不能読取りを、SERIALIZABLEはさらにファントムや直列実行と矛盾する結果を防ぎます。製品がより強く防ぐ場合もあります。MVCCでは古い確定版を保持し、読取りが参照する時点に合う版を選べます。</p>
+    
     </section><section id="lab"><p class="section-type">操作例題</p><h2>相手の確定と、2回目に読む対象を変える</h2>
     <p>各条件でAが観察した変化に名前を付けてください。ここでは観察された値が明示された履歴を扱います。</p><div class="lab-box"><fieldset class="lab-controls"><legend>試す条件</legend><div class="segments" id="case-choices"></div></fieldset>
     <div class="lab-output"><button id="case-reveal" class="secondary" type="button">予想した結果を確かめる</button><div id="case-output" hidden><h3 tabindex="-1" id="case-result-title">途中の判断と結果</h3><div id="case-table"></div><p class="observation" id="case-why"></p><button class="secondary" type="button" id="case-again">もう一度予想する</button></div></div></div></section>

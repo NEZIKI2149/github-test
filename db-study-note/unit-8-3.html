@@ -5,13 +5,13 @@
   <meta name="theme-color" content="#143f46">
   <title>8-3 システム構成と稼働率｜データベーススペシャリスト 科目A-2 学習ノート</title>
   <link rel="stylesheet" href="style.css?v=20261209a">
-  <script defer src="study-catalog.js?v=20261212ch9a"></script>
-  <script defer src="common.js?v=20261212ch9a"></script>
+  <script defer src="study-catalog.js?v=20261212all"></script>
+  <script defer src="common.js?v=20261212all"></script>
   <script defer src="practice.js?v=20261209f"></script>
   <script defer src="case-lesson.js"></script>
   <script defer src="unit-8-3.js"></script>
   <link rel="stylesheet" href="tools.css?v=20261209d">
-  <script src="tools.js?v=20261212ch9a"></script>
+  <script src="tools.js?v=20261212all"></script>
   <link rel="stylesheet" href="learner.css?v=20261209c">
 </head>
 <body data-unit="unit-8-3">
@@ -29,6 +29,7 @@
 <tr><td>共有DB</td><td>0.99</td><td>必須</td></tr></tbody></table>
     <p>AとBの両方が停止する確率は0.1×0.1＝0.01。少なくとも1台が動く確率は1−0.01＝0.99です。この入口とDBは両方必要なので、全体は0.99×0.99＝0.9801になります。</p>
 <p>修理して使い続ける単一装置では、平均稼働時間MTBFと平均修理時間MTTRから稼働率を MTBF÷(MTBF＋MTTR) と見積もります。冗長化した2台でも電源を共有すれば、共通電源の停止を独立な装置故障のように2回掛けてはいけません。</p>
+    
     </section><section id="lab"><p class="section-type">操作例題</p><h2>継続に必要な資源の組合せを替える</h2>
     <p>独立という条件の下で、先に同時停止の確率を考えます。</p><div class="lab-box"><fieldset class="lab-controls"><legend>試す条件</legend><div class="segments" id="case-choices"></div></fieldset>
     <div class="lab-output"><button id="case-reveal" class="secondary" type="button">予想した結果を確かめる</button><div id="case-output" hidden><h3 tabindex="-1" id="case-result-title">途中の判断と結果</h3><div id="case-table"></div><p class="observation" id="case-why"></p><button class="secondary" type="button" id="case-again">もう一度予想する</button></div></div></div></section>

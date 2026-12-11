@@ -11,7 +11,7 @@ const additions = [];
 for (const file of fs.readdirSync(site).filter(f => /^unit-.*\.js$/.test(f))) {
   const lesson = vm.runInNewContext(read(file), {startCaseLesson: value => value});
   const [chapter, unit] = lesson.number.split("-").map(Number);
-  const [title, terms, ref] = chapters[chapter - 1].units[unit - 1];
+  const [title, , ref] = chapters[chapter - 1].units[unit - 1];
   const slug = file.slice(0, -3);
   const row = cells => "<tr>" + cells.map(s => "<td>" + escape(s) + "</td>").join("") + "</tr>";
   const table = "<table><caption>" + escape(lesson.source.caption) + "</caption><thead><tr>" +
@@ -27,6 +27,7 @@ for (const file of fs.readdirSync(site).filter(f => /^unit-.*\.js$/.test(f))) {
     <article class="lesson"><section id="reading"><h2>${escape(lesson.readingTitle)}</h2>
     <p>${escape(lesson.reading[0])}</p>${table}
     ${lesson.reading.slice(1).map(p => "<p>" + escape(p) + "</p>").join("\n")}
+    ${lesson.extension ? '<details class="source-detail"><summary>' + escape(lesson.extension.title) + '</summary>' + lesson.extension.paragraphs.map(p => '<p>' + escape(p) + '</p>').join('\n') + '</details>' : ''}
     </section><section id="lab"><p class="section-type">操作例題</p><h2>${escape(lesson.labTitle)}</h2>
     <p>${escape(lesson.prompt)}</p><div class="lab-box"><fieldset class="lab-controls"><legend>試す条件</legend><div class="segments" id="case-choices"></div></fieldset>
     <div class="lab-output"><button id="case-reveal" class="secondary" type="button">予想した結果を確かめる</button><div id="case-output" hidden><h3 tabindex="-1" id="case-result-title">途中の判断と結果</h3><div id="case-table"></div><p class="observation" id="case-why"></p><button class="secondary" type="button" id="case-again">もう一度予想する</button></div></div></div></section>
@@ -36,7 +37,7 @@ for (const file of fs.readdirSync(site).filter(f => /^unit-.*\.js$/.test(f))) {
   if (unit === chapters[chapter-1].units.length && fs.existsSync(path.join(site, "chapter-"+chapter+"-check.html"))) html += '<p><a href="chapter-'+chapter+'-check.html">第'+chapter+'章の仕上げ問題へ</a></p>';
   write(slug + ".html", html + '</article></div></main><footer class="site-foot">データベーススペシャリスト試験　科目A-2 学習ノート</footer></body></html>\n');
   additions.push({number: lesson.number, name: title, slug, refs: lesson.refs || (ref ? [ref] : []),
-    index: lesson.questions.map(q => [q.title, q.level + " " + terms])});
+    index: lesson.questions.map(q => [q.title, q.context])});
 }
 function insertBlock(file, anchor, lines) {
   let source = read(file).replace(/\/\/ Generated case lessons begin[\s\S]*?\/\/ Generated case lessons end\r?\n/g, "");
