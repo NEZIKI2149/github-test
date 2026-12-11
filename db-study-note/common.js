@@ -24,7 +24,10 @@ publishedLessons.push(
   {"number":"5-1","name":"B+木索引の探索と更新","slug":"unit-5-1"},
   {"number":"5-2","name":"索引の選択と実行計画","slug":"unit-5-2"},
   {"number":"5-3","name":"ページ数と必要容量の見積り","slug":"unit-5-3"},
-  {"number":"5-4","name":"表の分割と検索範囲","slug":"unit-5-4"}
+  {"number":"5-4","name":"表の分割と検索範囲","slug":"unit-5-4"},
+  {"number":"6-1","name":"分散配置と複製","slug":"unit-6-1"},
+  {"number":"6-2","name":"分散更新と2相コミット","slug":"unit-6-2"},
+  {"number":"6-3","name":"分析データの格納先","slug":"unit-6-3"}
 );
 publishedLessons.sort((a, b) => a.number.localeCompare(b.number, 'en', {numeric:true}));
 // Generated case lessons end
