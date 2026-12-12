@@ -159,6 +159,7 @@ const Written = (() => {
       panel.append(jump);
       let shown = result || practice && Boolean(data.shown);
       const feedback = el("section",undefined,"self-check");
+      let answerField, ai;
       function fillFeedback() {
         const record = options.read(n) || {};
         feedback.replaceChildren(el("h3","解答例"),el("p",q.model,"model"),el("h3","資料から判断する根拠"),el("p",q.why,"evidence"),el("h3","自分の答案と照合する"));
@@ -176,6 +177,7 @@ const Written = (() => {
       } else {
         const label = el("label", q.limit ? "あなたの答案（"+q.limit+"字以内）" : "あなたの答案");
         const input = el("textarea",undefined,"draft");
+        answerField = input;
         input.id="written-answer"; label.htmlFor=input.id;
         input.value=data.answer || "";
         const count = el("p",undefined,"char-count");
@@ -194,12 +196,22 @@ const Written = (() => {
           const update = {answer:input.value};
           if (practice) {update.shown=false; update.checks=[]; shown=false; feedback.hidden=true; reveal.hidden=false;}
           options.patch(n,update); updateCount();
+          ai?.refresh();
           pager.children[n].setAttribute("aria-label","問"+(n+1)+(input.value.trim()?" 記入済み":" 未記入"));
         });
         updateCount(); panel.append(label,input,count);
         if (reveal) {reveal.hidden=shown; panel.append(reveal);}
       }
       if (result || practice) {
+        if (typeof WrittenAI !== "undefined") {
+          const index = n;
+          ai = WrittenAI.create({
+            c,index,mode:options.mode,
+            answer:()=>answerField ? answerField.value : (data.answer || ""),
+            storedAnswer:()=>options.read(index)?.answer || ""
+          });
+          panel.append(ai.root);
+        } else panel.append(el("p","AI採点を読み込めませんでした。再読み込みすると、もう一度試せます。","muted"));
         if (shown) fillFeedback();
         feedback.hidden=!shown;
         panel.append(feedback);
@@ -332,4 +344,8 @@ const Written = (() => {
   document.addEventListener("DOMContentLoaded",init);
   return {cases:registry,part,app,el,link,button,get,put,heading,home,materials,answers,sources};
 })();
-function registerWritten(c) {Written.cases.set(c.id,c);}
+function registerWritten(c) {
+  const source = document.currentScript?.src;
+  c.gradingVersion = source ? new URL(source,document.baseURI).searchParams.get("v") : null;
+  Written.cases.set(c.id,c);
+}

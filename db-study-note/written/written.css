@@ -49,6 +49,15 @@
 .self-check,.learner-answer {padding:12px 14px;border-left:3px solid var(--teal);background:var(--pale);margin:.8rem 0}
 .self-check > *+* {margin-top:.65rem}
 .char-count {text-align:right;color:var(--dim);font-size:.88rem}
+.ai-grading {border-top:1px solid var(--rule);padding-top:.75rem}
+.ai-grading > * + *,.ai-feedback dl {margin-top:.6rem}
+.ai-grading-actions {display:flex;align-items:end;flex-wrap:wrap;gap:.6rem}
+.ai-grading-actions label {min-width:0}
+.ai-grading-actions input {display:block;max-width:100%;min-height:44px;margin-top:.25rem;padding:.4rem .6rem;background:var(--surface);border:1px solid var(--rule);border-radius:5px}
+.ai-grading-actions button {min-height:44px}
+.ai-feedback {border-left:3px solid var(--teal);padding:.6rem 1rem}
+.ai-feedback dt {font-weight:650}
+.ai-feedback dd {margin:0 0 .6rem;white-space:pre-wrap;overflow-wrap:anywhere}
 .over-limit {color:#a83b1f;font-weight:bold}
 .exam-timer {font-variant-numeric:tabular-nums;font-weight:700}
 .session-bar {position:sticky;top:0;z-index:2;border-bottom:1px solid var(--rule);padding:.4rem .7rem;display:flex;gap:1rem;flex-wrap:wrap;align-items:center;background:var(--surface)}

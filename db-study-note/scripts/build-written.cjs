@@ -49,7 +49,7 @@ for(const part of [1,2]){
   const html='<!doctype html>\n<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#143f46">\n'+
     '<title>'+subject+' 学習目次｜データベーススペシャリスト</title>\n'+
     '<link rel="stylesheet" href="'+versioned("../style.css")+'"><link rel="stylesheet" href="'+versioned("../tools.css")+'"><link rel="stylesheet" href="'+versioned("written.css")+'">\n'+
-    '<script src="'+versioned("../tools.js")+'"></script>\n'+["../study-catalog.js","../common.js","written.js",...(included.some(([id])=>id.startsWith("EX"))?["timed.js"]:[]),...scripts].map(script).join("\n")+
+    '<script src="'+versioned("../tools.js")+'"></script>\n'+["../study-catalog.js","../common.js","ai-grading.js","written.js",...(included.some(([id])=>id.startsWith("EX"))?["timed.js"]:[]),...scripts].map(script).join("\n")+
     '\n</head><body data-subject="'+part+'"><a class="skip" href="#main">本文へ</a><header class="top"><div class="bar sheet">'+
     '<a class="brand" href="../index.html"><span class="db-mark" aria-hidden="true"><i></i></span><span>データベーススペシャリスト<small>記述式 学習ノート</small></span></a>'+
     '<nav class="subjects" aria-label="科目を選ぶ"><a href="../index.html">科目A-2</a><a href="b1.html"'+(part===1?' aria-current="true"':'')+'>科目B-1</a><a href="b2.html"'+(part===2?' aria-current="true"':'')+'>科目B-2</a></nav></div></header>'+

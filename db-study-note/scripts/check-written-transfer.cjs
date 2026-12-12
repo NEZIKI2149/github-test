@@ -55,10 +55,17 @@ async function check() {
   const a2 = "db-a2-study:set-operations:";
   const q1 = "db-written:B1-1-1:q1", q2 = "db-written:B1-1-1:q2";
   const unit = "db-written:B2-1-1:unit", history = "db-written:B2:exam:result:EX2-1";
+  const aiLesson = "db-written:B1-1-1:ai-q1", aiExam = "db-written:EX2-1:ai-q1";
+  const feedback = {grade:"部分正解",strength:"主体を特定した。",missing:"期間の条件を補う。",revision:"境界日を明記する。"};
+  function addFeedback(key, answer, caseFile) {
+    const src = Array.from(doc.scripts).filter(s=>s.src).map(s => new URL(s.src)).find(url => url.pathname.endsWith("/" + caseFile));
+    write(key, {answer, prompt:doc.querySelector("#answer .prompt").textContent, version:src.searchParams.get("v"), feedback});
+  }
   try {
     stage = "written lesson";
     await visit("/written/b1.html?unit=B1-1-1");
     enter(".draft", "利用予定者と実受取人を記録する");
+    addFeedback(aiLesson, doc.querySelector(".draft").value, "b1-model.js");
     clickText("解答例と照合する");
     doc.querySelector(".self-check input").click();
     doc.querySelector("#answer .case-controls input").click();
@@ -81,6 +88,7 @@ async function check() {
     enter(".draft", "提出後にも残す答案");
     clickText("提出内容を確認する");
     clickText("答案を提出する");
+    addFeedback(aiExam, doc.querySelector(".learner-answer").textContent, "exam-b2-1.js");
     doc.querySelector(".self-check input").click();
     doc.querySelector("#answer .case-controls input").click();
     clickText("もう一度挑戦する");
@@ -105,7 +113,7 @@ async function check() {
     assert(captured && download.endsWith(".json"), "download missing");
     const file = JSON.parse(await captured.text());
     assert(!file.records["unrelated-study-site"], "unrelated data leaked");
-    for (const key of [q1,q2,unit,history,"db-written:EX2-1:q1","db-written:B1:last",
+    for (const key of [q1,q2,unit,history,aiLesson,aiExam,"db-written:EX2-1:q1","db-written:B1:last",
       "db-written:B1:exam","db-written:B2:exam",a2+"studied",a2+"review-q1",a2+"feedback",a2+"quiz",a2+"memo"]) {
       assert(file.records[key] === store.getItem(key) && file.records[key], "not exported " + key);
     }
@@ -130,6 +138,11 @@ async function check() {
       ["db-written:B2:exam:result:EX1-1", read(history)],
       [history, {...read(history),answers:{14:{answer:"範囲外"}}}],
       [history, {...read(history),answers:{0:{checks:"wrong type"}}}],
+      ["db-written:B1-1-1:ai-q4",read(aiLesson)],
+      ["db-written:EX2-1:ai-q15",read(aiExam)],
+      [aiLesson,{...read(aiLesson),version:"old"}],
+      [aiLesson,{...read(aiLesson),credential:"unexpected field"}],
+      [aiLesson,{...read(aiLesson),feedback:{...feedback,grade:"100"}}],
       ["db-written:B2:exam", {...read("db-written:B2:exam"),selected:["EX1-1"]}]
     ]) {
       await preview({...file, records:{[key]:JSON.stringify(value)}});
@@ -160,6 +173,7 @@ async function check() {
     assert(bookmark, "archived question absent from review list");
     await visit(bookmark.href);
     assert(doc.querySelector(".learner-answer").textContent === "提出後にも残す答案" && doc.querySelector(".self-check input").checked, "archived answer/checks");
+    assert(doc.querySelector("[data-ai-feedback]").textContent.includes(feedback.strength), "restored exam AI feedback");
     result.textContent = "PASS";
   } catch (e) { result.textContent = "FAIL " + stage + ": " + e.message; }
 }
