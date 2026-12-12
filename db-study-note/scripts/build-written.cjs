@@ -28,6 +28,19 @@ for (const file of files) {
     cases.set(id,{file,part:Number(id.match(/\d/)[0])});
   }},{filename:file});
 }
+// Explicit filenames build a reviewed cohort. An ordinary full build must contain the whole syllabus.
+if (process.argv.length === 2) {
+  const planned = {1:[3,3,2,3,2], 2:[3,3,3]};
+  const expected = new Set();
+  for (const [part, fields] of Object.entries(planned)) {
+    fields.forEach((size, f) => {
+      for (let unit = 1; unit <= size; unit++) expected.add("B"+part+"-"+(f+1)+"-"+unit);
+    });
+    for (let exam = 1; exam <= (part==="1"?3:2); exam++) expected.add("EX"+part+"-"+exam);
+  }
+  for (const id of expected) insist(cases.has(id), "Missing published case: "+id);
+  for (const id of cases.keys()) insist(expected.has(id), "Unexpected case: "+id);
+}
 for(const part of [1,2]){
   const included = [...cases].filter(([,c])=>c.part===part);
   const scripts = [...new Set(included.map(([,c])=>c.file))];

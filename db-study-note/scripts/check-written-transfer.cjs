@@ -1,0 +1,196 @@
+// Real-page backup and restore, using an isolated Chromium profile and one HTTP origin.
+const fs = require("node:fs");
+const http = require("node:http");
+const os = require("node:os");
+const path = require("node:path");
+const {spawn} = require("node:child_process");
+const site = path.resolve(__dirname, "..");
+const browser = process.env.BROWSER_PATH || [
+  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "/usr/bin/chromium", "/usr/bin/google-chrome"
+].find(fs.existsSync);
+if (!browser) throw Error("Set BROWSER_PATH to a Chromium executable");
+
+async function check() {
+  const frame = document.querySelector("iframe");
+  const result = document.querySelector("#result");
+  const store = window.localStorage;
+  let doc, stage = "initialization";
+  function assert(value, message) { if (!value) throw Error(stage + ": " + message); }
+  const read = key => JSON.parse(store.getItem(key));
+  const write = (key, value) => store.setItem(key, JSON.stringify(value));
+  function untilLoad(action) {
+    return new Promise(resolve => {
+      frame.onload = () => { doc = frame.contentDocument; resolve(); };
+      action();
+    });
+  }
+  const visit = url => untilLoad(() => { frame.src = url; });
+  const byId = id => doc.getElementById(id);
+  function clickText(title) {
+    const target = [...doc.querySelectorAll("button")].find(b => b.textContent === title);
+    assert(target && !target.disabled, "missing button " + title);
+    target.click();
+  }
+  function enter(selector, value) {
+    const element = doc.querySelector(selector);
+    element.value = value;
+    element.dispatchEvent(new doc.defaultView.Event("input", {bubbles:true}));
+  }
+  async function preview(file) {
+    const current = doc.defaultView;
+    const transfer = new current.DataTransfer();
+    transfer.items.add(new current.File([JSON.stringify(file)], "db-study.json", {type:"application/json"}));
+    const input = byId("load-records");
+    input.files = transfer.files;
+    await input.onchange({target:input});
+  }
+  async function restore(file, mode) {
+    await preview(file);
+    assert(!byId("import-preview").hidden, byId("transfer-status").textContent);
+    byId("import-mode").value = mode;
+    await untilLoad(() => byId("apply-import").click());
+    assert(byId("transfer-status").textContent.includes("読み込みました"), "reload confirmation");
+  }
+  const a2 = "db-a2-study:set-operations:";
+  const q1 = "db-written:B1-1-1:q1", q2 = "db-written:B1-1-1:q2";
+  const unit = "db-written:B2-1-1:unit", history = "db-written:B2:exam:result:EX2-1";
+  try {
+    stage = "written lesson";
+    await visit("/written/b1.html?unit=B1-1-1");
+    enter(".draft", "利用予定者と実受取人を記録する");
+    clickText("解答例と照合する");
+    doc.querySelector(".self-check input").click();
+    doc.querySelector("#answer .case-controls input").click();
+    doc.querySelectorAll(".question-pager button")[1].click();
+    doc.querySelector("#answer .case-controls input").click();
+    await visit("/written/b2.html?unit=B2-1-1");
+    enter(".note-input", "開催の主キー\n次回点検");
+    store.setItem(a2 + "studied", "1");
+    store.setItem(a2 + "review-q1", "1");
+    store.setItem(a2 + "memo", "A-2のメモ");
+    write(a2 + "feedback", {"0":"A-2の感想"});
+    write(a2 + "quiz", {v:1, signature:"legacy", answers:[0,null,null,null], queue:[0,1,2,3], at:1, view:"question"});
+    store.setItem("unrelated-study-site", "other site");
+
+    stage = "B-2 submitted archive";
+    await visit("/written/b2.html?mode=exam");
+    clickText("計時を開始して大問を選ぶ");
+    doc.querySelector(".picker-list input").click();
+    clickText("選んだ大問に解答する");
+    enter(".draft", "提出後にも残す答案");
+    clickText("提出内容を確認する");
+    clickText("答案を提出する");
+    doc.querySelector(".self-check input").click();
+    doc.querySelector("#answer .case-controls input").click();
+    clickText("もう一度挑戦する");
+    assert(read(history).answers[0].checks[0], "graded history was not archived");
+
+    stage = "B-1 active exam";
+    await visit("/written/b1.html?mode=exam");
+    clickText("計時を開始して大問を選ぶ");
+    doc.querySelectorAll(".picker-list input")[0].click();
+    doc.querySelectorAll(".picker-list input")[1].click();
+    clickText("選んだ大問に解答する");
+    enter(".draft", "中断中の答案");
+
+    stage = "mixed-subject export";
+    await visit("/index.html");
+    const current = doc.defaultView;
+    let captured, download;
+    const originalCreate = current.URL.createObjectURL.bind(current.URL);
+    current.URL.createObjectURL = blob => { captured = blob; return originalCreate(blob); };
+    current.HTMLAnchorElement.prototype.click = function () { download = this.download; };
+    byId("save-records").click();
+    assert(captured && download.endsWith(".json"), "download missing");
+    const file = JSON.parse(await captured.text());
+    assert(!file.records["unrelated-study-site"], "unrelated data leaked");
+    for (const key of [q1,q2,unit,history,"db-written:EX2-1:q1","db-written:B1:last",
+      "db-written:B1:exam","db-written:B2:exam",a2+"studied",a2+"review-q1",a2+"feedback",a2+"quiz",a2+"memo"]) {
+      assert(file.records[key] === store.getItem(key) && file.records[key], "not exported " + key);
+    }
+
+    stage = "merge";
+    write(q2, {answer:"端末にだけある答案", checks:[true,true], shown:true});
+    write(unit, {mark:true, studied:true, memo:"別メモ"});
+    write(a2+"feedback", {"0":"前の感想","1":"端末の感想"});
+    const localOnly = "db-written:B1-1-3:unit";
+    write(localOnly, {studied:true});
+    await restore(file, "merge");
+    assert(read(q2).answer === "端末にだけある答案" && read(q2).shown && read(q2).checks[0] && read(q2).mark, "mark-only import destroyed answer");
+    assert(read(unit).memo === "開催の主キー\n次回点検" && read(unit).mark && read(unit).studied, "unit fields lost");
+    assert(read(a2+"feedback")[0] === "A-2の感想" && read(a2+"feedback")[1] === "端末の感想", "A-2 feedback merge");
+    assert(read(localOnly).studied, "unrelated course unit lost");
+    const changedAnswer = {...file,records:{[q1]:JSON.stringify({answer:"別答案",mark:false})}};
+    await restore(changedAnswer, "merge");
+    assert(read(q1).answer === "別答案" && !read(q1).shown && !read(q1).checks && read(q1).mark, "checks migrated to a different answer");
+
+    stage = "reject invalid records";
+    for (const [key, value] of [
+      ["db-written:B2:exam:result:EX1-1", read(history)],
+      [history, {...read(history),answers:{14:{answer:"範囲外"}}}],
+      [history, {...read(history),answers:{0:{checks:"wrong type"}}}],
+      ["db-written:B2:exam", {...read("db-written:B2:exam"),selected:["EX1-1"]}]
+    ]) {
+      await preview({...file, records:{[key]:JSON.stringify(value)}});
+      assert(byId("import-preview").hidden && read(q1).answer === "別答案", "invalid backup accepted: " + key);
+    }
+
+    stage = "atomic import";
+    await preview({...file, records:{[q1]:file.records[q1],[unit]:JSON.stringify({memo:"失敗する書き込み"})}});
+    const prototype = doc.defaultView.Storage.prototype;
+    const originalSet = prototype.setItem;
+    prototype.setItem = function (key, v) {
+      if (key === unit) throw Error("simulated storage quota");
+      return originalSet.call(this,key,v);
+    };
+    byId("apply-import").click();
+    prototype.setItem = originalSet;
+    assert(read(q1).answer === "別答案" && byId("transfer-status").textContent.includes("保存できません"), "partial import was not reverted");
+
+    stage = "replace";
+    for (const key of Object.keys(file.records)) if (key !== q2) store.removeItem(key);
+    await restore(file, "replace");
+    for (const [key, value] of Object.entries(file.records)) assert(store.getItem(key) === value, "not replaced " + key);
+    assert(store.getItem(localOnly) === null && store.getItem("unrelated-study-site") === "other site", "replace scope");
+    await visit("/written/b1.html?mode=exam");
+    assert(doc.querySelector(".draft").value === "中断中の答案", "exam resume after transfer");
+    await visit("/written/b2.html?view=review");
+    const bookmark = doc.querySelector('a.review-jump[href*="EX2-1"]');
+    assert(bookmark, "archived question absent from review list");
+    await visit(bookmark.href);
+    assert(doc.querySelector(".learner-answer").textContent === "提出後にも残す答案" && doc.querySelector(".self-check input").checked, "archived answer/checks");
+    result.textContent = "PASS";
+  } catch (e) { result.textContent = "FAIL " + stage + ": " + e.message; }
+}
+
+const harness = '<!doctype html><meta charset="utf-8"><pre id="result">WAIT</pre><iframe></iframe><script>(' + check + ')()</script>';
+const types = {".html":"text/html", ".js":"text/javascript", ".css":"text/css"};
+const server = http.createServer((req, res) => {
+  const pathname = new URL(req.url, "http://localhost").pathname;
+  if (process.env.CHECK_TRACE && (pathname.endsWith(".html") || pathname === "/check")) console.log(req.url);
+  if (pathname === "/check") { res.setHeader("Content-Type","text/html; charset=utf-8"); res.end(harness); return; }
+  const file = path.resolve(site, "." + pathname);
+  if (!file.startsWith(site + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404).end(); return; }
+  res.setHeader("Content-Type", (types[path.extname(file)] || "application/octet-stream") + "; charset=utf-8");
+  fs.createReadStream(file).pipe(res);
+});
+server.listen(0, "127.0.0.1", () => {
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "db-transfer-"));
+  const run = spawn(browser,["--headless", "--disable-gpu", "--disable-extensions", "--no-first-run", "--no-proxy-server",
+    "--virtual-time-budget=10000", "--user-data-dir=" + profile, "--dump-dom", "http://127.0.0.1:" + server.address().port + "/check"],
+    {windowsHide:true,stdio:["ignore","pipe","ignore"]});
+  const timeout = setTimeout(() => run.kill(), 90000);
+  let output = "";
+  run.stdout.on("data", chunk => { output += chunk; });
+  run.on("error", error => { console.error(error.message); process.exitCode = 1; });
+  run.on("close", () => {
+    clearTimeout(timeout); server.close();
+    const status = output.match(/<pre id="result">([^<]*)<\/pre>/)?.[1];
+    console.log(status || "Chromium did not finish the backup checks.");
+    if (status !== "PASS") process.exitCode = 1;
+    const real = fs.realpathSync(profile);
+    if (path.dirname(real) === fs.realpathSync(os.tmpdir()) && path.basename(real).startsWith("db-transfer-"))
+      fs.rmSync(real, {recursive:true, force:true, maxRetries:5, retryDelay:150});
+  });
+});

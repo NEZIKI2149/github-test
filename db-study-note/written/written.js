@@ -54,7 +54,10 @@ const Written = (() => {
     for (const [key, value] of Object.entries(changes)) if (value) params.set(key, value);
     return "b" + part + ".html" + (params.size ? "?" + params.toString() : "") + fragment;
   }
-  function home() {return path({view:query.get("view"), search:query.get("search"), filter:query.get("filter")});}
+  function home() {
+    const field = query.get("unit")?.split("-")[1] || query.get("field");
+    return path({view:query.get("view"), search:query.get("search"), filter:query.get("filter"), field});
+  }
   function lessonUrl(id, n) {
     const params = new URLSearchParams(home().split("?")[1] || "");
     params.set("unit", id);
@@ -293,7 +296,7 @@ const Written = (() => {
           const group=el("details",undefined,"chapter"), summary=el("summary");
           const f=c.id.split("-")[1];
           summary.append(el("span",c.id.startsWith("EX")?field:"第"+f+"分野　"+field,"chapter-title"));
-          group.open=review || Boolean(term) || groups.size===0;
+          group.open=review || Boolean(term) || (query.has("field") ? query.get("field")===f : groups.size===0);
           group.append(summary); list.append(group); groups.set(field,group);
         }
         const group=groups.get(field), record=get(unitKey(c.id));
