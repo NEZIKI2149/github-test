@@ -13,16 +13,21 @@
   let passphrase = "";
   let monthlyBudget;
 
+  async function requestJson(url, options, timeoutMs) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await fetch(url, { ...options, signal: controller.signal });
+      return { ok: response.ok, status: response.status, data: await response.json() };
+    } finally { clearTimeout(timer); }
+  }
+
   function checkMonthlyBudget() {
     if (!monthlyBudget) {
-      monthlyBudget = fetch(new URL("/grading-info", endpoint), {
-        credentials: "omit", redirect: "error", referrerPolicy: "no-referrer",
-        signal: AbortSignal.timeout(5000)
-      }).then(async response => {
-        if (!response.ok) return false;
-        const info = await response.json();
-        return info.monthlyBudgetUsd === 50 && info.timeZone === "Asia/Tokyo";
-      }).catch(() => false);
+      monthlyBudget = requestJson(new URL("/grading-info", endpoint), {
+        credentials: "omit", redirect: "error", referrerPolicy: "no-referrer"
+      }, 5000).then(({ ok, data }) => ok && data.monthlyBudgetUsd === 50 && data.timeZone === "Asia/Tokyo")
+        .catch(() => false);
     }
     return monthlyBudget;
   }
@@ -82,15 +87,13 @@
       password.value = "";
       draw();
       try {
-        const result = await fetch(endpoint, {
+        const { ok, status, data } = await requestJson(endpoint, {
           method: "POST", credentials: "omit", referrerPolicy: "no-referrer", redirect: "error",
           headers: { "Content-Type": "application/json", "X-Grading-Passphrase": code },
-          body: JSON.stringify({ ...question, answer, requestId: crypto.randomUUID() }),
-          signal: AbortSignal.timeout(42000)
-        });
-        const data = await result.json();
-        if (!result.ok) {
-          if (result.status === 401) {
+          body: JSON.stringify({ ...question, answer, requestId: crypto.randomUUID() })
+        }, 42000);
+        if (!ok) {
+          if (status === 401) {
             if (code === passphrase) passphrase = "";
             if (target === response && !area.hidden) { auth.hidden = false; password.focus(); }
           }
