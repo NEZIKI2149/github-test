@@ -233,7 +233,9 @@ const Written = (() => {
     for(const s of c.example.steps) steps.append(el("li",s));
     worked.append(steps);
     reading.append(el("h3","例題"),el("p",c.example.prompt),worked);
-    node.append(reading,el("h2","記述演習"),el("p","教材独自の事例です。資料を読んで答案を記入し、「解答例と照合する」で根拠と照らし合わせてください。"));
+    const jump=link("設問を先に読む","#answer","mobile-jump");
+    jump.onclick=e=>{e.preventDefault(); document.querySelector("#answer h2")?.focus();};
+    node.append(reading,el("h2","記述演習"),el("p","教材独自の事例です。資料を読んで答案を記入し、「解答例と照合する」で根拠と照らし合わせてください。"),jump);
     const grid=el("div",undefined,"case-grid");
     grid.append(materials(c),answers(c,{mode:"lesson",start:n,read:i=>get(qKey(c.id,i)),patch:(i,d)=>patch(qKey(c.id,i),d),onQuestion:remember}));
     node.append(grid);
@@ -281,7 +283,7 @@ const Written = (() => {
         if(review && !s.mark && !c.questions.some((_,i)=>get(qKey(c.id,i)).mark)) return false;
         if(!review && ((select.value==="new" && s.studied)||(select.value==="studied" && !s.studied))) return false;
         const refText=c.sources.map(s=>["R"+s.year+"問"+s.question,"令和"+s.year+"年度 問"+s.question,s.note].join(" ")).join(" ");
-        return !term || normalize([c.id,c.title,c.field,c.lead,...c.questions.map(q=>q.title+" "+q.prompt),...c.reading||[],refText].join(" ")).includes(term);
+        return !term || normalize([c.id,c.title,c.field,c.lead,...c.questions.map(q=>q.title+" "+q.prompt),...(c.reading||[]),...c.materials.map(m=>[m.title,m.text,m.code].join(" ")),refText].join(" ")).includes(term);
       });
       status.textContent=rows.length+"件"+(!review?"　学習済み "+all.filter(c=>get(unitKey(c.id)).studied).length+" / "+all.length+"単元":"");
       const groups=new Map();

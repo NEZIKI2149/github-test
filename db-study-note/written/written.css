@@ -16,6 +16,8 @@
 .written-contents .chapter {margin-bottom:10px}
 .written-contents .chapter summary {display:flex;gap:12px;align-items:center}
 .written-contents .chapter summary::marker {color:var(--teal)}
+.written-contents .chapter summary::after {content:"";width:.55rem;height:.55rem;border-right:2px solid var(--dim);border-bottom:2px solid var(--dim);transform:rotate(45deg);margin-right:.3rem}
+.written-contents .chapter[open] summary::after {transform:rotate(225deg)}
 .written-contents .chapter-title {flex:1}
 .written-contents .unit {justify-content:start;text-decoration:none;color:var(--ink);min-height:44px}
 .written-contents .unit-no {min-width:4.2rem;font-size:.88rem}
