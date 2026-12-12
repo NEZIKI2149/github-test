@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f7f2">
+  <meta name="description" content="一部屋の内寸と家具を入力して、配置や通路の幅を試せる平面レイアウトシミュレーター。">
+  <title>間取りノート｜部屋のレイアウトシミュレーター</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./editor.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="app-header"><div class="header-inner">
+    <div class="brand"><img src="./mark.svg" width="37" height="37" alt=""><span>間取りノート</span></div>
+    <div class="header-actions">
+      <span class="saved" id="save-status"><i data-icon="cloud"></i><span>この端末に保存</span></span>
+      <div class="menu-wrap">
+        <button class="btn file-btn" id="file-toggle" aria-expanded="false" aria-controls="file-menu"><i data-icon="folder"></i>ファイル<i class="small" data-icon="down"></i></button>
+        <div class="popup" id="file-menu" hidden>
+          <button data-action="new"><i data-icon="plus"></i>新しい部屋を作る</button>
+          <button data-action="download"><i data-icon="download"></i>ファイルに保存</button>
+          <button data-action="import"><i data-icon="upload"></i>ファイルを読み込む</button>
+        </div>
+      </div>
+      <button class="icon-btn help-btn" data-action="help" aria-label="使い方" title="使い方"><i data-icon="help"></i></button>
+    </div>
+  </div></header>
+  <main>
+    <section class="overview" aria-label="部屋の概要">
+      <div>
+        <div class="room-title"><h1 id="room-title">洋室のレイアウト</h1><button class="title-edit icon-btn" data-action="room" title="部屋の名前・寸法を編集" aria-label="部屋の名前・寸法を編集"><i data-icon="pencil"></i></button></div>
+        <div class="meta"><span><i data-icon="dimensions"></i><span id="room-size">450 × 340 cm</span></span><b></b><span><i data-icon="area"></i><span id="room-area">15.3 m²</span></span></div>
+      </div>
+      <button class="btn primary" id="main-action" data-action="new"><i data-icon="plus"></i><span>新しい部屋を作る</span></button>
+    </section>
+    <div class="workspace">
+      <section class="canvas-card card" aria-label="平面図">
+        <div class="canvas-head">
+          <h2><i data-icon="plan"></i>平面図</h2>
+          <div class="canvas-tools">
+            <div class="segmented" aria-label="図面の操作">
+              <button id="mode-select" aria-pressed="true"><i data-icon="cursor"></i>配置</button>
+              <button id="mode-measure" aria-pressed="false"><i data-icon="ruler"></i>採寸</button>
+            </div>
+            <div class="history"><button id="undo" class="icon-btn" title="元に戻す" aria-label="元に戻す"><i data-icon="undo"></i></button><button id="redo" class="icon-btn" title="やり直す" aria-label="やり直す"><i data-icon="redo"></i></button></div>
+          </div>
+        </div>
+        <div class="drawing" id="drawing">
+          <svg id="plan" role="group" aria-label="家具を配置する部屋の平面図"></svg>
+          <div class="zoom-controls"><button id="zoom-out" title="縮小" aria-label="縮小"><i data-icon="minus"></i></button><button id="zoom-fit" title="全体を表示" aria-label="拡大率をリセット">100%</button><button id="zoom-in" title="拡大" aria-label="拡大"><i data-icon="plus"></i></button></div>
+        </div>
+        <div class="canvas-foot"><span><i data-icon="info"></i><span id="canvas-hint">家具をドラッグして移動できます。</span></span><span class="unit">単位<span>cm</span></span></div>
+        <div id="measurement-panel" hidden></div>
+      </section>
+      <aside class="side-card card" aria-label="家具と部屋の設定">
+        <nav class="side-tabs" aria-label="一覧の切り替え"><button id="tab-items" aria-pressed="true"><i data-icon="sofa"></i>家具</button><button id="tab-room" aria-pressed="false"><i data-icon="room"></i>部屋</button></nav>
+        <div class="side-content" id="side-content"></div>
+      </aside>
+    </div>
+    <section class="check-card card" aria-labelledby="check-title">
+      <div class="check-icon" id="check-icon"><i data-icon="checklist"></i></div>
+      <div><h2 id="check-title">配置チェック</h2><div id="checks" aria-live="polite"></div></div>
+    </section>
+  </main>
+  <dialog id="editor"></dialog>
+  <dialog id="help-dialog" class="help-dialog"><div class="help-heading"><h2>間取りノートの使い方</h2><button class="icon-btn" data-action="close-help" aria-label="閉じる"><i data-icon="close"></i></button></div>
+    <ol><li><strong>部屋の内寸を入力</strong><p>「ファイル → 新しい部屋を作る」から始めます。「部屋」タブで柱やドアを追加できます。</p></li><li><strong>家具を並べる</strong><p>家具の幅と奥行きを入力し、図面でドラッグします。家具リストから位置の数値入力、回転、持参・買い替えの記録ができます。</p></li><li><strong>隙間を測る</strong><p>「採寸」で、向かい合う辺を2つ選びます。扉との干渉やはみ出しは「配置チェック」に表示されます。高さや搬入経路は別途ご確認ください。</p></li><li><strong>別の端末で続きを開く</strong><p>「ファイルに保存」で書き出し、別の端末で「ファイルを読み込む」を選びます。</p></li></ol>
+    <button class="btn primary" data-action="close-help">閉じる</button>
+  </dialog>
+  <input type="file" id="file-input" accept=".json,application/json" hidden>
+  <div id="notice" class="notice" role="status" hidden></div>
+  <noscript>間取りノートを使うには、ブラウザーのJavaScriptを有効にしてください。</noscript>
+</body>
+</html>
