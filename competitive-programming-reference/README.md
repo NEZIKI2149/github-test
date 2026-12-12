@@ -6,7 +6,7 @@
 
 **[ブラウザ用リファレンスを開く](https://neziki2149.github.io/github-test/competitive-programming-reference/)**
 
-GitHub Pages公開後に上のURLで閲覧できます。ローカルでは [index.html](index.html) をダウンロードし、ブラウザで開いても使えます。エディタもオフラインで使う場合は、[単体オフライン版](mobile-editor-offline.html) を mobile-editor.html の名前で同じフォルダに保存してください。リファレンスの閲覧・検索・コードの展開・コピーはブラウザ内で動作します。生成AIへの問い合わせや外部スクリプトの読み込みはありません。
+GitHub Pages公開後に上のURLで閲覧できます。ローカルでは [index.html](https://raw.githubusercontent.com/NEZIKI2149/github-test/master/competitive-programming-reference/index.html) を名前を付けて保存し、ブラウザで開いても使えます。エディタもオフラインで使う場合は、[単体オフライン版](https://raw.githubusercontent.com/NEZIKI2149/github-test/master/competitive-programming-reference/mobile-editor-offline.html) を mobile-editor.html の名前で同じフォルダに保存してください。リファレンスの閲覧・検索・コードの展開・コピーはブラウザ内で動作します。生成AIへの問い合わせや外部スクリプトの読み込みはありません。
 
 - **標準ライブラリ**：容器と操作関数を分け、「日本語の機能 → 短いコード → 計算量」の順に掲載。
 - **アルゴリズム**：名前と機能を1項目ずつ独立させ、読みの50音順に掲載。累積和・いもす法・ダブリング・強連結成分分解なども別項目。
@@ -21,7 +21,7 @@ GitHub Pages公開後に上のURLで閲覧できます。ローカルでは [ind
 
 ## スマホ用C++エディタ（試作版）
 
-**[スマホ用エディタを開く](mobile-editor.html)** — スマートフォンの縦・横どちらの画面でも、JIS配列を元にした常設の画面キーボードでC++コードを編集し、AtCoderの提出欄へコピーして貼り付けるためのページです。コンパイル・コード実行機能はありません。
+**[スマホ用エディタを開く](https://neziki2149.github.io/github-test/competitive-programming-reference/mobile-editor.html)** — スマートフォンの縦・横どちらの画面でも、JIS配列を元にした常設の画面キーボードでC++コードを編集し、AtCoderの提出欄へコピーして貼り付けるためのページです。コンパイル・コード実行機能はありません。
 
 - 初期コード: `#include <bits/stdc++.h>`、`using namespace std;`、空の `main()` を用意。
 - キーボード: Fキー列、CapsLock、Alt、半角／全角、無変換、変換、かな、右Ctrlを除外。Tab・Enter・左Ctrlを拡大し、削除（⌫）を画面下部に固定。最下段は左Ctrlと拡大したSpaceのみ（右側に少し空白を確保）。数字の1は左へ詰めずJIS配列の位置を維持し、その左側に「整形」ボタンを配置。縦画面の初期表示はJIS配列全体を収めた「全体表示」で、必要なときだけ「拡大表示」に切り替えられます。上下カーソルキーは廃止し、Undo（↶）・Redo（↷）・`←`・`→` をキーボード直上の固定操作バーに左から順に配置（縦画面では右端に表示切り替えボタン）。Undo・Redoはコード欄上部から移動し、長いコードの編集中も利用できます。操作バーの補助説明「JIS配列・全体表示」は省略しています。左右キーと⌫は長押しで連続操作できます。文字・数字・記号キーの幅は各段で共通にし、文字はキー中央にそろえます。JIS配列の段差は数字段の1が1.6キー幅目、Qが2.2、Aが2.6、Zが3.1キー幅目から始まる配置を採用。Aの左側の未使用領域は、上半分をTab、下半分をShiftのL字型のタップ領域に割り当てています。右端はQ段・A段の空き領域をEnter、Z段・Space段の空き領域を右Shiftに割り当て、どちらもL字型の見た目とタップ領域を一致させています。右Shiftは左Shiftと同じ状態を共有し、拡大表示で右端を表示したまま `>`・`{` などを入力できます。Shiftを押すと、アルファベット・記号キーにはShift後に入力される文字だけが表示されます。

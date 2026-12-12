@@ -2,6 +2,14 @@
   "timezone": "Asia/Tokyo",
   "updates": [
     {
+      "id": "20261212-wide-memory-reference",
+      "at": "2026-12-12 18:51",
+      "title": "128ビット整数のメモリ計算と資料の保存リンクを改善",
+      "category": "計算量・メモリ",
+      "text": "掲載コードで使う__int128の配列やコンテナを見積もれます。次元を切り替えた後もキーボードで続けて入力できます。GitHub版の表にもN × N!を追加し、READMEからエディタと保存用HTMLを直接開けるようにしました。",
+      "published": true
+    },
+    {
       "id": "20261206-mobile-editor-jis",
       "at": "2026-12-06 00:34",
       "title": "スマホのJIS入力と資料からの編集再開を改善",

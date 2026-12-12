@@ -139,7 +139,7 @@ function titleRank(title,reading=''){
     return termsMatch(title+' '+reading)?0:2;
 }
 const calcState={kind:'',dimension:'1',type:'int',keyType:'int',valueType:'int',size:'100000',rows:'2000',cols:'3000',count:'1',limit:'1024',n:'200000'};
-const memoryTypes={char:{label:'char',bytes:1n,align:1n},int:{label:'int',bytes:4n,align:4n},longlong:{label:'long long',bytes:8n,align:8n},double:{label:'double',bytes:8n,align:8n}};
+const memoryTypes={char:{label:'char',bytes:1n,align:1n},int:{label:'int',bytes:4n,align:4n},longlong:{label:'long long',bytes:8n,align:8n},double:{label:'double',bytes:8n,align:8n},int128:{label:'__int128',bytes:16n,align:16n}};
 const memoryKinds=[['','選択してください'],['vector','vector'],['set','set'],['multiset','multiset'],['map','map'],['unordered_set','unordered_set'],['unordered_map','unordered_map']];
 function options(values,current){return values.map(([v,t])=>'<option value="'+v+'"'+(String(v)===current?' selected':'')+'>'+t+'</option>').join('');}
 function memoryField(key,label){return '<label>'+label+'<span class="memory-input-row"><input data-calc="'+key+'" type="text" inputmode="text" autocomplete="off" autocorrect="off" spellcheck="false" value="'+esc(calcState[key])+'"><span class="memory-scale" data-scale="'+key+'"></span></span></label>';}
@@ -172,8 +172,13 @@ function memoryEstimate(state){
     if(keys.some(k=>state[k].length>12))return {error:'要素数・行数・列数・個数は12桁以内で入力してください。'};
     if(keys.some(k=>!/^\d{1,12}$/.test(state[k])||BigInt(state[k])<1n))return {error:'要素数・行数・列数・個数には、1以上の整数を入力してください。'};
     const copies=BigInt(state.count),rows=two?BigInt(state.rows):1n,n=two?rows*BigInt(state.cols):BigInt(state.size);
-    let value=memoryTypes[state.type].bytes;
-    if(map){const k=memoryTypes[state.keyType],v=memoryTypes[state.valueType];value=alignBytes(alignBytes(k.bytes,v.align)+v.bytes,k.align>v.align?k.align:v.align);}
+    let {bytes:value,align}=memoryTypes[state.type];
+    if(map){
+        const key=memoryTypes[state.keyType],mapped=memoryTypes[state.valueType];
+        align=key.align>mapped.align?key.align:mapped.align;
+        value=alignBytes(alignBytes(key.bytes,mapped.align)+mapped.bytes,align);
+    }
+    const nodeAlignment=align>8n?align:8n;
     const payload=n*value*copies;
     let low=payload,high=payload,assumption='要素本体の容量。ほかの変数や実行環境の使用量は含まない。';
     if(state.kind==='vector'){
@@ -182,11 +187,11 @@ function memoryEstimate(state){
         low=base*copies;high=(base+16n*(two?rows+1n:1n))*copies;
         assumption='capacityを要素数ちょうどにしたvectorを想定。push_backなどで余分な容量を確保した場合は、この値より増える。';
     }else if(state.kind==='set'||state.kind==='multiset'||state.kind==='map'){
-        const node=alignBytes(32n+value,8n);
+        const node=alignBytes(alignBytes(32n,align)+value,nodeAlignment);
         low=(allocationBytes(node)*n+48n)*copies;high=((allocationBytes(node)+16n)*n+48n)*copies;
         assumption='各要素に木の管理情報を持つGCCの一般的な実装を想定。'+(state.kind==='multiset'?'同じ値も1要素ずつ数える。':state.kind==='map'?'異なるキーの個数を数える。':'異なる値の個数を数える。');
     }else if(state.kind.startsWith('unordered_')){
-        const node=alignBytes(8n+value,8n);
+        const node=alignBytes(alignBytes(8n,align)+value,nodeAlignment);
         low=(allocationBytes(node)*n+allocationBytes(8n*n)+56n)*copies;high=((allocationBytes(node)+16n)*n+allocationBytes(16n*n)+16n+56n)*copies;
         assumption='標準のハッシュ関数を使い、バケット数を要素数の約1〜2倍として見積もる。reserve・rehash・max_load_factorの設定や再確保の途中では、この範囲から外れることがある。';
     }
@@ -234,7 +239,13 @@ function updateCalcField(field){
 document.addEventListener('input',e=>{if(!e.isComposing&&e.target.matches('input[data-calc]'))updateCalcField(e.target);});
 document.addEventListener('compositionend',e=>{if(e.target.matches('input[data-calc]'))updateCalcField(e.target);});
 document.addEventListener('change',e=>{if(e.target.matches('select[data-calc]'))updateCalcField(e.target);});
-document.addEventListener('click',e=>{const button=e.target.closest('[data-dimension]');if(button){calcState.dimension=button.dataset.dimension;refreshMemory();}});
+document.addEventListener('click',e=>{
+    const button=e.target.closest('[data-dimension]');
+    if(!button||button.dataset.dimension===calcState.dimension)return;
+    calcState.dimension=button.dataset.dimension;
+    refreshMemory();
+    document.querySelector('[data-dimension="'+calcState.dimension+'"]').focus({preventScroll:true});
+});
 
 let algorithmLevel='';
 let openGroup=null;

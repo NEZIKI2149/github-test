@@ -12,7 +12,7 @@
 
 ## 計算量計算機
 
-<div class="table-wrap"><table><thead><tr><th>N / O(N)</th><th>N log₂N</th><th>N²</th><th>N³</th></tr></thead><tbody><tr><td>10²</td><td>6.6×10²</td><td>10⁴</td><td>10⁶</td></tr><tr><td>10³</td><td>10×10³</td><td>10⁶</td><td>10⁹</td></tr><tr><td>3×10³</td><td>3.5×10⁴</td><td>9×10⁶</td><td>2.7×10¹⁰</td></tr><tr><td>10⁴</td><td>1.3×10⁵</td><td>10⁸</td><td>10¹²</td></tr><tr><td>2×10⁵</td><td>3.5×10⁶</td><td>4×10¹⁰</td><td>8×10¹⁵</td></tr><tr><td>10⁶</td><td>2×10⁷</td><td>10¹²</td><td>10¹⁸</td></tr></tbody></table></div><div class="table-wrap"><table><thead><tr><th>N</th><th>2ᴺ</th><th>N × 2ᴺ</th><th>N!</th></tr></thead><tbody><tr><td>10</td><td>1×10³</td><td>1×10⁴</td><td>3.6×10⁶</td></tr><tr><td>15</td><td>3.3×10⁴</td><td>4.9×10⁵</td><td>1.3×10¹²</td></tr><tr><td>20</td><td>1×10⁶</td><td>2.1×10⁷</td><td>2.4×10¹⁸</td></tr><tr><td>25</td><td>3.4×10⁷</td><td>8.4×10⁸</td><td>1.6×10²⁵</td></tr><tr><td>30</td><td>1.1×10⁹</td><td>3.2×10¹⁰</td><td>2.7×10³²</td></tr></tbody></table></div><p class="note">実際のCPU命令数ではなく、計算量の式の値。文字列コピーやmap操作などは単純な加算より重い。</p>
+<div class="table-wrap"><table><thead><tr><th>N / O(N)</th><th>N log₂N</th><th>N²</th><th>N³</th></tr></thead><tbody><tr><td>10²</td><td>6.6×10²</td><td>10⁴</td><td>10⁶</td></tr><tr><td>10³</td><td>10⁴</td><td>10⁶</td><td>10⁹</td></tr><tr><td>3×10³</td><td>3.5×10⁴</td><td>9×10⁶</td><td>2.7×10¹⁰</td></tr><tr><td>10⁴</td><td>1.3×10⁵</td><td>10⁸</td><td>10¹²</td></tr><tr><td>2×10⁵</td><td>3.5×10⁶</td><td>4×10¹⁰</td><td>8×10¹⁵</td></tr><tr><td>10⁶</td><td>2×10⁷</td><td>10¹²</td><td>10¹⁸</td></tr></tbody></table></div><div class="table-wrap"><table><thead><tr><th>N</th><th>2ᴺ</th><th>N × 2ᴺ</th><th>N!</th><th>N × N!</th></tr></thead><tbody><tr><td>10</td><td>10³</td><td>10⁴</td><td>3.6×10⁶</td><td>3.6×10⁷</td></tr><tr><td>15</td><td>3.3×10⁴</td><td>4.9×10⁵</td><td>1.3×10¹²</td><td>2×10¹³</td></tr><tr><td>20</td><td>10⁶</td><td>2.1×10⁷</td><td>2.4×10¹⁸</td><td>4.9×10¹⁹</td></tr><tr><td>25</td><td>3.4×10⁷</td><td>8.4×10⁸</td><td>1.6×10²⁵</td><td>3.9×10²⁶</td></tr><tr><td>30</td><td>1.1×10⁹</td><td>3.2×10¹⁰</td><td>2.7×10³²</td><td>8×10³³</td></tr></tbody></table></div><p class="note">実際のCPU命令数ではなく、計算量の式の値。文字列コピーやmap操作などは単純な加算より重い。</p>
 
 ## メモリ計算機
 
@@ -20,7 +20,7 @@
 
 ## 型と配列のメモリ
 
-<div class="table-wrap"><table><thead><tr><th>型</th><th>1要素の目安</th><th>10⁵要素</th><th>10⁶要素</th><th>10⁷要素</th></tr></thead><tbody><tr><td>char</td><td>0.000001 MB</td><td>0.1 MB</td><td>1 MB</td><td>10 MB</td></tr><tr><td>int</td><td>0.000004 MB</td><td>0.4 MB</td><td>4 MB</td><td>40 MB</td></tr><tr><td>long long / double</td><td>0.000008 MB</td><td>0.8 MB</td><td>8 MB</td><td>80 MB</td></tr><tr><td>pair&lt;int,int&gt;</td><td>通常0.000008 MB</td><td>約0.8 MB</td><td>約8 MB</td><td>約80 MB</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>型</th><th>1要素の目安</th><th>10⁵要素</th><th>10⁶要素</th><th>10⁷要素</th></tr></thead><tbody><tr><td>char</td><td>0.000001 MB</td><td>0.1 MB</td><td>1 MB</td><td>10 MB</td></tr><tr><td>int</td><td>0.000004 MB</td><td>0.4 MB</td><td>4 MB</td><td>40 MB</td></tr><tr><td>long long / double</td><td>0.000008 MB</td><td>0.8 MB</td><td>8 MB</td><td>80 MB</td></tr><tr><td>__int128</td><td>0.000016 MB</td><td>1.6 MB</td><td>16 MB</td><td>160 MB</td></tr><tr><td>pair&lt;int,int&gt;</td><td>通常0.000008 MB</td><td>約0.8 MB</td><td>約8 MB</td><td>約80 MB</td></tr></tbody></table></div>
 
 ## 二次元配列のメモリ
 

@@ -877,16 +877,18 @@ def limits_sections():
     def sci(x):
         if x == 0: return "0"
         n = int(math.floor(math.log10(x)))
-        a = x / 10**n
+        a = float(f"{x / 10**n:.2g}")
+        if a == 10:
+            a, n = 1, n+1
         sup = str(n).translate(str.maketrans("0123456789-", "⁰¹²³⁴⁵⁶⁷⁸⁹⁻"))
         return ("" if abs(a-1) < 0.00001 else f"{a:.2g}×") + "10"+sup
     rows = []
     for n in [10**2, 10**3, 3*10**3, 10**4, 2*10**5, 10**6]:
         rows.append([sci(n), sci(n*math.log2(n)), sci(n*n), sci(n**3)])
-    result.append(dict(key="time-count", title="計算量：式にNを入れた規模", content=table(["N / O(N)", "N log₂N", "N²", "N³"], rows) + table(["N", "2ᴺ", "N × 2ᴺ", "N!"], [[str(n), sci(2**n), sci(n*2**n), sci(math.factorial(n))] for n in [10, 15, 20, 25, 30]]) + '<p class="note">実際のCPU命令数ではなく、計算量の式の値。文字列コピーやmap操作などは単純な加算より重い。</p>'))
+    result.append(dict(key="time-count", title="計算量：式にNを入れた規模", content=table(["N / O(N)", "N log₂N", "N²", "N³"], rows) + table(["N", "2ᴺ", "N × 2ᴺ", "N!", "N × N!"], [[str(n), sci(2**n), sci(n*2**n), sci(math.factorial(n)), sci(n*math.factorial(n))] for n in [10, 15, 20, 25, 30]]) + '<p class="note">実際のCPU命令数ではなく、計算量の式の値。文字列コピーやmap操作などは単純な加算より重い。</p>'))
     result.append(dict(key="type-memory", title="型と配列のメモリ", content=table(["型", "1要素の目安", "10⁵要素", "10⁶要素", "10⁷要素"], [
         ["char", "0.000001 MB", "0.1 MB", "1 MB", "10 MB"], ["int", "0.000004 MB", "0.4 MB", "4 MB", "40 MB"],
-        ["long long / double", "0.000008 MB", "0.8 MB", "8 MB", "80 MB"], ["pair&lt;int,int&gt;", "通常0.000008 MB", "約0.8 MB", "約8 MB", "約80 MB"]])))
+        ["long long / double", "0.000008 MB", "0.8 MB", "8 MB", "80 MB"], ["__int128", "0.000016 MB", "1.6 MB", "16 MB", "160 MB"], ["pair&lt;int,int&gt;", "通常0.000008 MB", "約0.8 MB", "約8 MB", "約80 MB"]])))
     result.append(dict(key="matrix-memory", title="二次元配列のメモリ", content=table(["H × W", "要素数", "int", "long long / double"], [
         ["10² × 10²", "10⁴", "0.04 MB", "0.08 MB"], ["10³ × 10³", "10⁶", "4 MB", "8 MB"],
         ["2×10³ × 2×10³", "4×10⁶", "16 MB", "32 MB"], ["3×10³ × 3×10³", "9×10⁶", "36 MB", "72 MB"],
