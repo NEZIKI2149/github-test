@@ -14014,27 +14014,14 @@ WHERE p.点検月 = :対象月</code></pre></div>
       history.replaceState({ ...history.state, lesson: notePageId, readerTop: byId("main").scrollTop }, "");
     }
 
-    function toggleLessonContents() {
-      const opening = toc.hidden;
-      if (opening) rememberReaderPosition();
-      setTocOpen(opening);
-      if (opening) {
-        toc.focus({ preventScroll: true });
-      } else {
-        const entry = history.state;
-        if (entry?.lesson === notePageId) byId("main").scrollTop = entry.readerTop;
-        tocToggle.focus({ preventScroll: true });
-      }
-    }
-
     tocToggle.addEventListener("click", () => {
-      if (narrowScreen.matches) toggleLessonContents();
+      if (narrowScreen.matches && notePageId) selectSubject(subjectForPage(notePageId));
+      else if (narrowScreen.matches && history.state?.fromLesson) history.back();
       else setTocOpen(toc.hidden);
     });
     document.addEventListener("keydown", (event) => {
       if (event.key !== "Escape" || toc.hidden || !narrowScreen.matches || document.querySelector("dialog[open]")) return;
-      if (notePageId) toggleLessonContents();
-      else if (history.state?.fromLesson) history.back();
+      if (history.state?.fromLesson) history.back();
       else location.hash = "intro";
     });
     narrowScreen.addEventListener("change", (event) => {
@@ -14212,7 +14199,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
     byId("calc-close").addEventListener("click", () => closeCalculator(true));
     calcFromNotes.addEventListener("click", openCalculator);
     byId("main").addEventListener("focusin", event => {
-      if (narrowScreen.matches && event.target.matches('textarea, input[type="text"], input[type="number"]')) closeCalculator();
+      if (narrowScreen.matches && event.target.matches('textarea, input[type="text"], input[type="number"], input[type="password"]')) closeCalculator();
     });
     calcSizes.addEventListener("click", event => {
       const selected = event.target.closest("button");
@@ -14412,7 +14399,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
       const sameSubject = subjectForPage(currentId) === subject;
       if (narrowScreen.matches) {
         rememberReaderPosition();
-        history.pushState({ fromLesson: Boolean(notePageId) }, "", "#" + subject);
+        history.pushState({ fromLesson: notePageId }, "", "#" + subject);
         showSection(true);
         if (!sameSubject) {
           tocSpacer.style.height = "";
@@ -14422,6 +14409,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
       }
       setTocOpen(true);
       if (sameSubject) return;
+      rememberReaderPosition();
       tocSpacer.style.height = "";
       toc.scrollTop = 0;
       location.hash = subject;
@@ -14444,7 +14432,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
       if (notePageId !== current.id) closeCalculator();
       notePageId = notePages.has(current.id) ? current.id : "";
       if (notePageId) addLessonNavigation(current);
-      tocToggle.hidden = narrowScreen.matches && !notePageId;
+      tocToggle.hidden = narrowScreen.matches && !notePageId && !history.state?.fromLesson;
       if (narrowScreen.matches) {
         setTocOpen(hash === "subject-a" || hash === "subject-b");
       }
@@ -14483,8 +14471,8 @@ WHERE p.点検月 = :対象月</code></pre></div>
       jump.textContent = title + " › 目次";
       jump.setAttribute("aria-controls", "toc");
       jump.addEventListener("click", () => {
-        rememberReaderPosition();
-        setTocOpen(true);
+        if (narrowScreen.matches) selectSubject(subjectForPage(page.id));
+        else setTocOpen(true);
         if (entry.hidden) {
           tocFilter.focus();
           return;
@@ -14562,13 +14550,24 @@ WHERE p.点検月 = :対象月</code></pre></div>
 
     showSection(Boolean(location.hash));
     window.addEventListener("hashchange", () => showSection(true));
+    document.addEventListener("click", event => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a[href^="#"]');
+      if (!link || link.hash === location.hash || link.classList.contains("skip")) return;
+      if (narrowScreen.matches && toc.contains(link) && link.hash.slice(1) === history.state?.fromLesson) {
+        event.preventDefault();
+        history.back();
+      } else {
+        rememberReaderPosition();
+      }
+    }, true);
     document.querySelector(".skip").addEventListener("click", (event) => {
       event.preventDefault();
       (byId("main").hidden ? toc : byId("main")).focus();
     });
     for (const link of [...navLinks, byId("site-home")]) {
       link.addEventListener("click", event => {
-        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         if (narrowScreen.matches) setTocOpen(false);
         if (link.hash === location.hash) showSection(true);
       });
@@ -29418,7 +29417,6 @@ WHERE p.点検月 = :対象月</code></pre></div>
           const link = document.createElement("a");
           link.href = "#" + question.reviewLesson;
           link.textContent = "復習する　" + byId(question.reviewLesson).querySelector("h1").textContent;
-          link.addEventListener("click", rememberReaderPosition);
           solution.append(link);
         }
         if (questionIndex + 1 < questions.length) {
@@ -29478,9 +29476,13 @@ WHERE p.点検月 = :対象月</code></pre></div>
     const template = byId("practice-template");
     const studyRecordsKey = "ap-study-note.checks.v1";
 
-    function readStudyChecks() {
-      const saved = JSON.parse(localStorage.getItem(studyRecordsKey));
-      return Object.fromEntries(studyLessons.map(lesson => {
+    function readStudyChecks(raw = localStorage.getItem(studyRecordsKey)) {
+      const saved = JSON.parse(raw);
+      if (raw !== null && (!saved || typeof saved !== "object" || Array.isArray(saved))) {
+        throw new SyntaxError("保存済みの学習記録を読み込めません。");
+      }
+      // A tab opened before a site update may not know every saved lesson.
+      return { ...saved, ...Object.fromEntries(studyLessons.map(lesson => {
         const id = lesson.id;
         let record = saved?.[id];
         if (!saved && lesson.hasAttribute("data-lesson")) {
@@ -29488,7 +29490,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
           catch { record = null; }
         }
         return [id, { done: record?.done === true, review: record?.review === true }];
-      }));
+      })) };
     }
 
     function currentStudyChecks() {
@@ -29591,7 +29593,9 @@ WHERE p.点検月 = :対象月</code></pre></div>
     let previewBase = "";
 
     function exportStudyChecks() {
-      const checked = Object.entries(currentStudyChecks()).filter(([, record]) => record.done || record.review);
+      let checks = currentStudyChecks();
+      try { checks = { ...readStudyChecks(), ...checks }; } catch { /* Export available on-screen checks. */ }
+      const checked = Object.entries(checks).filter(([, record]) => record?.done === true || record?.review === true);
       return JSON.stringify({ format: "ap-study-note", version: 1, checks: Object.fromEntries(checked) });
     }
 
@@ -29605,7 +29609,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
         throw new Error("応用情報の学習ノートから出力した文字列を使ってください。");
       }
       for (const [id, record] of Object.entries(checks)) {
-        if (!recordControls.has(id) || typeof record?.done !== "boolean" || typeof record?.review !== "boolean") {
+        if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) || typeof record?.done !== "boolean" || typeof record?.review !== "boolean") {
           throw new Error("読み込めない単元またはチェックが含まれています。");
         }
       }
@@ -29623,24 +29627,35 @@ WHERE p.点検月 = :対象月</code></pre></div>
       transferStatus.textContent = "";
       try {
         const incoming = parseStudyTransfer(transferInput.value);
-        const before = readStudyChecks();
-        previewBase = JSON.stringify(before);
-        pendingStudyChecks = Object.fromEntries(studyLessons.map(({ id }) => {
+        const raw = localStorage.getItem(studyRecordsKey);
+        let before;
+        try { before = readStudyChecks(raw); }
+        catch (error) {
+          if (!(error instanceof SyntaxError)) throw error;
+          if (!overwrite) throw new Error("保存済みの学習記録を読み込めません。引き継ぎ文字列から復元するには「上書き」を選んでください。");
+          before = null;
+        }
+        previewBase = raw ?? JSON.stringify(before);
+        const ids = new Set([...recordControls.keys(), ...Object.keys(before ?? {}), ...Object.keys(incoming)]);
+        pendingStudyChecks = Object.fromEntries(Array.from(ids, id => {
           const imported = Object.hasOwn(incoming, id) ? incoming[id] : { done: false, review: false };
           return [id, overwrite ? imported : {
-            done: before[id].done || imported.done,
-            review: before[id].review || imported.review
+            done: (Object.hasOwn(before, id) && before[id]?.done === true) || imported.done,
+            review: (Object.hasOwn(before, id) && before[id]?.review === true) || imported.review
           }];
         }));
         const changes = key => {
-          const ids = Object.keys(before);
-          const added = ids.filter(id => !before[id][key] && pendingStudyChecks[id][key]).length;
-          const removed = ids.filter(id => before[id][key] && !pendingStudyChecks[id][key]).length;
+          const added = [...ids].filter(id => !before[id]?.[key] && pendingStudyChecks[id][key]).length;
+          const removed = [...ids].filter(id => before[id]?.[key] && !pendingStudyChecks[id][key]).length;
           return "追加 " + added + "件、解除 " + removed + "件";
         };
         const rule = overwrite ? "科目A・Bともに、取り込んだ内容で置き換えます。文字列に含まれないチェックは解除されます。"
           : "「学習済み」「要復習」は、それぞれどちらかの端末に付いていれば残ります。";
-        byId("study-transfer-summary").textContent = rule + " 学習済みは" + changes("done") + "。要復習は" + changes("review") + "。";
+        const summary = before ? "学習済みは" + changes("done") + "。要復習は" + changes("review") + "。"
+          : "保存済みの記録を読み込めず件数を比較できません。適用すると、壊れた記録を引き継ぎ文字列で置き換えます。";
+        const otherLessons = Object.keys(incoming).filter(id => !recordControls.has(id)).length;
+        byId("study-transfer-summary").textContent = rule + " " + summary +
+          (otherLessons ? " この版にまだない単元の記録も" + otherLessons + "件保存します。" : "");
         transferPreview.hidden = false;
         byId("study-transfer-preview-title").focus();
       } catch (error) {
@@ -29674,7 +29689,8 @@ WHERE p.点検月 = :対象月</code></pre></div>
     byId("study-transfer-apply").addEventListener("click", () => {
       if (!pendingStudyChecks) return;
       try {
-        if (JSON.stringify(readStudyChecks()) !== previewBase) {
+        const raw = localStorage.getItem(studyRecordsKey);
+        if ((raw ?? JSON.stringify(readStudyChecks(null))) !== previewBase) {
           resetTransferPreview();
           transferStatus.textContent = "この端末の記録が更新されました。もう一度、統合または上書きを選んでください。";
           return;
