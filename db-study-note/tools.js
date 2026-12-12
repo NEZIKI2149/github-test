@@ -74,10 +74,16 @@
     return Object.hasOwn(examSizes,id) && /^q[1-9]\d?$/.test(kind) && Number(kind.slice(1)) <= examSizes[id];
   }
   const plain = v => v !== null && typeof v === "object" && !Array.isArray(v);
+  const writerId = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
   function writtenAnswer(v) {
     return plain(v) && Object.entries(v).every(([k,x])=>{
       if (k === "answer") return typeof x === "string";
+      if (k === "draftWriter") return typeof x === "string" && writerId.test(x);
+      if (k === "otherDrafts") return plain(x) && Object.entries(x).every(([writer,answer])=>
+        (writer === "earlier" || writerId.test(writer)) && typeof answer === "string");
       if (k === "checks") return Array.isArray(x) && x.every(b=>typeof b === "boolean");
+      if (k === "checkLabels") return Array.isArray(x) && Array.isArray(v.checks) && x.length === v.checks.length &&
+        x.every(label=>typeof label === "string" && label.trim());
       return ["mark","shown"].includes(k) && typeof x === "boolean";
     });
   }
@@ -87,7 +93,9 @@
     if (kind === "unit") return Object.entries(d).every(([k,v])=>k==="memo"?typeof v==="string":["studied","mark"].includes(k)&&typeof v==="boolean");
     if (kind.startsWith("ai-q")) {
       const feedback = d.feedback;
-      return Object.keys(d).length === 4 && typeof d.answer === "string" && d.answer.trim().length > 0 &&
+      return Object.keys(d).every(k=>["answer","prompt","version","feedback","inputHash"].includes(k)) &&
+        (d.inputHash === undefined || (typeof d.inputHash === "string" && /^[0-9a-f]{64}$/.test(d.inputHash))) &&
+        typeof d.answer === "string" && d.answer.trim().length > 0 &&
         [...d.answer].length <= 1200 && typeof d.prompt === "string" && d.prompt.trim().length > 0 &&
         typeof d.version === "string" && /^[0-9a-f]{10}$/.test(d.version) && plain(feedback) &&
         Object.keys(feedback).length === 4 && ["正解相当","部分正解","要見直し","判定保留"].includes(feedback.grade) &&
@@ -172,8 +180,14 @@
           if (Object.hasOwn(imported,"answer") && imported.answer !== local.answer) {
             delete local.shown;
             delete local.checks;
+            delete local.checkLabels;
+            delete local.draftWriter;
           }
+          // Legacy backups bind checks by their original position, even on a device with newer labels.
+          if (Object.hasOwn(imported,"checks") && !Object.hasOwn(imported,"checkLabels")) delete local.checkLabels;
           const combined = {...local,...imported};
+          if (local.otherDrafts && imported.otherDrafts)
+            combined.otherDrafts = {...local.otherDrafts,...imported.otherDrafts};
           if (local.mark) combined.mark = true;
           if (local.studied) combined.studied = true;
           desired[key] = JSON.stringify(combined);

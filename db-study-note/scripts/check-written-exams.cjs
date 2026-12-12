@@ -215,6 +215,15 @@ async function check(base, width, exams) {
     }
     button("提出内容を確認する").click();
     assert(select(".exam-selection").textContent.includes("未記入"), "blank-answer warning missing");
+    const blanks=select(".missing-answers");
+    assert(blanks && blanks.querySelector("button"),"no return link for missing answers");
+    blanks.querySelector("summary").click();
+    const target=blanks.querySelector("button");
+    const missingNumber=Number(target.textContent.slice(1));
+    target.click();
+    assert(select("#answer h2").textContent.startsWith("問"+missingNumber+"　") && !select(".draft").value,"blank link opened a different answer");
+    paper(first,"選択"); question(first,1);
+    button("提出内容を確認する").click();
     noSolutions(cases);
     button("解答に戻る").click();
     question(first, 1);
@@ -278,6 +287,18 @@ async function check(base, width, exams) {
     assert(state().reason === "timeout" && select(".intro").textContent.includes("自動提出") &&
       select("#app").textContent.includes("大問を選ぶ前") && !select("#answer"),
       "live timer failed to close an unselected attempt");
+    button("もう一度挑戦する").click();
+    button("今回の演習を取りやめる").click();
+    button("演習を続ける").click();
+    assert(state().status==="choosing","cancel confirmation erased live attempt");
+    button("今回の演習を取りやめる").click();
+    button("下書きを消して終了する").click();
+    assert(!state() && !select(".exam-timer"),"confirmed cancellation left timer or attempt");
+    await visit(page+"?view=review");
+    const savedJump=elements(".review-jump").find(a=>a.href.includes(first.id));
+    assert(savedJump,"cancel erased previously submitted work");
+    await visit(savedJump.href);
+    assert(select(".route-back").href.includes("view=review") && select(".learner-answer").textContent===note(first,1),"review return path or saved answer lost");
   }
   try {
     for (const [i, cases] of exams.entries()) await course(i + 1, cases);

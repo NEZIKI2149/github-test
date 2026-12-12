@@ -17,6 +17,17 @@ function materialText(material) {
   return sections.join("\n");
 }
 
+function gradingCase(c, version) {
+  const caseText = [c.field, c.title, c.lead, ...c.materials.map(materialText)].join("\n\n");
+  const questions = c.questions.map(({title, prompt, model, criteria, why, limit}) => {
+    if (!prompt || !model || !why || !criteria?.length) throw Error("Incomplete grading rubric in " + c.id);
+    const question = {title, prompt, model, criteria, why};
+    if (limit !== undefined) question.limit = limit;
+    return question;
+  });
+  return {version, caseText, questions};
+}
+
 function buildCatalog() {
   const catalog = Object.create(null);
   for (const part of [1, 2]) {
@@ -24,23 +35,15 @@ function buildCatalog() {
     const scripts = [...html.matchAll(/<script defer src="((?:b[12]|exam)-[\w-]+\.js)\?v=([0-9a-f]+)"/g)];
     if (!scripts.length) throw Error("No published materials for B-" + part);
     for (const [, file, pageVersion] of scripts) {
-      const bytes = fs.readFileSync(path.join(folder, file));
-      const version = createHash("sha256").update(bytes).digest("hex").slice(0, 10);
+      const source = fs.readFileSync(path.join(folder, file),"utf8").replace(/\r\n/g,"\n");
+      const version = createHash("sha256").update(source).digest("hex").slice(0, 10);
       if (version !== pageVersion) throw Error("Rebuild the written course pages before grading: " + file);
-      const source = bytes.toString("utf8");
       vm.runInNewContext(source, {registerWritten(c) {
         if (!c.id.startsWith("B" + part + "-") && !c.id.startsWith("EX" + part + "-")) {
           throw Error("Unexpected subject in " + file + ": " + c.id);
         }
         if (Object.hasOwn(catalog, c.id)) throw Error("Duplicate grading case " + c.id);
-        const caseText = [c.field, c.title, c.lead, ...c.materials.map(materialText)].join("\n\n");
-        const questions = c.questions.map(({title, prompt, model, criteria, why, limit}) => {
-          if (!prompt || !model || !why || !criteria?.length) throw Error("Incomplete grading rubric in " + c.id);
-          const question = {title, prompt, model, criteria, why};
-          if (limit !== undefined) question.limit = limit;
-          return question;
-        });
-        catalog[c.id] = {version, caseText, questions};
+        catalog[c.id] = gradingCase(c, version);
       }}, {filename: file, timeout: 1000});
     }
   }
@@ -57,4 +60,4 @@ if (require.main === module) {
   console.log("DB grading catalog: " + lessons.length + " cases, " + count + " questions");
 }
 
-module.exports = {buildCatalog};
+module.exports = {buildCatalog, gradingCase};
