@@ -1,0 +1,74 @@
+/* Written cases share the A-2 palette and navigation. */
+.sheet {max-width:1260px}
+.subjects {display:flex;gap:.3rem;flex-wrap:wrap;align-items:center}
+.bar .subjects a {padding-inline:.45rem;white-space:nowrap}
+.written-heading {padding:28px 0 18px}
+.written-heading h1 {margin:.25rem 0}
+.written-heading .intro {margin-top:.35rem}
+.written-columns {display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,.43fr);gap:clamp(20px,4vw,48px)}
+.written-aside,.reading-block,.answer-block,.case-docs,.exam-selection {border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:clamp(14px,2vw,24px)}
+.written-aside {align-self:start}
+.written-aside > * + *, .reading-block > * + *, .case-docs > * + *, .answer-block > * + *, .exam-selection > * + * {margin-top:.85rem}
+.written-aside h2,.case-docs h2,.answer-block h2 {font-size:1.25rem}
+.course-actions,.question-pager,.exam-actions,.official-links {display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.course-actions,.question-pager,.exam-actions {margin-block:12px}
+.written-contents {margin-block:14px}
+.written-contents .chapter {margin-bottom:10px}
+.written-contents .chapter summary {display:flex;gap:12px;align-items:center}
+.written-contents .chapter summary::marker {color:var(--teal)}
+.written-contents .chapter-title {flex:1}
+.written-contents .unit {justify-content:start;text-decoration:none;color:var(--ink);min-height:44px}
+.written-contents .unit-no {min-width:4.2rem;font-size:.88rem}
+.review-jump {display:block;padding:.35rem 0 .35rem 1rem}
+.query {display:flex;gap:.55rem;align-items:center}
+.query input,.draft,.note-input {width:100%;border:1px solid var(--rule);background:var(--surface);border-radius:5px;padding:.6rem .75rem}
+.query input {min-height:44px}
+.draft,.note-input {font:inherit;resize:vertical;line-height:1.65;min-height:7.5rem}
+.note-input {min-height:4rem}
+.case-grid {display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);align-items:start;gap:clamp(14px,2vw,28px);margin:18px 0}
+.case-docs {position:sticky;top:10px;max-height:calc(100vh - 22px);overflow:auto;overscroll-behavior:contain}
+.case-docs article+article {margin-top:1.2rem;border-top:1px solid var(--rule);padding-top:1rem}
+.case-docs article > *+*,.worked > *+* {margin-top:.65rem}
+.case-docs h3,.answer-block h3 {font-size:1.04rem}
+.material-text,.prompt,.model,.evidence,.learner-answer {white-space:pre-wrap}
+.table-scroll {overflow-x:auto;max-width:100%}
+.table-scroll td,.table-scroll th {vertical-align:top}
+.table-scroll td {min-width:3em}
+.reading-block {margin-bottom:16px}
+.worked,.official,.memo {margin-block:14px}
+.worked summary,.official summary,.memo summary {cursor:pointer;color:var(--teal);padding:.6rem 0;font-weight:600}
+.worked ol,.self-check ul {margin:0;padding-left:1.5em}
+.case-controls input,.self-check input,.picker-list input {accent-color:var(--teal)}
+.case-controls label,.self-check label,.picker-list label {display:flex;gap:.55rem;align-items:baseline;padding:.3rem 0}
+.question-pager {gap:.35rem}
+.question-pager a,.question-pager button {display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:.2rem .7rem;background:var(--surface);border:1px solid var(--rule);border-radius:5px;color:var(--ink);text-decoration:none}
+.question-pager [aria-current] {font-weight:700;border-color:var(--teal);color:var(--teal)}
+.case-controls {display:flex;gap:1.2rem;flex-wrap:wrap;margin-top:.7rem}
+.self-check,.learner-answer {padding:12px 14px;border-left:3px solid var(--teal);background:var(--pale);margin:.8rem 0}
+.self-check > *+* {margin-top:.65rem}
+.char-count {text-align:right;color:var(--dim);font-size:.88rem}
+.over-limit {color:#a83b1f;font-weight:bold}
+.exam-timer {font-variant-numeric:tabular-nums;font-weight:700}
+.session-bar {position:sticky;top:0;z-index:2;border-bottom:1px solid var(--rule);padding:.4rem .7rem;display:flex;gap:1rem;flex-wrap:wrap;align-items:center;background:var(--surface)}
+.exam-body .case-docs {top:3.8rem;max-height:calc(100vh - 4.5rem)}
+.exam-body .answer-block {scroll-margin-top:4rem}
+#page-title:focus,.answer-block h2:focus {outline-offset:4px}
+.official > div {margin:9px 0}
+.official-links a {padding-block:.25rem}
+.route-back {display:inline-block;margin:10px 1rem 0 0}
+.material-nav {display:flex;flex-wrap:wrap;gap:.7rem}
+.mobile-jump {display:none}
+.accent-link {font-weight:650}
+.written-footer {margin:2rem 0;color:var(--dim)}
+[data-theme=dark] .over-limit {color:#ffbc9f}
+@media(max-width:800px){
+ .bar {gap:.3rem;align-items:center;flex-wrap:wrap;padding-block:.5rem}
+ .subjects {gap:.2rem}
+ .bar .subjects a {padding-inline:.32rem;font-size:.88rem;min-height:40px}
+ .written-columns,.case-grid {grid-template-columns:minmax(0,1fr)}
+ .written-heading {padding:20px 0 12px}
+ .case-docs,.exam-body .case-docs {position:static;max-height:none;overflow:visible}
+ .mobile-jump {display:inline-block}
+ .table-scroll th,.table-scroll td {padding:.4rem}
+ .answer-block,.case-docs {scroll-margin-top:3.5rem}
+}

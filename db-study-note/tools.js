@@ -51,7 +51,35 @@
     if (!Number.isFinite(result)) throw new Error("計算結果が大きすぎます。");
     return String(Number(result.toPrecision(14)));
   }
+  const writtenId = /^(?:B1-(?:[12]-[1-3]|3-[12]|4-[1-3]|5-[12])|B2-[1-3]-[1-3])$/;
+  const examId = /^EX(?:1-[1-3]|2-[12])$/;
+  function writtenKey(key) {
+    const [prefix,id,kind,...extra] = key.split(":");
+    if (prefix !== "db-written" || extra.length) return false;
+    if (/^B[12]$/.test(id)) return ["last","exam","previous"].includes(kind);
+    return (writtenId.test(id) && kind === "unit") || ((writtenId.test(id) || examId.test(id)) && /^q[1-9]\d?$/.test(kind));
+  }
+  const plain = v => v !== null && typeof v === "object" && !Array.isArray(v);
+  function writtenAnswer(v) {
+    return plain(v) && Object.entries(v).every(([k,x])=>{
+      if (k === "answer") return typeof x === "string";
+      if (k === "checks") return Array.isArray(x) && x.every(b=>typeof b === "boolean");
+      return ["mark","shown"].includes(k) && typeof x === "boolean";
+    });
+  }
+  function validWritten(key,d) {
+    const [,id,kind] = key.split(":");
+    if (kind === "last") return writtenId.test(d.id) && d.id.startsWith(id+"-") && Number.isInteger(d.n) && d.n>=0;
+    if (kind === "unit") return Object.entries(d).every(([k,v])=>k==="memo"?typeof v==="string":["studied","mark"].includes(k)&&typeof v==="boolean");
+    if (/^q/.test(kind)) return writtenAnswer(d);
+    const part = Number(id[1]), ownCase = x=>examId.test(x) && x.startsWith("EX"+part+"-");
+    return ["choosing","running","submitted"].includes(d.status) && Number.isFinite(d.startedAt)
+      && d.deadline===d.startedAt+(part===1?90:120)*60000
+      && Array.isArray(d.selected) && d.selected.length<=(part===1?2:1) && d.selected.every(ownCase) && new Set(d.selected).size===d.selected.length
+      && plain(d.answers) && Object.entries(d.answers).every(([c,questions])=>ownCase(c) && plain(questions) && Object.entries(questions).every(([n,r])=>/^(0|[1-9]\d?)$/.test(n) && writtenAnswer(r)));
+  }
   function ownedKey(key) {
+    if (writtenKey(key)) return true;
     if (key === themeKey || key === monthlyReportKey || key === prefix + "assessment:chapter-2-check:v1" || key === prefix + "assessment:chapter-3:v1" || key === prefix + "assessment:mock:v1") return true;
     const parts = key.split(":");
     if (parts.length !== 3 || parts[0] !== "db-a2-study" || !publishedLessons.some(lesson => lesson.slug === parts[1])) return false;
@@ -76,6 +104,7 @@
     if (key.endsWith(":memo")) return true;
     const data = JSON.parse(value);
     if (!data || typeof data !== "object" || Array.isArray(data)) return false;
+    if (writtenKey(key)) return validWritten(key,data);
     if (key === monthlyReportKey) return validMonthlyReport(data);
     if (key.endsWith(":feedback")) return Object.entries(data).every(([k,v])=>/^[0-4]$/.test(k) && typeof v === "string");
     if (key.endsWith(":chapter-check")) return validLessonAttempt(data, [4]);
