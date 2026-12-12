@@ -7,7 +7,8 @@ const WrittenAI = (() => {
   const errors = {
     passphrase:"合言葉が違います。確認して、もう一度入力してください。",
     version:"教材と採点基準の版が一致しません。ページを再読み込みしてください。",
-    limit:"共有の採点枠を現在利用できません。解答例で振り返れます。",
+    limit:"今月の共有予算の残りでは、今回の採点分を確保できません。時間をおくか、日本時間の翌月1日以降にお試しください。",
+    duplicate:"同じ採点リクエストをすでに受け付けました。講評が届いているか確認してください。",
     too_long:"採点できる分量を超えています。",
     input:"送信する答案と設問を確認してください。",
     unavailable:"現在、AI採点を利用できません。時間をおいてお試しください。",
@@ -28,7 +29,7 @@ const WrittenAI = (() => {
     const {el} = Written;
     const root = el("section",undefined,"ai-grading");
     root.setAttribute("aria-label","AI採点");
-    const notice = el("p","答案をOpenAIに送り、学習用の判定と改善点を受け取れます。","muted");
+    const notice = el("p","採点時に答案をOpenAIに送ります。AI採点の予算は応用情報版と合わせて月50米ドルです（日本時間）。","muted");
     const form = el("form",undefined,"ai-grading-actions");
     const auth = el("label","採点用の合言葉（応用情報版と共通）");
     auth.dataset.aiAuth = "";

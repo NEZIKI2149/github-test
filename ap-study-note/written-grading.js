@@ -3,7 +3,8 @@
   const labels = { strength: "合っている点", missing: "足りない点", revision: "どう直すか" };
   const errors = {
     passphrase: "合言葉が違います。確認して入力してください。",
-    limit: "利用者全員で使える採点枠を使い切りました。解答例とセルフチェックは引き続き使えます。",
+    limit: "共有予算の残りでは今回の採点分を確保できません。時間をおくか、日本時間の翌月1日以降にお試しください。",
+    duplicate: "同じ採点リクエストは受付済みです。",
     version: "教材が更新されました。答案を控えてからページを再読み込みしてください。",
     too_long: "答案を短くして、もう一度採点してください。",
     provider: "AIの講評を取得できませんでした。答案はこの画面に残っています。",
@@ -17,6 +18,8 @@
     const password = auth.querySelector("input");
     const message = area.querySelector("[data-ai-message]");
     const output = area.querySelector("[data-ai-feedback]");
+    const notice = area.querySelector("small");
+    if (notice) notice.textContent = "採点時に答案をOpenAIに送信します。講評は学習用です。応用情報版とデスペ版で月50米ドルの予算を共有し、日本時間の毎月1日に更新します。";
     let response, question;
 
     function draw() {

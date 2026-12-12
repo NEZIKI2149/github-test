@@ -61,6 +61,7 @@ async function verify(base, width) {
     stage = "practice input and consent";
     await visit(lesson);
     ok(grade()?.disabled,"blank answer should be ineligible");
+    ok(find(".ai-grading").textContent.includes("応用情報版と合わせて月50米ドル"),"shared monthly budget not visible");
     setAnswer("   "); ok(grade().disabled,"whitespace-only answer allowed");
     setAnswer("あ".repeat(1200)+"字"); ok(grade().disabled,"AI maximum ignored");
     setAnswer("📝".repeat(1200)); ok(!grade().disabled,"supplementary characters counted twice");
@@ -105,9 +106,9 @@ async function verify(base, width) {
     find("[data-ai-auth] input").dispatchEvent(new frame.contentWindow.Event("input",{bubbles:true}));
     grade().click(); cases.at(-1).resolve(reply({error:"passphrase"},401)); await wait();
     ok(!find("[data-ai-auth]").hidden && message().includes("合言葉"),"invalid passphrase");
-    for (const [code, status] of [["limit",429],["version",409],["provider",502]]) {
+    for (const [code, status, wording] of [["limit",429,"翌月1日"],["duplicate",409,"すでに受け付け"],["version",409,"版が一致しません"],["provider",502,"講評を取得できませんでした"]]) {
       const request=unlock(); request.resolve(reply({error:code},status)); await wait();
-      ok(message().length>0 && !feedback().includes(comment.strength) && !grade().disabled && find("#written-answer").value==="別の答案","HTTP "+status);
+      ok(message().includes(wording) && !feedback().includes(comment.strength) && !grade().disabled && find("#written-answer").value==="別の答案","HTTP "+status+" "+code);
     }
     const network=unlock(); network.reject(new TypeError("mock connection lost")); await wait();
     ok(message() && !grade().disabled,"network failure not recoverable");
