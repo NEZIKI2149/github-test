@@ -52,12 +52,20 @@
     return String(Number(result.toPrecision(14)));
   }
   const writtenId = /^(?:B1-(?:[12]-[1-3]|3-[12]|4-[1-3]|5-[12])|B2-[1-3]-[1-3])$/;
-  const examId = /^EX(?:1-[1-3]|2-[12])$/;
+  const examSizes = {"EX1-1":8, "EX1-2":8, "EX1-3":8, "EX2-1":14, "EX2-2":16};
+  function isPaper(id, subject) {
+    return typeof id === "string" && Object.hasOwn(examSizes,id) && id.startsWith("EX" + subject[1] + "-");
+  }
   function writtenKey(key) {
-    const [prefix,id,kind,...extra] = key.split(":");
-    if (prefix !== "db-written" || extra.length) return false;
-    if (/^B[12]$/.test(id)) return ["last","exam","previous"].includes(kind);
-    return (writtenId.test(id) && kind === "unit") || ((writtenId.test(id) || examId.test(id)) && /^q[1-9]\d?$/.test(kind));
+    const [namespace,id,kind,...extra] = key.split(":");
+    if (namespace !== "db-written") return false;
+    if (/^B[12]$/.test(id)) {
+      if (!extra.length) return ["last","exam","previous"].includes(kind);
+      return kind === "exam" && extra.length === 2 && extra[0] === "result" && isPaper(extra[1],id);
+    }
+    if (extra.length) return false;
+    if (writtenId.test(id)) return kind === "unit" || /^q[1-9]\d?$/.test(kind);
+    return Object.hasOwn(examSizes,id) && /^q[1-9]\d?$/.test(kind) && Number(kind.slice(1)) <= examSizes[id];
   }
   const plain = v => v !== null && typeof v === "object" && !Array.isArray(v);
   function writtenAnswer(v) {
@@ -68,15 +76,25 @@
     });
   }
   function validWritten(key,d) {
-    const [,id,kind] = key.split(":");
+    const [,id,kind,,paper] = key.split(":");
     if (kind === "last") return writtenId.test(d.id) && d.id.startsWith(id+"-") && Number.isInteger(d.n) && d.n>=0;
     if (kind === "unit") return Object.entries(d).every(([k,v])=>k==="memo"?typeof v==="string":["studied","mark"].includes(k)&&typeof v==="boolean");
     if (/^q/.test(kind)) return writtenAnswer(d);
-    const part = Number(id[1]), ownCase = x=>examId.test(x) && x.startsWith("EX"+part+"-");
-    return ["choosing","running","submitted"].includes(d.status) && Number.isFinite(d.startedAt)
+    const ownCase = x => isPaper(x,id);
+    const questionIndex = (c,n) => Number.isInteger(n) && n >= 0 && n < examSizes[c];
+    const validAnswers = (c,rows) => plain(rows) && Object.entries(rows).every(([n,r]) =>
+      /^(0|[1-9]\d*)$/.test(n) && questionIndex(c,Number(n)) && writtenAnswer(r));
+    const positions = map => map === undefined || plain(map) && Object.entries(map).every(([c,n])=>ownCase(c) && questionIndex(c,n));
+    const submitted = Number.isSafeInteger(d.submittedAt) && ["manual","timeout"].includes(d.reason);
+    if (paper) return Number.isSafeInteger(d.startedAt) && submitted && validAnswers(paper,d.answers);
+    const part = Number(id[1]);
+    return ["choosing","running","submitted"].includes(d.status) && Number.isSafeInteger(d.startedAt)
       && d.deadline===d.startedAt+(part===1?90:120)*60000
+      && (d.status !== "submitted" || submitted)
+      && (d.active === undefined || d.active === "" || ownCase(d.active))
+      && positions(d.positions) && positions(d.reviewPositions)
       && Array.isArray(d.selected) && d.selected.length<=(part===1?2:1) && d.selected.every(ownCase) && new Set(d.selected).size===d.selected.length
-      && plain(d.answers) && Object.entries(d.answers).every(([c,questions])=>ownCase(c) && plain(questions) && Object.entries(questions).every(([n,r])=>/^(0|[1-9]\d?)$/.test(n) && writtenAnswer(r)));
+      && plain(d.answers) && Object.entries(d.answers).every(([c,questions])=>ownCase(c) && validAnswers(c,questions));
   }
   function ownedKey(key) {
     if (writtenKey(key)) return true;
@@ -132,7 +150,20 @@
     const desired = replace ? incoming : {...previous,...incoming};
     if (!replace) {
       for (const key of Object.keys(incoming)) {
-        if (key.endsWith(":feedback") && previous[key]) {
+        if (previous[key] && writtenKey(key) && /:(?:unit|q[1-9]\d*)$/.test(key)) {
+          let local;
+          try { local = JSON.parse(previous[key]); } catch { continue; }
+          if (!plain(local) || !validWritten(key,local)) continue;
+          const imported = JSON.parse(incoming[key]);
+          if (Object.hasOwn(imported,"answer") && imported.answer !== local.answer) {
+            delete local.shown;
+            delete local.checks;
+          }
+          const combined = {...local,...imported};
+          if (local.mark) combined.mark = true;
+          if (local.studied) combined.studied = true;
+          desired[key] = JSON.stringify(combined);
+        } else if (key.endsWith(":feedback") && previous[key]) {
           desired[key] = JSON.stringify({...JSON.parse(previous[key]),...JSON.parse(incoming[key])});
         }
       }
@@ -186,7 +217,7 @@
     const describe = () => {
       id("import-description").textContent = id("import-mode").value === "replace" ?
         "ファイルにない学習記録は、この端末から削除されます。" :
-        "両方にある単元メモ・解答・同じ問の感想には、ファイルの内容を使います。";
+        "学習済み・要復習の登録を合わせます。同じ単元のメモ、同じ問の答案・感想、同じ科目の進行中の演習、同じ大問の提出記録が両方にある場合は、ファイルの内容を使います。自己採点は対応する答案と一緒に移します。";
     };
     id("import-mode").onchange = describe;
     id("load-records").onchange = async e => {
