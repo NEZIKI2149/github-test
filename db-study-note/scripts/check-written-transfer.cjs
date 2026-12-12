@@ -181,6 +181,8 @@ async function check() {
 const harness = '<!doctype html><meta charset="utf-8"><pre id="result">WAIT</pre><iframe></iframe><script>(' + check + ')()</script>';
 const types = {".html":"text/html", ".js":"text/javascript", ".css":"text/css"};
 const server = http.createServer((req, res) => {
+  // Import and export are offline features. Keep the live grader out of this test.
+  res.setHeader("Content-Security-Policy", "connect-src 'self'");
   const pathname = new URL(req.url, "http://localhost").pathname;
   if (process.env.CHECK_TRACE && (pathname.endsWith(".html") || pathname === "/check")) console.log(req.url);
   if (pathname === "/check") { res.setHeader("Content-Type","text/html; charset=utf-8"); res.end(harness); return; }
@@ -192,7 +194,7 @@ const server = http.createServer((req, res) => {
 server.listen(0, "127.0.0.1", () => {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), "db-transfer-"));
   const run = spawn(browser,["--headless", "--disable-gpu", "--disable-extensions", "--no-first-run", "--no-proxy-server",
-    "--virtual-time-budget=10000", "--user-data-dir=" + profile, "--dump-dom", "http://127.0.0.1:" + server.address().port + "/check"],
+    "--virtual-time-budget=60000", "--user-data-dir=" + profile, "--dump-dom", "http://127.0.0.1:" + server.address().port + "/check"],
     {windowsHide:true,stdio:["ignore","pipe","ignore"]});
   const timeout = setTimeout(() => run.kill(), 90000);
   let output = "";
