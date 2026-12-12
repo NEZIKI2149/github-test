@@ -64,6 +64,12 @@
       return kind === "exam" && extra.length === 2 && extra[0] === "result" && isPaper(extra[1],id);
     }
     if (extra.length) return false;
+    const graded = /^ai-q([1-9]\d*)$/.exec(kind);
+    if (graded) {
+      const number = Number(graded[1]);
+      if (writtenId.test(id)) return number <= (/^B1-(?:1-[123]|2-3)$/.test(id) ? 3 : 4);
+      return Object.hasOwn(examSizes,id) && number <= examSizes[id];
+    }
     if (writtenId.test(id)) return kind === "unit" || /^q[1-9]\d?$/.test(kind);
     return Object.hasOwn(examSizes,id) && /^q[1-9]\d?$/.test(kind) && Number(kind.slice(1)) <= examSizes[id];
   }
@@ -79,6 +85,14 @@
     const [,id,kind,,paper] = key.split(":");
     if (kind === "last") return writtenId.test(d.id) && d.id.startsWith(id+"-") && Number.isInteger(d.n) && d.n>=0;
     if (kind === "unit") return Object.entries(d).every(([k,v])=>k==="memo"?typeof v==="string":["studied","mark"].includes(k)&&typeof v==="boolean");
+    if (kind.startsWith("ai-q")) {
+      const feedback = d.feedback;
+      return Object.keys(d).length === 4 && typeof d.answer === "string" && d.answer.trim().length > 0 &&
+        [...d.answer].length <= 1200 && typeof d.prompt === "string" && d.prompt.trim().length > 0 &&
+        typeof d.version === "string" && /^[0-9a-f]{10}$/.test(d.version) && plain(feedback) &&
+        Object.keys(feedback).length === 4 && ["正解相当","部分正解","要見直し","判定保留"].includes(feedback.grade) &&
+        ["strength","missing","revision"].every(k => typeof feedback[k] === "string" && feedback[k].trim().length > 0 && feedback[k].length <= 700);
+    }
     if (/^q/.test(kind)) return writtenAnswer(d);
     const ownCase = x => isPaper(x,id);
     const questionIndex = (c,n) => Number.isInteger(n) && n >= 0 && n < examSizes[c];
@@ -192,7 +206,7 @@
     dialog.innerHTML = '<div class="tool-heading"><h2 id="tool-title">学習ツール</h2><button type="button" class="secondary" id="close-tools">閉じる</button></div>' +
       '<label class="theme-control">画面の配色 <select id="theme-select"><option value="system">端末に合わせる</option><option value="light">明るい</option><option value="dark">暗い</option></select></label>' +
       '<button type="button" class="secondary" id="open-calc">電卓を開く</button>' +
-      '<details class="source-detail" id="transfer"><summary>学習記録の引き継ぎ</summary><p>学習状態、単元・問題の復習登録、解答、メモ、感想の下書き、演習の記録と配色を移せます。</p>' +
+      '<details class="source-detail" id="transfer"><summary>学習記録の引き継ぎ</summary><p>学習状態、単元・問題の復習登録、解答、AIの講評、メモ、感想の下書き、演習の記録と配色を移せます。</p>' +
       '<button type="button" class="secondary" id="save-records">記録を書き出す</button><label class="import-file">記録を読み込む<input type="file" id="load-records" accept=".json,application/json"></label>' +
       '<div id="import-preview" hidden><label>読み込み方法 <select id="import-mode"><option value="merge">現在の記録とまとめる</option><option value="replace">この教材の記録を置き換える</option></select></label><p id="import-description"></p><button type="button" class="primary" id="apply-import">読み込みを確定</button></div>' +
       '<p role="status" id="transfer-status"></p></details>';
