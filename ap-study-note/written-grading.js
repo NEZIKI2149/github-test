@@ -11,6 +11,21 @@
     unavailable: "現在、AI採点は利用できません。解答例で振り返ることができます。"
   };
   let passphrase = "";
+  let monthlyBudget;
+
+  function checkMonthlyBudget() {
+    if (!monthlyBudget) {
+      monthlyBudget = fetch(new URL("/grading-info", endpoint), {
+        credentials: "omit", redirect: "error", referrerPolicy: "no-referrer",
+        signal: AbortSignal.timeout(5000)
+      }).then(async response => {
+        if (!response.ok) return false;
+        const info = await response.json();
+        return info.monthlyBudgetUsd === 50 && info.timeZone === "Asia/Tokyo";
+      }).catch(() => false);
+    }
+    return monthlyBudget;
+  }
 
   function attach(area, note) {
     const button = area.querySelector("[data-ai-submit]");
@@ -19,7 +34,11 @@
     const message = area.querySelector("[data-ai-message]");
     const output = area.querySelector("[data-ai-feedback]");
     const notice = area.querySelector("small");
-    if (notice) notice.textContent = "採点時に答案をOpenAIに送信します。講評は学習用です。応用情報版とデスペ版で月50米ドルの予算を共有し、日本時間の毎月1日に更新します。";
+    let budgetActive = false;
+    if (notice) checkMonthlyBudget().then(active => {
+      budgetActive = active;
+      if (active) notice.textContent = "採点時に答案をOpenAIに送信します。講評は学習用です。応用情報版とデスペ版で月50米ドルの予算を共有し、日本時間の毎月1日に更新します。";
+    });
     let response, question;
 
     function draw() {
@@ -75,7 +94,9 @@
             if (code === passphrase) passphrase = "";
             if (target === response && !area.hidden) { auth.hidden = false; password.focus(); }
           }
-          state.error = errors[data.error] || errors.unavailable;
+          state.error = data.error === "limit" && !budgetActive
+            ? "共有の採点枠を現在利用できません。解答例で振り返れます。"
+            : errors[data.error] || errors.unavailable;
         } else {
           state.feedback = data.feedback;
           passphrase = code;

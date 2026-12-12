@@ -1,7 +1,7 @@
 "use strict";
 
 const WrittenAI = (() => {
-  const endpoint = "https://ap-written-answer-grader.minorchameleon.chatgpt.site/grade";
+  const origin = "https://ap-written-answer-grader.minorchameleon.chatgpt.site";
   const grades = ["正解相当", "部分正解", "要見直し", "判定保留"];
   const labels = {strength:"合っている点", missing:"足りない点", revision:"改善のヒント"};
   const errors = {
@@ -15,8 +15,31 @@ const WrittenAI = (() => {
     provider:"AIの講評を取得できませんでした。時間をおいてお試しください。"
   };
   let passphrase = "";
+  let availability = "idle";
   const requests = new Map();
   let refreshVisible;
+
+  async function checkAvailability() {
+    if (availability !== "idle" && availability !== "error") return;
+    availability = "checking";
+    refreshVisible?.();
+    try {
+      const response = await fetch(origin+"/grading-info",{
+        method:"GET",credentials:"omit",referrerPolicy:"no-referrer",redirect:"error",
+        cache:"no-store",signal:AbortSignal.timeout(8000)
+      });
+      if (response.status === 404 || response.status === 410) {
+        availability = "preparing";
+      } else {
+        if (!response.ok) throw Error("Capability check failed");
+        const info = await response.json();
+        availability = info?.dbGrading === true && info.monthlyBudgetUsd === 50 && info.timeZone === "Asia/Tokyo" ? "ready" : "preparing";
+      }
+    } catch {
+      availability = "error";
+    }
+    refreshVisible?.();
+  }
 
   function valid(feedback) {
     return feedback && grades.includes(feedback.grade) && Object.keys(labels).every(k =>
@@ -42,9 +65,12 @@ const WrittenAI = (() => {
     form.append(auth,submit);
     const status = el("p",undefined,"muted");
     status.dataset.aiMessage = ""; status.setAttribute("role","status");
+    const retry = el("button","公開状態を再確認する","secondary");
+    retry.type = "button";
+    retry.addEventListener("click",checkAvailability);
     const output = el("div",undefined,"ai-feedback");
     output.dataset.aiFeedback = ""; output.setAttribute("aria-live","polite");
-    root.append(notice,form,status,output);
+    root.append(notice,form,status,retry,output);
 
     function matches(record, value) {
       return record && record.answer === value && record.prompt === q.prompt && record.version === c.gradingVersion;
@@ -59,12 +85,21 @@ const WrittenAI = (() => {
       const error = matches(request,value) ? request.error : "";
       const exceedsLimit = mode === "lesson" && q.limit && size > q.limit;
       const supported = /^[0-9a-f]{10}$/.test(c.gradingVersion);
-      submit.disabled = !supported || !value.trim() || size > 1200 || exceedsLimit || pending || Boolean(feedback);
+      const ready = availability === "ready";
+      notice.hidden = !ready;
+      form.hidden = !ready;
+      retry.hidden = availability !== "error";
+      submit.disabled = !ready || !supported || !value.trim() || size > 1200 || exceedsLimit || pending || Boolean(feedback);
       submit.textContent = pending ? "採点中…" : feedback ? "採点済み" : "AIで採点する";
       if (submit.disabled) {auth.hidden = true; password.value = "";}
       status.textContent = !supported ? errors.version : size > 1200 ? "AI採点は1,200字まで利用できます。" :
         exceedsLimit ? "設問の字数以内にすると採点できます。" : pending ? "採点結果を待っています。" :
         error || "";
+      if (!ready) {
+        if (availability === "preparing") status.textContent = "AI採点は公開準備中です。解答例で自己照合できます。";
+        else if (availability === "error") status.textContent = "AI採点の公開状態を確認できません。解答例で自己照合できます。";
+        else status.textContent = "AI採点の公開状態を確認しています。";
+      }
       status.hidden = !status.textContent;
       output.replaceChildren(); output.hidden = !feedback;
       if (!feedback) return;
@@ -93,7 +128,7 @@ const WrittenAI = (() => {
       requests.set(key,request); refresh();
       let askAgain = false;
       try {
-        const reply = await fetch(endpoint,{
+        const reply = await fetch(origin+"/grade",{
           method:"POST",credentials:"omit",referrerPolicy:"no-referrer",redirect:"error",
           headers:{"Content-Type":"application/json","X-Grading-Passphrase":code},
           body:JSON.stringify({...record,lesson:c.id,index,requestId:crypto.randomUUID()}),
@@ -121,6 +156,7 @@ const WrittenAI = (() => {
     });
     refreshVisible = refresh;
     refresh();
+    if (availability === "idle") checkAvailability();
     return {root,refresh};
   }
   return {create};
