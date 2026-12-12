@@ -14,11 +14,18 @@ from security_policy import with_security_policy
 from license_bundle import with_bundled_licenses
 assert page == with_security_policy(with_bundled_licenses(page))
 editor = (ROOT / "mobile-editor.html").read_text(encoding="utf-8")
-from build_reference import editor_pages
+from build_reference import editor_pages, visible_notes, usage_html
 offline_editor = ROOT / "mobile-editor-offline.html"
 assert (editor, offline_editor.read_text(encoding="utf-8")) == editor_pages(editor)
 embedded = re.search(r'<script id="reference-data" type="application/json">(.*?)</script>', page, re.S).group(1)
 assert json.loads(embedded) == data
+assert usage_html() in page and '__CODE_USAGE__' not in page
+public_history = (ROOT / "docs/site-notes.md").read_text(encoding="utf-8")
+for note in data["notes"]:
+    assert note["published"] is True and "### "+note["title"]+"\n" in public_history
+memo = {"id": "memo", "at": "2026-01-01 00:00", "published": True}
+hidden = dict(memo, id="draft", published=False)
+assert visible_notes({"updates": [], "memos": [memo]}, {"memos": [memo, hidden]}) == [dict(memo, kind="memos")]
 assert "C++23 (GCC 15.2.0)" in page and "C++17" not in page
 keys = [g["key"] for g in data["groups"]] + [s["key"] for s in data["limits"]]
 assert len(keys) == len(set(keys))

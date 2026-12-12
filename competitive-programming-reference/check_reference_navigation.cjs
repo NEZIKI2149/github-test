@@ -7,6 +7,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 
 async function checkReference(page, url, mobile) {
     await page.goto(url + '#notes');
+    assert.match(await page.title(), /更新履歴.*ネジキチートシート/);
     const scope = page.locator(mobile ? '.mobile-index' : '#sidebar');
     const links = scope.locator('.side-link');
     const tab = await page.locator('.tab.active').boundingBox();
@@ -18,6 +19,14 @@ async function checkReference(page, url, mobile) {
     await search.fill('るいせきわ');
     assert.equal(await page.evaluate(() => history.length), historyLength + 1);
     const resultsURL = page.url();
+    assert.match(await page.title(), /るいせきわ.*検索結果/);
+    const [newTab]=await Promise.all([
+        page.context().waitForEvent('page'),page.locator('.tab[data-page=acl]').click({modifiers:['Control']})
+    ]);
+    await newTab.locator('a.tab[data-page=acl][aria-current=page]').waitFor();
+    assert.match(await newTab.title(), /AtCoder Library/);
+    assert.equal(page.url(),resultsURL);
+    await newTab.close();
     assert.equal(await links.count(), 2);
     if (mobile) {
         const header = await page.locator('header').boundingBox();
@@ -26,6 +35,7 @@ async function checkReference(page, url, mobile) {
     }
     await links.first().click();
     assert(page.url().endsWith('#algo/prefix-sum'));
+    assert.match(await page.title(), /^累積和 \| /);
     await page.goBack();
     assert.equal(page.url(), resultsURL);
     await page.reload();
@@ -42,6 +52,41 @@ async function checkReference(page, url, mobile) {
     await level.selectOption('D');
     await level.selectOption({label:'全て'});
     assert.equal(await level.locator('option:checked').textContent(), '全て');
+    await page.goto(url + '#algo/imos');
+    await search.press('Escape');
+    assert(page.url().endsWith('#algo/imos'));
+    assert.match(await page.locator('main>.section h2').innerText(), /いもす法/);
+    await level.focus();
+    await level.selectOption('E');
+    assert(await level.evaluate(el => document.activeElement===el));
+    assert(page.url().endsWith('#algo'));
+    await page.reload();
+    assert.equal(await level.inputValue(), 'E');
+    assert.equal(await page.locator('main>.section').count(), 0);
+    for(const [value,href] of [['std::reverse','#std/reverse-1'],['lower_bound()','#std/bounds-1']]){
+        await search.fill(value);
+        assert(await scope.locator('a[href="'+href+'"]').count());
+    }
+    await search.fill('a');
+    const later=links.nth(65),laterHref=await later.getAttribute('href');
+    await later.click();
+    await page.goBack();
+    const resumed=scope.locator('a[href="'+laterHref+'"]');
+    await resumed.waitFor();
+    assert(await resumed.evaluate(el => el===document.activeElement));
+    const bounds=await resumed.boundingBox();
+    assert(bounds.y>=(await page.locator('header').boundingBox()).height-1);
+    assert(bounds.y+bounds.height<=page.viewportSize().height+1);
+    if(!mobile){
+        await page.goto(url+'#notes');
+        await links.last().scrollIntoViewIfNeeded();
+        await page.locator('[data-page=algo]').click();
+        assert.equal(await scope.evaluate(el=>el.scrollTop),0);
+        await page.goto(url+'#algo/floyd-warshall');
+        const current=await scope.locator('.side-link.current').boundingBox();
+        const box=await scope.boundingBox();
+        assert(current.y>=box.y&&current.y+current.height<=box.y+box.height+1);
+    }
     await page.goto(url + '#limits/memory-calculator');
     const kind = page.locator('[data-calc=kind]');
     await kind.focus();

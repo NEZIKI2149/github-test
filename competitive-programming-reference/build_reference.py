@@ -105,13 +105,13 @@ specs = [
     ("文字列Tが最後に現れる位置を探す", "size_t p = S.rfind(T);", "最悪 O(N × Tの長さ)", S, "なければstring::npos"),
     ("検索結果が見つかったか判定する", "bool found = p != string::npos;", "O(1)", S+'\nsize_t p = S.find(T);', "見つからない位置をatで読まない"),
     ("添字posの直前にTを挿入する", "S.insert(pos, T);", "O(N + Tの長さ)", S, "0 ≤ pos ≤ N"),
-    ("添字posからk文字を削除する", "S.erase(pos, k);", "O(N)", 'string S = "abcde"; int pos = 1, k = 2;', "第2引数は文字数"),
-    ("添字posからk文字をTに置き換える", "S.replace(pos, k, T);", "O(N + Tの長さ)", S, "第2引数は文字数"),
+    ("添字posからk文字を削除する", "S.erase(pos, k);", "O(N)", 'string S = "abcde"; int pos = 1, k = 2;', "posは0以上、文字数以下。末尾までの残りがk文字未満なら末尾までが対象"),
+    ("添字posからk文字をTに置き換える", "S.replace(pos, k, T);", "O(N + Tの長さ)", S, "posは0以上、文字数以下。末尾までの残りがk文字未満なら末尾までが対象"),
     ("文字列の大小を辞書順で比較する", "bool smaller = S < T;", "O(比較する文字数)", S, "大文字・小文字などは文字コード順"),
     ("文字の数字を整数にする", "int x = c - '0';", "O(1)", "char c = '7';", "cが'0'〜'9'であること"),
     ("英小文字を0〜25の番号にする", "int x = c - 'a';", "O(1)", "char c = 'c';", "英小文字を前提とする"),
     ("文字列をintに変換する", "int x = stoi(S);", "O(読み取る文字数)", 'string S = "123";', "変換不能・型の範囲外で例外。先頭の数値部分だけを読む場合がある"),
-    ("文字列をlong longに変換する", "long long x = stoll(S);", "O(読み取る文字数)", 'string S = "12345678900";', "変換不能・型の範囲外で例外"),
+    ("文字列をlong longに変換する", "long long x = stoll(S);", "O(読み取る文字数)", 'string S = "12345678900";', "変換不能・型の範囲外で例外。先頭の数値部分だけを読む場合がある"),
     ("整数を文字列に変換する", "string S = to_string(x);", "O(桁数)", "long long x = 123;", ""),
     ("空白を含む1行を読み取る", "getline(cin, S);", "O(読み取る文字数)", "string S;", "直前の >> が残した改行に注意"),
     ("整数入力の後に、次の1行を読み取る", "cin.ignore(numeric_limits<streamsize>::max(), '\\n');\ngetline(cin, S);", "O(読み捨てる文字数 + 読む文字数)", "int N;\ncin >> N;\nstring S;", "行末まで捨ててから読む。次の行の先頭空白は保持"),
@@ -136,10 +136,10 @@ for desc, code, cost, setup, note in [
     ("最小値を読む", "int x = *S.begin();", "O(1)", "set<int> S = {2,5,9};", "空でないこと"),
     ("最大値を読む", "int x = *S.rbegin();", "O(1)", "set<int> S = {2,5,9};", "空でないこと"),
     ("最小値を1個削除する", "S.erase(S.begin());", "ならし O(1)", "multiset<int> S = {2,5,5};", "空でないこと"),
-    ("x以上の最小値を探す", "auto it = S.lower_bound(x);\nif(it != S.end()){\n    int ans = *it;\n}", "O(log N)", "set<int> S = {2,5,9}; int x = 6;", "endなら該当なし"),
-    ("xより大きい最小値を探す", "auto it = S.upper_bound(x);\nif(it != S.end()){\n    int ans = *it;\n}", "O(log N)", "set<int> S = {2,5,9}; int x = 5;", ""),
-    ("x未満の最大値を探す", "auto it = S.lower_bound(x);\nif(it != S.begin()){\n    it--;\n    int ans = *it;\n}", "O(log N)", "set<int> S = {2,5,9}; int x = 6;", "beginから前に戻さない"),
-    ("x以下の最大値を探す", "auto it = S.upper_bound(x);\nif(it != S.begin()){\n    it--;\n    int ans = *it;\n}", "O(log N)", "set<int> S = {2,5,9}; int x = 5;", ""),
+    ("x以上の最小値を探す", "auto it = S.lower_bound(x);\nif(it != S.end()){\n    auto ans = *it;\n}", "O(log N)", "set<int> S = {2,5,9}; int x = 6;", "endなら該当なし"),
+    ("xより大きい最小値を探す", "auto it = S.upper_bound(x);\nif(it != S.end()){\n    auto ans = *it;\n}", "O(log N)", "set<int> S = {2,5,9}; int x = 5;", ""),
+    ("x未満の最大値を探す", "auto it = S.lower_bound(x);\nif(it != S.begin()){\n    it--;\n    auto ans = *it;\n}", "O(log N)", "set<int> S = {2,5,9}; int x = 6;", "beginから前に戻さない"),
+    ("x以下の最大値を探す", "auto it = S.upper_bound(x);\nif(it != S.begin()){\n    it--;\n    auto ans = *it;\n}", "O(log N)", "set<int> S = {2,5,9}; int x = 5;", ""),
     ("小さい順に全要素を読む", "for(auto it = S.begin();it != S.end();it++){\n    cout << *it << endl;\n}", "O(N)", "set<int> S = {2,5,9};", ""),
 ]:
     add(g, desc, code, cost, setup, note)
@@ -207,12 +207,12 @@ for desc, code, setup in [
 g = group("std", "sort", "sort / stable_sort：並べ替え", "Nは並べ替える要素数。元の並びを変更する。区間は添字l以上r未満。")
 V = "vector<int> A = {3,1,4,1,5};\nint l = 1, r = 4;"
 add(g, "配列全体を昇順にする", "sort(A.begin(), A.end());", "O(N log N)", V)
-add(g, "配列全体を降順にする", "sort(A.begin(), A.end(), greater<int>());", "O(N log N)", V)
+add(g, "配列全体を降順にする", "sort(A.begin(), A.end(), greater<>());", "O(N log N)", V)
 add(g, "添字l以上r未満を昇順にする", "sort(A.begin()+l, A.begin()+r);", "O(K log K)", V, "0 ≤ l ≤ r ≤ N")
 add(g, "文字列を文字コード順に並べる", "sort(S.begin(), S.end());", "O(N log N)", 'string S = "cabca";')
 add(g, "pairをfirst優先の昇順にする", "sort(A.begin(), A.end());", "O(N log N)", "vector<pair<int,int>> A = {{2,8},{1,9},{2,3}};")
-add(g, "同じ値の元の順序を保って並べる", "stable_sort(A.begin(), A.end(), [](pair<int,int> a, pair<int,int> b){\n    return a.first < b.first;\n});", "通常 O(N log N) / 補助メモリ不足時 O(N log² N)", "vector<pair<int,int>> A = {{2,8},{1,9},{2,3}};", "同じfirst同士の順序を保つ")
-add(g, "元の添字を値の降順・同値なら添字の昇順に並べる", "sort(order.begin(), order.end(), [&](int i, int j){\n    if(A.at(i) != A.at(j)){\n        return A.at(i) > A.at(j);\n    }\n    return i < j;\n});", "O(N log N)", "vector<int> A = {30,10,30};\nint N = A.size();\nvector<int> order(N);\niota(order.begin(), order.end(), 0);", "比較は同じもの同士でfalseになるようにする。<=や>=は不可")
+add(g, "同じ値の元の順序を保って並べる", "stable_sort(A.begin(), A.end(), [](const auto& a, const auto& b){\n    return a.first < b.first;\n});", "通常 O(N log N) / 補助メモリ不足時 O(N log² N)", "vector<pair<int,int>> A = {{2,8},{1,9},{2,3}};", "同じfirst同士の順序を保つ")
+add(g, "元の添字を値の降順・同値なら添字の昇順に並べる", "vector<int> order(A.size());\niota(order.begin(), order.end(), 0);\nsort(order.begin(), order.end(), [&](int i, int j){\n    if(A.at(i) != A.at(j)){\n        return A.at(i) > A.at(j);\n    }\n    return i < j;\n});", "O(N log N)", "vector<int> A = {30,10,30};", "比較は同じもの同士でfalseになるようにする。<=や>=は不可")
 
 g = group("std", "reverse", "reverse / rotate：反転・回転", "配列も文字列も同じ書き方。区間は添字l以上r未満。")
 for desc, code, cost, setup, note in [
@@ -234,7 +234,7 @@ for desc, code, cost, setup, note in [
     ("隣接する同じ値を1個にまとめる", "A.erase(unique(A.begin(), A.end()), A.end());", "O(N)", "vector<int> A = {1,1,2,1,1};", "離れた同じ値は消えない"),
     ("配列全体から重複を取り除く", "sort(A.begin(), A.end());\nA.erase(unique(A.begin(), A.end()), A.end());", "O(N log N)", "vector<int> A = {3,1,3,2,1};", "元の順序は失われる"),
     ("値xの要素を全部削除する", "A.erase(remove(A.begin(), A.end(), x), A.end());", "O(N)", V+" int x = 1;", "残る要素の相対順序は保つ"),
-    ("条件を満たす要素を全部削除する", "A.erase(remove_if(A.begin(), A.end(), [](int x){\n    return x < 0;\n}), A.end());", "O(N)", "vector<int> A = {3,-1,4,-2};", "trueを返した要素を削除する"),
+    ("条件を満たす要素を全部削除する", "A.erase(remove_if(A.begin(), A.end(), [](auto x){\n    return x < 0;\n}), A.end());", "O(N)", "vector<int> A = {3,-1,4,-2};", "trueを返した要素を削除する"),
     ("値xを全部yに置き換える", "replace(A.begin(), A.end(), x, y);", "O(N)", V+" int x = 1, y = 9;", "要素数は変わらない"),
 ]:
     add(g, desc, code, cost, setup, note)
@@ -261,28 +261,28 @@ for desc, code, note in [
 g = group("std", "aggregate", "min / max / accumulate / count / find：集計・検索", "配列を走査する操作を質問ごとに繰り返すとO(NQ)になる。最小・最大の位置の読み取りは空の配列では使えない。")
 V = "vector<int> A = {4,1,7}; int x = 4;"
 for desc, code, cost, setup, note in [
-    ("2つの値の小さい方を求める", "int ans = min(a, b);", "O(1)", "int a = 3, b = 5;", "2引数の型をそろえる"),
+    ("2つの値の小さい方を求める", "auto ans = min(a, b);", "O(1)", "int a = 3, b = 5;", "2引数の型をそろえる"),
     ("2つの値の大きい方を求める", "long long ans = max(0LL, x);", "O(1)", "long long x = 5;", "xがlong longなら0LL"),
-    ("複数の値の最大を求める", "int ans = max({a, b, c});", "O(個数)", "int a = 2, b = 5, c = 3;", ""),
+    ("複数の値の最大を求める", "auto ans = max({a, b, c});", "O(個数)", "int a = 2, b = 5, c = 3;", ""),
     ("2つの変数の値を交換する", "swap(a, b);", "O(1)", "int a = 2, b = 5;", "intなどの値の場合"),
-    ("配列の最小値を求める", "int ans = *min_element(A.begin(), A.end());", "O(N)", V, "空でないこと"),
-    ("配列の最大値を求める", "int ans = *max_element(A.begin(), A.end());", "O(N)", V, "空でないこと"),
-    ("最小値が最初に現れる添字を求める", "int p = min_element(A.begin(), A.end()) - A.begin();", "O(N)", V, ""),
-    ("添字l以上r未満の最大値を求める", "int ans = *max_element(A.begin()+l, A.begin()+r);", "O(K)", V+" int l = 0, r = 2;", "l < r"),
+    ("配列の最小値を求める", "auto ans = *min_element(A.begin(), A.end());", "O(N)", V, "空でないこと"),
+    ("配列の最大値を求める", "auto ans = *max_element(A.begin(), A.end());", "O(N)", V, "空でないこと"),
+    ("最小値が最初に現れる添字を求める", "int p = min_element(A.begin(), A.end()) - A.begin();", "O(N)", V, "空ならpは0。A.at(p)は読めない"),
+    ("添字l以上r未満の最大値を求める", "auto ans = *max_element(A.begin()+l, A.begin()+r);", "O(K)", V+" int l = 0, r = 2;", "0 ≤ l < r ≤ 要素数"),
     ("配列の合計をlong longで求める", "long long sum = accumulate(A.begin(), A.end(), 0LL);", "O(N)", V, "0ではなく0LLを使う"),
     ("値xの個数を数える", "int cnt = count(A.begin(), A.end(), x);", "O(N)", V, "ソート不要"),
-    ("条件を満たす要素数を求める", "int cnt = count_if(A.begin(), A.end(), [](int x){\n    return x % 2 == 0;\n});", "O(N)", V, ""),
+    ("条件を満たす要素数を求める", "int cnt = count_if(A.begin(), A.end(), [](auto x){\n    return x % 2 == 0;\n});", "O(N)", V, ""),
     ("値xが最初に現れる添字を求める", "auto it = find(A.begin(), A.end(), x);\nif(it != A.end()){\n    int p = it - A.begin();\n}", "O(N)", V, "見つからないとend。ソート不要"),
-    ("全要素が条件を満たすか判定する", "bool ok = all_of(A.begin(), A.end(), [](int x){\n    return x >= 0;\n});", "O(N)", V, "空ならtrue"),
-    ("1個以上の要素が条件を満たすか判定する", "bool ok = any_of(A.begin(), A.end(), [](int x){\n    return x >= 0;\n});", "O(N)", V, "空ならfalse"),
+    ("全要素が条件を満たすか判定する", "bool ok = all_of(A.begin(), A.end(), [](auto x){\n    return x >= 0;\n});", "O(N)", V, "空ならtrue"),
+    ("1個以上の要素が条件を満たすか判定する", "bool ok = any_of(A.begin(), A.end(), [](auto x){\n    return x >= 0;\n});", "O(N)", V, "空ならfalse"),
 ]:
     add(g, desc, code, cost, setup, note)
 
 g = group("std", "numeric", "gcd / lcm / abs / sqrt：数値計算", "intの積は代入先がlong longでも先にintで計算される。1LLを掛けてから計算する。")
 for desc, code, cost, setup, note in [
-    ("最大公約数を求める", "long long g = gcd(a, b);", "O(log min(a,b))（正整数）", "long long a = 12, b = 18;", "gcd(0,0)=0。絶対値が型に収まること"),
-    ("最小公倍数を求める", "long long l = lcm(a, b);", "O(log min(a,b))（正整数）", "long long a = 12, b = 18;", "最小公倍数が型に収まること"),
-    ("絶対値を求める", "long long d = abs(x);", "O(1)", "long long x = -5;", "long longの最小値の絶対値は型に収まらない"),
+    ("最大公約数を求める", "long long g = gcd(1LL * a, b);", "O(log min(a,b))（正整数）", "long long a = 12, b = 18;", "gcd(0,0)=0。aとbの絶対値がlong longに収まるとき限定"),
+    ("最小公倍数を求める", "long long l = lcm(1LL * a, b);", "O(log min(a,b))（正整数）", "long long a = 12, b = 18;", "aとbの絶対値と最小公倍数がlong longに収まるとき限定"),
+    ("絶対値を求める", "long long d = abs(1LL * x);", "O(1)", "long long x = -5;", "long longの最小値の絶対値は型に収まらない"),
     ("平方根を実数で求める", "double x = sqrt(2.0);", "通常 O(1)", "", "浮動小数点の丸め誤差あり"),
     ("非負整数aを正整数bで割って切り上げる", "long long ans = a/b + (a % b != 0);", "O(1)", "long long a = 17, b = 5;", "a ≥ 0、b > 0"),
     ("余りを0以上MOD未満にそろえる", "long long r = x % MOD;\nif(r < 0){\n    r += MOD;\n}", "O(1)", "long long x = -3, MOD = 5;", "MOD > 0"),
@@ -330,10 +330,10 @@ g = group("acl", "modint", "modint：余りを取りながら整数計算", "法
 before = "using mint = atcoder::modint998244353;\n\n"
 for desc, code, cost, setup, note in [
     ("998244353で割った余りを管理する", "mint x = a;", "O(1)", "long long a = 123;", "法を変えるには全体コードの型の別名を変更"),
-    ("余りを取りながら加減乗算する", "mint ans = a*b + c;", "O(1)", "mint a = 10, b = 3, c = 5;", ""),
+    ("余りを取りながら加減乗算する", "mint ans = mint(a)*b + c;", "O(1)", "mint a = 10, b = 3, c = 5;", ""),
     ("余りを整数として出力する", "cout << x.val() << endl;", "O(1)（桁数固定）", "mint x = 123;", ""),
     ("xのn乗の余りを求める", "mint ans = x.pow(n);", "O(log n)", "mint x = 3; long long n = 5;", "n ≥ 0"),
-    ("逆元を掛ける割り算をする", "mint ans = a/b;", "O(log MOD)", "mint a = 10, b = 3;", "整数の切り捨て除算ではない。bの余りが0なら不可"),
+    ("逆元を掛ける割り算をする", "mint ans = mint(a)/b;", "O(log MOD)", "mint a = 10, b = 3;", "整数の切り捨て除算ではない。bの余りが0なら不可"),
     ("余りを管理するDP配列を作る", "vector<mint> dp(N+1, 0);", "O(N)", "int N = 5;", ""),
 ]:
     add(g, desc, code, cost, setup, note, before=before, includes="#include <atcoder/modint>\n")
@@ -343,39 +343,40 @@ add(g, "xのn乗をmで割った余りを求める", "long long ans = atcoder::p
 add(g, "各位置からの接尾辞と先頭が一致する長さを求める", "vector<int> Z = atcoder::z_algorithm(S);", "O(N)", 'string S = "ababa";', "Z[i]はSの先頭とS[i..N)の共通接頭辞長", includes="#include <atcoder/string>\n")
 
 # 定番実装。説明と全体コードのみを表示する。
-g = group("algo", "prefix", "累積和・いもす法", "添字と区間は0始まり。和・加算結果はlong longに収まること。")
+g = group("algo", "prefix", "累積和・いもす法", "添字と区間は0始まり。各要素・各加算値はlong longで入力する。")
 add(g, "更新なしの配列で、区間の和を繰り返し求める", "S.at(r) - S.at(l)", "前処理 O(N) / 質問 O(1) / メモリ O(N)", body="""
 int N, Q;
 cin >> N >> Q;
-vector<long long> A(N), S(N+1, 0);
+vector<__int128> S(N+1, 0);
 for(int i = 0;i < N;i++){
-    cin >> A.at(i);
-    S.at(i+1) = S.at(i) + A.at(i);
+    long long x;
+    cin >> x;
+    S.at(i+1) = S.at(i) + x;
 }
 for(int i = 0;i < Q;i++){
     int l, r;
     cin >> l >> r; // 添字l以上r未満
-    cout << S.at(r)-S.at(l) << endl;
+    cout << decimal(S.at(r)-S.at(l)) << endl;
 }
-""", input="4 3\n3 1 4 2\n1 3\n0 4\n2 2\n", expected="5\n10\n0\n")
-add(g, "二次元配列の長方形内の和を求める", "static_cast<__int128>(S.at(h2).at(w2)) - S.at(h1).at(w2) - S.at(h2).at(w1) + S.at(h1).at(w1)", "前処理 O(HW) / 質問 O(1) / メモリ O(HW)", body="""
+""", before=WIDE_DECIMAL, input="4 3\n3 1 4 2\n1 3\n0 4\n2 2\n", expected="5\n10\n0\n")
+add(g, "二次元配列の長方形内の和を求める", "S.at(h2).at(w2) - S.at(h1).at(w2) - S.at(h2).at(w1) + S.at(h1).at(w1)", "前処理 O(HW) / 質問 O(1) / メモリ O(HW)", body="""
 int H, W, Q;
 cin >> H >> W >> Q;
-vector<vector<long long>> S(H+1, vector<long long>(W+1, 0));
+vector<vector<__int128>> S(H+1, vector<__int128>(W+1, 0));
 for(int h = 0;h < H;h++){
     for(int w = 0;w < W;w++){
         long long x;
         cin >> x;
-        S.at(h+1).at(w+1) = static_cast<__int128>(x) + S.at(h).at(w+1) + S.at(h+1).at(w) - S.at(h).at(w);
+        S.at(h+1).at(w+1) = x + S.at(h).at(w+1) + S.at(h+1).at(w) - S.at(h).at(w);
     }
 }
 for(int i = 0;i < Q;i++){
     int h1, w1, h2, w2;
     cin >> h1 >> w1 >> h2 >> w2; // 行[h1,h2)、列[w1,w2)
-    long long ans = static_cast<__int128>(S.at(h2).at(w2)) - S.at(h1).at(w2) - S.at(h2).at(w1) + S.at(h1).at(w1);
-    cout << ans << endl;
+    __int128 ans = S.at(h2).at(w2) - S.at(h1).at(w2) - S.at(h2).at(w1) + S.at(h1).at(w1);
+    cout << decimal(ans) << endl;
 }
-""", input="2 2 1\n1 2\n3 4\n0 1 2 2\n", expected="6\n")
+""", before=WIDE_DECIMAL, input="2 2 1\n1 2\n3 4\n0 1 2 2\n", expected="6\n")
 add(g, "区間への加算をすべて行った後、各要素の値を求める", "D.at(l) += x; D.at(r) -= x;", "更新合計 O(Q) / 復元 O(N) / メモリ O(N)", body="""
 int N, Q;
 cin >> N >> Q;
@@ -715,10 +716,10 @@ for(int i = 0;i < N;i++){
 cout << ans << endl;
 """
     add(g, "狭義単調増加部分列の最大長を求める"+("（高速版）" if fast else "（二重ループ版）"), "LIS", "時間 "+("O(N log N)" if fast else "O(N²)")+" / メモリ O(N)", note="同じ値を連続して選ばない。高速版のtail全体は実際の部分列とは限らない。", body=body, input="4\n3 1 2 5\n", expected="3\n")
-add(g, "各品物を1個まで選び、重さW以下で価値の和を最大化する", "dp.at(w) = max(dp.at(w), dp.at(w-weight)+value);", "時間 O(NW) / メモリ O(W)", note="N W、各品物の重さ・価値を入力。重さは正整数。価値の合計はlong long内。", body="""
+add(g, "各品物を1個まで選び、重さW以下で価値の和を最大化する", "dp.at(w) = max(dp.at(w), dp.at(w-weight)+value);", "時間 O(N(W+1)) / メモリ O(W+1)", note="N W、各品物の重さ・価値を入力。重さは0以上の整数。", body="""
 int N, W;
 cin >> N >> W;
-vector<long long> dp(W+1, 0);
+vector<__int128> dp(W+1, 0);
 for(int i = 0;i < N;i++){
     int weight;
     long long value;
@@ -727,8 +728,8 @@ for(int i = 0;i < N;i++){
         dp.at(w) = max(dp.at(w), dp.at(w-weight)+value);
     }
 }
-cout << dp.at(W) << endl;
-""", input="3 5\n2 3\n3 4\n4 5\n", expected="7\n")
+cout << decimal(dp.at(W)) << endl;
+""", before=WIDE_DECIMAL, input="3 5\n2 3\n3 4\n4 5\n", expected="7\n")
 
 g = group("algo", "number", "約数・素数・素因数分解")
 add(g, "正整数Nの約数を昇順に列挙する", "for(long long x = 1;x <= N/x;x++)", "時間 O(√N + D log D) / メモリ O(D)", note="Dは約数の個数。N ≥ 1。", body="""
@@ -963,7 +964,7 @@ ALGORITHM_NOTES = {
     "graph-3": "",
     "graph-4": "",
     "graph-5": "⚠︎ 移動回数Kは0以上10¹⁸以下。各頂点の移動先が1つに決まるとき限定",
-    "graph-6": "同じグループ番号の頂点どうしは、有向辺をたどって互いに行き来できる。",
+    "graph-6": "",
     "dp-1": "⚠︎ 余りは998244353で計算する。AtCoder Libraryが必要。",
     "dp-2": "⚠︎ 同じ値を続けて選ぶことはできない",
     "dp-3": "⚠︎ 同じ値を続けて選ぶことはできない。tailの中身は、実際に選べる並びとは限らない。",
@@ -1040,6 +1041,31 @@ def editor_pages(source):
     return with_security_policy(source, wasm=True, asset_integrities=integrities), with_security_policy(offline, wasm=True)
 
 
+def visible_notes(site, local):
+    result = []
+    seen = set()
+    for source, kind in ((site, "updates"), (site, "memos"), (local, "memos")):
+        for note in source.get(kind, []):
+            if note.get("published") is True and note["id"] not in seen:
+                result.append(dict(note, kind=kind))
+                seen.add(note["id"])
+    return sorted(result, key=lambda note: note["at"], reverse=True)
+
+
+def usage_html():
+    paragraphs = []
+    for block in (ROOT / "CODE-USAGE.md").read_text(encoding="utf-8").strip().split("\n\n"):
+        if block.startswith("# "):
+            continue
+        if block.startswith("```"):
+            paragraphs.append("<pre><code>" + html.escape("\n".join(block.splitlines()[1:-1])) + "</code></pre>")
+            continue
+        body = re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(block))
+        body = re.sub(r"\[([^\]]+)\]\((https://[^\s)]+)\)", r'<a href="\2" target="_blank" rel="noopener">\1</a>', body)
+        paragraphs.append("<p>" + body + "</p>")
+    return "\n".join(paragraphs)
+
+
 def generate():
     groups = [g for g in display_groups() if g["key"] not in HIDDEN_GROUPS]
     for g in groups:
@@ -1074,8 +1100,7 @@ for(int i = 1;i < N+1;i++){
     notes = json.loads((ROOT / "site-notes.json").read_text(encoding="utf-8"))
     local_notes_path = ROOT / "site-notes.local.json"
     local_notes = json.loads(local_notes_path.read_text(encoding="utf-8")) if local_notes_path.exists() else {"memos": []}
-    public_notes = [dict(note, kind="updates") for note in notes["updates"] if note["published"]]
-    public_notes += [dict(note, kind="memos") for note in local_notes["memos"] if note["published"]]
+    public_notes = visible_notes(notes, local_notes)
     highlighting = json.loads((ROOT / "syntax-highlighting.json").read_text(encoding="utf-8"))
     for g in groups:
         for item in g["items"]:
@@ -1086,7 +1111,7 @@ for(int i = 1;i < N+1;i++){
                 item[field+"Html"] = cached["html"] if cached and cached["sha256"] == digest else html.escape(item[field], quote=True)
     payload = dict(pages=PAGES, groups=groups, limits=limits, notes=public_notes, source=PUBLIC)
     (ROOT / "reference-data.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
-    template = (ROOT / "page-template.html").read_text(encoding="utf-8")
+    template = (ROOT / "page-template.html").read_text(encoding="utf-8").replace("__CODE_USAGE__", usage_html())
     packed = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     (ROOT / "index.html").write_text(with_security_policy(with_bundled_licenses(template.replace("__REFERENCE_DATA__", packed))), encoding="utf-8")
     editor = ROOT / "mobile-editor.html"
@@ -1098,12 +1123,20 @@ for(int i = 1;i < N+1;i++){
     for page, info in PAGES.items():
         lines = ["# "+info["title"], "", info["subtitle"], "", "[入口へ](../README.md)", ""]
         lines += ["使用言語：**C++23 (GCC 15.2.0)**。ローカルのコンパイル設定は `-std=gnu++23`。", ""]
-        if page == "limits":
+        if page == "notes":
+            lines = ["# "+info["title"], "", "[入口へ](../README.md)", ""]
+            for kind, title in (("updates", "更新履歴"), ("memos", "制作者メモ")):
+                entries = [note for note in public_notes if note["kind"] == kind]
+                if entries:
+                    lines += ["## "+title, ""]
+                for note in entries:
+                    lines += ["### "+note["title"], "", note["at"]+"（日本時間） · "+note["category"], "", note["text"], ""]
+        elif page == "limits":
             for section in limits:
                 lines += ["## "+section["title"], "", section["content"], ""]
         else:
             if page == "std":
-                lines += ["**容器**：vector・string・set・map・queue・stack・deque・priority_queue・pair・tuple", "", "**操作関数**：sort・reverse・rotate・fill・unique・二分探索・集計・数値計算・入出力", ""]
+                lines += ["**コンテナ**：vector・string・set・map・queue・stack・deque・priority_queue・pair・tuple", "", "**操作関数**：sort・reverse・rotate・fill・unique・二分探索・集計・数値計算・入出力", ""]
             if page == "acl":
                 lines += ["**ACLのヘッダが必要です。** ローカルでは `atcoder` フォルダの親を `-I` に指定します。", "", "[公式ドキュメント](https://atcoder.github.io/ac-library/production/document_ja/index.html)", ""]
             for g in groups:
@@ -1127,13 +1160,6 @@ for(int i = 1;i < N+1;i++){
                     if item.get("example"): lines += ["```text", item["example"], "```", ""]
                     lines += ["```cpp", item["full"].rstrip(), "```", ""]
         (docs / info["file"]).write_text("\n".join(lines), encoding="utf-8")
-    (docs / "site-notes.md").write_text(
-        "# 更新履歴・制作者メモ\n\n"
-        "[入口へ](../README.md)\n\n"
-        "更新履歴と公開済みの記録は `site-notes.json`、制作者用の下書きはローカル専用の `site-notes.local.json` で管理します。\n"
-        "公開対象は `published: true` の項目だけです。ローカル下書きファイルは公開リポジトリへアップロードしないでください。\n",
-        encoding="utf-8",
-    )
     print(f"Generated: {len(groups)} sections, {sum(len(g['items']) for g in groups)} complete examples")
 
 

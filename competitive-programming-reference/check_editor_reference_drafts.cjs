@@ -104,9 +104,74 @@ async function main() {
     await peer.waitForFunction(text=>document.querySelector('#editor').value!==text,pasted);
     assert.equal(await page.evaluate(({key,pasted})=>Object.keys(localStorage)
       .filter(k=>k.startsWith(key+':draft:')).some(k=>JSON.parse(localStorage.getItem(k)).code===pasted),{key,pasted}),false);
-    await restore(pasted);await restore(sample.full);
+    await page.bringToFront();await restore(pasted);
+    await peer.bringToFront();
+    const peerEditor=peer.locator('#editor'),peerBefore=await peerEditor.inputValue();
+    await peer.locator('#keyboard-main [data-value="y"]').tap();
+    await peer.waitForFunction(previous=>document.querySelector('#editor').value!==previous,peerBefore);
+    const peerDraft=await peerEditor.inputValue();
+    await page.bringToFront();await page.reload();await equals(pasted);
+    await peer.bringToFront();await peer.reload();
+    await peer.waitForFunction(expected=>document.querySelector('#editor').value===expected,peerDraft);
+    await page.bringToFront();await restore(sample.full);
+    const editor=page.locator('#editor'),mode=page.locator('#editor-mode');
+    await mode.selectOption('native');
+    await editor.fill('ab\nXYZ');
+    await editor.press('End');
+    for(let i=0;i<4;i++)await editor.press('Backspace');
+    await equals('ab');
+    await editor.press('Control+z');await equals('ab\n');
+    await editor.press('Control+z');await equals('ab\nXYZ');
+    await editor.press('Control+Shift+z');await equals('ab\n');
+    await editor.fill('');
+    await editor.pressSequentially('value ');
+    await editor.press('Control+z');await equals('');
+    await editor.press('Control+Shift+z');await equals('value ');
+    await editor.press('Backspace');
+    await editor.pressSequentially('XYZ');
+    await equals('valueXYZ');
+    // Some native editing commands emit only input; others offer a cancelable beforeinput.
+    if(engine==='chromium'){
+      await editor.evaluate(el=>{el.focus();document.execCommand('undo');});
+      await equals('value');
+    }else{
+      await editor.evaluate(el=>el.dispatchEvent(new InputEvent('beforeinput',{inputType:'historyUndo',bubbles:true,cancelable:true})));
+      await equals('value');
+    }
+    await editor.evaluate(el=>el.dispatchEvent(new InputEvent('beforeinput',{inputType:'historyRedo',bubbles:true,cancelable:true})));
+    await equals('valueXYZ');
+    await editor.press('Control+z');await editor.press('Control+z');await equals('value ');
+    await editor.press('Control+f');
+    const query=page.locator('#code-find-query');
+    await query.fill('value');
+    assert.equal(await page.locator('#code-find-count').innerText(),'1/1');
+    await query.press('Escape');
+    await mode.selectOption('read');
+    await editor.press('Control+f');await query.press('Escape');
+    assert.ok(await editor.evaluate(el=>document.activeElement===el),'focus returns to the code in reading mode');
+    await page.locator('#open-editor-options').click();
+    assert.ok(await page.locator('#paste').isDisabled());
+    await page.locator('#open-editor-options').click();
+    await mode.selectOption('native');
+    await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
+      readText:()=>new Promise(resolve=>window.resolveDelayedPaste=resolve)
+    }}));
+    await command('paste');
+    await mode.selectOption('read');
+    await page.evaluate(async()=>{window.resolveDelayedPaste('late clipboard text');await Promise.resolve();});
+    await equals('value ');
+    // Bad metadata or one unreadable record must leave other saved drafts accessible.
+    const recovered='int recovered;\n// intact';
+    await page.addInitScript(({key,recovered})=>{
+      sessionStorage.setItem(key+':position','{');
+      localStorage.setItem(key+':draft:broken','{');
+      localStorage.setItem(key+':archive:usable',JSON.stringify({revision:'usable',at:1,code:recovered,anchor:0,head:0}));
+    },{key,recovered});
+    await page.reload();await equals('value ');
+    await page.locator('#open-editor-options').click();
+    await page.locator('#draft-choices').selectOption('usable');await equals(recovered);
     assert.deepEqual(errors,[]);
-    console.log('PASS '+engine+': double-tap transfer, idempotent reload, separate sample draft, search, manual paste/cancellation, and concurrent previous draft recovery');
+    console.log('PASS '+engine+': reference transfer, draft recovery, code search, native undo/redo, manual paste and reading-mode edit protection');
   } finally { await browser.close(); }
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

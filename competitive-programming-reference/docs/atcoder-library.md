@@ -48,7 +48,7 @@ int main(){
 
 
 ```cpp
-mint ans = a*b + c;
+mint ans = mint(a)*b + c;
 ```
 
 ```cpp
@@ -61,7 +61,7 @@ using mint = atcoder::modint998244353;
 
 int main(){
     mint a = 10, b = 3, c = 5;
-    mint ans = a*b + c;
+    mint ans = mint(a)*b + c;
     return 0;
 }
 ```
@@ -125,7 +125,7 @@ int main(){
 MOD：余りを求めるときの法
 
 ```cpp
-mint ans = a/b;
+mint ans = mint(a)/b;
 ```
 
 ⚠︎ 普通の整数の割り算とは異なる。bを法で割った余りが0のときは使えない
@@ -140,7 +140,7 @@ using mint = atcoder::modint998244353;
 
 int main(){
     mint a = 10, b = 3;
-    mint ans = a/b;
+    mint ans = mint(a)/b;
     return 0;
 }
 ```

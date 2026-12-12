@@ -133,6 +133,10 @@ with tempfile.TemporaryDirectory(prefix="cpp-reference-") as directory:
     includes = set()
     namespaces, runs = [], []
     edge_cases = {
+        "prefix-1": [("3 3\n9223372036854775807 1 -9223372036854775807\n0 2\n1 2\n0 3\n",
+                      "9223372036854775808\n1\n1\n")],
+        "prefix-2": [("1 2 2\n9223372036854775807 1\n0 0 1 2\n0 1 1 2\n", "9223372036854775808\n1\n")],
+        "dp-4": [("2 0\n0 9223372036854775807\n0 1\n", "9223372036854775808\n")],
         "answer-search-2": [("2 9223372036854775807\n9223372036854775807 1\n", "2\n")],
         "enumeration-1": [("2 -9223372036854775808\n9223372036854775807 1\n", "0\n")],
         "prefix-3": [("2 2\n0 1 -5000000000000000000\n1 2 5000000000000000000\n",
@@ -168,6 +172,28 @@ with tempfile.TemporaryDirectory(prefix="cpp-reference-") as directory:
                 cin.rdbuf(inbuf); cout.rdbuf(outbuf); cin.clear(); cout.clear();
                 {compare}
             }}""")
+    # 「この部分をコピー」のコードを、全体コードとは異なる型の入力でも検証する。
+    snippets = {item["id"]: item["code"] for item in items if "code" in item}
+    copy_cases = [
+        ("sort-2", "vector<long long> A = {1, 3000000000LL};", "A.front() == 3000000000LL"),
+        ("sort-6", "vector<pair<long long,int>> A = {{3000000000LL,0},{1,1},{1,2}};",
+         "A[0].second == 1 && A[1].second == 2 && A[2].second == 0"),
+        ("sort-7", "vector<int> A = {5,8,5};", "(order == vector<int>{1,0,2})"),
+        ("aggregate-6", "vector<long long> A = {3000000000LL};", "ans == A.front()"),
+        ("aggregate-13", "vector<long long> A = {3000000000LL};", "ok"),
+        ("fill-7", "vector<long long> A = {3000000000LL,-1};", "A.size() == 1 && A[0] == 3000000000LL"),
+        ("numeric-1", "int a = INT_MIN, b = 0;", "g == 2147483648LL"),
+        ("numeric-2", "int a = 50000, b = 50001;", "l == 2500050000LL"),
+        ("numeric-3", "int x = INT_MIN;", "d == 2147483648LL"),
+        ("modint-2", "using mint = atcoder::modint998244353; int a = 100000, b = 100000, c = 1;",
+         "ans.val() == 10000000001LL % 998244353"),
+        ("modint-5", "using mint = atcoder::modint998244353; int a = 1, b = 2;", "ans.val() == 499122177"),
+    ]
+    for key, setup, condition in copy_cases:
+        runs.append(f"""{{ {setup}
+            {snippets[key]}
+            if(!({condition})){{ cerr << "Copy mismatch: {key}" << endl; return 1; }}
+        }}""")
     bundle = work / "all-examples.cpp"
     bundle.write_text("\n".join(sorted(includes))+"\nusing namespace std;\n"+"\n".join(namespaces)+
                       "\nint main(){\n"+"\n".join(runs)+"\nreturn 0;\n}\n", encoding="utf-8")

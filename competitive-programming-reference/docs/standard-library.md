@@ -6,7 +6,7 @@
 
 使用言語：**C++23 (GCC 15.2.0)**。ローカルのコンパイル設定は `-std=gnu++23`。
 
-**容器**：vector・string・set・map・queue・stack・deque・priority_queue・pair・tuple
+**コンテナ**：vector・string・set・map・queue・stack・deque・priority_queue・pair・tuple
 
 **操作関数**：sort・reverse・rotate・fill・unique・二分探索・集計・数値計算・入出力
 
@@ -951,7 +951,7 @@ N：文字列の文字数
 S.erase(pos, k);
 ```
 
-⚠︎ 第2引数は文字数
+⚠︎ posは0以上、文字数以下。末尾までの残りがk文字未満なら末尾までが対象
 
 ```text
 pos = 1、k = 2
@@ -981,7 +981,7 @@ N：文字列の文字数
 S.replace(pos, k, T);
 ```
 
-⚠︎ 第2引数は文字数
+⚠︎ posは0以上、文字数以下。末尾までの残りがk文字未満なら末尾までが対象
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -1107,7 +1107,7 @@ int main(){
 long long x = stoll(S);
 ```
 
-⚠︎ 変換不能・型の範囲外で例外
+⚠︎ 変換不能・型の範囲外で例外。先頭の数値部分だけを読む場合がある
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -1470,7 +1470,7 @@ N：操作前の要素数
 ```cpp
 auto it = S.lower_bound(x);
 if(it != S.end()){
-    int ans = *it;
+    auto ans = *it;
 }
 ```
 
@@ -1485,7 +1485,7 @@ int main(){
     set<int> S = {2,5,9}; int x = 6;
     auto it = S.lower_bound(x);
     if(it != S.end()){
-        int ans = *it;
+        auto ans = *it;
     }
     return 0;
 }
@@ -1500,7 +1500,7 @@ N：操作前の要素数
 ```cpp
 auto it = S.upper_bound(x);
 if(it != S.end()){
-    int ans = *it;
+    auto ans = *it;
 }
 ```
 
@@ -1515,7 +1515,7 @@ int main(){
     set<int> S = {2,5,9}; int x = 5;
     auto it = S.upper_bound(x);
     if(it != S.end()){
-        int ans = *it;
+        auto ans = *it;
     }
     return 0;
 }
@@ -1531,7 +1531,7 @@ N：操作前の要素数
 auto it = S.lower_bound(x);
 if(it != S.begin()){
     it--;
-    int ans = *it;
+    auto ans = *it;
 }
 ```
 
@@ -1547,7 +1547,7 @@ int main(){
     auto it = S.lower_bound(x);
     if(it != S.begin()){
         it--;
-        int ans = *it;
+        auto ans = *it;
     }
     return 0;
 }
@@ -1563,7 +1563,7 @@ N：操作前の要素数
 auto it = S.upper_bound(x);
 if(it != S.begin()){
     it--;
-    int ans = *it;
+    auto ans = *it;
 }
 ```
 
@@ -1577,7 +1577,7 @@ int main(){
     auto it = S.upper_bound(x);
     if(it != S.begin()){
         it--;
-        int ans = *it;
+        auto ans = *it;
     }
     return 0;
 }
@@ -2535,7 +2535,7 @@ int main(){
 N：操作前の要素数
 
 ```cpp
-sort(A.begin(), A.end(), greater<int>());
+sort(A.begin(), A.end(), greater<>());
 ```
 
 ⚠︎ 追加メモリはGCCの一般的な実装の目安
@@ -2548,7 +2548,7 @@ using namespace std;
 int main(){
     vector<int> A = {3,1,4,1,5};
     int l = 1, r = 4;
-    sort(A.begin(), A.end(), greater<int>());
+    sort(A.begin(), A.end(), greater<>());
     return 0;
 }
 ```
@@ -2633,7 +2633,7 @@ int main(){
 N：操作前の要素数
 
 ```cpp
-stable_sort(A.begin(), A.end(), [](pair<int,int> a, pair<int,int> b){
+stable_sort(A.begin(), A.end(), [](const auto& a, const auto& b){
     return a.first < b.first;
 });
 ```
@@ -2647,7 +2647,7 @@ using namespace std;
 
 int main(){
     vector<pair<int,int>> A = {{2,8},{1,9},{2,3}};
-    stable_sort(A.begin(), A.end(), [](pair<int,int> a, pair<int,int> b){
+    stable_sort(A.begin(), A.end(), [](const auto& a, const auto& b){
         return a.first < b.first;
     });
     return 0;
@@ -2661,6 +2661,8 @@ int main(){
 N：操作前の要素数
 
 ```cpp
+vector<int> order(A.size());
+iota(order.begin(), order.end(), 0);
 sort(order.begin(), order.end(), [&](int i, int j){
     if(A.at(i) != A.at(j)){
         return A.at(i) > A.at(j);
@@ -2678,8 +2680,7 @@ using namespace std;
 
 int main(){
     vector<int> A = {30,10,30};
-    int N = A.size();
-    vector<int> order(N);
+    vector<int> order(A.size());
     iota(order.begin(), order.end(), 0);
     sort(order.begin(), order.end(), [&](int i, int j){
         if(A.at(i) != A.at(j)){
@@ -3054,7 +3055,7 @@ int main(){
 N：操作前の要素数
 
 ```cpp
-A.erase(remove_if(A.begin(), A.end(), [](int x){
+A.erase(remove_if(A.begin(), A.end(), [](auto x){
     return x < 0;
 }), A.end());
 ```
@@ -3066,7 +3067,7 @@ using namespace std;
 
 int main(){
     vector<int> A = {3,-1,4,-2};
-    A.erase(remove_if(A.begin(), A.end(), [](int x){
+    A.erase(remove_if(A.begin(), A.end(), [](auto x){
         return x < 0;
     }), A.end());
     return 0;
@@ -3425,7 +3426,7 @@ int main(){
 
 
 ```cpp
-int ans = min(a, b);
+auto ans = min(a, b);
 ```
 
 ⚠︎ 2引数の型をそろえる
@@ -3437,7 +3438,7 @@ using namespace std;
 
 int main(){
     int a = 3, b = 5;
-    int ans = min(a, b);
+    auto ans = min(a, b);
     return 0;
 }
 ```
@@ -3473,7 +3474,7 @@ int main(){
 
 
 ```cpp
-int ans = max({a, b, c});
+auto ans = max({a, b, c});
 ```
 
 ```cpp
@@ -3483,7 +3484,7 @@ using namespace std;
 
 int main(){
     int a = 2, b = 5, c = 3;
-    int ans = max({a, b, c});
+    auto ans = max({a, b, c});
     return 0;
 }
 ```
@@ -3519,7 +3520,7 @@ int main(){
 N：操作前の要素数
 
 ```cpp
-int ans = *min_element(A.begin(), A.end());
+auto ans = *min_element(A.begin(), A.end());
 ```
 
 ⚠︎ 容器が空のときは使えない
@@ -3531,7 +3532,7 @@ using namespace std;
 
 int main(){
     vector<int> A = {4,1,7}; int x = 4;
-    int ans = *min_element(A.begin(), A.end());
+    auto ans = *min_element(A.begin(), A.end());
     return 0;
 }
 ```
@@ -3543,7 +3544,7 @@ int main(){
 N：操作前の要素数
 
 ```cpp
-int ans = *max_element(A.begin(), A.end());
+auto ans = *max_element(A.begin(), A.end());
 ```
 
 ⚠︎ 容器が空のときは使えない
@@ -3555,7 +3556,7 @@ using namespace std;
 
 int main(){
     vector<int> A = {4,1,7}; int x = 4;
-    int ans = *max_element(A.begin(), A.end());
+    auto ans = *max_element(A.begin(), A.end());
     return 0;
 }
 ```
@@ -3570,7 +3571,7 @@ N：操作前の要素数
 int p = min_element(A.begin(), A.end()) - A.begin();
 ```
 
-⚠︎ 対象の区間が空のときは使えない
+⚠︎ 空ならpは0。A.at(p)は読めない
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -3591,10 +3592,10 @@ int main(){
 K：操作する区間の要素数
 
 ```cpp
-int ans = *max_element(A.begin()+l, A.begin()+r);
+auto ans = *max_element(A.begin()+l, A.begin()+r);
 ```
 
-⚠︎ 対象の区間が空のときは使えない。l < r
+⚠︎ 0 ≤ l < r ≤ 要素数
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -3603,7 +3604,7 @@ using namespace std;
 
 int main(){
     vector<int> A = {4,1,7}; int x = 4; int l = 0, r = 2;
-    int ans = *max_element(A.begin()+l, A.begin()+r);
+    auto ans = *max_element(A.begin()+l, A.begin()+r);
     return 0;
 }
 ```
@@ -3663,7 +3664,7 @@ int main(){
 N：操作前の要素数
 
 ```cpp
-int cnt = count_if(A.begin(), A.end(), [](int x){
+int cnt = count_if(A.begin(), A.end(), [](auto x){
     return x % 2 == 0;
 });
 ```
@@ -3675,7 +3676,7 @@ using namespace std;
 
 int main(){
     vector<int> A = {4,1,7}; int x = 4;
-    int cnt = count_if(A.begin(), A.end(), [](int x){
+    int cnt = count_if(A.begin(), A.end(), [](auto x){
         return x % 2 == 0;
     });
     return 0;
@@ -3719,7 +3720,7 @@ int main(){
 N：操作前の要素数
 
 ```cpp
-bool ok = all_of(A.begin(), A.end(), [](int x){
+bool ok = all_of(A.begin(), A.end(), [](auto x){
     return x >= 0;
 });
 ```
@@ -3733,7 +3734,7 @@ using namespace std;
 
 int main(){
     vector<int> A = {4,1,7}; int x = 4;
-    bool ok = all_of(A.begin(), A.end(), [](int x){
+    bool ok = all_of(A.begin(), A.end(), [](auto x){
         return x >= 0;
     });
     return 0;
@@ -3747,7 +3748,7 @@ int main(){
 N：操作前の要素数
 
 ```cpp
-bool ok = any_of(A.begin(), A.end(), [](int x){
+bool ok = any_of(A.begin(), A.end(), [](auto x){
     return x >= 0;
 });
 ```
@@ -3761,7 +3762,7 @@ using namespace std;
 
 int main(){
     vector<int> A = {4,1,7}; int x = 4;
-    bool ok = any_of(A.begin(), A.end(), [](int x){
+    bool ok = any_of(A.begin(), A.end(), [](auto x){
         return x >= 0;
     });
     return 0;
@@ -3779,10 +3780,10 @@ intの積は代入先がlong longでも先にintで計算される。1LLを掛�
 
 
 ```cpp
-long long g = gcd(a, b);
+long long g = gcd(1LL * a, b);
 ```
 
-⚠︎ gcd(0,0)=0。絶対値が型に収まること
+⚠︎ gcd(0,0)=0。aとbの絶対値がlong longに収まるとき限定
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -3791,7 +3792,7 @@ using namespace std;
 
 int main(){
     long long a = 12, b = 18;
-    long long g = gcd(a, b);
+    long long g = gcd(1LL * a, b);
     return 0;
 }
 ```
@@ -3803,10 +3804,10 @@ int main(){
 
 
 ```cpp
-long long l = lcm(a, b);
+long long l = lcm(1LL * a, b);
 ```
 
-⚠︎ 最小公倍数が型に収まること
+⚠︎ aとbの絶対値と最小公倍数がlong longに収まるとき限定
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -3815,7 +3816,7 @@ using namespace std;
 
 int main(){
     long long a = 12, b = 18;
-    long long l = lcm(a, b);
+    long long l = lcm(1LL * a, b);
     return 0;
 }
 ```
@@ -3827,7 +3828,7 @@ int main(){
 
 
 ```cpp
-long long d = abs(x);
+long long d = abs(1LL * x);
 ```
 
 ⚠︎ long longの最小値の絶対値は型に収まらない
@@ -3839,7 +3840,7 @@ using namespace std;
 
 int main(){
     long long x = -5;
-    long long d = abs(x);
+    long long d = abs(1LL * x);
     return 0;
 }
 ```

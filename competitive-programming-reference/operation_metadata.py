@@ -101,7 +101,6 @@ def enrich(groups):
             note = note.replace('削除する場合は空でないこと','容器が空のときは使えない').replace('空でないこと', '容器が空のときは使えない')
             note = note.replace('0 ≤ pos ≤ N', 'posは0以上、文字数以下').replace('0 ≤ l ≤ r ≤ N','0 ≤ l ≤ r ≤ 要素数')
             if g['key']=='bounds': note = '配列を昇順に並べてあるとき限定。'+note
-            if g['key']=='aggregate' and key in {'aggregate-7','aggregate-8'}: note = '対象の区間が空のときは使えない。'+note
             if key in {'bounds-1','bounds-2'}: note = '配列を昇順に並べてあるとき限定。該当なしならp == N。その位置の値は読めない。'
             if key=='sort-1' or key=='sort-2' or key=='sort-3' or key=='sort-4' or key=='sort-5' or key=='fill-5':
                 note += ' 追加メモリはGCCの一般的な実装の目安。'

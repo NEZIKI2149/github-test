@@ -149,8 +149,6 @@ int main(){
 
 計算量：O(N+M)　メモリ：O(N+M)
 
-同じグループ番号の頂点どうしは、有向辺をたどって互いに行き来できる。
-
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
@@ -703,7 +701,7 @@ int main(){
 
 **目的** : 各品物を1個まで選び、重さW以下で価値の和を最大化する
 
-計算量：O(NW)　メモリ：O(W)
+計算量：O(N(W+1))　メモリ：O(W+1)
 
 ⚠︎ 重さは0以上の整数限定
 
@@ -712,10 +710,26 @@ int main(){
 #include <bits/stdc++.h>
 using namespace std;
 
+// 128ビット整数を10進数で出力するための変換
+string decimal(__int128 value){
+    bool negative = value < 0;
+    string digits;
+    do{
+        int digit = static_cast<int>(value % 10);
+        digits.push_back('0' + abs(digit));
+        value /= 10;
+    }while(value != 0);
+    if(negative){
+        digits.push_back('-');
+    }
+    reverse(digits.begin(), digits.end());
+    return digits;
+}
+
 int main(){
     int N, W;
     cin >> N >> W;
-    vector<long long> dp(W+1, 0);
+    vector<__int128> dp(W+1, 0);
     for(int i = 0;i < N;i++){
         int weight;
         long long value;
@@ -724,7 +738,7 @@ int main(){
             dp.at(w) = max(dp.at(w), dp.at(w-weight)+value);
         }
     }
-    cout << dp.at(W) << endl;
+    cout << decimal(dp.at(W)) << endl;
     return 0;
 }
 ```
@@ -796,22 +810,38 @@ int main(){
 #include <bits/stdc++.h>
 using namespace std;
 
+// 128ビット整数を10進数で出力するための変換
+string decimal(__int128 value){
+    bool negative = value < 0;
+    string digits;
+    do{
+        int digit = static_cast<int>(value % 10);
+        digits.push_back('0' + abs(digit));
+        value /= 10;
+    }while(value != 0);
+    if(negative){
+        digits.push_back('-');
+    }
+    reverse(digits.begin(), digits.end());
+    return digits;
+}
+
 int main(){
     int H, W, Q;
     cin >> H >> W >> Q;
-    vector<vector<long long>> S(H+1, vector<long long>(W+1, 0));
+    vector<vector<__int128>> S(H+1, vector<__int128>(W+1, 0));
     for(int h = 0;h < H;h++){
         for(int w = 0;w < W;w++){
             long long x;
             cin >> x;
-            S.at(h+1).at(w+1) = static_cast<__int128>(x) + S.at(h).at(w+1) + S.at(h+1).at(w) - S.at(h).at(w);
+            S.at(h+1).at(w+1) = x + S.at(h).at(w+1) + S.at(h+1).at(w) - S.at(h).at(w);
         }
     }
     for(int i = 0;i < Q;i++){
         int h1, w1, h2, w2;
         cin >> h1 >> w1 >> h2 >> w2; // 行[h1,h2)、列[w1,w2)
-        long long ans = static_cast<__int128>(S.at(h2).at(w2)) - S.at(h1).at(w2) - S.at(h2).at(w1) + S.at(h1).at(w1);
-        cout << ans << endl;
+        __int128 ans = S.at(h2).at(w2) - S.at(h1).at(w2) - S.at(h2).at(w1) + S.at(h1).at(w1);
+        cout << decimal(ans) << endl;
     }
     return 0;
 }
@@ -1103,18 +1133,35 @@ int main(){
 #include <bits/stdc++.h>
 using namespace std;
 
+// 128ビット整数を10進数で出力するための変換
+string decimal(__int128 value){
+    bool negative = value < 0;
+    string digits;
+    do{
+        int digit = static_cast<int>(value % 10);
+        digits.push_back('0' + abs(digit));
+        value /= 10;
+    }while(value != 0);
+    if(negative){
+        digits.push_back('-');
+    }
+    reverse(digits.begin(), digits.end());
+    return digits;
+}
+
 int main(){
     int N, Q;
     cin >> N >> Q;
-    vector<long long> A(N), S(N+1, 0);
+    vector<__int128> S(N+1, 0);
     for(int i = 0;i < N;i++){
-        cin >> A.at(i);
-        S.at(i+1) = S.at(i) + A.at(i);
+        long long x;
+        cin >> x;
+        S.at(i+1) = S.at(i) + x;
     }
     for(int i = 0;i < Q;i++){
         int l, r;
         cin >> l >> r; // 添字l以上r未満
-        cout << S.at(r)-S.at(l) << endl;
+        cout << decimal(S.at(r)-S.at(l)) << endl;
     }
     return 0;
 }

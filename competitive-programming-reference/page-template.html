@@ -57,27 +57,34 @@ main>.section{min-height:calc(100dvh - var(--reference-header-height,155px) - 12
 main>.section>h2{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.back-to-index{font:400 12px/1.5 system-ui;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:6px 10px;margin-left:auto;white-space:nowrap}
 .algorithm-link{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.algorithm-name{min-width:0}.algorithm-level{flex:0 0 1em;text-align:right;color:inherit}
 .mobile-index .algorithm-label{padding-bottom:0}.algorithm-filter{display:flex;flex-direction:column;align-items:flex-end;gap:5px}.algorithm-level-select{font:inherit;font-size:12px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:5px 6px;min-height:34px;cursor:pointer}.algorithm-label{margin-bottom:0;align-items:flex-start;display:flex;justify-content:space-between;gap:12px;letter-spacing:normal;padding-right:9px}.memory-input-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.memory-scale{white-space:nowrap;font-size:12px}
+.tabs .tab{text-decoration:none}
 .tabs .mobile-editor-link{display:flex;align-items:center;border-bottom:3px solid transparent;text-decoration:none;font-weight:650;color:var(--ink);white-space:nowrap;padding:10px 0 12px}.tabs .mobile-editor-link:hover{color:var(--accent)}
 /* Code blocks use the local VS Code Dark 2026 palette in every page theme. */
 pre.cpp-highlight{background:#121314;color:#BBBEBF;padding:14px;border-radius:5px;color-scheme:dark}
 @media print{pre.cpp-highlight{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 .count-guide{font-weight:400;font-size:12px;text-align:right;margin:14px 14px 4px;white-space:nowrap}#time-result .table-wrap{margin-top:0}
 
+footer .code-permission{margin-top:.5em}
+footer .code-permission summary{width:fit-content;cursor:pointer;color:var(--accent);text-decoration:underline}
+footer .code-permission[open]{max-width:72ch;font-size:14px;color:var(--ink)}
+footer .code-permission pre{white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 <header>
 <div class="topbar"><a class="brand" href="index.html" style="color:inherit;text-decoration:none">ネジキチートシート</a><div class="search-wrap"><input id="search" type="search" autocomplete="off" spellcheck="false" aria-label="全カテゴリから検索" placeholder="ダイクストラ法…"><button type="button" class="clear" id="clear" aria-label="検索を消す">Esc</button><p class="search-help">関数名でも、日本語でも検索できます。例：reverse／逆順</p></div><a class="source-link" id="source" href="https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference" target="_blank" rel="noopener">GitHub ↗</a><div class="theme-controls"><button type="button" class="theme" id="theme" aria-label="配色を切り替える">明 / 暗</button><button type="button" class="theme" id="poison" aria-label="毒の配色を切り替える" aria-pressed="false">毒</button></div></div>
-<nav class="tabs" aria-label="カテゴリ"><button class="tab" data-page="std" type="button">標準ライブラリ</button><button class="tab" data-page="acl" type="button">AtCoder Library</button><button class="tab" data-page="algo" type="button">アルゴリズム</button><button class="tab" data-page="limits" type="button">計算量・メモリ</button><a class="mobile-editor-link" href="mobile-editor.html">スマホ用エディタ</a><button class="tab" data-page="notes" type="button">更新履歴・メモ</button></nav>
+<nav class="tabs" aria-label="カテゴリ"><a class="tab" data-page="std" href="index.html#std">標準ライブラリ</a><a class="tab" data-page="acl" href="index.html#acl">AtCoder Library</a><a class="tab" data-page="algo" href="index.html#algo">アルゴリズム</a><a class="tab" data-page="limits" href="index.html#limits">計算量・メモリ</a><a class="mobile-editor-link" href="mobile-editor.html">スマホ用エディタ</a><a class="tab" data-page="notes" href="index.html#notes">更新履歴・メモ</a></nav>
 </header>
 <div class="layout"><aside id="sidebar" aria-label="目次"></aside><main id="main"></main></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<template id="code-permission"><details class="code-permission"><summary>コードの利用許可</summary>__CODE_USAGE__</details></template>
 <script id="reference-data" type="application/json">__REFERENCE_DATA__</script>
 <script>
 'use strict';
 const DATA = JSON.parse(document.getElementById('reference-data').textContent);
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const siteTitle=document.title;
 const categoryTabs=document.querySelector('nav.tabs');
 const categoryScrollKey='neziki-category-scroll-v1';
 function saveCategoryScroll(){try{sessionStorage.setItem(categoryScrollKey,String(categoryTabs.scrollLeft));}catch(_){}}
@@ -112,7 +119,7 @@ function clearTocHighlight(){
     selectedTocHref='';syncTocHighlight();
 }
 function notify(message){ $('#toast').textContent=message;$('#toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('#toast').classList.remove('show'),2200); }
-function sourceNote(){return '<footer><a href="'+DATA.source+'" target="_blank" rel="noopener">公開ソース・共通の前提</a> · <a href="CODE-USAGE.md" target="_blank" rel="noopener">コードの利用許可</a> · <a href="https://info.atcoder.jp/entry/llm-rules-ja" target="_blank" rel="noopener">AtCoderの利用ルール</a></footer>';}
+function sourceNote(){return '<footer><a href="'+DATA.source+'" target="_blank" rel="noopener">公開ソース・共通の前提</a> · <a href="https://info.atcoder.jp/entry/llm-rules-ja" target="_blank" rel="noopener">AtCoderの利用ルール</a>'+$('#code-permission').innerHTML+'</footer>';}
 function fullCode(i){
     return '<div class="full-code"><div class="code-toolbar"><span>C++23 (GCC 15.2.0) · #include / main() を含む全体コード</span><div class="code-actions"><button type="button" class="copy" data-copy="'+i.id+'">全体コードをコピー</button><button type="button" class="download" data-download="'+i.id+'">C++ファイルを保存</button><button type="button" class="copy" data-editor-full="'+i.id+'">別の下書きで開く</button></div></div><pre class="cpp-highlight"><code>'+i.fullHtml+'</code></pre></div>';
 }
@@ -257,7 +264,11 @@ const algorithmAliases={bfs:['BFS'],dfs:['DFS'],knapsack:['ナップサック'],
 const algorithmLevels={"factorial":"B","dfs":"C","connected-components":"C","bipartite":"D","floyd-warshall":"D","run-length":"C","imos": "C", "sieve": "C", "scc": "E", "grid-bfs": "C", "answer-binary-search": "D", "lis-quadratic": "C", "lis-binary-search": "E", "coordinate-compression": "C", "two-pointers": "C", "permutation-enumeration": "C", "prime-factorization": "C", "primality-trial": "B", "dijkstra": "D", "doubling": "E", "stair-dp": "C", "knapsack": "D", "topological-sort": "D", "prefix-sum-2d": "C", "bfs": "C", "bit-enumeration": "C", "equal-pair-count": "C", "divisors": "B", "prefix-sum": "C"};
 function render(){
     query=$('#search').value.trim();const searching=!!query;
-    normalizedQuery=searchText(query);searchWords=normalizedQuery.split(/\s+/);
+    normalizedQuery=searchText(query);
+    // A pasted C++ name such as std::lower_bound() refers to the same operation.
+    const apiName=normalizedQuery.match(/^(?:::)?(?:std::)?([a-z_][a-z0-9_]*)(?:\s*\(\s*\))?$/);
+    if(apiName)normalizedQuery=apiName[1];
+    searchWords=normalizedQuery.split(/\s+/);
     document.querySelectorAll('.tab').forEach(b=>{b.classList.toggle('active',b.dataset.page===page);b.setAttribute('aria-current',b.dataset.page===page?'page':'false');});
     revealActiveCategory();
     const home=!page&&!searching;
@@ -294,6 +305,8 @@ function render(){
     const matchesLevel=r=>searching||r.page!=='algo'||!algorithmLevel||algorithmLevels[r.parent||r.key]===algorithmLevel;
     const visibleRows=rows.filter(matchesLevel);
     const chosen=visibleRows.find(r=>'#'+r.page+'/'+r.key===selectedTocHref);
+    const viewTitle=chosen?.title||(searching?'「'+query+'」の検索結果':DATA.pages[page]?.title);
+    document.title=viewTitle?viewTitle+' | '+siteTitle:siteTitle;
     selectedTocHref=chosen?'#'+chosen.page+'/'+chosen.key:'';
     if(openGroup===null)openGroup=chosen?.group||'';
     const tools=searching?[]:rows.filter(r=>r.tool);
@@ -336,33 +349,58 @@ function jumpFromHash(preserveIndex=false){
     const top=target&&content?window.scrollY+content.getBoundingClientRect().top-$('header').getBoundingClientRect().height-12:0;
     window.scrollTo({top:Math.max(0,top),left:0,behavior:'instant'});
 }
-function setReferenceLocation(hash,replace=false){
+function referenceURL(hash){
     const url=new URL(location.href);
     url.searchParams.delete('q');
     url.hash=hash;
+    return url;
+}
+function setReferenceLocation(hash,replace=false){
+    const url=referenceURL(hash);
     if(url.href===location.href)return true;
     if(url.protocol==='file:'&&url.search!==location.search){
         if(replace)location.replace(url.href);else location.assign(url.href);
         return false;
     }
-    if(replace)history.replaceState(null,'',url);else history.pushState(null,'',url);
+    const state=hash==='#algo'||hash.startsWith('#algo/')?{algorithmLevel}:null;
+    if(replace)history.replaceState(state,'',url);else history.pushState(state,'',url);
     return true;
+}
+function tocLink(scope,href){
+    return scope&&Array.from(scope.querySelectorAll('.side-link')).find(link=>link.getAttribute('href')===href);
+}
+function scrollToTocLink(link,offset=12){
+    const mobile=isMobile(),sidebar=$('#sidebar');
+    const top=mobile?$('header').getBoundingClientRect().bottom:sidebar.getBoundingClientRect().top;
+    const available=mobile?innerHeight-top:sidebar.clientHeight;
+    const inset=Math.max(0,Math.min(offset,available-link.offsetHeight));
+    const delta=link.getBoundingClientRect().top-top-inset;
+    if(mobile)window.scrollBy({top:delta,behavior:'instant'});
+    else sidebar.scrollTop+=delta;
 }
 document.addEventListener('click',e=>{
     if(e.target.closest('.back-to-index')){
-        const scope=isMobile()?$('.mobile-index'):$('#sidebar');
-        const link=scope&&Array.from(scope.querySelectorAll('.side-link')).find(a=>a.getAttribute('href')===selectedTocHref);
-        if(link){const group=link.closest('.toc-group');if(group){openGroup=group.dataset.group;document.querySelectorAll('.toc-group').forEach(g=>g.open=g.dataset.group===openGroup);}
-            if(isMobile()){window.scrollTo({top:Math.max(0,window.scrollY+link.getBoundingClientRect().top-$('header').getBoundingClientRect().height-12),behavior:'instant'});}
-            else{scope.scrollTo({top:scope.scrollTop+link.getBoundingClientRect().top-scope.getBoundingClientRect().top-12,behavior:'instant'});}
+        const link=tocLink(isMobile()?$('.mobile-index'):$('#sidebar'),selectedTocHref);
+        if(link){
+            const group=link.closest('details.toc-group');
+            if(group){
+                openGroup=group.dataset.group;
+                document.querySelectorAll('details.toc-group').forEach(g=>{g.open=g.dataset.group===openGroup;});
+            }
+            scrollToTocLink(link);
             link.focus({preventScroll:true});
-        }return;
+        }
+        return;
     }
     const summary=e.target.closest('.toc-group>summary');if(summary){e.preventDefault();const top=summary.getBoundingClientRect().top;const key=summary.parentElement.dataset.group;openGroup=openGroup===key?'':key;document.querySelectorAll('.toc-group').forEach(g=>{g.open=g.dataset.group===openGroup;});if(isMobile())requestAnimationFrame(()=>{window.scrollBy({top:summary.getBoundingClientRect().top-top,behavior:'instant'});});return;}
     const link=e.target.closest('.side-link');
     if(!link||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey){return;}
     e.preventDefault();
     selectedTocHref=link.getAttribute('href');
+    if(query){
+        const top=isMobile()?$('header').getBoundingClientRect().bottom:$('#sidebar').getBoundingClientRect().top;
+        history.replaceState({...history.state,resultHref:selectedTocHref,resultOffset:link.getBoundingClientRect().top-top},'');
+    }
     if(!setReferenceLocation(selectedTocHref))return;
     const fromSearch=!!query;
     if(fromSearch)$('#search').value='';
@@ -371,9 +409,13 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
     if(!e.target.matches('.algorithm-level-select'))return;
     algorithmLevel=['B','C','D','E'].includes(e.target.value)?e.target.value:'';
+    const scope=e.target.closest('.mobile-index')?'.mobile-index':'#sidebar';
     const scroll=$('#sidebar').scrollTop;
-    e.target.blur();
-    render();$('#sidebar').scrollTop=scroll;
+    render();
+    if(!selectedTocHref&&location.hash!=='#algo')setReferenceLocation('#algo',true);
+    history.replaceState({...history.state,algorithmLevel},'');
+    $('#sidebar').scrollTop=scroll;
+    $(scope+' .algorithm-level-select').focus({preventScroll:true});
 });
 function locationQuery(){
     if(location.hash.startsWith('#search/')){
@@ -399,16 +441,31 @@ function editSearch(){
     }
     page='';clearTocHighlight();render();showResultsTop();
 }
-$('#search').addEventListener('input',editSearch);
+$('#search').addEventListener('input',e=>{if(!e.isComposing)editSearch();});
+$('#search').addEventListener('compositionend',editSearch);
 function clearSearch(){
-    clearTocHighlight();
     $('#search').value='';
+    if(!query&&!locationQuery())return;
+    clearTocHighlight();
     page=history.state?.searchPage||page;
     if(setReferenceLocation(page?'#'+page:'',true)){render();showResultsTop();}
 }
 $('#clear').addEventListener('click',()=>{clearSearch();$('#search').focus();});
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{clearTocHighlight();page=b.dataset.page;openGroup=isMobile()?'':null;mobileIndexOpen=true;$('#search').value='';query='';if(!setReferenceLocation('#'+page))return;render();window.scrollTo(0,0);}));
-document.addEventListener('keydown',e=>{const editing=['INPUT','TEXTAREA'].includes(document.activeElement.tagName)||document.activeElement.isContentEditable;if(e.key==='/'&&!editing){e.preventDefault();$('#search').focus();}if(e.key==='Escape'&&document.activeElement===$('#search')){clearSearch();$('#search').blur();}});
+$('.brand').href=referenceURL('');
+for(const tab of categoryTabs.querySelectorAll('[data-page]'))tab.href=referenceURL('#'+tab.dataset.page);
+categoryTabs.addEventListener('click',event=>{
+    const tab=event.target.closest('.tab[data-page]');
+    if(!tab||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();
+    clearTocHighlight();
+    page=tab.dataset.page;
+    openGroup=isMobile()?'':null;
+    mobileIndexOpen=true;
+    $('#search').value='';
+    query='';
+    if(setReferenceLocation('#'+page)){render();showResultsTop();}
+});
+document.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229||e.ctrlKey||e.altKey||e.metaKey)return;const editing=['INPUT','TEXTAREA'].includes(document.activeElement.tagName)||document.activeElement.isContentEditable;if(e.key==='/'&&!editing){e.preventDefault();$('#search').focus();}if(e.key==='Escape'&&document.activeElement===$('#search')){clearSearch();$('#search').blur();}});
 document.addEventListener('click',async e=>{const copy=e.target.closest('[data-copy],[data-shortcopy]');if(copy){const short=!!copy.dataset.shortcopy;const item=entries.get(copy.dataset.shortcopy||copy.dataset.copy);const code=short?item.code:item.full;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(code);}else{const ta=document.createElement('textarea');ta.value=code;ta.style.position='fixed';ta.style.left='-9999px';document.body.append(ta);ta.select();const success=document.execCommand('copy');ta.remove();if(!success)throw Error('copy');}notify(short?'短いコードをコピーしました':'全体コードをコピーしました');}catch{notify('コピーできませんでした。.cppを保存するか、コードを選択してください');}}
 const dl=e.target.closest('[data-download]');if(dl){const item=entries.get(dl.dataset.download);const url=URL.createObjectURL(new Blob([item.full],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=item.id+'.cpp';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}});
 let lastStandardTheme='dark';
@@ -450,7 +507,19 @@ try{
 applyTheme(initialTheme);
 function restoreLocation(){
     $('#search').value=locationQuery();
+    if(location.hash==='#algo'||location.hash.startsWith('#algo/'))algorithmLevel=history.state?.algorithmLevel||'';
     jumpFromHash();
+    const scope=isMobile()?$('.mobile-index'):$('#sidebar');
+    if(query){
+        const link=tocLink(scope,history.state?.resultHref);
+        if(link){scrollToTocLink(link,history.state.resultOffset);link.focus({preventScroll:true});}
+    }else if(!isMobile()&&selectedTocHref){
+        const link=tocLink(scope,selectedTocHref);
+        if(link){
+            const rect=link.getBoundingClientRect(),box=scope.getBoundingClientRect();
+            if(rect.top<box.top||rect.bottom>box.bottom)scrollToTocLink(link);
+        }
+    }else if(!selectedTocHref){$('#sidebar').scrollTop=0;}
 }
 history.scrollRestoration='manual';
 window.addEventListener('popstate',restoreLocation);
