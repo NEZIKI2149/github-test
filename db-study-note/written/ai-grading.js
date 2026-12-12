@@ -20,7 +20,7 @@ const WrittenAI = (() => {
   let refreshVisible;
 
   async function checkAvailability() {
-    if (availability !== "idle" && availability !== "error") return;
+    if (availability === "checking" || availability === "ready") return;
     availability = "checking";
     refreshVisible?.();
     try {
@@ -70,17 +70,26 @@ const WrittenAI = (() => {
     retry.addEventListener("click",checkAvailability);
     const output = el("div",undefined,"ai-feedback");
     output.dataset.aiFeedback = ""; output.setAttribute("aria-live","polite");
-    root.append(notice,form,status,retry,output);
+    const earlier = el("details",undefined,"ai-feedback");
+    earlier.dataset.aiPrevious = "";
+    root.append(notice,form,status,retry,output,earlier);
 
     function matches(record, value) {
       return record && record.answer === value && record.prompt === q.prompt && record.version === c.gradingVersion;
+    }
+
+    function comments(feedback) {
+      const list = el("dl");
+      for (const [k,label] of Object.entries(labels)) list.append(el("dt",label),el("dd",feedback[k]));
+      return list;
     }
 
     function refresh() {
       const value = answer(), size = [...value].length;
       const request = requests.get(key);
       const saved = Written.get(key);
-      const feedback = matches(saved,value) && valid(saved.feedback) ? saved.feedback : null;
+      const sameAnswer = saved.answer === value && valid(saved.feedback);
+      const feedback = sameAnswer && WrittenRubrics.currentFeedback(c,index,saved) ? saved.feedback : null;
       const pending = Boolean(request?.pending);
       const error = matches(request,value) ? request.error : "";
       const exceedsLimit = mode === "lesson" && q.limit && size > q.limit;
@@ -88,10 +97,11 @@ const WrittenAI = (() => {
       const ready = availability === "ready";
       notice.hidden = !ready;
       form.hidden = !ready;
-      retry.hidden = availability !== "error";
+      retry.hidden = availability !== "error" && availability !== "preparing";
       submit.disabled = !ready || !supported || !value.trim() || size > 1200 || exceedsLimit || pending || Boolean(feedback);
       submit.textContent = pending ? "採点中…" : feedback ? "採点済み" : "AIで採点する";
-      if (submit.disabled) {auth.hidden = true; password.value = "";}
+      auth.hidden = submit.disabled || Boolean(passphrase);
+      if (auth.hidden) password.value = "";
       status.textContent = !supported ? errors.version : size > 1200 ? "AI採点は1,200字まで利用できます。" :
         exceedsLimit ? "設問の字数以内にすると採点できます。" : pending ? "採点結果を待っています。" :
         error || "";
@@ -101,11 +111,16 @@ const WrittenAI = (() => {
         else status.textContent = "AI採点の公開状態を確認しています。";
       }
       status.hidden = !status.textContent;
+      earlier.hidden = !sameAnswer || Boolean(feedback);
+      earlier.replaceChildren();
+      if (!earlier.hidden) {
+        earlier.append(el("summary","以前の採点基準による講評を読む"),
+          el("p","この答案を以前の教材で採点した結果です。"),el("p","当時の設問　"+saved.prompt),
+          el("h3","以前の判定　"+saved.feedback.grade),comments(saved.feedback));
+      }
       output.replaceChildren(); output.hidden = !feedback;
       if (!feedback) return;
-      const list = el("dl");
-      for (const [k,label] of Object.entries(labels)) list.append(el("dt",label),el("dd",feedback[k]));
-      output.append(el("h3","AIの講評　"+feedback.grade),list);
+      output.append(el("h3","AIの講評　"+feedback.grade),comments(feedback));
     }
 
     function askForPassphrase(message) {
@@ -143,7 +158,7 @@ const WrittenAI = (() => {
           request.error = errors[data?.error] || errors.unavailable;
         } else if (valid(data?.feedback)) {
           passphrase = code;
-          if (storedAnswer() === value) Written.put(key,{...record,feedback:data.feedback});
+          if (storedAnswer() === value) Written.put(key,{...record,inputHash:WrittenRubrics.input(c,index),feedback:data.feedback});
         } else request.error = errors.provider;
       } catch {
         request.error = "採点結果を受信できませんでした。通信状態を確認してください。";

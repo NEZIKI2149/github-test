@@ -8,7 +8,7 @@ registerWritten({
   "materials": [
     {
       "title": "資料1　表と締め規則",
-      "text": "観測所はStation(site)で管理し、siteは全体で一意。採水はSample(sid,site,taken)で、sidは全体で一意、takenは採水日。検査はTest(sid,rev,approved_at,val)で、PKは(sid,rev)。revは採水ごとに1から増え、過去回は残る。\n7月3日00:00を締めとする6月報を作る。6月に採水した行だけを対象とし、各採水について締めより前に承認された回のうち最大のrevを採用する。approved_atがNULLなら未承認。承認日時を後から過去へ戻すことは禁止し、承認後の同じ回は書き換えない。valの0は有効な数値、NULLは承認されても定量値が得られなかったことを示す。"
+      "text": "観測所はStation(site)で管理し、siteは全体で一意。採水はSample(sid,site,taken)で、sidは全体で一意、takenは採水日。観測所台帳と確定した採水行は、この設問の集計・再作成を通じて変わらない。検査はTest(sid,rev,approved_at,val)で、PKは(sid,rev)。revは採水ごとに1から増え、過去回は残る。\n7月3日00:00を締めとする6月報を作る。6月に採水した行だけを対象とし、各採水について締めより前に承認された回のうち最大のrevを採用する。approved_atがNULLなら未承認。承認日時を後から過去へ戻すことは禁止し、承認後の同じ回は書き換えない。valの0は有効な数値、NULLは承認されても定量値が得られなかったことを示す。"
     },
     {
       "title": "資料2　観測所と採水",
@@ -113,7 +113,7 @@ registerWritten({
     },
     {
       "title": "資料4　SQLの骨格",
-      "text": "各観測所に対して採水数、採用回が存在する採水数、数値がある採水数、平均値を出す。空集合の平均はNULLでよい。:start＝6月1日、:end＝7月1日、:close＝7月3日00:00。Tは対象期間の採水、Kは各採水で利用できる承認回に順位を付けた中間表。",
+      "text": "各観測所に対して採水数、採用回が存在する採水数、数値がある採水数、平均値を出す。valは小数を扱える数値型とし、平均は小数のまま返す。平均の対象となる数値が0件ならNULLとする。:start＝6月1日、:end＝7月1日、:close＝7月3日00:00。Tは対象期間の採水、Kは各採水で利用できる承認回に順位を付けた中間表。",
       "code": "WITH T AS (\n  SELECT sid, site FROM Sample\n  WHERE taken >= :start AND taken < :end\n), K AS (\n  SELECT x.sid, x.rev, x.val,\n         ROW_NUMBER() OVER (【a】) AS rn\n  FROM Test x JOIN T ON T.sid = x.sid\n  WHERE 【b】\n)\nSELECT s.site, COUNT(t.sid) AS n_sample,\n       【c】 AS n_approved, 【d】 AS n_value, AVG(k.val) AS mean\nFROM Station s\nLEFT JOIN T t ON s.site = t.site\nLEFT JOIN K k ON t.sid = k.sid AND k.rn = 1\nGROUP BY s.site"
     },
     {
@@ -171,7 +171,7 @@ registerWritten({
         "Bは二つの採水、採用回一つ、数値ゼロ件で平均NULL",
         "Cを0件の行として残す"
       ],
-      "why": "Aの0は分母に入る。BのS3はNULL、S4には締め前の回がない。CもStation側を起点にするので1行出力される。"
+      "why": "Aの0は分母に入る。BのS3はNULL、S4には締め前の回がない。CもStationを起点にするので1行出力される。A・B・Cの順は答案での指定である。SQLの出力順も固定するには、最後にORDER BY s.siteを加える。"
     },
     {
       "title": "設問2(4)　補った行の消失",
@@ -181,7 +181,7 @@ registerWritten({
         "Cは0件表示でなく行自体が消える",
         "BのS4が失われ1件になり、S3は残る"
       ],
-      "why": "未採用を保持する箇所は二段目の外部結合。BにはS3の採用回があるので、Bというグループ全体が消えるわけではない。"
+      "why": "二段目のLEFT JOINでは、一致する採用回がないS4にも、k側をNULLにした行が補われる。BにはS3の採用回があるので、Bというグループ全体が消えるわけではない。"
     },
     {
       "title": "設問3(1)　二種類の締め直し",

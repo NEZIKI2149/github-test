@@ -23,6 +23,49 @@ async function check(base,width,cases) {
     return new Promise(resolve=>{frame.onload=()=>resolve(frame.contentDocument); frame.src=new URL(s,base);});
   }
   function input(d,field,text) {field.value=text;field.dispatchEvent(new d.defaultView.Event("input",{bubbles:true}));}
+  async function checkSharedDraft(url, key) {
+    result.textContent="WAIT "+trace+" load";
+    const d=await visit(url), first=d.querySelector(".draft");
+    input(d,first,"初稿");
+    const peer=document.createElement("iframe");
+    const loaded=new Promise(resolve=>{peer.onload=resolve;});
+    peer.src=new URL(url,base);
+    document.body.append(peer);
+    await loaded;
+    const win=peer.contentWindow, other=peer.contentDocument, second=other.querySelector(".draft");
+    function fromFirst(text) {
+      result.textContent="WAIT "+trace+" "+text;
+      return new Promise(resolve=>{
+        function changed(e) {
+          if(e.key===key) {win.removeEventListener("storage",changed);resolve();}
+        }
+        win.addEventListener("storage",changed);
+        input(d,first,text);
+      });
+    }
+    try {
+      await fromFirst("受信した更新");
+      ok(second.value==="受信した更新","idle page ignored another tab");
+      second.setSelectionRange(2,2);
+      second.dispatchEvent(new win.CompositionEvent("compositionstart"));
+      await fromFirst("別タブで完成した根拠");
+      ok(second.value==="受信した更新" && second.selectionStart===2,"composition or cursor changed");
+      input(other,second,"変換中に書いた別解");
+      second.dispatchEvent(new win.CompositionEvent("compositionend"));
+      const reloaded=await new Promise(resolve=>{
+        frame.onload=()=>resolve(frame.contentDocument);
+        frame.contentWindow.location.reload();
+      });
+      ok(reloaded.querySelector(".draft").value==="変換中に書いた別解","active answer lost");
+      ok(reloaded.querySelector(".answer-block textarea[readonly]")?.value==="別タブで完成した根拠","concurrent draft lost");
+      const restoredWindow=frame.contentWindow;
+      restoredWindow.dispatchEvent(new restoredWindow.PageTransitionEvent("pageshow",{persisted:true}));
+      reloaded.querySelector(".draft").value="履歴に残った古い値";
+      await new Promise(resolve=>setTimeout(resolve,10));
+      ok(reloaded.querySelector(".draft").value==="変換中に書いた別解","browser history restored an obsolete draft");
+      return reloaded;
+    } finally {peer.remove();}
+  }
   try {
     const root=await visit("index.html");
     ok(root.querySelectorAll('nav a[href^="written/"]').length===2,"A-2 entry points");
@@ -64,12 +107,44 @@ async function check(base,width,cases) {
       }
       d=await visit(page);const search=d.querySelector('input[type="search"]');
       input(d,search,units[0].id.replaceAll("-","−"));ok(d.querySelectorAll(".unit").length===1,"minus search");
+      const ref=units[0].sources[0];
+      input(d,search,"Ｒ"+ref.year+" 午後"+(ref.part===1?"Ⅰ":"Ⅱ")+" 問"+ref.question);
+      const expected=units.filter(c=>c.sources.some(s=>s.year===ref.year && s.part===ref.part && s.question===ref.question));
+      ok(d.querySelectorAll(".unit").length===expected.length,"year, paper and question must match one source");
       input(d,search,"一致しない語ZZZZ");ok(d.querySelectorAll(".unit").length===0,"empty search");
+      d.querySelector(".written-contents button").click();
+      ok(!search.value && d.querySelectorAll(".unit").length===units.length,"cannot clear empty search");
       const mocks=cases.filter(c=>c.id.startsWith("EX"+part+"-"));
       if(mocks.length) ok(d.querySelector('a[href*="mode=exam"]'),"exam entry");
+      d=await visit(page+"?view=review&search="+encodeURIComponent("次回 根拠"));
+      ok(d.querySelectorAll(".unit").length===units.length,"review notes not searchable");
+      d=await visit(page+"?unit="+units[0].id+"#q-2");
+      const q=units[0].questions[1], win=frame.contentWindow;
+      const savedSet=win.Storage.prototype.setItem;
+      win.Storage.prototype.setItem=()=>{throw new win.DOMException("full","QuotaExceededError");};
+      input(d,d.querySelector(".draft"),"一時保存の答案");
+      d.querySelectorAll(".question-pager button")[0].click();
+      ok(d.querySelector(".draft").value===units[0].questions[0].model,"quota failure hid earlier saved answer");
+      d.querySelectorAll(".question-pager button")[1].click();
+      ok(d.querySelector(".draft").value==="一時保存の答案" && !d.querySelector("#save-notice").hidden,"quota failure lost current draft");
+      win.Storage.prototype.setItem=savedSet;
+      input(d,d.querySelector(".draft"),q.model);
     }
+    trace="Shared lesson draft";
+    await checkSharedDraft("written/b1.html?unit=B1-1-1#q-1","db-written:B1-1-1:q1");
+    trace="Shared timed draft";
+    const examUrl="written/b2.html?mode=exam", timerKey="db-written:B2:exam";
+    const setup=await visit(examUrl);
+    const now=Date.now();
+    setup.defaultView.localStorage.setItem(timerKey,JSON.stringify({status:"running",startedAt:now,deadline:now+7200000,
+      selected:["EX2-1"],active:"EX2-1",positions:{},answers:{}}));
+    const exam=await checkSharedDraft(examUrl,timerKey);
+    for(const label of ["提出内容を確認する","答案を提出する"])
+      [...exam.querySelectorAll("button")].find(b=>b.textContent===label).click();
+    ok(exam.querySelector(".learner-answer")?.textContent==="変換中に書いた別解","wrong official answer");
+    ok(!exam.querySelector(".draft") && exam.querySelector(".answer-block textarea[readonly]")?.value==="別タブで完成した根拠","submitted alternate is editable or missing");
     result.textContent="PASS";
-  } catch(e) {result.textContent="FAIL "+e.message;}
+  } catch(e) {result.textContent="FAIL "+trace+" "+e.message+" "+(e.stack||"").split("\n")[1];}
 }
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),"db-written-check-"));
 try {
@@ -80,7 +155,7 @@ try {
     const run=spawnSync(browser,["--headless","--disable-extensions","--disable-gpu","--no-first-run","--allow-file-access-from-files","--virtual-time-budget=250000","--user-data-dir="+path.join(dir,"profile"+width),"--dump-dom",pathToFileURL(harness).href],{encoding:"utf8",timeout:120000,windowsHide:true,maxBuffer:12*1024*1024});
     const outcome=run.stdout?.match(/<pre id="result">([^<]*)<\/pre>/)?.[1];
     if(outcome!=="PASS")throw Error(width+"px "+(outcome||run.error||run.status));
-    console.log(width+"px: passed "+cases.filter(c=>c.id.startsWith("B")).length+" unit flows");
+    console.log(width+"px: passed "+cases.filter(c=>c.id.startsWith("B")).length+" unit flows and shared lesson/exam drafts");
   }
 } finally {
   const real=fs.realpathSync(dir);

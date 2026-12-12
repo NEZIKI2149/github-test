@@ -25,9 +25,13 @@
 .query {display:flex;gap:.55rem;align-items:center}
 .query input,.draft,.note-input {width:100%;border:1px solid var(--rule);background:var(--surface);border-radius:5px;padding:.6rem .75rem}
 .query input {min-height:44px}
+.written-columns select {min-height:40px;border:1px solid var(--rule);border-radius:5px;padding:.25rem .5rem;font:inherit;color:var(--ink);background:var(--surface)}
+.answer-block > label {display:block}
+.written-columns button:disabled,.answer-block button:disabled,.exam-selection button:disabled {cursor:default;background:var(--page);border-color:var(--rule);color:var(--dim)}
 .draft,.note-input {font:inherit;resize:vertical;line-height:1.65;min-height:7.5rem}
 .note-input {min-height:4rem}
 .case-grid {display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);align-items:start;gap:clamp(14px,2vw,28px);margin:18px 0}
+.case-grid > *,.written-columns > * {min-width:0}
 .case-docs {position:sticky;top:10px;max-height:calc(100vh - 22px);overflow:auto;overscroll-behavior:contain}
 .case-docs article+article {margin-top:1.2rem;border-top:1px solid var(--rule);padding-top:1rem}
 .case-docs article > *+*,.worked > *+* {margin-top:.65rem}
@@ -45,6 +49,9 @@
 .question-pager {gap:.35rem}
 .question-pager a,.question-pager button {display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:.2rem .7rem;background:var(--surface);border:1px solid var(--rule);border-radius:5px;color:var(--ink);text-decoration:none}
 .question-pager [aria-current] {font-weight:700;border-color:var(--teal);color:var(--teal)}
+.question-pager [data-filled]::after {content:"✓" / "";font-size:.78em;margin-left:.22em}
+.missing-answers summary {cursor:pointer;color:var(--teal);padding:.35rem 0}
+.missing-answers .exam-actions {margin:.25rem 0}
 .case-controls {display:flex;gap:1.2rem;flex-wrap:wrap;margin-top:.7rem}
 .self-check,.learner-answer {padding:12px 14px;border-left:3px solid var(--teal);background:var(--pale);margin:.8rem 0}
 .self-check > *+* {margin-top:.65rem}
@@ -61,8 +68,8 @@
 .over-limit {color:#a83b1f;font-weight:bold}
 .exam-timer {font-variant-numeric:tabular-nums;font-weight:700}
 .session-bar {position:sticky;top:0;z-index:2;border-bottom:1px solid var(--rule);padding:.4rem .7rem;display:flex;gap:1rem;flex-wrap:wrap;align-items:center;background:var(--surface)}
-.exam-body .case-docs {top:3.8rem;max-height:calc(100vh - 4.5rem)}
-.exam-body .answer-block {scroll-margin-top:4rem}
+.exam-body .case-docs {top:calc(var(--session-height,0px) + .6rem);max-height:calc(100vh - var(--session-height,0px) - 1.2rem)}
+.exam-body :is(.case-docs,.answer-block,.exam-selection h2,.written-heading h1,#paper-title) {scroll-margin-top:calc(var(--session-height,0px) + .75rem)}
 #page-title:focus,.answer-block h2:focus {outline-offset:4px}
 .official > div {margin:9px 0}
 .official-links a {padding-block:.25rem}
@@ -81,5 +88,10 @@
  .case-docs,.exam-body .case-docs {position:static;max-height:none;overflow:visible}
  .mobile-jump {display:inline-block}
  .table-scroll th,.table-scroll td {padding:.4rem}
- .answer-block,.case-docs {scroll-margin-top:3.5rem}
+ .answer-block,.case-docs {scroll-margin-top:.65rem}
+}
+@media(max-height:450px) {
+ .session-bar {position:static}
+ .exam-body :is(.case-docs,.answer-block,.exam-selection h2,.written-heading h1,#paper-title) {scroll-margin-top:.5rem}
+ .case-docs,.exam-body .case-docs {position:static;max-height:none}
 }

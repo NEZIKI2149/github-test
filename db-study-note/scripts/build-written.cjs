@@ -3,12 +3,28 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const crypto = require("node:crypto");
+const {gradingCase} = require("./build-grading-catalog.cjs");
+// Before checks carried their criterion text, they referred to this published rubric by position.
+const legacy = require("./written-legacy-rubrics.json").cases;
 const folder = path.resolve(__dirname, "../written");
-const read = name => fs.readFileSync(path.join(folder,name),"utf8");
+const read = name => fs.readFileSync(path.join(folder,name),"utf8").replace(/\r\n/g,"\n");
 const versioned = file => file + "?v=" + crypto.createHash("sha256").update(read(file)).digest("hex").slice(0,10);
 const files = process.argv.length > 2 ? process.argv.slice(2) : fs.readdirSync(folder).filter(file=>/^(?:b[12]|exam)-[\w-]+\.js$/.test(file)).sort();
 const cases = new Map();
 function insist(ok, label) { if (!ok) throw new Error(label); }
+function reviewMetadata(c) {
+  const {caseText, questions} = gradingCase(c);
+  const prior = legacy[c.id];
+  return {
+    legacyVersion: prior?.version,
+    questions: questions.map((q,i) => {
+      const old = prior?.questions[i];
+      const input = crypto.createHash("sha256").update(JSON.stringify([caseText,q])).digest("hex");
+      return {input, sameLegacyInput:old?.input === input,
+        legacyPositions:q.criteria.map(label=>old ? old.criteria.indexOf(label) : -1)};
+    })
+  };
+}
 for (const file of files) {
   insist(/^(?:b[12]|exam)-[\w-]+\.js$/.test(file), file);
   vm.runInNewContext(read(file), {registerWritten(c) {
@@ -25,7 +41,7 @@ for (const file of files) {
       if (q.limit) insist(Number.isInteger(q.limit) && [...q.model].length<=q.limit, "Answer exceeds limit: "+id+" "+(i+1)+" "+[...q.model].length+"/"+q.limit);
     }
     for (const s of c.sources) insist([4,5,6,7].includes(s.year) && [1,2].includes(s.part) && Number.isInteger(s.question) && s.question>=1 && s.question<=(s.part===1?3:2) && s.note, "Invalid reference "+id);
-    cases.set(id,{file,part:Number(id.match(/\d/)[0])});
+    cases.set(id,{file,part:Number(id.match(/\d/)[0]), review:reviewMetadata(c)});
   }},{filename:file});
 }
 // Explicit filenames build a reviewed cohort. An ordinary full build must contain the whole syllabus.
@@ -46,10 +62,12 @@ for(const part of [1,2]){
   const scripts = [...new Set(included.map(([,c])=>c.file))];
   const subject="科目B-"+part;
   const script=file=>'<script defer src="'+versioned(file)+'"></script>';
+  const reviews=Object.fromEntries(included.map(([id,c])=>[id,c.review]));
   const html='<!doctype html>\n<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#143f46">\n'+
     '<title>'+subject+' 学習目次｜データベーススペシャリスト</title>\n'+
     '<link rel="stylesheet" href="'+versioned("../style.css")+'"><link rel="stylesheet" href="'+versioned("../tools.css")+'"><link rel="stylesheet" href="'+versioned("written.css")+'">\n'+
-    '<script src="'+versioned("../tools.js")+'"></script>\n'+["../study-catalog.js","../common.js","ai-grading.js","written.js",...(included.some(([id])=>id.startsWith("EX"))?["timed.js"]:[]),...scripts].map(script).join("\n")+
+    '<script id="review-metadata" type="application/json">'+JSON.stringify(reviews)+'</script>\n'+
+    '<script src="'+versioned("../tools.js")+'"></script>\n'+["../study-catalog.js","../common.js","rubrics.js","ai-grading.js","written.js",...(included.some(([id])=>id.startsWith("EX"))?["timed.js"]:[]),...scripts].map(script).join("\n")+
     '\n</head><body data-subject="'+part+'"><a class="skip" href="#main">本文へ</a><header class="top"><div class="bar sheet">'+
     '<a class="brand" href="../index.html"><span class="db-mark" aria-hidden="true"><i></i></span><span>データベーススペシャリスト<small>記述式 学習ノート</small></span></a>'+
     '<nav class="subjects" aria-label="科目を選ぶ"><a href="../index.html">科目A-2</a><a href="b1.html"'+(part===1?' aria-current="true"':'')+'>科目B-1</a><a href="b2.html"'+(part===2?' aria-current="true"':'')+'>科目B-2</a></nav></div></header>'+

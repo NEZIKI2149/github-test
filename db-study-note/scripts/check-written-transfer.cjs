@@ -59,7 +59,9 @@ async function check() {
   const feedback = {grade:"部分正解",strength:"主体を特定した。",missing:"期間の条件を補う。",revision:"境界日を明記する。"};
   function addFeedback(key, answer, caseFile) {
     const src = Array.from(doc.scripts).filter(s=>s.src).map(s => new URL(s.src)).find(url => url.pathname.endsWith("/" + caseFile));
-    write(key, {answer, prompt:doc.querySelector("#answer .prompt").textContent, version:src.searchParams.get("v"), feedback});
+    const record = {answer, prompt:doc.querySelector("#answer .prompt").textContent, version:src.searchParams.get("v"), feedback};
+    if (key === aiLesson) record.inputHash=JSON.parse(byId("review-metadata").textContent)["B1-1-1"].questions[0].input;
+    write(key, record);
   }
   try {
     stage = "written lesson";
@@ -68,6 +70,7 @@ async function check() {
     addFeedback(aiLesson, doc.querySelector(".draft").value, "b1-model.js");
     clickText("解答例と照合する");
     doc.querySelector(".self-check input").click();
+    assert(read(q1).checkLabels.length === read(q1).checks.length, "new rubric labels not persisted");
     doc.querySelector("#answer .case-controls input").click();
     doc.querySelectorAll(".question-pager button")[1].click();
     doc.querySelector("#answer .case-controls input").click();
@@ -92,7 +95,7 @@ async function check() {
     doc.querySelector(".self-check input").click();
     doc.querySelector("#answer .case-controls input").click();
     clickText("もう一度挑戦する");
-    assert(read(history).answers[0].checks[0], "graded history was not archived");
+    assert(read(history).answers[0].checks[0] && read(history).answers[0].checkLabels?.length, "graded history was not archived");
 
     stage = "B-1 active exam";
     await visit("/written/b1.html?mode=exam");
@@ -138,9 +141,13 @@ async function check() {
       ["db-written:B2:exam:result:EX1-1", read(history)],
       [history, {...read(history),answers:{14:{answer:"範囲外"}}}],
       [history, {...read(history),answers:{0:{checks:"wrong type"}}}],
+      [q1, {checks:[true],checkLabels:[]}],
+      [q1, {otherDrafts:{unexpected:"bad key"}}],
+      [q1, {draftWriter:"not-a-session-id"}],
       ["db-written:B1-1-1:ai-q4",read(aiLesson)],
       ["db-written:EX2-1:ai-q15",read(aiExam)],
       [aiLesson,{...read(aiLesson),version:"old"}],
+      [aiLesson,{...read(aiLesson),inputHash:"unknown"}],
       [aiLesson,{...read(aiLesson),credential:"unexpected field"}],
       [aiLesson,{...read(aiLesson),feedback:{...feedback,grade:"100"}}],
       ["db-written:B2:exam", {...read("db-written:B2:exam"),selected:["EX1-1"]}]
@@ -174,6 +181,37 @@ async function check() {
     await visit(bookmark.href);
     assert(doc.querySelector(".learner-answer").textContent === "提出後にも残す答案" && doc.querySelector(".self-check input").checked, "archived answer/checks");
     assert(doc.querySelector("[data-ai-feedback]").textContent.includes(feedback.strength), "restored exam AI feedback");
+
+    stage = "original practice rubric and labelled backup";
+    const legacyKey="db-written:B2-1-2:q3";
+    const original={answer:"会社と役割を組にする",shown:true,mark:true,checks:[true,true,true]};
+    write(legacyKey,{...original,checkLabels:["違う観点1","違う観点2","違う観点3"]});
+    await visit("/index.html");
+    await restore({...file,records:{[legacyKey]:JSON.stringify(original)}}, "merge");
+    assert(!read(legacyKey).checkLabels,"local labels were assigned to an unlabelled import");
+    await visit("/written/b2.html?unit=B2-1-2#q-3");
+    const checked=()=>Array.from(doc.querySelectorAll(".self-check input"),e=>e.checked);
+    assert(JSON.stringify(checked())==="[true,false,false]" && doc.querySelector(".draft").value===original.answer &&
+      read(legacyKey).mark,"changed rubric inherited checks or discarded the draft");
+    doc.querySelectorAll(".self-check input")[2].click();
+    const labelled=read(legacyKey);
+    labelled.checkLabels.reverse();
+    labelled.checks.reverse();
+    labelled.checks[0]=false;
+    write(legacyKey,labelled);
+    await untilLoad(()=>frame.contentWindow.location.reload());
+    assert(JSON.stringify(checked())==="[true,false,false]","labelled checks followed positions after reordering");
+
+    stage="legacy submitted rubric";
+    const archive=read(history);
+    archive.answers[6]={answer:"以前提出した答案",checks:[true,true]};
+    write(history,archive);
+    await visit("/written/b2.html?mode=exam&case=EX2-1#q-7");
+    assert(JSON.stringify(checked())==="[false,true]" && doc.querySelector(".learner-answer").textContent==="以前提出した答案",
+      "archived checks were attached to changed criteria");
+    doc.querySelector(".self-check input").click();
+    assert(read(history).answers[6].checkLabels?.length===2 && read(history).answers[6].checks.every(Boolean),
+      "updated archive lost check labels");
     result.textContent = "PASS";
   } catch (e) { result.textContent = "FAIL " + stage + ": " + e.message; }
 }
@@ -194,7 +232,7 @@ const server = http.createServer((req, res) => {
 server.listen(0, "127.0.0.1", () => {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), "db-transfer-"));
   const run = spawn(browser,["--headless", "--disable-gpu", "--disable-extensions", "--no-first-run", "--no-proxy-server",
-    "--virtual-time-budget=60000", "--user-data-dir=" + profile, "--dump-dom", "http://127.0.0.1:" + server.address().port + "/check"],
+    "--virtual-time-budget=250000", "--user-data-dir=" + profile, "--dump-dom", "http://127.0.0.1:" + server.address().port + "/check"],
     {windowsHide:true,stdio:["ignore","pipe","ignore"]});
   const timeout = setTimeout(() => run.kill(), 90000);
   let output = "";

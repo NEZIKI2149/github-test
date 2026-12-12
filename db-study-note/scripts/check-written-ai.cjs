@@ -131,9 +131,26 @@ async function verify(base, width) {
     ok(feedback().includes(comment.strength) && grade().disabled, "stored feedback not restored for identical answer");
     const count=cases.length; grade().click(); ok(cases.length===count,"cached answer billed again");
     const key="db-written:B1-1-1:ai-q1", cached=JSON.parse(frame.contentWindow.localStorage.getItem(key));
-    ok(cached.answer==="別の答案" && cached.prompt===payload.prompt && cached.version===payload.version,"cache binding");
+    ok(cached.answer==="別の答案" && cached.prompt===payload.prompt && cached.version===payload.version &&
+      /^[a-f0-9]{64}$/.test(cached.inputHash) && !("inputHash" in payload),"cache binding");
     frame.contentWindow.localStorage.setItem(key,JSON.stringify({...cached,version:"0000000000"}));
-    await visit(lesson); ok(!feedback().includes(comment.strength) && !grade().disabled,"feedback from old rubric displayed");
+    await visit(lesson);
+    ok(feedback().includes(comment.strength) && grade().disabled,"unchanged grading input billed after an asset update");
+    const {inputHash,...legacy}=cached;
+    const rubric=JSON.parse(find("#review-metadata").textContent)["B1-1-1"];
+    frame.contentWindow.localStorage.setItem(key,JSON.stringify({...legacy,version:rubric.legacyVersion}));
+    await visit(lesson);
+    ok((feedback().includes(comment.strength) && grade().disabled)===rubric.questions[0].sameLegacyInput,
+      "original grader match does not follow the published rubric");
+    const priorPrompt="以前の設問";
+    frame.contentWindow.localStorage.setItem(key,JSON.stringify({...legacy,version:"0000000000",prompt:priorPrompt}));
+    await visit(lesson);
+    const previous=()=>find("[data-ai-previous]");
+    ok(!feedback().includes(comment.strength) && !grade().disabled && !previous().hidden &&
+      previous().textContent.includes(priorPrompt) && previous().textContent.includes(comment.strength),"old feedback is unavailable or presented as current");
+    setAnswer("さらに書き直した答案");
+    ok(previous().hidden && !previous().textContent.includes(comment.strength),"previous feedback leaked to a different answer");
+    setAnswer("別の答案");
     grade().click();
     ok(cases.length===count && !find("[data-ai-auth]").hidden && !find("[data-ai-auth] input").value,"secret survived navigation");
     find("[data-ai-auth] input").value=dummyCode;
