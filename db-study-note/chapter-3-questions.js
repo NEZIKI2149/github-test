@@ -48,7 +48,7 @@ const assessmentSet = {
       why:"北・Aは別の日の購入なので両方を残す。UNION ALLなら北は3回、UNIONなら同じ北・Aが1行になって2回になる。南は右側に相手がないので補完行が1行ある。COUNT(p.客) は南を0回、COUNT(*) は1回と数える。"
     },
     {
-      units:["3-5","3-6"], prompt:"各班で最高点の人を同点も含め全員表示する。点数は非NULL。①の結果と同じ人を選ぶため、②の【式】に入れるものはどれか。各班のIDは一意である。",
+      units:["3-5","3-6"], prompt:"各班で最高点の人を同点も含め全員表示する。点数は非NULL。①の結果と同じ人を選ぶため、②の【式】に入れるものはどれか。班とIDは非NULLで、IDは表全体で一意である。",
       reviewSections: {"3-5":["outer-reference","外側の1行ごとに一致する行の有無を調べる"], "3-6":["rank-rules","班別に順位を付けて同点の1位を残す"]},
       tables:[{caption:"成績",head:["班","IDと点"],rows:[["赤","A 80、B 80、C 70"],["白","D 90、E 60"]]}],
       sql:"① SELECT s.ID FROM 成績 s WHERE NOT EXISTS (\n  SELECT 1 FROM 成績 t WHERE t.班=s.班 AND t.点>s.点);\n② WITH x AS (SELECT ID, 【式】 AS n FROM 成績)\n   SELECT ID FROM x WHERE n=1;",

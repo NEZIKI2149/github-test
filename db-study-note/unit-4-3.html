@@ -4,14 +4,14 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#143f46">
   <title>4-3 ロックの競合とデッドロック｜データベーススペシャリスト 科目A-2 学習ノート</title>
-  <link rel="stylesheet" href="style.css?v=20261209a">
-  <script defer src="study-catalog.js?v=20261212all"></script>
-  <script defer src="common.js?v=20261212all"></script>
-  <script defer src="practice.js?v=20261209f"></script>
+  <link rel="stylesheet" href="style.css?v=64e61edf1d">
+  <script defer src="study-catalog.js?v=1150eea87e"></script>
+  <script defer src="common.js?v=c7472272f7"></script>
+  <script defer src="practice.js?v=5f9d31d49d"></script>
   <script defer src="case-lesson.js"></script>
-  <script defer src="unit-4-3.js"></script>
+  <script defer src="unit-4-3.js?v=8718d2696e"></script>
   <link rel="stylesheet" href="tools.css?v=20261209d">
-  <script src="tools.js?v=ac4cc5872b"></script>
+  <script src="tools.js?v=9b385ce013"></script>
   <link rel="stylesheet" href="learner.css?v=20261209c">
 </head>
 <body data-unit="unit-4-3">
@@ -24,12 +24,12 @@
     <div class="page-heading"><div class="kicker"><span class="rule"></span>第4章　トランザクションと回復</div><h1>4-3 ロックの競合とデッドロック</h1><p class="intro">T1は棚Aを押さえたまま棚Bを待ち、T2は棚Bを押さえたまま棚Aを待っています。誰の終了を待てば進めるか、矢印で追います。</p></div>
     <div class="lesson-layout"><aside class="lesson-nav"><nav aria-label="単元の中の目次"><strong>この単元</strong><a href="#reading">本文と資料</a><a href="#lab">条件を変える例題</a><a href="#quiz">確認問題（4問）</a><a href="#review">復習と振り返り</a></nav></aside>
     <article class="lesson"><section id="reading"><h2>待っている側から、ロックを持つ側へ矢印を引く</h2>
-    <p>ここでは共有ロックSを読取りに、専有ロックXを更新に使います。別取引のS同士は両立します。Xは同じ対象のSともXとも両立しません。ロックは取引の終了時まで保持するものとします。</p><table><caption>棚の更新に必要な専有ロック</caption><thead><tr><th scope="col">順</th><th scope="col">T1</th><th scope="col">T2</th></tr></thead><tbody><tr><td>1</td><td>Aを取得</td><td>―</td></tr>
+    <p>ここでは共有ロックSを読取りに、専有ロックX（排他ロック）を更新に使います。別取引のS同士は両立します。Xは同じ対象のSともXとも両立しません。ロックは取引の終了時まで保持するものとします。</p><table><caption>棚の更新に必要な専有ロック</caption><thead><tr><th scope="col">順</th><th scope="col">T1</th><th scope="col">T2</th></tr></thead><tbody><tr><td>1</td><td>Aを取得</td><td>―</td></tr>
 <tr><td>2</td><td>―</td><td>Bを取得</td></tr>
 <tr><td>3</td><td>Bを要求</td><td>―</td></tr>
 <tr><td>4</td><td>―</td><td>Aを要求</td></tr></tbody></table>
     <p>表のT1が棚Bを要求した時点では、T2がBを解放すれば進めます。T2もAを要求すると、T1→T2とT2→T1の輪ができ、自力でどちらも進めなくなります。これがデッドロックです。</p>
-<p>待ちグラフでは待つ側から保持側へ矢印を引きます。輪に含まれない取引が巻き添えで待つこともあります。輪の一つの取引をロールバックしてロックを解放させれば、他方が進めます。すべての取引が同じ順で資源を取得する設計も循環待ちを予防します。</p>
+<p>待ちグラフでは待つ側から保持側へ矢印を引きます。輪に含まれない取引が巻き添えで待つこともあります。輪の一つの取引をロールバックしてロックを解放させれば、他方が進めます。この例で両者が最初からXを使い、どちらもA→Bの順で取るように変えれば、循環待ちを防げます。後でSをXに切り替える場合は別です。二人が同じ棚のSを持ったままXを求めると、棚が一つでも互いに待ちます。</p>
 <p>二相ロックでは、新しいロックを取得する段階と、解放する段階を分けます。一つでも解放した後で新規取得しません。競合直列化可能性を保証しますが、取得順が食い違えば待ちの輪は生じ得ます。</p>
     
     </section><section id="lab"><p class="section-type">操作例題</p><h2>どの時点で待ちが輪になるか</h2>

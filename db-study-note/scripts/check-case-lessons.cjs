@@ -82,6 +82,64 @@ async function test(lessons, base, width) {
       assert(exam.getElementById("score").textContent.includes("1 / 1"), "chapter 2 grade");
       assert(exam.querySelectorAll(".assess-refs a[href*='unit-2-']").length === 3, "chapter 2 review links");
     }
+    if (lessons.some(l => l.number === "4-1")) {
+      const key = "db-a2-study:unit-4-1:quiz";
+      let d = await visit("index.html");
+      const el = id => d.getElementById(id);
+      const view = () => frame.contentWindow;
+      const readState = () => JSON.parse(view().localStorage.getItem(key));
+      const local = readState();
+      const legacy = {v:1, signature:"12553697", queue:[0,1,2,3], at:2, view:"question",
+        answers:[null,null,null,null], pending:{index:2,choice:3}};
+      // A backup made just by opening an older lesson must not replace answers on this device.
+      async function merge(record) {
+        const file = {format:"db-a2-study-record", version:1, records:{[key]:JSON.stringify(record)}};
+        const input = el("load-records");
+        const transfer = new DataTransfer();
+        transfer.items.add(new File([JSON.stringify(file)], "sample.json", {type:"application/json"}));
+        input.files = transfer.files;
+        await input.onchange({target:input});
+        assert(!el("import-preview").hidden, "backup preview");
+        d = await new Promise(resolve => {
+          frame.onload = () => resolve(frame.contentDocument);
+          el("apply-import").click();
+        });
+        el("close-tools").click();
+      }
+      await merge({...legacy, pending:null});
+      assert(JSON.stringify(readState()) === JSON.stringify(local), "blank merge erased answers");
+      await merge(legacy);
+      const mixed = readState();
+      assert(mixed.picks[2] === 3 && mixed.answers[2] === null && mixed.answers[0] === local.answers[0] &&
+        mixed.orders[0].join() === local.orders[0].join(), "mixed quiz orders");
+      assert(el("start-lesson").href.includes("unit-4-1.html?question=3"), "previous revision not resumable");
+      d = await visit(el("start-lesson").href);
+      assert(d.querySelector("#q-options input:checked")?.value === "3", "legacy pick");
+      el("grade").click();
+      assert(el("next").textContent === "結果を見る", "all answered after direct jump");
+      el("next").click();
+      d = await visit("unit-4-1.html?question=2#quiz");
+      el("back-results").click();
+      d = await new Promise(resolve => {
+        frame.onload = () => resolve(frame.contentDocument);
+        view().location.reload();
+      });
+      assert(!el("summary").hidden, "reload lost result view");
+      d = await visit("index.html?chapter=1.5");
+      assert(el("chapter-4"), "invalid chapter broke index");
+      d = await visit(el("mock-link").href);
+      el("begin").click();
+      el("next").click();
+      d = await visit(d.querySelector("#exam-run .assess-actions a").href);
+      assert(el("resume-mock-exam")?.textContent.includes("問2"), "timed exam not resumable");
+      d = await visit(el("resume-mock-exam").href);
+      el("submit-open").click();
+      const examKey = "db-a2-study:assessment:mock:v1";
+      const attempt = JSON.parse(view().localStorage.getItem(examKey));
+      view().localStorage.setItem(examKey, JSON.stringify({...attempt,id:"another-attempt",index:0}));
+      view().dispatchEvent(new StorageEvent("storage",{key:examKey}));
+      assert(el("submit-confirm").hidden, "stale submit confirmation");
+    }
     marker.textContent = "PASS";
   } catch (e) { marker.textContent = "FAIL " + String(e); }
 }

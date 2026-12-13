@@ -4,14 +4,14 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#143f46">
   <title>5-2 索引の選択と実行計画｜データベーススペシャリスト 科目A-2 学習ノート</title>
-  <link rel="stylesheet" href="style.css?v=20261209a">
-  <script defer src="study-catalog.js?v=20261212all"></script>
-  <script defer src="common.js?v=20261212all"></script>
-  <script defer src="practice.js?v=20261209f"></script>
+  <link rel="stylesheet" href="style.css?v=64e61edf1d">
+  <script defer src="study-catalog.js?v=1150eea87e"></script>
+  <script defer src="common.js?v=c7472272f7"></script>
+  <script defer src="practice.js?v=5f9d31d49d"></script>
   <script defer src="case-lesson.js"></script>
-  <script defer src="unit-5-2.js"></script>
+  <script defer src="unit-5-2.js?v=6f97f0c6f1"></script>
   <link rel="stylesheet" href="tools.css?v=20261209d">
-  <script src="tools.js?v=ac4cc5872b"></script>
+  <script src="tools.js?v=9b385ce013"></script>
   <link rel="stylesheet" href="learner.css?v=20261209c">
 </head>
 <body data-unit="unit-5-2">
@@ -24,11 +24,12 @@
     <div class="page-heading"><div class="kicker"><span class="rule"></span>第5章　物理設計と性能</div><h1>5-2 索引の選択と実行計画</h1><p class="intro">1万件の明細から1件を引く場合と、8千件を読む場合。索引を経由すると何ページ読みに行くかを比べます。</p></div>
     <div class="lesson-layout"><aside class="lesson-nav"><nav aria-label="単元の中の目次"><strong>この単元</strong><a href="#reading">本文と資料</a><a href="#lab">条件を変える例題</a><a href="#quiz">確認問題（4問）</a><a href="#review">復習と振り返り</a></nav></aside>
     <article class="lesson"><section id="reading"><h2>返る行数と、実際に触るページを分けて数える</h2>
-    <p>明細は100ページ。全表走査なら100ページを順に読みます。例では索引経由の費用を『索引を3ページ＋条件に合う行のあるデータページ数』とし、キャッシュを無視して各ページを1回と数えます。実機ではランダム読出しと連続読出しの時間も異なります。</p><table><caption>同じ明細表に対する読出し見積り</caption><thead><tr><th scope="col">条件</th><th scope="col">該当行</th><th scope="col">該当データページ</th></tr></thead><tbody><tr><td>伝票ID＝14</td><td>1行</td><td>1ページ</td></tr>
+    <p>明細は100ページ。全表走査なら100ページを順に読みます。例では索引経由の費用を『索引を3ページ＋条件に合う行のあるデータページ数』とし、キャッシュを無視して各ページを1回と数えます。実機では索引の葉を何ページたどるかも条件によって変わり、ランダム読出しと連続読出しの時間も異なります。</p><table><caption>同じ明細表に対する読出し見積り</caption><thead><tr><th scope="col">条件</th><th scope="col">該当行</th><th scope="col">該当データページ</th></tr></thead><tbody><tr><td>伝票ID＝14</td><td>1行</td><td>1ページ</td></tr>
 <tr><td>短い期間</td><td>200行</td><td>8ページ</td></tr>
 <tr><td>処理済み全件</td><td>8,000行</td><td>99ページ</td></tr></tbody></table>
     <p>同じ10件でも、同じページに集まればデータ側は1ページ、散らばれば最大10ページです。クラスタ化は関連するキーの行を近いデータページに配置するので、範囲検索の読出しをまとめやすくなります。</p>
-<p>実行計画には走査方法や結合方法、見積行数が現れます。実測行数とのずれが大きければ、値の偏りや統計の鮮度を確かめます。索引を増やすと更新時には索引の更新も必要です。</p>
+<p>B+木の複合索引（店舗、販売日、伝票番号）の葉では、店舗ごとに販売日順、同じ日なら伝票番号順に並びます。東店の2026年2月分は一続きにたどれます。同じ年の全店の2月分では、東店の3月分や西店の1月分が間に挟まり、範囲が分かれることがあります。</p>
+<p>実行計画には走査方法や結合方法、見積行数が現れます。実測行数とのずれが大きければ、値の偏りや統計の鮮度を確かめます。検索に必要な全列が索引にあり、その行を現在の取引から読めるか（可視性）も索引だけで分かれば、表のデータページを読まずに済みます。一方、索引を増やすと、行の追加や索引キーの変更に伴う書込みも増えます。</p>
     <details class="source-detail"><summary>計画に現れる結合方式と索引の種類</summary><p>店の表から1店舗だけ選び、売上表に店舗番号の索引があれば、選んだ店ごとに対応する売上を索引で探す入れ子ループ結合が候補です。反対に両表の多くを等値結合するときは、一方からキー別のハッシュ表を作り他方を照合するハッシュ結合も候補です。見積行数、メモリ、入出力などで費用を比べます。</p>
 <p>文章中の単語から文書IDを引く検索では、単語→含む文書の一覧を持つ転置索引が使えます。文書1『港 東』、文書2『港 西』なら、『港』は1・2、『東』は1。両語を含むのは共通する文書1です。</p></details>
     </section><section id="lab"><p class="section-type">操作例題</p><h2>条件を替えて、二つの計画の読出しを比べる</h2>

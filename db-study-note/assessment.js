@@ -47,6 +47,7 @@
   function sync(force = false) {
     const before = attempt;
     attempt = read();
+    if (before?.id !== attempt?.id || attempt?.finish) confirmOpen = false;
     const expired = expire();
     if (force || expired || JSON.stringify(before) !== JSON.stringify(attempt)) render(expired);
   }
@@ -54,6 +55,7 @@
     const shown = attempt;
     attempt = read();
     if (expire() || !attempt || attempt.finish || attempt.id !== shown?.id) {
+      confirmOpen = false;
       render(true);
       return;
     }
@@ -202,6 +204,7 @@
     const answer = attempt.answers[i];
     const status = answer === null ? "未解答" : answer === q.key ? "正解" : "誤答";
     const details = makeNode("details", undefined, "assess-review");
+    details.id = "result-" + (i + 1);
     details.append(makeNode("summary", "問" + (i + 1) + "　" + status + (attempt.flags[i] ? "　☆ 見直し" : "") + "　" + unitInfo(q.units[0]).title));
     details.append(makeNode("p", q.prompt), materials(q));
     const list = makeNode("ul");
@@ -220,9 +223,14 @@
   function breakdown() {
     const onlyMissed = el("wrong-only").checked;
     const list = el("breakdown");
+    const saved = history.state?.assessmentReview;
+    const opened = saved?.attempt === attempt.id ? saved.opened : [];
     list.replaceChildren();
     questions.forEach((q, i) => {
-      if (!onlyMissed || attempt.answers[i] !== q.key) list.append(resultRow(q, i));
+      if (onlyMissed && attempt.answers[i] === q.key) return;
+      const row = resultRow(q, i);
+      row.open = opened.includes(row.id);
+      list.append(row);
     });
     el("result-empty").hidden = list.childElementCount !== 0;
   }
@@ -247,6 +255,8 @@
       scores.className = "assess-field-table";
       box.append(scores);
     }
+    const saved = history.state?.assessmentReview;
+    el("wrong-only").checked = saved?.attempt === attempt.id && saved.onlyMissed;
     breakdown();
     if (focus) el("score-title").focus();
   }
@@ -272,7 +282,21 @@
   el("submit-open").addEventListener("click", openSubmit);
   el("cancel-submit").addEventListener("click", () => { confirmOpen = false; el("submit-confirm").hidden = true; el("submit-open").focus(); });
   el("finish").addEventListener("click", () => change(current => { current.finish = "manual"; confirmOpen = false; }, true));
-  el("wrong-only").addEventListener("change", breakdown);
+  // A review link leaves this document. Keep the result filter and opened explanations
+  // in this history entry only, without leaking them into the next attempt.
+  function rememberReview(link) {
+    if (!attempt?.finish) return;
+    const opened = [...el("breakdown").querySelectorAll(".assess-review[open]")].map(row => row.id);
+    const links = el("breakdown").querySelectorAll(".assess-refs > div a");
+    const assessmentReview = {attempt: attempt.id, onlyMissed: el("wrong-only").checked, opened,
+      returnLink: [...links].indexOf(link)};
+    history.replaceState({...history.state, assessmentReview}, "");
+  }
+  el("breakdown").addEventListener("click", event => {
+    const link = event.target.closest("a");
+    if (link) rememberReview(link);
+  });
+  el("wrong-only").addEventListener("change", () => { rememberReview(); breakdown(); });
   el("retry").addEventListener("click", () => {
     el("exam-result").hidden = true;
     el("exam-start").hidden = false;
@@ -283,7 +307,14 @@
   window.addEventListener("storage", event => {
     if (event.key === storeKey || event.key === null) sync(true);
   });
-  window.addEventListener("pageshow", () => sync());
+  window.addEventListener("pageshow", () => {
+    sync();
+    const saved = history.state?.assessmentReview;
+    if (attempt?.finish && saved?.attempt === attempt.id && saved.returnLink >= 0) {
+      const target = el("breakdown").querySelectorAll(".assess-refs > div a")[saved.returnLink];
+      if (target) requestAnimationFrame(() => target.focus({preventScroll:true}));
+    }
+  });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); });
   document.addEventListener("assessment-restored", () => sync(true));
   if (minutes) window.setInterval(() => {

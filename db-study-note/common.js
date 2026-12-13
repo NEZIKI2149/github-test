@@ -150,13 +150,39 @@ window.addEventListener("storage", event => {
 window.addEventListener("pageshow", refreshReview);
 
 // Answers and unsubmitted selections are original option indices, independent of display order.
+// Only wording and notation changed here. Question numbers, choices and keys keep their indices.
+const lessonRevisions = {
+  "unit-2-1": ["462af211", "a86f37b1"],
+  "unit-4-1": ["12553697", "c4d1ec3"],
+  "unit-6-1": ["b7e31102", "77438b09"],
+  "unit-7-1": ["286ae4f0", "78cd231c"],
+  "unit-7-3": ["50030542", "8229bfb0"],
+  "unit-7-5": ["3b99ecad", "8dd9b944"],
+  "unit-9-1": ["b2e49036", "9ac4702b"],
+  "unit-9-2": ["dda47618", "d4f49961"]
+};
+function currentSignature(slug, state) {
+  if (slug === "three-valued-logic" && state.v === 1 && state.signature === "3b2ae2ff") return "bf734c5c";
+  const revision = lessonRevisions[slug];
+  return revision && state.signature === revision[0] ? revision[1] : state.signature;
+}
 function compatibleQuizSignature(slug, state, signature) {
-  return state.signature === signature ||
-    (slug === "three-valued-logic" && state.v === 1 && state.signature === "3b2ae2ff" && signature === "bf734c5c");
+  return currentSignature(slug, state) === signature;
+}
+function upgradeLessonAttempt(slug, state, sizes) {
+  state.signature = currentSignature(slug, state);
+  if (state.v === 1) {
+    state.orders = sizes.map(size => Array.from({length: size}, (_, i) => i));
+    state.picks = sizes.map(() => null);
+    if (state.pending) state.picks[state.pending.index] = state.pending.choice;
+    delete state.pending;
+    state.v = 2;
+  }
+  return state;
 }
 function hasLessonActivity(state) {
   return (Number.isSafeInteger(state.lastActivity) && state.lastActivity > 0) ||
-    state.answers.some(a => a !== null) || Boolean(state.pending) || Boolean(state.picks?.some(p => p !== null));
+    state.answers.some(a => a !== null) || (state.v === 1 ? Boolean(state.pending) : state.picks.some(p => p !== null));
 }
 function validLessonAttempt(s, sizes) {
   const count = sizes.length;
@@ -170,7 +196,7 @@ function validLessonAttempt(s, sizes) {
       s.answers.some((a,i) => a === null && !s.queue.includes(i))) return false;
   if (s.v === 1) {
     const p = s.pending;
-    return !p || (s.queue.includes(p.index) && s.answers[p.index] === null && validIndex(p.choice, sizes[p.index]));
+    return !p || (validIndex(p.index, count) && s.queue.includes(p.index) && s.answers[p.index] === null && validIndex(p.choice, sizes[p.index]));
   }
   return Array.isArray(s.orders) && s.orders.length === count && s.orders.every((order,i) =>
     Array.isArray(order) && order.length === sizes[i] && new Set(order).size === sizes[i] && order.every(n => validIndex(n, sizes[i]))) &&

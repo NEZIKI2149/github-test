@@ -167,6 +167,27 @@
       if (!ownedKey(key) || !validRecord(key,value)) throw new Error("対応していない項目、または壊れた記録があります。");
     return file.records;
   }
+  // The lesson stores four questions in one key. Merge answers (including pending picks)
+  // with their display order, so a visit or a different question never erases local work.
+  function mergeLesson(key, previous, incoming) {
+    const slug = key.split(":")[1];
+    const sizes = key.endsWith(":chapter-check") ? [4] : lessonQuestionIndex[slug].map(() => 4);
+    let saved;
+    try { saved = JSON.parse(previous); } catch { return incoming; }
+    if (!validLessonAttempt(saved, sizes)) return incoming;
+    const local = upgradeLessonAttempt(slug, saved, sizes);
+    const next = upgradeLessonAttempt(slug, JSON.parse(incoming), sizes);
+    const filled = (record, i) => record.answers[i] !== null || record.picks[i] !== null;
+    if (!sizes.some((_, i) => filled(local, i))) return incoming;
+    if (local.signature !== next.signature || !sizes.some((_, i) => filled(next, i))) return previous;
+    for (let i = 0; i < sizes.length; i++) {
+      if (filled(next, i) || !filled(local, i)) continue;
+      next.answers[i] = local.answers[i];
+      next.picks[i] = local.picks[i];
+      next.orders[i] = local.orders[i];
+    }
+    return JSON.stringify(next);
+  }
   function applyRecords(incoming, replace) {
     const previous = collectRecords(), changes = [];
     const desired = replace ? incoming : {...previous,...incoming};
@@ -191,6 +212,8 @@
           if (local.mark) combined.mark = true;
           if (local.studied) combined.studied = true;
           desired[key] = JSON.stringify(combined);
+        } else if (previous[key] && /:(quiz|chapter-check)$/.test(key)) {
+          desired[key] = mergeLesson(key, previous[key], incoming[key]);
         } else if (key.endsWith(":feedback") && previous[key]) {
           desired[key] = JSON.stringify({...JSON.parse(previous[key]),...JSON.parse(incoming[key])});
         }
@@ -246,6 +269,9 @@
       id("import-description").textContent = id("import-mode").value === "replace" ?
         "ファイルにない学習記録は、この端末から削除されます。" :
         "学習済み・要復習の登録を合わせます。同じ単元のメモ、同じ問の答案・感想、同じ科目の進行中の演習、同じ大問の提出記録が両方にある場合は、ファイルの内容を使います。自己採点は対応する答案と一緒に移します。";
+      if (id("import-mode").value === "merge" && Object.keys(pending || {}).some(key => /:(quiz|chapter-check)$/.test(key))) {
+        id("import-description").textContent += " 科目A-2の単元の確認問題は問ごとにまとめ、未選択の問と互換性のない版は端末の解答を残します。";
+      }
     };
     id("import-mode").onchange = describe;
     id("load-records").onchange = async e => {
@@ -311,6 +337,7 @@
           url.searchParams.set("return","1");
           const back = nav.querySelector('a[href="index.html"]');
           if (back) { back.href = url.href; back.textContent = stored.label; }
+          for (const link of document.querySelectorAll('.assess-actions a[href="index.html"]')) link.href = url.href;
         }
       } catch {}
     }

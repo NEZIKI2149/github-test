@@ -4,14 +4,14 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#143f46">
   <title>4-4 ログ・チェックポイントと障害回復｜データベーススペシャリスト 科目A-2 学習ノート</title>
-  <link rel="stylesheet" href="style.css?v=20261209a">
-  <script defer src="study-catalog.js?v=20261212all"></script>
-  <script defer src="common.js?v=20261212all"></script>
-  <script defer src="practice.js?v=20261209f"></script>
+  <link rel="stylesheet" href="style.css?v=64e61edf1d">
+  <script defer src="study-catalog.js?v=1150eea87e"></script>
+  <script defer src="common.js?v=c7472272f7"></script>
+  <script defer src="practice.js?v=5f9d31d49d"></script>
   <script defer src="case-lesson.js"></script>
-  <script defer src="unit-4-4.js"></script>
+  <script defer src="unit-4-4.js?v=a005ecc7a6"></script>
   <link rel="stylesheet" href="tools.css?v=20261209d">
-  <script src="tools.js?v=ac4cc5872b"></script>
+  <script src="tools.js?v=9b385ce013"></script>
   <link rel="stylesheet" href="learner.css?v=20261209c">
 </head>
 <body data-unit="unit-4-4">
@@ -24,9 +24,10 @@
     <div class="page-heading"><div class="kicker"><span class="rule"></span>第4章　トランザクションと回復</div><h1>4-4 ログ・チェックポイントと障害回復</h1><p class="intro">障害直前、確定済みの入金はまだディスクに書かれず、未確定の出金は書かれていました。ログを使って、再起動後に残す残高を決めます。</p></div>
     <div class="lesson-layout"><aside class="lesson-nav"><nav aria-label="単元の中の目次"><strong>この単元</strong><a href="#reading">本文と資料</a><a href="#lab">条件を変える例題</a><a href="#quiz">確認問題（4問）</a><a href="#review">復習と振り返り</a></nav></aside>
     <article class="lesson"><section id="reading"><h2>確定記録と、データページへの書込みは別の出来事</h2>
-    <p>口座Aは100、Bは50で開始します。T1はAに20を入金して確定。T2はBから10を出金したまま処理中に停電しました。次の方式では、更新値をディスクに書く前に、その更新を説明するログを永続化します（WAL）。</p><table><caption>停電時点の耐久ログとディスク</caption><thead><tr><th scope="col">口座</th><th scope="col">耐久ログ</th><th scope="col">ディスク値</th></tr></thead><tbody><tr><td>A</td><td>T1 100→120、COMMITあり</td><td>100</td></tr>
+    <p>口座Aは100、Bは50で開始します。T1はAに20を入金して確定。T2はBから10を出金したまま処理中に停電しました。次の方式では、更新値をディスクに書く前に、その更新を説明するログを永続化します（ログ先行書込み、WAL）。ここでは、確定を利用者に通知する前に確定記録までのログを永続化します。</p><table><caption>停電時点の耐久ログとディスク</caption><thead><tr><th scope="col">口座</th><th scope="col">耐久ログ</th><th scope="col">ディスク値</th></tr></thead><tbody><tr><td>A</td><td>T1 100→120、COMMITあり</td><td>100</td></tr>
 <tr><td>B</td><td>T2 50→40、COMMITなし</td><td>40</td></tr></tbody></table>
     <p>確定時にデータページの即時書出しを要求しない場合、確定済みの効果がディスクに未反映ならログの更新後の値で再現します（REDO）。逆に未確定ページの書出しを許す場合、未確定の変更が残れば、更新前の値で取り消します（UNDO）。</p>
+<p>ACIDのうち、T1の確定結果を障害後も残すのが耐久性（D）、T2の更新を中途半端に残さず全て取り消すのが原子性（A）です。残る二つは、取引の前後で整合性の規則を守る一貫性（C）と、並行する取引の干渉を制御する隔離性（I）です。</p>
 <p>チェックポイントは回復の調査や再実行の範囲を絞る手掛かりです。その時点で実行中だった取引の未確定な変更まで確定する機能はありません。必要なログの範囲は方式で異なります。媒体を失ったときは健全なバックアップと、その後の確定更新を再現するログを使います。</p>
     
     </section><section id="lab"><p class="section-type">操作例題</p><h2>書き出されたページと確定の有無を比べる</h2>

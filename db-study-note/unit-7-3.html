@@ -4,14 +4,14 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#143f46">
   <title>7-3 SQLへの入力とパラメータ化｜データベーススペシャリスト 科目A-2 学習ノート</title>
-  <link rel="stylesheet" href="style.css?v=20261209a">
-  <script defer src="study-catalog.js?v=20261212all"></script>
-  <script defer src="common.js?v=20261212all"></script>
-  <script defer src="practice.js?v=20261209f"></script>
+  <link rel="stylesheet" href="style.css?v=64e61edf1d">
+  <script defer src="study-catalog.js?v=1150eea87e"></script>
+  <script defer src="common.js?v=c7472272f7"></script>
+  <script defer src="practice.js?v=5f9d31d49d"></script>
   <script defer src="case-lesson.js"></script>
-  <script defer src="unit-7-3.js"></script>
+  <script defer src="unit-7-3.js?v=449aff3f89"></script>
   <link rel="stylesheet" href="tools.css?v=20261209d">
-  <script src="tools.js?v=ac4cc5872b"></script>
+  <script src="tools.js?v=9b385ce013"></script>
   <link rel="stylesheet" href="learner.css?v=20261209c">
 </head>
 <body data-unit="unit-7-3">
@@ -27,7 +27,7 @@
     <p>商品表に商品IDと商品名があります。アプリは SELECT 商品ID FROM 商品 WHERE 商品名 = ? というひな形を準備し、利用者が入力した名前をパラメータとして1個渡します。ここで ? は使用するAPIの値用プレースホルダです。</p><table><caption>登録済みの商品</caption><thead><tr><th scope="col">商品ID</th><th scope="col">商品名</th><th scope="col">価格</th></tr></thead><tbody><tr><td>P1</td><td>O'Brien</td><td>300円</td></tr>
 <tr><td>P2</td><td>ペン</td><td>100円</td></tr>
 <tr><td>P3</td><td>ノート</td><td>160円</td></tr></tbody></table>
-    <p>値を結び付ける（バインドする）と、引用符を含む名前も文字列一つとして比較します。SQLインジェクションを防ぐ設計では、入力をSQL文の文字列へ直接連結せず、利用するDBとドライバが提供するパラメータ化APIを使います。入力の形式や長さの検査は、業務上受け付ける値の確認として併用します。</p>
+    <p>値を結び付ける（バインドする）と、引用符を含む名前も文字列一つとして比較します。SQLインジェクションを防ぐ設計では、入力をSQL文の文字列へ直接連結せず、利用するDBとドライバが提供するパラメータ化APIを使います。入力の形式や長さの検査は、業務上受け付ける値の確認として併用します。比較方法はSQL側で決まります。例えば、バインドした値に含まれる % は、等値比較では文字そのもの、LIKE では任意の長さの文字列を表します。</p>
 <p>列名や昇順・降順の指定は、通常の値用パラメータの用途外です。並べ替えを選べる画面では、画面の選択IDを、アプリに用意した固定の句に対応させます。利用者に許可された行を決める認可も別に行います。</p>
     
     </section><section id="lab"><p class="section-type">操作例題</p><h2>値・列・権限で、どこに判定が必要かを比べる</h2>

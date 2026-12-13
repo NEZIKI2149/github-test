@@ -4,14 +4,14 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#143f46">
   <title>6-4 分析用の表設計｜データベーススペシャリスト 科目A-2 学習ノート</title>
-  <link rel="stylesheet" href="style.css?v=20261209a">
-  <script defer src="study-catalog.js?v=20261212all"></script>
-  <script defer src="common.js?v=20261212all"></script>
-  <script defer src="practice.js?v=20261209f"></script>
+  <link rel="stylesheet" href="style.css?v=64e61edf1d">
+  <script defer src="study-catalog.js?v=1150eea87e"></script>
+  <script defer src="common.js?v=c7472272f7"></script>
+  <script defer src="practice.js?v=5f9d31d49d"></script>
   <script defer src="case-lesson.js"></script>
-  <script defer src="unit-6-4.js"></script>
+  <script defer src="unit-6-4.js?v=d913c9e6d0"></script>
   <link rel="stylesheet" href="tools.css?v=20261209d">
-  <script src="tools.js?v=ac4cc5872b"></script>
+  <script src="tools.js?v=9b385ce013"></script>
   <link rel="stylesheet" href="learner.css?v=20261209c">
 </head>
 <body data-unit="unit-6-4">
@@ -27,7 +27,7 @@
     <p>1行を1レシートの商品明細1件にそろえます。行ごとに数量と販売時の金額を持たせれば、同じ店や同じ商品をまとめて足せます。このような実績を蓄えるのがファクト表です。</p><table><caption>売上明細（1行はレシートの明細1件）</caption><thead><tr><th scope="col">伝票・行</th><th scope="col">店</th><th scope="col">商品</th><th scope="col">数量</th><th scope="col">明細金額</th></tr></thead><tbody><tr><td>10・1</td><td>東</td><td>P</td><td>2</td><td>200円</td></tr>
 <tr><td>10・2</td><td>東</td><td>N</td><td>1</td><td>160円</td></tr>
 <tr><td>11・1</td><td>西</td><td>P</td><td>3</td><td>270円</td></tr></tbody></table>
-    <p>店舗番号から地区、商品番号から商品分類、日付から月など、どの観点でまとめるかをディメンション（次元）表に持たせます。ファクトを中心に次元が並ぶ構成がスタースキーマです。</p>
+    <p>店舗の地区、商品の分類、日付が属する月など、どの観点でまとめるかをディメンション（次元）表に持たせます。ファクトを中心に次元が並ぶ構成がスタースキーマです。店舗の所属地区が変わり、過去の売上を当時の地区で集計する場合は、同じ店舗番号でも期間別に次元の行を分け、売上時点の行のキーを明細に持たせます。</p>
 <p>レシート全体の送料を各明細へそのまま付けると、二明細のレシートで二重計上します。数量・金額は足せても単価・比率は普通、そのまま足せません。平均単価なら合計金額を合計数量で割ります。</p>
     
     </section><section id="lab"><p class="section-type">操作例題</p><h2>集計軸を替え、同じ実績のどの行を足すか追う</h2>

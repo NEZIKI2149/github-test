@@ -93,6 +93,7 @@ function startReflection(questions) {
   };
   let drafts = readDrafts();
   let draftsSaved = true;
+  let memoSaved = true;
   function showDraft() {
     byId("note").value = typeof drafts[topic.value] === "string" ? drafts[topic.value] : "";
     byId("manual-copy").hidden = true;
@@ -105,7 +106,8 @@ function startReflection(questions) {
     if (location.hash === "#study-memo") byId("study-memo").open = true;
   });
   memo.addEventListener("input", () => {
-    byId("memo-status").textContent = writeUnitValue(currentUnit, "memo", memo.value)
+    memoSaved = writeUnitValue(currentUnit, "memo", memo.value);
+    byId("memo-status").textContent = memoSaved
       ? "この端末に保存しました。" : "このブラウザーに保存できません。";
   });
   topic.addEventListener("change", showDraft);
@@ -135,16 +137,21 @@ function startReflection(questions) {
       status.textContent = "選択した文章をコピーしてください。";
     }
   });
-  window.addEventListener("storage", event => {
-    if (!event.key || event.key === unitKey(currentUnit, "feedback")) { drafts = readDrafts(); showDraft(); }
-    if (!event.key || event.key === unitKey(currentUnit, "memo")) memo.value = readUnitValue(currentUnit, "memo");
-  });
-  window.addEventListener("pageshow", event => {
-    if (!event.persisted) return;
-    drafts = readDrafts();
-    memo.value = readUnitValue(currentUnit, "memo");
-    showDraft();
-  });
+  function refreshNotes(key) {
+    if ((!key || key === unitKey(currentUnit, "feedback")) && draftsSaved) {
+      drafts = readDrafts();
+      showDraft();
+    }
+    if ((!key || key === unitKey(currentUnit, "memo")) && memoSaved) {
+      const value = readUnitValue(currentUnit, "memo");
+      if (value !== memo.value) {
+        memo.value = value;
+        byId("memo-status").textContent = "別の画面で更新されたメモを表示しています。";
+      }
+    }
+  }
+  window.addEventListener("storage", event => refreshNotes(event.key));
+  window.addEventListener("pageshow", event => { if (event.persisted) refreshNotes(); });
   showDraft();
   return number => {
     topic.value = String(number);
@@ -184,15 +191,7 @@ function loadQuizState(questions, signature, raw) {
     const s = JSON.parse(raw);
     if (!validLessonAttempt(s, questions.map(q => q.options.length))) return null;
     if (!compatibleQuizSignature(currentUnit, s, signature)) return null;
-    if (s.v === 1) {
-      s.orders = questions.map(sourceOrder);
-      s.picks = questions.map(() => null);
-      if (s.pending) s.picks[s.pending.index] = s.pending.choice;
-      delete s.pending;
-      s.v = 2;
-      s.signature = signature;
-    }
-    return s;
+    return upgradeLessonAttempt(currentUnit, s, questions.map(q => q.options.length));
   } catch { return null; }
 }
 
@@ -236,12 +235,26 @@ function startQuiz(questions) {
   let savedValue = readUnitValue(currentUnit, "quiz");
   const restored = loadQuizState(questions, signature, savedValue);
   let state = restored || freshState();
+  let incompatible = Boolean(savedValue && !restored);
   let inspecting = null;
   const current = () => inspecting ?? state.queue[state.at];
   const wrongIndices = () => allIndices.filter(i => state.answers[i] !== null && state.answers[i] !== questions[i].correct);
   const answerLetter = (index, original) => letters[state.orders[index].indexOf(original)];
+  function clearQuestionTarget() {
+    const url = new URL(location.href);
+    if (!url.searchParams.has("question")) return;
+    url.searchParams.delete("question");
+    history.replaceState(history.state, "", url);
+  }
   function save(active = false) {
     if (readUnitValue(currentUnit, "quiz") !== savedValue) { syncProgress(); return false; }
+    if (incompatible &&
+        !window.confirm("以前の解答はこの版で復元できません。この単元の確認問題の記録を新しい解答に置き換えますか？")) {
+      state.answers.fill(null);
+      state.picks.fill(null);
+      renderQuestion();
+      return false;
+    }
     if (active) state.lastActivity = Date.now();
     byId("quiz-resume").hidden = true;
     const status = byId("quiz-storage");
@@ -249,11 +262,8 @@ function startQuiz(questions) {
     status.hidden = writeUnitValue(currentUnit, "quiz", value);
     if (status.hidden) {
       savedValue = value;
-      const url = new URL(location.href);
-      if (active && url.searchParams.has("question")) {
-        url.searchParams.delete("question");
-        history.replaceState(history.state, "", url);
-      }
+      incompatible = false;
+      if (active) clearQuestionTarget();
     }
     if (!status.hidden) status.textContent = "このブラウザーでは確認問題の進み具合を保存できません。";
     return true;
@@ -396,8 +406,8 @@ function startQuiz(questions) {
     byId("back-results").textContent = state.view === "summary" ? "結果一覧へ戻る" : "解き直しの続きへ戻る";
     byId("prev").hidden = inspecting !== null || state.at === 0;
     byId("next").hidden = inspecting !== null || !graded;
-    byId("next").textContent = state.at < state.queue.length - 1 ? "次の問題" :
-      state.answers.includes(null) ? "次の未解答の問題へ" : "結果を見る";
+    byId("next").textContent = !state.answers.includes(null) ? "結果を見る" :
+      state.at < state.queue.length - 1 ? "次の問題" : "次の未解答の問題へ";
     if (focus) byId("q-title").focus();
   }
   function explanationButton(i) {
@@ -490,14 +500,15 @@ function startQuiz(questions) {
     renderQuestion(true);
   });
   byId("next").addEventListener("click", () => {
-    if (state.at < state.queue.length - 1) state.at++;
-    else if (state.answers.includes(null)) state.at = state.queue.findIndex(i => state.answers[i] === null);
-    else state.view = "summary";
+    if (!state.answers.includes(null)) state.view = "summary";
+    else if (state.at < state.queue.length - 1) state.at++;
+    else state.at = state.queue.findIndex(i => state.answers[i] === null);
     if (!save(true)) return;
     if (state.view === "summary") renderSummary(true);
     else renderQuestion(true);
   });
   byId("back-results").addEventListener("click", () => {
+    clearQuestionTarget();
     inspecting = null;
     if (state.view === "summary") renderSummary(true);
     else renderQuestion(true);
@@ -510,7 +521,11 @@ function startQuiz(questions) {
     const raw = readUnitValue(currentUnit, "quiz");
     if (raw === savedValue) return;
     savedValue = raw;
-    state = loadQuizState(questions, signature, raw) || freshState();
+    const loaded = loadQuizState(questions, signature, raw);
+    state = loaded || freshState();
+    incompatible = Boolean(raw && !loaded);
+    showIncompatible();
+    byId("quiz-resume").hidden = true;
     inspecting = null;
     if (state.view === "summary") renderSummary();
     else renderQuestion();
@@ -519,7 +534,13 @@ function startQuiz(questions) {
     if (!event.key || event.key === unitKey(currentUnit, "quiz")) syncProgress();
   });
   window.addEventListener("pageshow", event => { if (event.persisted) syncProgress(); });
-  if (!restored) save();
+  // Merely visiting a lesson must not create an empty backup or overwrite unfamiliar data.
+  function showIncompatible() {
+    const status = byId("quiz-storage");
+    status.hidden = !incompatible;
+    if (incompatible) status.textContent = "以前の解答は復元できません。学習ツールで記録を書き出せます。新しい解答を保存する前に置き換えを確認します。";
+  }
+  showIncompatible();
   const url = new URL(location.href);
   const target = Number(url.searchParams.get("question")) - 1;
   if (allIndices.includes(target) && url.searchParams.has("question")) {

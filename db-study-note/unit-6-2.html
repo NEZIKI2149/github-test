@@ -4,14 +4,14 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#143f46">
   <title>6-2 分散更新と2相コミット｜データベーススペシャリスト 科目A-2 学習ノート</title>
-  <link rel="stylesheet" href="style.css?v=20261209a">
-  <script defer src="study-catalog.js?v=20261212all"></script>
-  <script defer src="common.js?v=20261212all"></script>
-  <script defer src="practice.js?v=20261209f"></script>
+  <link rel="stylesheet" href="style.css?v=64e61edf1d">
+  <script defer src="study-catalog.js?v=1150eea87e"></script>
+  <script defer src="common.js?v=c7472272f7"></script>
+  <script defer src="practice.js?v=5f9d31d49d"></script>
   <script defer src="case-lesson.js"></script>
-  <script defer src="unit-6-2.js"></script>
+  <script defer src="unit-6-2.js?v=a91df242b2"></script>
   <link rel="stylesheet" href="tools.css?v=20261209d">
-  <script src="tools.js?v=ac4cc5872b"></script>
+  <script src="tools.js?v=9b385ce013"></script>
   <link rel="stylesheet" href="learner.css?v=20261209c">
 </head>
 <body data-unit="unit-6-2">
@@ -28,7 +28,7 @@
 <tr><td>東DB</td><td>Aから200円減額する準備</td></tr>
 <tr><td>西DB</td><td>Bへ200円加算する準備</td></tr></tbody></table>
     <p>第2段階で調整役は全員のYESを得た場合にコミットを決定できます。一人でもNOなら全体を取り消します。決定を耐久記録して各参加者へ伝えます。</p>
-<p>YES済みの参加者が最終決定を受け取れないとき、自分だけで中止と決めると、他方の確定と食い違う場合があります。調整役の決定を確認できるまで資源を保持して待つのが基本形2PCの弱点です。</p>
+<p>YES済みの参加者が最終決定を受け取れないとき、自分だけで中止と決めると、他方の確定と食い違う場合があります。調整役の決定を確認できるまで資源を保持して待つのが基本形2PCの弱点です。二相コミットがそろえるのは各拠点の確定・取消しです。4-3の二相ロックはロックの取得と解放の順を制約し、競合直列化可能性を保証します。</p>
     
     </section><section id="lab"><p class="section-type">操作例題</p><h2>投票と通信障害の時点を替える</h2>
     <p>東がYESを返した後、東が取ってよい行動を予想してください。</p><div class="lab-box"><fieldset class="lab-controls"><legend>試す条件</legend><div class="segments" id="case-choices"></div></fieldset>

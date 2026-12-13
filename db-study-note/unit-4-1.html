@@ -4,14 +4,14 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#143f46">
   <title>4-1 読み取りの異常と分離レベル｜データベーススペシャリスト 科目A-2 学習ノート</title>
-  <link rel="stylesheet" href="style.css?v=20261209a">
-  <script defer src="study-catalog.js?v=20261212all"></script>
-  <script defer src="common.js?v=20261212all"></script>
-  <script defer src="practice.js?v=20261209f"></script>
+  <link rel="stylesheet" href="style.css?v=64e61edf1d">
+  <script defer src="study-catalog.js?v=1150eea87e"></script>
+  <script defer src="common.js?v=c7472272f7"></script>
+  <script defer src="practice.js?v=5f9d31d49d"></script>
   <script defer src="case-lesson.js"></script>
-  <script defer src="unit-4-1.js"></script>
+  <script defer src="unit-4-1.js?v=68ea0d976e"></script>
   <link rel="stylesheet" href="tools.css?v=20261209d">
-  <script src="tools.js?v=ac4cc5872b"></script>
+  <script src="tools.js?v=9b385ce013"></script>
   <link rel="stylesheet" href="learner.css?v=20261209c">
 </head>
 <body data-unit="unit-4-1">
@@ -24,11 +24,11 @@
     <div class="page-heading"><div class="kicker"><span class="rule"></span>第4章　トランザクションと回復</div><h1>4-1 読み取りの異常と分離レベル</h1><p class="intro">同じ在庫を2回読んだところ、10個から7個に変わりました。別の担当者の確定が、どちらの読取りの前にあるかを調べます。</p></div>
     <div class="lesson-layout"><aside class="lesson-nav"><nav aria-label="単元の中の目次"><strong>この単元</strong><a href="#reading">本文と資料</a><a href="#lab">条件を変える例題</a><a href="#quiz">確認問題（4問）</a><a href="#review">復習と振り返り</a></nav></aside>
     <article class="lesson"><section id="reading"><h2>読んだ行と、相手が確定した時点に印を付ける</h2>
-    <p>在庫表のPは10個です。担当Aの集計中に担当Bが3個を出荷します。一まとまりで確定したり取り消したりする処理をトランザクションと呼びます。表を上から追ってください。</p><table><caption>初期在庫はPが10個</caption><thead><tr><th scope="col">時点</th><th scope="col">担当A</th><th scope="col">担当B</th></tr></thead><tbody><tr><td>1</td><td>Pを読む → 10</td><td>―</td></tr>
+    <p>在庫表のPは10個です。担当Aの集計中に担当Bが3個を出荷します。一まとまりで確定したり取り消したりする処理をトランザクションと呼びます。Aの2回の読取りは同じトランザクション内で行います。表を上から追ってください。</p><table><caption>初期在庫はPが10個</caption><thead><tr><th scope="col">時点</th><th scope="col">担当A</th><th scope="col">担当B</th></tr></thead><tbody><tr><td>1</td><td>Pを読む → 10</td><td>―</td></tr>
 <tr><td>2</td><td>―</td><td>Pを7に更新（未確定）</td></tr>
 <tr><td>3</td><td>―</td><td>COMMIT</td></tr>
 <tr><td>4</td><td>Pをもう一度読む</td><td>―</td></tr></tbody></table>
-    <p>Bが取り消すかもしれない7をAが読めばダーティリードです。対して、Aが10を読み、Bが7を確定し、Aが同じPを読み直して7になれば反復不能読取りです。違いは2回目の読取りまでにBが確定したかです。</p>
+    <p>Bが取り消すかもしれない7をAが読めばダーティリードです。対して、Aが10を読み、Bが7を確定し、Aが同じPを読み直して7になれば反復不能読取りです。ダーティリードは未確定値を1回読んだだけでも成立します。反復不能読取りでは、同じトランザクション内で読み直したときの変化に注目します。</p>
 <p>Aが『在庫10個以上』を再検索し、新たに登録された商品Qが増えていればファントムリードです。着目するのは検索条件を満たす行の集合です。</p>
 <p>SQL規格の最低保証ではREAD COMMITTEDは未確定値の読取りを、REPEATABLE READはさらに反復不能読取りを、SERIALIZABLEはさらにファントムや直列実行と矛盾する結果を防ぎます。製品がより強く防ぐ場合もあります。MVCCでは古い確定版を保持し、読取りが参照する時点に合う版を選べます。</p>
     

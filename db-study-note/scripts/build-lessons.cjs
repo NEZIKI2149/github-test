@@ -2,6 +2,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const {createHash} = require("node:crypto");
 const site = path.resolve(__dirname, "..");
 const read = name => fs.readFileSync(path.join(site, name), "utf8");
 const write = (name, content) => fs.writeFileSync(path.join(site, name), content);
@@ -9,7 +10,9 @@ const chapters = vm.runInNewContext(read("contents.js") + "\nchapters");
 const escape = s => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 const additions = [];
 for (const file of fs.readdirSync(site).filter(f => /^unit-.*\.js$/.test(f))) {
-  const lesson = vm.runInNewContext(read(file), {startCaseLesson: value => value});
+  const source = read(file);
+  const version = createHash("sha256").update(source.replaceAll("\r\n", "\n")).digest("hex").slice(0, 10);
+  const lesson = vm.runInNewContext(source, {startCaseLesson: value => value});
   const [chapter, unit] = lesson.number.split("-").map(Number);
   const [title, , ref] = chapters[chapter - 1].units[unit - 1];
   const slug = file.slice(0, -3);
@@ -20,7 +23,7 @@ for (const file of fs.readdirSync(site).filter(f => /^unit-.*\.js$/.test(f))) {
   const base = read("group-ranking.html");
   let html = base.slice(0, base.indexOf('    <div class="page-heading">'))
     .replace(/<title>.*?<\/title>/, "<title>" + escape(lesson.number + " " + title) + "｜データベーススペシャリスト 科目A-2 学習ノート</title>")
-    .replace(/<script defer src="group-ranking\.js[^"]*"><\/script>/, '<script defer src="case-lesson.js"></script>\n  <script defer src="' + file + '"></script>')
+    .replace(/<script defer src="group-ranking\.js[^"]*"><\/script>/, '<script defer src="case-lesson.js"></script>\n  <script defer src="' + file + '?v=' + version + '"></script>')
     .replace('data-unit="group-ranking"', 'data-unit="' + slug + '"');
   html += `    <div class="page-heading"><div class="kicker"><span class="rule"></span>第${chapter}章　${escape(chapters[chapter-1].name)}</div><h1>${lesson.number} ${escape(title)}</h1><p class="intro">${escape(lesson.intro)}</p></div>
     <div class="lesson-layout"><aside class="lesson-nav"><nav aria-label="単元の中の目次"><strong>この単元</strong><a href="#reading">本文と資料</a><a href="#lab">条件を変える例題</a><a href="#quiz">確認問題（4問）</a><a href="#review">復習と振り返り</a></nav></aside>

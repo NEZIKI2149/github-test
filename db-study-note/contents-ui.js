@@ -9,7 +9,7 @@ const openKeyName = "db-a2-study:open-chapters";
 let openChapters = new Set();
 try { openChapters = new Set(JSON.parse(sessionStorage.getItem(openKeyName) || "[]")); } catch {}
 const activeChapter = Number(params.get("chapter"));
-if (activeChapter >= 1 && activeChapter <= chapters.length) openChapters.add(chapters[activeChapter - 1].openKey);
+if (Number.isInteger(activeChapter) && activeChapter >= 1 && activeChapter <= chapters.length) openChapters.add(chapters[activeChapter - 1].openKey);
 tocSearch.value = params.get("q") || "";
 studyFilter.value = tocView === "review" ? "review" : params.get("filter") || "all";
 if (!studyFilter.value) studyFilter.value = "all";
@@ -71,7 +71,9 @@ function tocLink(label, slug, query, hash, id) {
   url.search = query;
   url.searchParams.set("from", "toc");
   url.hash = hash;
-  const link = makeLink(label, url.href);
+  return trackTocLink(makeLink(label, url.href), slug, id);
+}
+function trackTocLink(link, slug, id) {
   link.id = id;
   link.addEventListener("click", () => {
     const returnUrl = new URL(location.href);
@@ -202,6 +204,8 @@ function renderContents() {
     review ? "登録済み　単元" + markedUnits.size + "件・問題" + questionMarkCount() + "件" : count + "単元";
   document.getElementById("study-progress").textContent = "学習済み " + studiedUnits.size + " / 公開" + lessonSlugs.size + "単元";
   document.getElementById("start-unit").hidden = filtered || searching || !document.getElementById("start-lesson");
+  const resumes = document.getElementById("resume-exercises");
+  resumes.hidden = filtered || searching || !resumes.childElementCount;
 }
 function updateSearch() {
   const url = new URL(location.href);
@@ -230,7 +234,17 @@ function restoreToc() {
     try { record = JSON.parse(sessionStorage.getItem("db-a2-study:toc-return")); } catch {}
   }
   if (record) {
-    const dest = document.getElementById(record.id);
+    const fallback = {
+      "resume-relational-graph-models": "chapter-1-check",
+      "resume-chapter-2-check": "chapter-2-check",
+      "resume-chapter-3-practice": "chapter-practice-link",
+      "resume-chapter-3-report": "chapter-3-check",
+      "resume-mock-exam": "mock-link"
+    };
+    // A completed exercise or a cleared review mark can remove the very link we came from.
+    const unit = /^q-(\d+-\d+)-\d+$/.exec(record.id)?.[1];
+    const dest = document.getElementById(record.id) || document.getElementById(fallback[record.id] || "u-" + unit)
+      || (record.id === "start-lesson" && [...document.querySelectorAll("a.unit")].find(link => link.pathname.endsWith("/" + record.target + ".html")));
     if (dest) {
       const chapter = dest.closest(".chapter");
       if (chapter) chapter.open = true;
@@ -238,6 +252,12 @@ function restoreToc() {
         const box = dest.getBoundingClientRect(); if (box.bottom < 0 || box.top > innerHeight) dest.scrollIntoView({block:"center"}); });
       return;
     }
+    const empty = document.getElementById("empty");
+    if (!empty.hidden) {
+      empty.tabIndex = -1;
+      empty.focus();
+    } else tocSearch.focus();
+    return;
   }
   if (activeChapter && location.hash === "#chapter-" + activeChapter)
     requestAnimationFrame(()=>document.getElementById("chapter-" + activeChapter)?.scrollIntoView());
@@ -259,7 +279,7 @@ function updateStartLink() {
     const meta = lessonSearchText[entry.slug];
     if (!meta?.optionCounts || !validLessonAttempt(state, meta.optionCounts) ||
         !compatibleQuizSignature(entry.slug, state, meta.signature) ||
-        state.view !== "question" || !state.answers.includes(null) || !hasLessonActivity(state)) continue;
+        state.view !== "question" || !hasLessonActivity(state)) continue;
     // Older attempts have no timestamps. Keep the first in curriculum order when tied.
     const time = Number.isSafeInteger(state.lastActivity) && state.lastActivity > 0 ? state.lastActivity : 0;
     if (time <= lastTime) continue;
@@ -282,7 +302,51 @@ function updateStartLink() {
   container.replaceChildren(start);
   if (focused) start.focus({preventScroll:true});
 }
+// Keep interrupted chapter work and the running timer visible above the chapters on small screens.
+let examDeadlineTimer;
+function updateExercises() {
+  if (tocView !== "all") return;
+  clearTimeout(examDeadlineTimer);
+  const box = document.getElementById("resume-exercises");
+  const read = (slug, kind) => {
+    try { return JSON.parse(readUnitValue(slug, kind)); } catch { return null; }
+  };
+  const links = [];
+  const first = read("relational-graph-models", "chapter-check");
+  if (validLessonAttempt(first, [4]) && first.answers[0] === null && hasLessonActivity(first))
+    links.push(["第1章の仕上げを再開", "relational-graph-models", "chapter-check"]);
+  for (const [id, slug, name, count] of [
+    ["mock", "mock-exam", "本番形式演習", 25],
+    ["chapter-2-check", "chapter-2-check", "第2章の仕上げ", 1],
+    ["chapter-3", "chapter-3-practice", "第3章の横断演習", 6]
+  ]) {
+    const data = read("assessment", id + ":v1");
+    if (!data || data.finish !== "" || data.answers?.length !== count ||
+        !Number.isInteger(data.index) || data.index < 0 || data.index >= count) continue;
+    const remaining = data.deadline - Date.now();
+    if (id === "mock" && remaining > 0 && remaining <= 40 * 60000)
+      examDeadlineTimer = setTimeout(updateExercises, remaining);
+    const label = id === "mock" && remaining <= 0 ? "時間終了・結果を確認" :
+      "問" + (data.index + 1) + "から再開" + (id === "mock" ? "（計時中）" : "");
+    links.push([name + "　" + label, slug, ""]);
+  }
+  const month = read("assessment", monthlyReportKind);
+  if (validMonthlyReport(month) && month.step < 3 && month.predictions.flat().some(Boolean))
+    links.push(["第3章の月報を再開（" + (month.step === 1 ? "予想表" : "SQL") + "）", "chapter-3-report", ""]);
+  if (box.textContent !== links.map(([label]) => label).join("")) {
+    const focused = box.contains(document.activeElement) ? document.activeElement.id : "";
+    box.replaceChildren(...links.map(([label, slug, hash]) => tocLink(label, slug, "", hash, "resume-" + slug)));
+    if (focused) document.getElementById(focused)?.focus({preventScroll:true});
+  }
+  box.hidden = !links.length || Boolean(tocSearch.value.trim()) || studyFilter.value !== "all";
+}
+for (const [id, slug] of [["mock-link", "mock-exam"], ["chapter-practice-link", "chapter-3-practice"]]) {
+  const link = document.getElementById(id);
+  link.href = slug + ".html?from=toc";
+  trackTocLink(link, slug, id);
+}
 updateStartLink();
+updateExercises();
 if (tocView !== "all") {
   const title = tocView === "notes" ? "学習メモ一覧" : "要復習";
   document.title = title + "｜データベーススペシャリスト 科目A-2 学習ノート";
@@ -299,10 +363,12 @@ tocSearch.addEventListener("input", updateSearch);
 studyFilter.addEventListener("change", updateSearch);
 document.addEventListener("review-updated", () => { updateStartLink(); renderContents(); });
 window.addEventListener("storage", event => {
+  if (!event.key || event.key.startsWith("db-a2-study:assessment:") || event.key.endsWith(":chapter-check")) updateExercises();
   if (event.key?.endsWith(":memo")) renderContents();
   if (!event.key || event.key.endsWith(":quiz")) updateStartLink();
 });
-window.addEventListener("pageshow", () => { updateStartLink(); restoreToc(); });
+window.addEventListener("pageshow", () => { updateStartLink(); updateExercises(); restoreToc(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) updateExercises(); });
 renderContents();
 buildPastIndex();
 
