@@ -164,9 +164,12 @@ function renderContents() {
     group.open = filtered || searching || openChapters.has(chapter.openKey);
     const summary = makeNode("summary");
     const available = chapter.units.filter(unit => unit.slug).length;
-    const publication = available ? available + "/" + chapter.units.length + "公開" : "作成予定";
-    summary.append(makeNode("span", String(chapter.number).padStart(2,"0"), "chapter-no"), makeNode("span", chapter.name, "chapter-title"),
-      makeNode("small", publication, "chapter-publication"), makeNode("span", undefined, "chevron"));
+    summary.append(makeNode("span", String(chapter.number).padStart(2,"0"), "chapter-no"), makeNode("span", chapter.name, "chapter-title"));
+    if (available < chapter.units.length) {
+      const publication = available ? available + "/" + chapter.units.length + "公開" : "作成予定";
+      summary.append(makeNode("small", publication, "chapter-publication"));
+    }
+    summary.append(makeNode("span", undefined, "chevron"));
     const body = makeNode("div", undefined, "chapter-body");
     body.append(makeNode("p", chapter.goal));
     found.forEach(({unit}) => body.append(makeRow(unit, query)));
