@@ -14056,10 +14056,23 @@ WHERE p.点検月 = :対象月</code></pre></div>
       visitPositions.set(currentVisit, readerPane.scrollTop);
     }
     readerPane.addEventListener("scroll", rememberReaderPosition, { passive: true });
+    const readerReloadKey = "ap-study-note.reader-reload.v1";
     window.addEventListener("pagehide", () => {
       rememberReaderPosition();
       if (currentVisit && visitPositions.has(currentVisit)) {
-        history.replaceState({ ...history.state, readerTop: visitPositions.get(currentVisit) }, "");
+        const readerTop = visitPositions.get(currentVisit);
+        // On reload the new document may inherit history.state from before pagehide.
+        try { sessionStorage.setItem(readerReloadKey, JSON.stringify({ visit: currentVisit, readerTop })); } catch {}
+        history.replaceState({ ...history.state, readerTop }, "");
+      }
+    });
+    window.addEventListener("pageshow", event => {
+      if (event.persisted || !currentVisit) return;
+      // Wait until the quiz, saved answers and feedback have their full height.
+      let saved;
+      try { saved = JSON.parse(sessionStorage.getItem(readerReloadKey)); } catch {}
+      if (saved?.visit === currentVisit && Number.isFinite(saved.readerTop)) {
+        readerPane.scrollTop = saved.readerTop;
       }
     });
 
@@ -15760,7 +15773,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
           reviewContext: "見積と注文確定で同じ送料規則を使い、通常便は値引後小計3,000円以上で送料無料になりました。出荷指示の処理は資料Cの現行設計のままです。",
           "prompt": "3　第2問の変更だけを反映したとき、資料Cでどの注文がどう誤処理されますか。現行と修正後のそれぞれで出荷指示の判定に使う値も含めて、60字以内で答えてください。",
           "options": [
-            "現行は保存送料が0円かで判定し、無料の通常便の出荷指示が作られない。修正後は保存した受取方法で判定する。",
+            "現行は保存送料0円の通常便を店頭受取と誤判定し、出荷指示を作らない。修正後は保存した受取方法で判定する。",
             "店頭受取で出荷指示が重複する。値引後小計で判定する。",
             "無料の通常便が店頭受取として扱われ、出荷指示が作られない。注文の受取方法を読まず、値引後小計が免除額以上なら出荷する。"
           ],
@@ -21595,7 +21608,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
         },
         {
           id: "38z13j", revision: 1,
-          reviewContext: "予約と各子表は（予約番号、受取種別）の複合外部キーで対応し、子表の種別は窓口または配送に固定しています。",
+          reviewContext: "各子表の（予約番号、受取種別）は、予約表の同じ組を参照する複合外部キーです。子表ごとに受取種別を窓口または配送に固定しています。",
           "prompt": "5　第4問の制約の下で、配送種別の予約の親行だけを登録し、配送行なしで確定できますか。欠落を防ぐにはいつ何を確かめるか、40字以内で答えてください。",
           "thinkFirst": true,
           "options": [
@@ -30313,7 +30326,10 @@ WHERE p.点検月 = :対象月</code></pre></div>
         retryIncorrect.addEventListener("click", () => openReview("incorrect", !round));
         writtenReviews.set(lesson.id, { historyBook, openReview, sync() {
           historyBook.refresh();
-          if (practice.contains(document.activeElement) && !lesson.hidden) {
+          // A reset in another tab retires the graded attempt, even if a checkbox still has focus.
+          const response = responses[questionIndex];
+          const retired = response?.graded && !historyBook.isCurrentAttempt(response, round);
+          if (!retired && practice.contains(document.activeElement) && !lesson.hidden) {
             showSavedAnswers();
             showStorageStatus();
             updateRetryButtons();

@@ -99,6 +99,10 @@ class WrittenPracticeHistory {
     return round ? round.kind + "." + round.id : "normal." + (this.data.normalId ?? "first");
   }
 
+  isCurrentAttempt(response, round) {
+    return response.attempt === this.attemptId(round) && (!round || this.data.rounds?.[round.kind]?.id === round.id);
+  }
+
   loadAnswer(question, round) {
     const item = this.item(question);
     const retry = round && item?.retries?.[round.kind];
@@ -152,16 +156,24 @@ class WrittenPracticeHistory {
         if (!key.startsWith(prefix)) continue;
         const raw = localStorage.getItem(key);
         if (raw === null) continue;
-        const draft = JSON.parse(raw);
-        if (typeof draft.note !== "string" || !draft.edit?.id || !Number.isInteger(draft.edit.sequence)) throw new Error();
-        drafts.push(draft);
+        try {
+          const draft = JSON.parse(raw);
+          if (typeof draft.note !== "string" || !draft.edit?.id || !Number.isInteger(draft.edit.sequence) ||
+              (draft.assessed && (!Array.isArray(draft.checks) || !draft.checks.every(v => typeof v === "boolean")))) throw new Error();
+          drafts.push(draft);
+        } catch {
+          // Keep other drafts readable without overwriting the damaged record.
+          this.readOnly = this.unavailable = true;
+        }
       }
       const continued = new Set(drafts.map(d => d.edit.parent));
       const known = new Set([current, row.normal, ...Object.values(row.retries ?? {}).map(r => r.answer),
         ...(row.history ?? []).map(r => r.answer)].filter(Boolean).map(a => a.edit?.id + "/" + a.edit?.sequence));
       // While a textarea is being edited, the last canonical save from the other tab is also an alternative.
-      const canonical = round ? row.retries?.[round.kind]?.answer : row.normal;
-      if (canonical?.edit && !sameWork(canonical, current) && canonical.edit.id !== current.edit?.id)
+      const retry = round && row.retries?.[round.kind];
+      const canonical = round ? (retry?.id === round.id ? retry.answer : null) : row.normal;
+      if (canonical?.edit && (canonical.revision ?? 1) === question.revision &&
+          !sameWork(canonical, current) && canonical.edit.id !== current.edit?.id)
         add("別タブの答案", canonical);
       for (const draft of drafts) {
         const stamp = draft.edit.id + "/" + draft.edit.sequence;
@@ -186,7 +198,7 @@ class WrittenPracticeHistory {
       if (!this.readOnly && !this.unavailable) {
         try { this.saveDraft(question, response, round); } catch { this.unavailable = true; }
       }
-      if (response.attempt !== this.attemptId(round) || (round && data.rounds?.[round.kind]?.id !== round.id)) return;
+      if (!this.isCurrentAttempt(response, round)) return;
       const answer = { optionOrder, selected, graded, revealed, note, checks, assessed, revision: question.revision, edit: response.edit };
       data.items = WrittenPracticeHistory.record(data.items);
       const key = this.ids.get(question);
@@ -214,7 +226,14 @@ class WrittenPracticeHistory {
     if (!["missing", "incorrect"].includes(kind)) return null;
     const round = this.data.rounds?.[kind];
     if (!round || typeof round.id !== "string" || !Array.isArray(round.keys)) return null;
-    const questions = this.questions.filter(question => round.keys.includes(this.ids.get(question)));
+    const questions = this.questions.filter(question => {
+      const key = this.ids.get(question);
+      if (!round.keys.includes(key)) return false;
+      // Older rounds recorded the revision on the assessment or choice only.
+      const item = this.item(question);
+      const previous = kind === "missing" ? item?.assessment?.revision : item?.choiceRevision;
+      return (round.revisions?.[key] ?? previous ?? 1) === question.revision;
+    });
     return questions.length ? { id: round.id, kind, questions } : null;
   }
 
@@ -233,7 +252,8 @@ class WrittenPracticeHistory {
     const first = continuing && (pending.includes(previous) ? previous : pending[0]);
     this.change(data => {
       data.rounds = WrittenPracticeHistory.record(data.rounds);
-      data.rounds[kind] = { id, keys: targets.map(q => this.ids.get(q)), cursor: this.ids.get(first) };
+      const revisions = Object.fromEntries(targets.map(q => [this.ids.get(q), q.revision]));
+      data.rounds[kind] = { id, keys: targets.map(q => this.ids.get(q)), revisions, cursor: this.ids.get(first) };
       data.activeKind = kind;
     });
     return { id, kind, questions: targets };
