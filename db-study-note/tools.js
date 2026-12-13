@@ -56,6 +56,9 @@
   function isPaper(id, subject) {
     return typeof id === "string" && Object.hasOwn(examSizes,id) && id.startsWith("EX" + subject[1] + "-");
   }
+  function lessonSize(id) {
+    return /^B1-(?:1-[123]|2-3)$/.test(id) ? 3 : 4;
+  }
   function writtenKey(key) {
     const [namespace,id,kind,...extra] = key.split(":");
     if (namespace !== "db-written") return false;
@@ -67,10 +70,10 @@
     const graded = /^ai-q([1-9]\d*)$/.exec(kind);
     if (graded) {
       const number = Number(graded[1]);
-      if (writtenId.test(id)) return number <= (/^B1-(?:1-[123]|2-3)$/.test(id) ? 3 : 4);
+      if (writtenId.test(id)) return number <= lessonSize(id);
       return Object.hasOwn(examSizes,id) && number <= examSizes[id];
     }
-    if (writtenId.test(id)) return kind === "unit" || /^q[1-9]\d?$/.test(kind);
+    if (writtenId.test(id)) return kind === "unit" || /^q[1-9]$/.test(kind) && Number(kind.slice(1)) <= lessonSize(id);
     return Object.hasOwn(examSizes,id) && /^q[1-9]\d?$/.test(kind) && Number(kind.slice(1)) <= examSizes[id];
   }
   const plain = v => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -89,7 +92,7 @@
   }
   function validWritten(key,d) {
     const [,id,kind,,paper] = key.split(":");
-    if (kind === "last") return writtenId.test(d.id) && d.id.startsWith(id+"-") && Number.isInteger(d.n) && d.n>=0;
+    if (kind === "last") return writtenId.test(d.id) && d.id.startsWith(id+"-") && Number.isInteger(d.n) && d.n>=0 && d.n<lessonSize(d.id);
     if (kind === "unit") return Object.entries(d).every(([k,v])=>k==="memo"?typeof v==="string":["studied","mark"].includes(k)&&typeof v==="boolean");
     if (kind.startsWith("ai-q")) {
       const feedback = d.feedback;
@@ -116,6 +119,7 @@
       && (d.active === undefined || d.active === "" || ownCase(d.active))
       && positions(d.positions) && positions(d.reviewPositions)
       && Array.isArray(d.selected) && d.selected.length<=(part===1?2:1) && d.selected.every(ownCase) && new Set(d.selected).size===d.selected.length
+      && (d.status !== "running" || (d.selected.length === (part===1?2:1) && d.selected.includes(d.active)))
       && plain(d.answers) && Object.entries(d.answers).every(([c,questions])=>ownCase(c) && validAnswers(c,questions));
   }
   function ownedKey(key) {
@@ -188,12 +192,36 @@
     }
     return JSON.stringify(next);
   }
+  const pendingRecords = () => typeof Written !== "undefined" ? Written.unsavedRecords() : [];
+  function includePending(records, edits) {
+    for (const [key,value] of edits) {
+      if (value === null) delete records[key]; else records[key] = value;
+    }
+    return records;
+  }
   function applyRecords(incoming, replace) {
-    const previous = collectRecords(), changes = [];
+    // Merge with the answers on screen, but roll back to the actual storage snapshot on failure.
+    const stored = collectRecords(), changes = [];
+    const previous = includePending({...stored}, pendingRecords());
     const desired = replace ? incoming : {...previous,...incoming};
     if (!replace) {
       for (const key of Object.keys(incoming)) {
-        if (previous[key] && writtenKey(key) && /:(?:unit|q[1-9]\d*)$/.test(key)) {
+        if (/^db-written:B[12]:exam$/.test(key) && previous[key]) {
+          const imported = JSON.parse(incoming[key]);
+          let local;
+          try { local = JSON.parse(previous[key]); } catch { continue; }
+          // A completed backup is history, never a replacement for an unsubmitted attempt.
+          if (imported.status === "submitted" && ["running","choosing"].includes(local?.status)) {
+            desired[key] = previous[key];
+            for (const id of imported.selected) {
+              const history = key + ":result:" + id;
+              if (!incoming[history]) {
+                const {startedAt,submittedAt,reason} = imported;
+                desired[history] = JSON.stringify({startedAt,submittedAt,reason,answers:imported.answers[id] || {}});
+              }
+            }
+          }
+        } else if (previous[key] && writtenKey(key) && /:(?:unit|q[1-9]\d*)$/.test(key)) {
           let local;
           try { local = JSON.parse(previous[key]); } catch { continue; }
           if (!plain(local) || !validWritten(key,local)) continue;
@@ -220,14 +248,14 @@
       }
     }
     try {
-      for (const key of new Set([...Object.keys(previous),...Object.keys(desired)])) {
-        if (previous[key] === desired[key]) continue;
+      for (const key of new Set([...Object.keys(stored),...Object.keys(desired)])) {
+        if (stored[key] === desired[key]) continue;
         if (desired[key] === undefined) localStorage.removeItem(key); else localStorage.setItem(key, desired[key]);
         changes.push(key);
       }
     } catch (error) {
       for (const key of changes.reverse()) {
-        if (previous[key] === undefined) localStorage.removeItem(key); else localStorage.setItem(key, previous[key]);
+        if (stored[key] === undefined) localStorage.removeItem(key); else localStorage.setItem(key, stored[key]);
       }
       throw error;
     }
@@ -255,13 +283,20 @@
     id("theme-select").onchange = e => { applyTheme(e.target.value); try { localStorage.setItem(themeKey,e.target.value); } catch {} };
     id("save-records").onclick = () => {
       try {
-        const file = {format:"db-a2-study-record",version:1,records:collectRecords()};
+        const pendingWrites = pendingRecords();
+        let records;
+        try { records = collectRecords(); }
+        catch (error) { if (!pendingWrites.length) throw error; records = {}; }
+        includePending(records, pendingWrites);
+        const file = {format:"db-a2-study-record",version:1,records};
         const url = URL.createObjectURL(new Blob([JSON.stringify(file,null,2)],{type:"application/json"}));
         const now = new Date();
         const day = [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("-");
         const a = makeLink("",url); a.download = "db-study-" + day + ".json";
         document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),60000);
-        id("transfer-status").textContent = "引き継ぎファイルを書き出しました。";
+        id("transfer-status").textContent = pendingWrites.length
+          ? "この画面で未保存の答案も含め、読み出せた記録を書き出しました。"
+          : "引き継ぎファイルを書き出しました。";
       } catch { id("transfer-status").textContent = "記録を読み出せませんでした。ブラウザーの保存設定を確認してください。"; }
     };
     let pending, readNumber = 0;
@@ -269,6 +304,9 @@
       id("import-description").textContent = id("import-mode").value === "replace" ?
         "ファイルにない学習記録は、この端末から削除されます。" :
         "学習済み・要復習の登録を合わせます。同じ単元のメモ、同じ問の答案・感想、同じ科目の進行中の演習、同じ大問の提出記録が両方にある場合は、ファイルの内容を使います。自己採点は対応する答案と一緒に移します。";
+      if (id("import-mode").value === "merge" && Object.keys(pending || {}).some(key => /^db-written:B[12]:exam$/.test(key))) {
+        id("import-description").textContent += " 科目Bの提出済み記録を読み込む場合、端末で進行中の演習を残します。";
+      }
       if (id("import-mode").value === "merge" && Object.keys(pending || {}).some(key => /:(quiz|chapter-check)$/.test(key))) {
         id("import-description").textContent += " 科目A-2の単元の確認問題は問ごとにまとめ、未選択の問と互換性のない版は端末の解答を残します。";
       }

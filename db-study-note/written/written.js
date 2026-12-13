@@ -55,6 +55,7 @@ const Written = (() => {
       unsaved.delete(key);
     } catch { unsaved.add(key); failStorage(); }
   }
+  const unsavedRecords = () => [...unsaved].map(key => ["db-written:" + key, memory.get(key)]);
   const put = (key, data) => store(key, JSON.stringify(data));
   const remove = key => store(key, null);
   function patch(key, delta) { put(key, {...get(key), ...delta}); }
@@ -68,6 +69,17 @@ const Written = (() => {
   function home() {
     const field = query.get("unit")?.split("-")[1] || query.get("field");
     return path({view:query.get("view"), search:query.get("search"), filter:query.get("filter"), field});
+  }
+  function backLink(label, cls) {
+    const a = link(label, home(), cls);
+    function setTarget() {
+      const id = query.get("unit") || query.get("case");
+      const question = query.get("view") === "review" ? /^#q-(\d+)$/.exec(location.hash)?.[1] : "";
+      a.href = home() + "#" + (id ? "entry-" + id + (question ? "-q" + question : "") : "entry-exam");
+    }
+    setTarget();
+    a.addEventListener("click", setTarget);
+    return a;
   }
   function lessonUrl(id, n) {
     const params = new URLSearchParams(home().split("?")[1] || "");
@@ -160,6 +172,7 @@ const Written = (() => {
     let n = Number.isInteger(options.start) && c.questions[options.start] ? options.start : 0;
     function draw(focus = false) {
       const q = c.questions[n], data = options.read(n) || {};
+      const {condition, note, criteria} = WrittenRubrics.review(c, n);
       const result = options.mode === "result", practice = options.mode === "lesson";
       syncOpenDraft = null;
       panel.replaceChildren();
@@ -181,6 +194,7 @@ const Written = (() => {
         pager.append(b);
       }
       panel.append(title, pager, el("p",q.prompt,"prompt"));
+      if (condition) panel.append(el("p", condition, "prompt"));
       panel.append(jumpLink("事例資料へ","materials"));
       function setQuestionStatus(b, i, value) {
         const filled = Boolean(value?.trim());
@@ -215,17 +229,31 @@ const Written = (() => {
       function fillFeedback() {
         const record = options.read(n) || {};
         const restored = WrittenRubrics.checks(c, n, record);
-        feedback.replaceChildren(el("h3","解答例"),el("p",q.model,"model"),el("h3","資料から判断する根拠"),el("p",q.why,"evidence"),el("h3","自分の答案と照合する"));
+        feedback.replaceChildren(el("h3","解答例"),el("p",q.model,"model"),el("h3","資料から判断する根拠"),el("p",q.why,"evidence"));
+        if (note) feedback.append(el("p",note,"review-note"));
+        feedback.append(el("h3","自分の答案と照合する"));
         if (Array.isArray(record.checks) && record.checks.filter(Boolean).length > restored.filter(Boolean).length)
           feedback.append(el("p","照合観点が更新されました。変更された項目は、保存した答案でもう一度確認してください。","muted"));
         const summary = el("p",undefined,"muted");
         summary.setAttribute("role","status");
-        function tally() { summary.textContent = WrittenRubrics.checks(c,n,options.read(n)||{}).filter(Boolean).length+" / "+q.criteria.length+" 観点を満たした"; }
-        for (const [i,text] of q.criteria.entries()) feedback.append(check(text,restored[i],v=>{
+        function tally() { summary.textContent = WrittenRubrics.checks(c,n,options.read(n)||{}).filter(Boolean).length+" / "+criteria.length+" 観点を満たした"; }
+        for (const [i,text] of criteria.entries()) feedback.append(check(text,restored[i],v=>{
           const checks = WrittenRubrics.checks(c,n,options.read(n)||{});
-          checks[i]=v; options.patch(n,{checks,checkLabels:q.criteria}); tally();
+          checks[i]=v; options.patch(n,{checks,checkLabels:criteria}); tally();
         }));
         tally(); feedback.append(summary);
+      }
+      const markKey = qKey(c.id,n);
+      const reviewMark = check("この問を要復習にする",get(markKey).mark,v=>patch(markKey,{mark:v}));
+      function refreshStatus(event) {
+        if (!panel.isConnected) return;
+        if (!event?.key || event.key === "db-written:" + markKey)
+          reviewMark.querySelector("input").checked = Boolean(get(markKey).mark);
+        if (event?.key && !event.key.startsWith("db-written:"+c.id+":q") &&
+            event.key !== "db-written:"+options.examKey) return;
+        for (const [i,b] of [...pager.children].entries()) {
+          if (i !== n) setQuestionStatus(b,i,options.read(i)?.answer);
+        }
       }
       if (result) {
         panel.append(el("h3","提出した答案"),el("p",data.answer?.trim() ? data.answer : "未記入","learner-answer"));
@@ -237,6 +265,8 @@ const Written = (() => {
         input.id="written-answer"; label.htmlFor=input.id;
         input.value=data.answer || "";
         let displayed = input.value, composing = false;
+        const checkState = record => JSON.stringify([record.shown,record.checks,record.checkLabels]);
+        let lastCheck = checkState(data);
         const storageKey = "db-written:"+(options.examKey || qKey(c.id,n));
         const count = el("p",undefined,"char-count");
         count.id="char-count"; input.setAttribute("aria-describedby","char-count");
@@ -255,6 +285,7 @@ const Written = (() => {
         }
         function refreshDraft(record) {
           showCopies(record);
+          lastCheck = checkState(record);
           if (practice) {
             shown = Boolean(record?.shown);
             feedback.hidden = !shown;
@@ -279,12 +310,16 @@ const Written = (() => {
           refreshDraft({...latest,...update});
         });
         syncOpenDraft = (event, afterHistoryRestore = false) => {
+          refreshStatus(event);
           if (!input.isConnected || composing || (!afterHistoryRestore && input.value !== displayed)) return;
           if (event?.key != null && event.key !== storageKey) return;
           const latest = options.read(n) || {};
           showCopies(latest);
           const value = latest.answer || "";
-          if (value === displayed && input.value === value) return;
+          if (value === displayed && input.value === value) {
+            if (practice && lastCheck !== checkState(latest)) refreshDraft(latest);
+            return;
+          }
           // Leave a focused author's caret alone. Their next edit retains both branches.
           if (event && document.hasFocus() && document.activeElement === input) return;
           const from = input.selectionStart, to = input.selectionEnd;
@@ -315,7 +350,8 @@ const Written = (() => {
       }
       if (practice || result) {
         const marks=el("div",undefined,"case-controls");
-        marks.append(check("この問を要復習にする",get(qKey(c.id,n)).mark,v=>patch(qKey(c.id,n),{mark:v})));
+        marks.append(reviewMark);
+        if (result) syncOpenDraft = refreshStatus;
         panel.append(marks);
       }
       if (n+1 < c.questions.length) panel.append(button("次の設問へ",()=>go(n+1)));
@@ -335,7 +371,7 @@ const Written = (() => {
     if (!Number.isInteger(n)||!c.questions[n]) n=0;
     const remember=i=>put(section+":last",{id:c.id,n:i});
     remember(n);
-    node.append(link("目次へ戻る",home(),"route-back"),heading(subject+"　"+c.field,c.id+"　"+c.title,c.lead));
+    node.append(backLink("目次へ戻る","route-back"),heading(subject+"　"+c.field,c.id+"　"+c.title,c.lead));
     const reading=el("section",undefined,"reading-block");
     reading.append(el("h2","考え方"));
     for (const p of c.reading) reading.append(el("p",p));
@@ -356,9 +392,20 @@ const Written = (() => {
     txt.value=state.memo||""; txt.setAttribute("aria-label","自分用メモ");
     txt.oninput=()=>patch(key,{memo:txt.value});
     memo.append(el("summary","自分用メモ"),txt);
+    function syncUnit() {
+      const latest = get(key);
+      const [studied,mark] = ctl.querySelectorAll("input");
+      studied.checked = Boolean(latest.studied);
+      mark.checked = Boolean(latest.mark);
+      if (document.activeElement !== txt) txt.value = latest.memo || "";
+    }
+    window.addEventListener("storage", event => {
+      if (!event.key || event.key === "db-written:" + key) syncUnit();
+    });
+    window.addEventListener("pageshow", event => { if (event.persisted) syncUnit(); });
     const nav=el("nav",undefined,"course-actions"); nav.setAttribute("aria-label","単元を移動");
     if(index>0) nav.append(link("前へ　"+all[index-1].id,lessonUrl(all[index-1].id)));
-    nav.append(link("学習目次へ",home()));
+    nav.append(backLink("学習目次へ"));
     if(index+1<all.length) nav.append(link("次へ　"+all[index+1].id+" "+all[index+1].title,lessonUrl(all[index+1].id)));
     node.append(ctl,memo,sources(c),nav);
     if(hash) requestAnimationFrame(()=>jumpTo("answer"));
@@ -379,7 +426,9 @@ const Written = (() => {
     grid.append(main,side); node.append(grid);
     const nav=el("div",undefined,"course-actions");
     const examEntry=el("div");
+    let deadlineTimer;
     function updateActions() {
+      clearTimeout(deadlineTimer);
       nav.replaceChildren(link(review?"すべての単元を見る":"要復習を見る",path({view:review?"":"review"})));
       const last=get(section+":last"), next=all.find(c=>!get(unitKey(c.id)).studied);
       if (!review) {
@@ -391,8 +440,12 @@ const Written = (() => {
       const inProgress=["choosing","running"].includes(attempt.status) && attempt.deadline>Date.now();
       const examLabel=inProgress?"本番形式演習を再開する":attempt.status?"本番形式演習の結果を見る":"本番形式演習を開く";
       examEntry.replaceChildren();
-      if(examCount===(part===1?3:2)) (inProgress && !review?nav:examEntry).append(link(examLabel,path({mode:"exam"}),"accent-link"));
-      else examEntry.append(el("p","作成予定"));
+      if(examCount===(part===1?3:2)) {
+        const entry = link(examLabel,path({mode:"exam"}),"accent-link");
+        entry.id = "entry-exam";
+        (inProgress && !review?nav:examEntry).append(entry);
+        if (inProgress) deadlineTimer = setTimeout(refresh, attempt.deadline - Date.now());
+      } else examEntry.append(el("p","作成予定"));
     }
     main.append(nav);
     const search=el("input"); search.type="search"; search.value=query.get("search")||""; search.placeholder="単元番号・用語・公式問題を検索"; search.setAttribute("aria-label",search.placeholder);
@@ -437,10 +490,14 @@ const Written = (() => {
         const isExam=c.id.startsWith("EX");
         const examReviewUrl=fragment=>path({mode:"exam",case:c.id,view:"review",search:search.value},fragment);
         const u=link("", isExam?examReviewUrl():lessonUrl(c.id),"unit");
+        u.id = "entry-" + c.id;
         u.append(el("span",c.id,"unit-no"),el("span",c.title)); group.append(u);
         if(review && record.memo) group.append(el("p",record.memo.split(/\r?\n/)[0],"muted"));
         if(review) c.questions.forEach((q,i)=>{
-          if(get(qKey(c.id,i)).mark) group.append(link("問"+(i+1)+"　"+q.title,isExam?examReviewUrl("#q-"+(i+1)):lessonUrl(c.id,i),"review-jump"));
+          if (!get(qKey(c.id,i)).mark) return;
+          const jump = link("問"+(i+1)+"　"+q.title,isExam?examReviewUrl("#q-"+(i+1)):lessonUrl(c.id,i),"review-jump");
+          jump.id = u.id + "-q" + (i+1);
+          group.append(jump);
         });
       }
       if(!rows.length) {
@@ -465,7 +522,23 @@ const Written = (() => {
       if(href && !active.isConnected) [...node.querySelectorAll("a")].find(a=>a.href===href)?.focus({preventScroll:true});
     }
     refresh();
-    window.addEventListener("pageshow",event=>{if(event.persisted) refresh();});
+    node.addEventListener("click", event => {
+      const target = event.target.closest("a[id]");
+      if (target?.id.startsWith("entry-")) history.replaceState({returnTo:target.id}, "");
+    });
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) refresh();
+      const id = history.state?.returnTo || location.hash.slice(1);
+      if (!id.startsWith("entry-")) return;
+      const target = document.getElementById(id) || document.getElementById(id.replace(/-q\d+$/,"")) || search;
+      const group = target.closest(".chapter");
+      if (group) group.open = true;
+      requestAnimationFrame(() => {
+        target.focus({preventScroll:true});
+        const rect = target.getBoundingClientRect();
+        if (rect.top < 0 || rect.bottom > innerHeight) target.scrollIntoView({block:"center"});
+      });
+    });
     window.addEventListener("storage",event=>{
       if(event.key===null) {refresh();return;}
       if(!event.key.startsWith("db-written:"+section) && !event.key.startsWith("db-written:EX"+part+"-")) return;
@@ -485,7 +558,7 @@ const Written = (() => {
     else catalog();
   }
   document.addEventListener("DOMContentLoaded",init);
-  return {cases:registry,part,app,el,link,button,get,put,remove,heading,home,materials,answers,sources,jumpTo,jumpLink};
+  return {cases:registry,part,app,el,link,button,get,put,remove,unsavedRecords,heading,home,backLink,materials,answers,sources,jumpTo,jumpLink};
 })();
 function registerWritten(c) {
   const source = document.currentScript?.src;

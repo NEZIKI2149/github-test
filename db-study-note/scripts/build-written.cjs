@@ -11,6 +11,7 @@ const read = name => fs.readFileSync(path.join(folder,name),"utf8").replace(/\r\
 const versioned = file => file + "?v=" + crypto.createHash("sha256").update(read(file)).digest("hex").slice(0,10);
 const files = process.argv.length > 2 ? process.argv.slice(2) : fs.readdirSync(folder).filter(file=>/^(?:b[12]|exam)-[\w-]+\.js$/.test(file)).sort();
 const cases = new Map();
+const handReview = vm.runInNewContext(read("self-review.js") + "\nWrittenReview");
 function insist(ok, label) { if (!ok) throw new Error(label); }
 function reviewMetadata(c) {
   const {caseText, questions} = gradingCase(c);
@@ -28,6 +29,11 @@ function reviewMetadata(c) {
 for (const file of files) {
   insist(/^(?:b[12]|exam)-[\w-]+\.js$/.test(file), file);
   vm.runInNewContext(read(file), {registerWritten(c) {
+    for (const [i, q] of c.questions.entries()) {
+      const change = handReview[c.id + ":" + (i + 1)];
+      if (change?.criteria) insist(change.criteria.length === q.criteria.length &&
+        change.criteria.every(s => s === null || typeof s === "string" && s.trim()), "Invalid self-check " + c.id);
+    }
     const id = c.id, lesson = /^B[12]-[1-9]\d*-[1-9]\d*$/.test(id);
     insist((lesson || /^EX[12]-[1-3]$/.test(id)) && !cases.has(id), "Invalid/duplicate " + id);
     insist(c.title && c.field && c.lead && c.materials?.length && c.questions?.length >= 3 && c.sources?.length, "Missing case content "+id);
@@ -67,7 +73,7 @@ for(const part of [1,2]){
     '<title>'+subject+' 学習目次｜データベーススペシャリスト</title>\n'+
     '<link rel="stylesheet" href="'+versioned("../style.css")+'"><link rel="stylesheet" href="'+versioned("../tools.css")+'"><link rel="stylesheet" href="'+versioned("written.css")+'">\n'+
     '<script id="review-metadata" type="application/json">'+JSON.stringify(reviews)+'</script>\n'+
-    '<script src="'+versioned("../tools.js")+'"></script>\n'+["../study-catalog.js","../common.js","rubrics.js","ai-grading.js","written.js",...(included.some(([id])=>id.startsWith("EX"))?["timed.js"]:[]),...scripts].map(script).join("\n")+
+    '<script src="'+versioned("../tools.js")+'"></script>\n'+["../study-catalog.js","../common.js","self-review.js","rubrics.js","ai-grading.js","written.js",...(included.some(([id])=>id.startsWith("EX"))?["timed.js"]:[]),...scripts].map(script).join("\n")+
     '\n</head><body data-subject="'+part+'"><a class="skip" href="#main">本文へ</a><header class="top"><div class="bar sheet">'+
     '<a class="brand" href="../index.html"><span class="db-mark" aria-hidden="true"><i></i></span><span>データベーススペシャリスト<small>記述式 学習ノート</small></span></a>'+
     '<nav class="subjects" aria-label="科目を選ぶ"><a href="../index.html">科目A-2</a><a href="b1.html"'+(part===1?' aria-current="true"':'')+'>科目B-1</a><a href="b2.html"'+(part===2?' aria-current="true"':'')+'>科目B-2</a></nav></div></header>'+

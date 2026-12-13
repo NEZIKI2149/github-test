@@ -20,6 +20,7 @@ function renderWrittenExam() {
   let displayedAttempt;
   let displayedStatus;
   let displayedSelection;
+  let displayedAnswers;
 
   function live(s) { return s.status === "running" || s.status === "choosing"; }
   function selected(s) {
@@ -29,10 +30,14 @@ function renderWrittenExam() {
   function count(c, answers) {
     return c.questions.filter((q, i) => answers?.[i]?.answer?.trim()).length;
   }
-  function archive(s) {
-    for (const c of selected(s)) W.put(historyKey(c.id), {
-      startedAt:s.startedAt, submittedAt:s.submittedAt, reason:s.reason, answers:s.answers?.[c.id] || {}
-    });
+  function archive(s, missingOnly = false) {
+    for (const c of selected(s)) {
+      const target = historyKey(c.id);
+      if (missingOnly && W.get(target).submittedAt) continue;
+      W.put(target, {
+        startedAt:s.startedAt, submittedAt:s.submittedAt, reason:s.reason, answers:s.answers?.[c.id] || {}
+      });
+    }
   }
   function submit(s, reason) {
     s.status = "submitted";
@@ -63,7 +68,7 @@ function renderWrittenExam() {
   function start() {
     const s = current();
     if (!live(s)) {
-      if (s.status === "submitted") archive(s);
+      if (s.status === "submitted") archive(s, true);
       const now = Date.now();
       W.put(key, {status:"choosing", startedAt:now, deadline:now + minutes * 60000,
         selected:[], answers:{}, positions:{}, active:""});
@@ -108,7 +113,7 @@ function renderWrittenExam() {
     }
   }
   function shell(title, lead) {
-    app.replaceChildren(W.link("目次へ戻る", W.home(), "route-back"),
+    app.replaceChildren(W.backLink("目次へ戻る", "route-back"),
       W.heading(subject + "　教材独自の記述問題", title, lead));
   }
   function resultLinks() {
@@ -241,7 +246,10 @@ function renderWrittenExam() {
       const latest = current(), papersToSubmit = selected(latest);
       const excess = papersToSubmit.some(c => c.questions.some((q,i) =>
         q.limit && [...(latest.answers?.[c.id]?.[i]?.answer || "")].length > q.limit));
-      if (!excess && latest.startedAt === s.startedAt && latest.status === "running" && papersToSubmit.length === required) {
+      // The selection or the answers may have changed in a second tab before its storage event.
+      if (!excess && latest.startedAt === s.startedAt && latest.status === "running" &&
+          papersToSubmit.length === required && JSON.stringify(latest.selected) === JSON.stringify(s.selected) &&
+          JSON.stringify(latest.answers) === JSON.stringify(s.answers)) {
         submit(latest, "manual");
         confirming = false;
       }
@@ -307,18 +315,22 @@ function renderWrittenExam() {
   }
   function saveChecks(s, c, i, checks) {
     const active = W.get(key);
-    if (active.status === "submitted" && active.startedAt === s.startedAt) {
+    // An attempt copied to a second device can share its start time but contain different answers.
+    const expected = (s.status === "submitted" ? s.answers?.[c.id] : s.answers)?.[i]?.answer;
+    if (active.status === "submitted" && active.startedAt === s.startedAt &&
+        active.selected.includes(c.id) && active.answers?.[c.id]?.[i]?.answer === expected) {
       active.answers ||= {};
       const rows = active.answers[c.id] ||= {};
       rows[i] = {...rows[i], ...checks};
       W.put(key, active);
     }
     const old = W.get(historyKey(c.id));
-    if (old.startedAt === s.startedAt) {
+    if (old.startedAt === s.startedAt && old.answers?.[i]?.answer === expected) {
       old.answers ||= {};
       old.answers[i] = {...old.answers[i], ...checks};
       W.put(historyKey(c.id), old);
     }
+    displayedAnswers = screenAnswers(active);
   }
   function historical(c, record, s) {
     const deepQuestion=Number((/^#q-([1-9]\d*)$/.exec(location.hash)||[])[1])-1;
@@ -369,8 +381,19 @@ function renderWrittenExam() {
       });
     resultLinks();
   }
+  function screenAnswers(s) {
+    if (showingHistory) return JSON.stringify(W.get(historyKey(showingHistory)));
+    if (confirming || s.status === "submitted") return JSON.stringify(s.answers);
+    return "";
+  }
   function draw() {
     const s = current();
+    if (s.startedAt !== displayedAttempt || s.status !== displayedStatus ||
+        (s.selected || []).join(",") !== displayedSelection) {
+      confirming = false;
+      cancelling = false;
+    }
+    displayedAnswers = screenAnswers(s);
     const previousScreen=app.dataset.screen;
     const screen=showingHistory && W.get(historyKey(showingHistory)).submittedAt?"history":
       live(s) && cancelling?"cancel":s.status==="running" && confirming?"confirm":(s.status||"intro");
@@ -404,12 +427,15 @@ function renderWrittenExam() {
   function tick() {
     const s = current();
     if (s.status !== displayedStatus || s.startedAt !== displayedAttempt ||
-        (s.selected || []).join(",") !== displayedSelection) draw();
+        (s.selected || []).join(",") !== displayedSelection || screenAnswers(s) !== displayedAnswers) draw();
     else displayTime(s);
   }
   draw();
   window.setInterval(tick, 1000);
   window.addEventListener("pageshow", tick);
   document.addEventListener("visibilitychange", () => {if (!document.hidden) tick();});
-  window.addEventListener("storage", e => {if (e.key === "db-written:" + key || e.key === null) tick();});
+  window.addEventListener("storage", e => {
+    if (!e.key || e.key === "db-written:" + key ||
+        (showingHistory && e.key === "db-written:" + historyKey(showingHistory))) tick();
+  });
 }

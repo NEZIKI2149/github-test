@@ -215,6 +215,14 @@ async function check(base, width, exams) {
     }
     button("提出内容を確認する").click();
     assert(select(".exam-selection").textContent.includes("未記入"), "blank-answer warning missing");
+    const changed = state(), original = state();
+    changed.answers[first.id][1].answer="";
+    frame.contentWindow.localStorage.setItem(key,JSON.stringify(changed));
+    button("答案を提出する").click();
+    assert(state().status==="running" && select(".exam-selection").textContent.includes("未記入"),
+      "a different tab changed an answer after the final check");
+    frame.contentWindow.localStorage.setItem(key,JSON.stringify(original));
+    frame.contentWindow.dispatchEvent(new frame.contentWindow.StorageEvent("storage",{key}));
     const blanks=select(".missing-answers");
     assert(blanks && blanks.querySelector("button"),"no return link for missing answers");
     blanks.querySelector("summary").click();

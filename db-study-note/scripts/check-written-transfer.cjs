@@ -94,8 +94,19 @@ async function check() {
     addFeedback(aiExam, doc.querySelector(".learner-answer").textContent, "exam-b2-1.js");
     doc.querySelector(".self-check input").click();
     doc.querySelector("#answer .case-controls input").click();
+    const submitted = read("db-written:B2:exam");
     clickText("もう一度挑戦する");
     assert(read(history).answers[0].checks[0] && read(history).answers[0].checkLabels?.length, "graded history was not archived");
+
+    stage = "merge submitted backup while writing a new answer";
+    doc.querySelectorAll(".picker-list input")[1].click();
+    clickText("選んだ大問に解答する");
+    enter(".draft","提出前の答案");
+    const activeKey = "db-written:B2:exam", active = read(activeKey);
+    await restore({format:"db-a2-study-record", version:1, records:{[activeKey]:JSON.stringify(submitted)}}, "merge");
+    assert(read(activeKey).startedAt === active.startedAt && read(activeKey).deadline === active.deadline &&
+      doc.querySelector(".draft").value === "提出前の答案", "archived attempt replaced live work");
+    assert(read(history).answers[0].answer === "提出後にも残す答案", "lost submitted answer");
 
     stage = "B-1 active exam";
     await visit("/written/b1.html?mode=exam");
@@ -145,6 +156,9 @@ async function check() {
       [q1, {otherDrafts:{unexpected:"bad key"}}],
       [q1, {draftWriter:"not-a-session-id"}],
       ["db-written:B1-1-1:ai-q4",read(aiLesson)],
+      ["db-written:B1-1-1:q4",{answer:"範囲外"}],
+      ["db-written:B1:last",{id:"B1-1-1",n:3}],
+      ["db-written:B2:exam",{...active,selected:[]}],
       ["db-written:EX2-1:ai-q15",read(aiExam)],
       [aiLesson,{...read(aiLesson),version:"old"}],
       [aiLesson,{...read(aiLesson),inputHash:"unknown"}],
@@ -202,6 +216,14 @@ async function check() {
     await untilLoad(()=>frame.contentWindow.location.reload());
     assert(JSON.stringify(checked())==="[true,false,false]","labelled checks followed positions after reordering");
 
+    stage="revised hand checks keep only matching labels";
+    const revised = "db-written:B1-3-2:q2";
+    write(revised, {answer:"P2=1、P3=2、P4=1",shown:true,checks:[true,true],
+      checkLabels:["赤班の平均はP1＝90、P2＝90、P3＝80として順位を付ける。","P1は表示から除き、青班P4は独立した1位とする。"]});
+    await visit("/written/b1.html?unit=B1-3-2#q-2");
+    assert(JSON.stringify(checked())==="[false,true]" && doc.querySelector(".self-check").textContent.includes("P3＝2位"),
+      "new hand check inherited an unrelated check or lost the compatible one");
+
     stage="legacy submitted rubric";
     const archive=read(history);
     archive.answers[6]={answer:"以前提出した答案",checks:[true,true]};
@@ -212,6 +234,27 @@ async function check() {
     doc.querySelector(".self-check input").click();
     assert(read(history).answers[6].checkLabels?.length===2 && read(history).answers[6].checks.every(Boolean),
       "updated archive lost check labels");
+    stage="a merged archive has the same start but a different submitted answer";
+    const parallel = {...submitted, answers:{"EX2-1":{0:{answer:"他端末の別答案"}}}};
+    write(activeKey,parallel);
+    await visit("/written/b2.html?mode=exam");
+    doc.querySelector(".self-check input").click();
+    doc.querySelector(".self-check input").click();
+    assert(read(history).answers[0].checks[0], "a check on another answer changed the archive");
+    clickText("もう一度挑戦する");
+    assert(read(history).answers[0].answer==="提出後にも残す答案", "retry erased the merged archive");
+
+    stage="preserve in-memory answers when merging after a storage failure";
+    await visit("/written/b2.html?unit=B2-1-1");
+    const storage = doc.defaultView.Storage.prototype, set = storage.setItem;
+    storage.setItem = function(key,v) {
+      if (key.startsWith("db-written:")) throw Error("simulated quota");
+      return set.call(this,key,v);
+    };
+    enter(".draft","保存できなかった答案");
+    storage.setItem = set;
+    await restore({...file,records:{[q1]:file.records[q1]}}, "merge");
+    assert(doc.querySelector(".draft").value==="保存できなかった答案", "merge discarded an in-memory answer");
     result.textContent = "PASS";
   } catch (e) { result.textContent = "FAIL " + stage + ": " + e.message; }
 }
