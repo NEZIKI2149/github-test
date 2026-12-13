@@ -419,6 +419,18 @@ const Written = (() => {
     ].join(" ")).replace(/\s/g,"");
   }
   function catalog() {
+    // Reuse the header links only on the index. The tools stay with the brand.
+    const subjects = document.querySelector("header .subjects");
+    const tools = subjects.querySelector(".tool-trigger");
+    if (tools) subjects.after(tools);
+    subjects.className = "subject-switch";
+    for (const a of subjects.querySelectorAll("a")) {
+      a.setAttribute("aria-label", a.textContent);
+      a.textContent = a.textContent.replace(/^科目/, "");
+      if (a.hasAttribute("aria-current")) a.setAttribute("aria-current", "page");
+    }
+    document.querySelector("header").before(subjects);
+    const restoreSubjectSwitch = setupSubjectSwitch(subjects);
     const node=app(), all=lessons(), review=query.get("view")==="review";
     const examCount=[...registry.values()].filter(c=>c.id.startsWith("EX"+part+"-")).length;
     node.append(heading(subject+"　記述式",review?"要復習":"分野別の学習目次",review?"単元のメモと、印を付けた設問から再開できます。":"事例を読み、根拠となる行や業務規則を示しながら答案を書く練習です。"));
@@ -528,6 +540,7 @@ const Written = (() => {
     });
     window.addEventListener("pageshow", event => {
       if (event.persisted) refresh();
+      if (restoreSubjectSwitch()) return;
       const id = history.state?.returnTo || location.hash.slice(1);
       if (!id.startsWith("entry-")) return;
       const target = document.getElementById(id) || document.getElementById(id.replace(/-q\d+$/,"")) || search;
@@ -536,7 +549,7 @@ const Written = (() => {
       requestAnimationFrame(() => {
         target.focus({preventScroll:true});
         const rect = target.getBoundingClientRect();
-        if (rect.top < 0 || rect.bottom > innerHeight) target.scrollIntoView({block:"center"});
+        if (rect.top < subjects.offsetHeight + 6 || rect.bottom > innerHeight) target.scrollIntoView({block:"center"});
       });
     });
     window.addEventListener("storage",event=>{

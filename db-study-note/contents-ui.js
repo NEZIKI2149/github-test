@@ -228,7 +228,9 @@ function buildPastIndex() {
     target.append(detail);
   }
 }
+const restoreSubjectSwitch = setupSubjectSwitch(document.querySelector(".subject-switch"));
 function restoreToc() {
+  if (restoreSubjectSwitch()) return;
   let record = history.state?.tocReturn;
   if (new URLSearchParams(location.search).has("return")) {
     try { record = JSON.parse(sessionStorage.getItem("db-a2-study:toc-return")); } catch {}
@@ -249,7 +251,8 @@ function restoreToc() {
       const chapter = dest.closest(".chapter");
       if (chapter) chapter.open = true;
       requestAnimationFrame(() => { dest.focus({preventScroll:true}); window.scrollTo(0, record.y || 0);
-        const box = dest.getBoundingClientRect(); if (box.bottom < 0 || box.top > innerHeight) dest.scrollIntoView({block:"center"}); });
+        const box = dest.getBoundingClientRect();
+        if (box.top < document.querySelector(".subject-switch").offsetHeight + 6 || box.bottom > innerHeight) dest.scrollIntoView({block:"center"}); });
       return;
     }
     const empty = document.getElementById("empty");

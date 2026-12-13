@@ -1,0 +1,34 @@
+/* Only the subject index has this row. Keep anchors and keyboard focus below it. */
+:root { --switch-height: max(44px, 2.75rem) }
+.subject-switch ~ :is(header, main),
+.subject-switch ~ :is(header, main) :is([id], a, button, summary, input, select) {
+  scroll-margin-top: calc(var(--switch-height) + 8px);
+}
+.subject-switch {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 10rem));
+  justify-content: center;
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+}
+.subject-switch a {
+  display: grid;
+  place-items: center;
+  min-height: var(--switch-height);
+  color: var(--dim);
+  font-size: .94rem;
+  font-weight: 600;
+  text-decoration: none;
+  outline-offset: -4px;
+}
+.subject-switch a + a { border-left: 1px solid var(--rule) }
+.subject-switch a:hover { text-decoration: underline }
+.subject-switch a[aria-current] {
+  background: var(--pale);
+  color: var(--teal);
+  font-weight: 750;
+  box-shadow: inset 0 -3px currentColor;
+}

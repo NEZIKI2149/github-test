@@ -22,6 +22,15 @@ async function check(base,width,cases) {
   async function visit(s) {
     return new Promise(resolve=>{frame.onload=()=>resolve(frame.contentDocument); frame.src=new URL(s,base);});
   }
+  function checkSubjectNav(d, current) {
+    const links = [...d.querySelectorAll(".subject-switch a")];
+    ok(d.querySelectorAll('nav[aria-label="科目を選ぶ"]').length === 1, "duplicate or missing subjects");
+    ok(links.map(a=>a.textContent).join("/") === "A-2/B-1/B-2", "subject order");
+    ok(links.filter(a=>a.getAttribute("aria-current")==="page").map(a=>a.textContent).join() === current, "current subject");
+    d.defaultView.scrollTo(0, 240);
+    ok(links.every(a=>a.getBoundingClientRect().top===0 && a.getBoundingClientRect().height>=44), "subject switch scrolled away");
+    d.defaultView.scrollTo(0, 0);
+  }
   function input(d,field,text) {field.value=text;field.dispatchEvent(new d.defaultView.Event("input",{bubbles:true}));}
   async function checkSharedDraft(url, key) {
     result.textContent="WAIT "+trace+" load";
@@ -68,15 +77,18 @@ async function check(base,width,cases) {
   }
   try {
     const root=await visit("index.html");
+    checkSubjectNav(root, "A-2");
     ok(root.querySelectorAll('nav a[href^="written/"]').length===2,"A-2 entry points");
     for(const part of [1,2]) {
       const page="written/b"+part+".html";
       const units=cases.filter(c=>c.id.startsWith("B"+part+"-"));
       let d=await visit(page);
+      checkSubjectNav(d, "B-"+part);
       ok(d.querySelectorAll(".unit").length===units.length,"unit count");
       for(const c of units) {
         trace=c.id;
         d=await visit(page+"?unit="+c.id);
+        ok(!d.querySelector(".subject-switch") && d.querySelector("header .subjects"), "lesson subject navigation");
         ok(d.getElementById("page-title").textContent.includes(c.title),"heading");
         ok(d.documentElement.scrollWidth<=frame.clientWidth+1,"horizontal overflow");
         ok(d.querySelectorAll(".case-docs article").length===c.materials.length,"materials");
@@ -117,6 +129,7 @@ async function check(base,width,cases) {
       const mocks=cases.filter(c=>c.id.startsWith("EX"+part+"-"));
       if(mocks.length) ok(d.querySelector('a[href*="mode=exam"]'),"exam entry");
       d=await visit(page+"?view=review&search="+encodeURIComponent("次回 根拠"));
+      checkSubjectNav(d, "B-"+part);
       ok(d.querySelectorAll(".unit").length===units.length,"review notes not searchable");
       d=await visit(page+"?unit="+units[0].id+"#q-2");
       const q=units[0].questions[1], win=frame.contentWindow;
@@ -135,6 +148,7 @@ async function check(base,width,cases) {
     trace="Shared timed draft";
     const examUrl="written/b2.html?mode=exam", timerKey="db-written:B2:exam";
     const setup=await visit(examUrl);
+    ok(!setup.querySelector(".subject-switch") && setup.querySelector("header .subjects"), "exam subject navigation");
     const now=Date.now();
     setup.defaultView.localStorage.setItem(timerKey,JSON.stringify({status:"running",startedAt:now,deadline:now+7200000,
       selected:["EX2-1"],active:"EX2-1",positions:{},answers:{}}));
