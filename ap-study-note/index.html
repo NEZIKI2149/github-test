@@ -70,8 +70,9 @@
     .chapter-map table { width: 100%; min-width: 0; }
     nav a { text-decoration: none; }
     nav details a { margin-left: .8rem; }
-    nav a:hover, nav a[aria-current="page"] { background: var(--wash); }
-    nav a[aria-current="page"] { font-weight: 700; }
+    nav a:hover, nav a[aria-current] { background: var(--wash); }
+    nav a[aria-current] { font-weight: 700; box-shadow: inset .2rem 0 var(--accent); }
+    #written-review-list button { display: block; margin-block: .3rem; text-align: left; }
     main { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 1rem; padding: clamp(1.05rem, 4vw, 3rem); scroll-margin-top: 4.5rem; }
     main:focus, h1:focus { outline: none; }
     h1, h2, h3 { line-height: 1.45; overflow-wrap: anywhere; }
@@ -578,6 +579,7 @@
           </select>
         </div>
         <div id="toc-filter-result" role="status"></div>
+        <a id="toc-current-filtered" hidden></a>
       </div>
       <p class="chapter-field-note">各章を主な分野でまとめています。</p>
       <h3 class="toc-field">テクノロジ系</h3>
@@ -2114,9 +2116,9 @@ WHERE 施設コード = :施設
         <h2>設問一覧</h2>
         <ol>
           <li>完了履歴の有無で会員を分ける。</li>
-          <li>NOT INとNULLの組合せで返る行を予測する。</li>
+          <li>NOT INとNULLの組合せで返る行を予測する（理由は45字以内）。</li>
           <li>会員ごとの最新日時と一致する行を全て出す。</li>
-          <li>日時と履歴IDで最新の1行を選ぶ。</li>
+          <li>日時と履歴IDで最新の1行を選ぶ（理由は30字以内）。</li>
           <li>未利用者も含め全会員を帳票に残す。</li>
         </ol>
         <div data-practice></div>
@@ -2153,7 +2155,7 @@ SELECT c.講座ID, ［ウ］ AS 入金件数, ［エ］ AS 収入合計,
 FROM 講座 AS c
 ［キ］ 入金集計 AS i ON ［ク］
 ［ケ］ 支出集計 AS e ON ［コ］</code></pre></div>
-        <h2>設問一覧</h2><ol><li>6月の確定入金を講座ごとに集計する。</li><li>収入合計が2,500円以上の講座を求める。</li><li>入金と支出を先に結合した結果を追う。</li><li>SUM(DISTINCT 金額)の結果を確かめる。</li><li>帳票SQLの空欄を埋めて結果を求める。</li><li>差引額1,200円以上の講座を求める。</li></ol>
+        <h2>設問一覧</h2><ol><li>6月の確定入金を講座ごとに集計する。</li><li>収入合計が2,500円以上の講座を求める。</li><li>入金と支出を先に結合した結果を追う（理由は35字以内）。</li><li>SUM(DISTINCT 金額)の結果を確かめる（理由は30字以内）。</li><li>帳票SQLの空欄を埋めて結果を求める。</li><li>差引額1,200円以上の講座を求める。</li></ol>
         <div data-practice></div>
         <p class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_cmnt.pdf#page=2">IPA 令和7年度春期・午後問6の採点講評</a></p>
       </article>
@@ -2176,7 +2178,7 @@ FROM 設備 AS e
   ON ［イ］
  AND ［ウ］
  AND ［エ］</code></pre></div>
-        <h2>設問一覧</h2><ol><li>内部結合したときの各設備の行数を求める。</li><li>全設備を残すSQLの空欄と結果を答える。</li><li>日付条件をWHEREに移した結果を追う。</li><li>施設コードを結合条件から外した影響を答える。</li><li>指定日の実績がない設備を抽出する条件を答える。</li></ol>
+        <h2>設問一覧</h2><ol><li>内部結合したときの各設備の行数を求める。</li><li>全設備を残すSQLの空欄と結果を答える。</li><li>日付条件をWHEREに移した結果を追う。</li><li>施設コードを結合条件から外した影響を答える（理由は35字以内）。</li><li>指定日の実績がない設備を抽出する条件を答える（理由は40字以内）。</li></ol>
         <div data-practice></div>
         <p class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_cmnt.pdf#page=2">IPA 令和7年度春期・午後問6の採点講評</a></p>
       </article>
@@ -2202,11 +2204,11 @@ FROM 設備 AS e
         <div class="table-wrap" tabindex="0" role="region" aria-label="料率版"><table><thead><tr><th>料率コード</th><th>適用開始日</th><th>日額</th></tr></thead><tbody><tr><td>R01</td><td>2026-04-01</td><td>800円</td></tr><tr><td>R01</td><td>2026-07-01</td><td>1,000円</td></tr><tr><td>R02</td><td>2026-04-01</td><td>600円</td></tr></tbody></table></div>
         <p>Y101は窓口受取、利用開始日2026-06-30、料率R01、窓口K01。Y102は配送、利用開始日2026-07-01、料率R01、配送先「青葉町1-2」、時間帯AMです。</p>
         <h2>設問一覧</h2><ol>
-          <li>共通項目と種別ごとの項目、移動する理由を答える。</li>
+          <li>共通項目と種別ごとの項目、移動する理由を答える（理由は25字以内）。</li>
           <li>料率版のキーと予約が参照する版・日額を答える。</li>
-          <li>料率改定後の予約の日額と、版を識別する必要を説明する。</li>
+          <li>料率改定後の予約の日額と、版を識別する必要を説明する（理由は40字以内）。</li>
           <li>異なる受取種別の子行を拒否する制約を決める。</li>
-          <li>種別に対応する子行がない予約を防ぐ方法を答える。</li>
+          <li>種別に対応する子行がない予約を防ぐ方法を答える（確認内容は40字以内）。</li>
         </ol>
         <div data-practice></div>
         <p class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_qs.pdf#page=36">IPA 令和7年度秋期・午後問6</a></p>
@@ -2231,12 +2233,12 @@ FROM 設備 AS e
         <p>第2正規形では、伝票（伝票番号、払出日、部門コード、［ア］）と、明細（伝票番号、行番号、部品コード、［イ］、数量）に分けます。第3正規形では、部門（部門コード、［ウ］）、部品（部品コード、［エ］）を追加し、伝票と明細から重複する名称を移します。</p>
         <h2>設問一覧</h2>
         <ol>
-          <li>候補キーと、伝票番号・部品コードの組が使えない理由を答える。</li>
+          <li>候補キーと、伝票番号・部品コードの組が使えない理由を答える（理由は25字以内）。</li>
           <li>関数従属と第2正規形の表・主キーを答える。</li>
-          <li>第3正規形の表・キーと部品名を移す理由を答える。</li>
+          <li>第3正規形の表・キーと部品名を移す理由を答える（理由は35字以内）。</li>
           <li>結合条件と復元されたD101の明細を答える。</li>
           <li>部門名の更新時に生じる矛盾と変更先を答える。</li>
-          <li>発行時の部門名を残す変更方法と理由を答える。</li>
+          <li>発行時の部門名を残す変更方法と理由を答える（理由は45字以内）。</li>
         </ol>
         <div data-practice></div>
         <p class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=15">IPA 令和7年度春期・午前問26</a> / <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_qs.pdf#page=36">IPA 令和7年度秋期・午後問6</a></p>
@@ -2314,10 +2316,10 @@ FROM 設備 AS e
           <li>現行方式で、停止要求から停止確認までの信号・通知の経路を答えてください。</li>
           <li>0 msの読取り後、1 msに停止要求が発生しました。モーターの応答に4 ms掛かるとき、現行方式の読取り・停止指令・停止確認の時刻と応答時間を答えてください。</li>
           <li>停止要求の発生時刻が監視周期内のどこでもよい場合、現行方式の応答時間の上限を求め、12 ms以内を保証できるか答えてください。</li>
-          <li>変更案の応答時間の上限を求め、停止要求の通知経路と停止制御タスクの優先度を変える理由をそれぞれ答えてください。</li>
+          <li>変更案の応答時間の上限をmsで答えてください。次に、停止要求の通知経路と停止制御タスクの優先度を変える理由を、合わせて45字以内で説明してください。</li>
           <li>停止指令から6 ms経っても停止を確認できず、その後に確認信号が届きました。利用者が通常リセットを押したときの状態と始動可否を答えてください。</li>
           <li>正常に停止が確認され、停止要求も解除されています。開始ボタンが押されたままリセットしたとき、直後の状態を答えてください。開始通知の扱いと再開を許す入力の条件を、合わせて50字以内で説明してください。</li>
-          <li>割込み通知だけを採用し、優先度は現行のままなら12 msの期限を守れますか。入力監視の干渉を含めて説明してください。</li>
+          <li>割込みからの通知は1 ms以内のまま、停止制御の優先度だけを元の「中」に戻します。正常時の12 msの期限を保証できますか。入力監視の干渉と時間の内訳を含め、65字以内で答えてください。</li>
         </ol>
         <div data-practice></div>
       </article>
@@ -3408,11 +3410,11 @@ FROM 設備 AS e
         <p>前四半期の営業所リスト（東・西）を再利用し、確定日が4月1日〜5月31日の伝票を抽出した。区分の指定はない。抽出結果は東38件・西26件で、伝票番号の重複はない。各営業所・各月から金額上位1件、計4件を調べた。4件とも通常分で、部門長の事前承認を確認した。</p>
         <h2>設問一覧</h2>
         <ol>
-          <li>抽出元から漏れた範囲</li>
+          <li>抽出元から漏れた範囲（45字以内）</li>
           <li>本来の対象・抽出元・漏れの件数</li>
-          <li>金額上位を選ぶ方法の限界</li>
-          <li>点検対象を選び直す手順</li>
-          <li>証拠から報告できること</li>
+          <li>金額上位を選ぶ方法の限界（55字以内）</li>
+          <li>点検対象を選び直す手順（70字以内）</li>
+          <li>証拠から報告できること（65字以内）</li>
         </ol>
         <h2>演習</h2>
         <div data-practice></div>
@@ -3438,11 +3440,11 @@ FROM 設備 AS e
         </div>
         <h2>設問一覧</h2>
         <ol>
-          <li>基準日の発注承認を継続できる条件</li>
-          <li>棚卸しで照合すべき項目</li>
-          <li>受付票の意味と追加確認</li>
-          <li>期限内に削除できたかの判定</li>
-          <li>権限を実際に使ったかの確認</li>
+          <li>基準日の発注承認を継続できる条件（70字以内）</li>
+          <li>棚卸しで照合すべき項目（70字以内）</li>
+          <li>受付票の意味と追加確認（70字以内）</li>
+          <li>期限内に削除できたかの判定（85字以内）</li>
+          <li>権限を実際に使ったかの確認（70字以内）</li>
         </ol>
         <h2>演習</h2>
         <div data-practice></div>
@@ -3469,11 +3471,11 @@ FROM 設備 AS e
         </div>
         <h2>設問一覧</h2>
         <ol>
-          <li>締切時点の照合方法</li>
-          <li>集計では見えない明細の差</li>
-          <li>手修正の承認範囲</li>
+          <li>締切時点の照合方法（75字以内）</li>
+          <li>集計では見えない明細の差（70字以内）</li>
+          <li>手修正の承認範囲（80字以内）</li>
           <li>再処理後の請求台帳</li>
-          <li>再訂正を確認する手続</li>
+          <li>再訂正を確認する手続（80字以内）</li>
         </ol>
         <h2>演習</h2>
         <div data-practice></div>
@@ -3488,11 +3490,11 @@ FROM 設備 AS e
         <p>表紙は「予約サービス運用点検」。対象期間は1月1日〜6月30日。内訳表にはP社基盤の日次バックアップの全実行日と成否があり、4〜6月は全日成功。対象業務欄は「P社基盤でのバックアップ作成」、除外欄は「Q社での復元試験、利用会社による業務確認」。営業担当は「半年分を報告済みなので、復元も確認済み」と説明した。</p>
         <h2>設問一覧</h2>
         <ol>
-          <li>報告の対象範囲</li>
-          <li>契約に沿った証拠の入手</li>
-          <li>月ごとの復元試験の確認</li>
-          <li>復元試験と業務確認の対応</li>
-          <li>追加調査で確かめること</li>
+          <li>報告の対象範囲（75字以内）</li>
+          <li>契約に沿った証拠の入手（70字以内）</li>
+          <li>月ごとの復元試験の確認（70字以内）</li>
+          <li>復元試験と業務確認の対応（75字以内）</li>
+          <li>追加調査で確かめること（90字以内）</li>
         </ol>
         <h2>演習</h2>
         <div data-practice></div>
@@ -3507,12 +3509,12 @@ FROM 設備 AS e
         <p>抽出した10件のうち、画面経由の8件は事前承認済みだった。一括取込のD51とD52では、いずれも請求台帳への反映後に課長が初めて承認した。営業担当者は「請求額は正しい」と説明した。監査人は顧客との合意額や実際の請求書をまだ照合していない。</p>
         <h2>設問一覧</h2>
         <ol>
-          <li>監査報告に載せる指摘</li>
-          <li>業務上のリスクと実害</li>
-          <li>改善完了報告の評価</li>
-          <li>運用開始後の監査手続</li>
-          <li>実績に基づく是正状況の報告</li>
-          <li>営業画面の登録制御を確かめる試験</li>
+          <li>監査報告に載せる指摘（55字以内）</li>
+          <li>業務上のリスクと実害（60字以内）</li>
+          <li>改善完了報告の評価（70字以内）</li>
+          <li>運用開始後の監査手続（70字以内）</li>
+          <li>実績に基づく是正状況の報告（75字以内）</li>
+          <li>営業画面の登録制御を確かめる試験（65字以内）</li>
         </ol>
         <h2>演習</h2>
         <div data-practice></div>
@@ -3554,12 +3556,12 @@ FROM 設備 AS e
         </div>
         <h2>設問一覧</h2>
         <ol>
-          <li>優先調査先の判断</li>
-          <li>監査人による点検対象の再抽出</li>
-          <li>事前承認の検証</li>
-          <li>証拠に基づく拠点別の指摘</li>
-          <li>是正管理表の評価</li>
-          <li>月末の追跡手続</li>
+          <li>優先調査先の判断（75字以内）</li>
+          <li>監査人による点検対象の再抽出（65字以内）</li>
+          <li>事前承認の検証（55字以内）</li>
+          <li>証拠に基づく拠点別の指摘（70字以内）</li>
+          <li>是正管理表の評価（80字以内）</li>
+          <li>月末の追跡手続（115字以内）</li>
         </ol>
         <h2>演習</h2>
         <div data-practice></div>
@@ -3664,7 +3666,7 @@ endfor
 return ［オ］</code></pre></div>
         <h2>設問一覧</h2>
         <ol>
-          <li>dp[i, c]の意味と、dp[2, 5]・dp[3, 5]の値と組合せを答える。</li>
+          <li>dp[i, c]の意味と、dp[2, 5]・dp[3, 5]の値と組合せを答える（dp[i, c]の意味は40字以内）。</li>
           <li>空欄を埋め、dp[1, 1]とdp[1, 2]を求める。</li>
           <li>dp[3, 5]の二つの候補値と参照先を示す。列を降順にしたときに結果が同じか、理由と合わせて25字以内で答える。</li>
           <li>選ぶ場合の参照を同じ行に変えたときの誤った値と正しい値を答える。値が誤る理由を40字以内で説明する。</li>
@@ -3716,8 +3718,8 @@ return -1</code></pre></div>
           <li>Sから1手で到達できる状態と、(2, 2)で鍵の有無が操作に与える影響を答える。</li>
           <li>［ア］〜［エ］を埋める。</li>
           <li>SとKの処理後のキュー、最少手数と経路を求める。</li>
-          <li>同じ状態への2回目以降の到着を調べなくてよい理由と、最少手数になる理由を答える。</li>
-          <li>別の盤面で座標だけを訪問済みにしたとき、経路が漏れる理由を答える。</li>
+          <li>同じ状態への2回目以降の到着を調べなくてよい理由と、最少手数になる理由を答える（合わせて65字以内）。</li>
+          <li>別の盤面で座標だけを訪問済みにしたとき、経路が漏れる理由を答える（40字以内）。</li>
         </ol>
         <div data-practice></div>
         <details><summary>壁を増やして解き直す</summary>
@@ -3859,7 +3861,7 @@ endwhile
 return (bestStart, bestLength)</code></pre></div>
         <h2>設問一覧</h2>
         <ol>
-          <li>入力 [4, 5, 5, 7, 8, 6, 7, 8] の戻り値と、同じ長さの候補から選ぶ理由を答える。</li>
+          <li>入力 [4, 5, 5, 7, 8, 6, 7, 8] の戻り値と、同じ長さの候補から選ぶ理由を答える（理由は30字以内）。</li>
           <li>同じ入力の i = 3 と i = 8 で、i を増やす直前の4変数を答える。</li>
           <li>空欄を埋め、[9] の反復回数と戻り値を答える。</li>
           <li>最長の更新を区間の更新より前に移したときの [8, 9] の誤った戻り値を答える。この移動が誤りになる理由を50字以内で説明する。</li>
@@ -8035,7 +8037,7 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
         <div data-practice></div>
         <footer class="sources"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=22">IPA 応用情報 令和7年秋・午前問45</a> <a href="https://www.rfc-editor.org/rfc/rfc9989.html">仕様 RFC 9989</a></footer>
       </article>
-      <article id="requirements-acceptance" data-lesson data-shuffle-options data-choice-score>
+      <article id="requirements-acceptance" data-lesson data-choice-score>
         <p class="context">A-8　システム設計・開発・テスト</p>
         <h1 tabindex="-1">A-8-1　要件定義と受入条件</h1>
         <p class="lead">体育館の窓口で「予約結果をすぐ出してほしい」と言われました。何を測れば、窓口係も開発者も同じ結果を見て「これなら使える」と判断できるでしょうか。</p>
@@ -8060,7 +8062,7 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
         <div data-practice></div>
         <footer class="sources">確認問題は本教材の独自問題です。利用者分析の公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=22">令和7年秋・午前問46</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf">公式解答</a></footer>
       </article>
-      <article id="workflow-states" data-lesson data-shuffle-options data-choice-score>
+      <article id="workflow-states" data-lesson data-choice-score>
         <p class="context">A-8　システム設計・開発・テスト</p>
         <h1 tabindex="-1">A-8-2　業務の流れと状態遷移</h1>
         <p class="lead">「次に開場できるか」を知りたいときは作業の完了を追います。「この予約を取り消せるか」を知りたいときは、その予約の現在の状態と操作条件を追います。</p>
@@ -8144,7 +8146,7 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
         <p>接続が戻ったら下書きから確保を依頼します。画面は在庫管理の成功結果で注文を確定し、在庫不足なら下書きを使って数量を直せるようにします。</p>
         <div data-practice></div>
       </article>
-      <article id="classes-modules" data-lesson data-shuffle-options data-choice-score>
+      <article id="classes-modules" data-lesson data-choice-score>
         <p class="context">A-8　システム設計・開発・テスト</p>
         <h1 tabindex="-1">A-8-4　クラス設計とモジュール分割</h1>
         <p class="lead">一人の顧客が注文を二件持つ場合と、一件の注文に顧客が二人いる場合。どちらを許す規則なのかは、線の両端の数字を読むと分かります。</p>
@@ -8183,7 +8185,7 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
         <div data-practice></div>
         <footer class="sources">確認問題は本教材の独自問題です。実体と多重度　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=16">令和6年秋・午前問29</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_ans.pdf">午前解答</a>　クラス間の関係　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_pm_qs.pdf#page=46">令和6年春・午後問8のクラス図</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_pm_qs.pdf#page=49">設問2</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_pm_ans.pdf#page=4">午後解答</a></footer>
       </article>
-      <article id="accessible-forms" data-lesson data-shuffle-options data-choice-score>
+      <article id="accessible-forms" data-lesson data-choice-score>
         <p class="context">A-8　システム設計・開発・テスト</p>
         <h1 tabindex="-1">A-8-5　画面設計とアクセシビリティ</h1>
         <p class="lead">講習会を申し込むと、送信したはずの画面がもう一度出ました。記録には「受付期間外・未登録」。利用者はどこを直せばよいと分かるでしょうか。</p>
@@ -8197,7 +8199,7 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
         <div data-practice></div>
         <footer class="sources">確認問題は本教材の独自問題です。公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fabr-att/2018h30h_ap_am_qs.pdf#page=12">平成30年春・午前問24</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fabr-att/2018h30h_ap_am_ans.pdf">平成30年春の解答</a>　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=13">令和7年春・午前問22</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf">令和7年春の解答</a></footer>
       </article>
-      <article id="iterative-development" data-lesson data-shuffle-options data-choice-score>
+      <article id="iterative-development" data-lesson data-choice-score>
         <p class="context">A-8　システム設計・開発・テスト</p>
         <h1 tabindex="-1">A-8-6　開発プロセスと反復開発</h1>
         <p class="lead">巡回点検アプリで、提出する帳票の様式は決まりました。点検員は設備名を先に選ぶのか、それとも異常の写真を先に撮るのか。この順序は、帳票を眺めても決まりません。</p>
@@ -8212,7 +8214,7 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
         <div data-practice></div>
         <footer class="sources">確認問題は本教材の独自問題です。公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf#page=26">令和5年春・午前問48</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_ans.pdf">令和5年春の解答</a>　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_am_qs.pdf#page=24">令和4年秋・午前問50</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_am_ans.pdf">令和4年秋の解答</a></footer>
       </article>
-      <article id="build-configuration" data-lesson data-shuffle-options data-choice-score>
+      <article id="build-configuration" data-lesson data-choice-score>
         <p class="context">A-8　システム設計・開発・テスト</p>
         <h1 tabindex="-1">A-8-7　実装・レビュー・構成管理</h1>
         <p class="lead">配送ラベルが開発者の端末では正しく出るのに、共有環境では文字が欠けました。同じソースを使ったと分かっても、同じ印刷部品やフォントを使ったとは限りません。</p>
@@ -8228,7 +8230,7 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
         <div data-practice></div>
         <footer class="sources">確認問題は本教材の独自問題です。公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ug65p90000000ye5-att/2014h26a_ap_am_qs.pdf#page=25">平成26年秋・午前問52</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ug65p90000000ye5-att/2014h26a_ap_am_ans.pdf">平成26年秋の解答</a>　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf#page=10">令和5年秋・午前問14</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_ans.pdf">令和5年秋の解答</a></footer>
       </article>
-      <article id="test-case-design" data-lesson data-shuffle-options data-choice-score>
+      <article id="test-case-design" data-lesson data-choice-score>
         <p class="context">A-8　システム設計・開発・テスト</p>
         <h1 tabindex="-1">A-8-8　仕様から作るテストケース</h1>
         <p class="lead"><strong>仕様を読んで、試す入力と、その入力で返るべき結果をセットにします。</strong> 複数の条件があるときは、調べたい条件だけで結果が変わるように、ほかの入力を選びます。</p>
@@ -8299,7 +8301,7 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
           <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fqpm-att/2017h29a_ap_pm_ans.pdf#page=4">IPA 解答例・出題趣旨</a>
         </footer>
       </article>
-      <article id="code-coverage" data-lesson data-shuffle-options data-choice-score>
+      <article id="code-coverage" data-lesson data-choice-score>
         <p class="context">A-8　システム設計・開発・テスト</p>
         <h1 tabindex="-1">A-8-9　コードの分岐とテスト網羅率</h1>
         <p class="lead">配送料を計算する命令を一度ずつ実行できても、「速達を指定しなかった注文」を試したとは限りません。入力ごとに処理をたどり、まだ通っていない分岐を探しましょう。</p>
@@ -8324,7 +8326,7 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
         <template id="code-coverage-result-5"><div class="table-wrap"><table><caption>判断の根拠</caption><thead><tr><th scope="col">照合する項目</th><th scope="col">結果</th></tr></thead><tbody><tr><th scope="row">n＝2</th><td>仕様も実装も通常</td></tr><tr><th scope="row">n＝3</th><td>仕様は優先、実装は通常</td></tr><tr><th scope="row">n＝4</th><td>仕様も実装も優先</td></tr></tbody></table></div></template>
         <footer class="sources">確認問題は本教材の独自問題です。公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_am_qs.pdf#page=23">令和4年秋・午前問48</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_am_ans.pdf">公式解答</a></footer>
       </article>
-      <article id="integration-acceptance" data-lesson data-shuffle-options data-choice-score>
+      <article id="integration-acceptance" data-lesson data-choice-score>
         <p class="context">A-8　システム設計・開発・テスト</p>
         <h1 tabindex="-1">A-8-10　結合・システム・受入テスト</h1>
         <p class="lead">決済部品がまだ届かなくても、「決済を拒否された注文が確定しないか」は試せます。何を本物にし、どこを代役にするかを呼出しの矢印で決めます。</p>
@@ -8340,7 +8342,7 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
         <template id="integration-acceptance-result-5"><div class="table-wrap"><table><caption>判断の根拠</caption><thead><tr><th scope="col">照合する項目</th><th scope="col">結果</th></tr></thead><tbody><tr><th scope="row">P17送信／受信</th><td>ともに1,200円</td></tr><tr><th scope="row">P17変換後</th><td>期待1,200、実測120ポイント</td></tr></tbody></table></div></template>
         <footer class="sources">確認問題は本教材の独自問題です。公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fqpm-att/2017h29a_ap_am_qs.pdf#page=24">平成29年秋・午前問47</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fqpm-att/2017h29a_ap_am_ans.pdf">公式解答</a></footer>
       </article>
-      <article id="migration-maintenance" data-lesson data-shuffle-options data-choice-score>
+      <article id="migration-maintenance" data-lesson data-choice-score>
         <p class="context">A-8　システム設計・開発・テスト</p>
         <h1 tabindex="-1">A-8-11　システム移行とソフトウェア保守</h1>
         <p class="lead">移行後も伝票が2件あれば、正しく移せたと言えるでしょうか。営業所の切替え方、伝票ごとの照合、失敗したときに戻れる最終時刻を順に考えます。</p>
@@ -8360,7 +8362,7 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
         <template id="migration-maintenance-result-5"><div class="table-wrap"><table><caption>判断の根拠</caption><thead><tr><th scope="col">照合する項目</th><th scope="col">結果</th></tr></thead><tbody><tr><th scope="row">修正確認</th><td>返品105円 → 手数料10円</td></tr><tr><th scope="row">回帰</th><td>通常請求215円 → 手数料21円</td></tr></tbody></table></div></template>
         <footer class="sources">確認問題は本教材の独自問題です。公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf#page=26">令和5年秋・午前問48</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_ans.pdf">公式解答</a>　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_pm_ans.pdf#page=5">令和5年春・午後問9の解答例・出題趣旨（移行）</a></footer>
       </article>
-      <article id="residual-defects" data-lesson data-shuffle-options data-choice-score>
+      <article id="residual-defects" data-lesson data-choice-score>
         <p class="context">A-8　システム設計・開発・テスト</p>
         <h1 tabindex="-1">A-8-12　テスト結果と残存欠陥の評価</h1>
         <p class="lead">欠陥が30件見つかったとして、まだ見つかっていない欠陥はいくつあるでしょうか。見つけやすさの目安として、あらかじめ数を知っている欠陥を使います。</p>
@@ -8378,7 +8380,7 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
         <template id="residual-defects-result-5"><div class="table-wrap"><table><caption>判断の根拠</caption><thead><tr><th scope="col">照合する項目</th><th scope="col">結果</th></tr></thead><tbody><tr><th scope="row">必須</th><td>9/10、未達</td></tr><tr><th scope="row">重大未解決</th><td>1件、未達</td></tr><tr><th scope="row">未発見推定</th><td>4件、現時点は基準内</td></tr></tbody></table></div></template>
         <footer class="sources">確認問題は本教材の独自問題です。公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=23">令和7年秋・午前問48</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf">公式解答</a></footer>
       </article>
-      <article id="project-charter" data-lesson data-shuffle-options data-choice-score>
+      <article id="project-charter" data-lesson data-choice-score>
         <p class="context">A-10　プロジェクトマネジメント</p>
         <h1 tabindex="-1">A-10-1　プロジェクトの目的と責任分担</h1>
         <p class="lead">予約システムを引き渡せた日と、電話対応が減ったと分かる日は違います。何を納めるか、いつ効果を測るか、誰が判断するかを資料から読み取ります。</p>
@@ -8444,7 +8446,7 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
         </template>
         <footer class="sources">確認問題は本教材の独自問題です。チームの発展段階を問う公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=24">令和7年秋・午前問52</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf">公式解答</a></footer>
       </article>
-      <article id="work-breakdown" data-lesson data-shuffle-options data-choice-score>
+      <article id="work-breakdown" data-lesson data-choice-score>
         <p class="context">A-10　プロジェクトマネジメント</p>
         <h1 tabindex="-1">A-10-2　成果物と作業分解（WBS）</h1>
         <p class="lead">「予約を取り込む」という作業で、移行前後の照合まで済むでしょうか。合意した成果物から末端の作業をたどると、作業漏れと二重計上を見分けられます。</p>
@@ -8498,7 +8500,7 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
         </template>
         <footer class="sources">確認問題は本教材の独自問題です。WBSの管理対象と末端の呼び方を問う公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=24">令和7年秋・午前問51</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf">公式解答</a>・<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=26">令和6年秋・午前問52</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_ans.pdf">公式解答</a></footer>
       </article>
-      <article id="project-estimation" data-lesson data-shuffle-options data-choice-score>
+      <article id="project-estimation" data-lesson data-choice-score>
         <p class="context">A-10　プロジェクトマネジメント</p>
         <h1 tabindex="-1">A-10-3　規模・工数・費用の見積り</h1>
         <p class="lead">同じ規模のシステムでも、1人月に作れる機能が増えれば工数は減ります。機能の規模・投入する工数・費用・カレンダー上の期間を、単位で区別します。</p>
@@ -8677,7 +8679,7 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
           <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_qs.pdf#page=52">IPA 令和7年度春期・午後 問9</a>
         </footer>
       </article>
-      <article id="schedule-resources" data-lesson data-shuffle-options data-choice-score>
+      <article id="schedule-resources" data-lesson data-choice-score>
         <p class="context">A-10　プロジェクトマネジメント</p>
         <h1 tabindex="-1">A-10-5　日程の短縮と要員の割当て</h1>
         <p class="lead">工程図では並べて実施できる作業も、同じ人が担当すると開始日が変わります。担当者の空きと各作業の前後関係を合わせて、実行できる日程を組みます。</p>
@@ -8784,7 +8786,7 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
         </template>
         <footer class="sources">確認問題は本教材の独自問題です。日程の短縮方法と要員の途中離脱を問う公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=27">令和7年春・午前問53</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf">公式解答</a>・<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=25">令和7年秋・午前問53</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf">公式解答</a></footer>
       </article>
-      <article id="earned-value" data-lesson data-shuffle-options data-choice-score>
+      <article id="earned-value" data-lesson data-choice-score>
         <p class="context">A-10　プロジェクトマネジメント</p>
         <h1 tabindex="-1">A-10-6　進捗とコストを測るEVM</h1>
         <p class="lead">予定より支出が少なくても、終えた仕事に対して割高なことがあります。予定した量、完了を認めた量、実際に掛かった費用の三つを、同じ基準日で照合します。</p>
@@ -8859,7 +8861,7 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
         </template>
         <footer class="sources">確認問題は本教材の独自問題です。スケジュール差異と残作業に必要な効率を問う公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf#page=27">令和5年秋・午前問52</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_ans.pdf">公式解答</a>・<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=27">令和7年春・午前問52</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf">公式解答</a></footer>
       </article>
-      <article id="project-quality" data-lesson data-shuffle-options data-choice-score>
+      <article id="project-quality" data-lesson data-choice-score>
         <p class="context">A-10　プロジェクトマネジメント</p>
         <h1 tabindex="-1">A-10-7　品質の計画と改善</h1>
         <p class="lead">欠陥12件の機能と6件の機能では、どちらから調べるべきでしょうか。規模当たりの数に直し、テストの量と観点から調査する箇所を絞ります。</p>
@@ -8955,7 +8957,7 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
         </template>
         <footer class="sources">確認問題は本教材の独自問題です。関連する公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=28">令和7年春・午前問54</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf">公式解答</a>・<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf#page=37">令和5年秋・午前問76</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_ans.pdf">公式解答</a></footer>
       </article>
-      <article id="project-risk" data-lesson data-shuffle-options data-choice-score>
+      <article id="project-risk" data-lesson data-choice-score>
         <p class="context">A-10　プロジェクトマネジメント</p>
         <h1 tabindex="-1">A-10-8　リスクの見積りと対応</h1>
         <p class="lead">部品の遅配で現地試験が止まるかもしれません。まだ遅配していないときに備えることと、遅配が確定してから動くことを考えます。</p>
@@ -9024,7 +9026,7 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
         </template>
         <footer class="sources">確認問題は本教材の独自問題です。デシジョンツリーから期待金額価値を求める公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=26">令和7年秋・午前問54</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf">公式解答</a></footer>
       </article>
-      <article id="project-stakeholders" data-lesson data-shuffle-options data-choice-score>
+      <article id="project-stakeholders" data-lesson data-choice-score>
         <p class="context">A-10　プロジェクトマネジメント</p>
         <h1 tabindex="-1">A-10-9　関係者との合意と外部委託の管理</h1>
         <p class="lead">委託先から「納期に間に合わないかもしれない」と連絡が来ました。誰に事実を確かめ、誰にいつ知らせ、誰が変更を承認するかを資料から判断します。</p>
@@ -9120,7 +9122,7 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
         </template>
         <footer class="sources">確認問題は本教材の独自問題です。責任分担表と関係者への働きかけを扱うIPA公式問題　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000d5ru-att/2021r03h_ap_am_qs.pdf#page=28">令和3年春・午前問52</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000d5ru-att/2021r03h_ap_am_ans.pdf">公式解答</a>・<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_pm_qs.pdf#page=48">令和6年秋・午後問9の関係者資料</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_pm_qs.pdf#page=49">設問2</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_pm_ans.pdf#page=5">公式解答例</a></footer>
       </article>
-      <article id="project-change-closure" data-lesson data-shuffle-options data-choice-score>
+      <article id="project-change-closure" data-lesson data-choice-score>
         <p class="context">A-10　プロジェクトマネジメント</p>
         <h1 tabindex="-1">A-10-10　変更管理とプロジェクトの終結</h1>
         <p class="lead">追加要望がいつ正式な計画に入り、何がそろえば受入れと引継ぎを終えられるか。変更の記録と受入条件から判断します。</p>
@@ -9289,7 +9291,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
           <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=10">IPA 令和7年度春期・午前 問13</a>
         </footer>
       </article>
-      <article id="service-level" data-lesson data-shuffle-options>
+      <article id="service-level" data-lesson>
         <p class="context">A-11　ITサービス運用と監査</p>
         <h1 tabindex="-1">A-11-1　サービス水準の合意と評価</h1>
         <p class="lead"><strong>SLAを評価するときは、約束した時間帯・除外条件・測り方を先に確認します。</strong></p>
@@ -9334,7 +9336,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=30">令和6年春午前問55・56</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_ans.pdf" aria-label="令和6年春午前問55・56の解答">解答</a></div>
         </details></footer>
       </article>
-      <article id="service-desk" data-lesson data-shuffle-options>
+      <article id="service-desk" data-lesson>
 <p class="context">A-11　ITサービス運用と監査</p>
 <h1 tabindex="-1">A-11-2　サービスデスクと問い合わせの受付</h1>
 <p class="lead"><strong>受付内容を記録し、サービスの状態と業務への影響から対応を決めます。</strong></p>
@@ -9363,7 +9365,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_pm_qs.pdf#page=54">令和4年春午後問10</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_pm_ans.pdf#page=5" aria-label="令和4年春午後問10の解答">解答</a></div>
         </details></footer>
       </article>
-      <article id="incident-problem" data-lesson data-shuffle-options>
+      <article id="incident-problem" data-lesson>
 <p class="context">A-11　ITサービス運用と監査</p>
 <h1 tabindex="-1">A-11-3　インシデント管理と問題管理</h1>
 <p class="lead"><strong>業務を早く再開し、復旧後も原因と再発防止を追跡します。</strong></p>
@@ -9393,7 +9395,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_pm_cmnt.pdf#page=3">IPA 令和4年度春期 午後問10 採点講評</a></div>
         </details></footer>
       </article>
-      <article id="configuration-change" data-lesson data-shuffle-options>
+      <article id="configuration-change" data-lesson>
 <p class="context">A-11　ITサービス運用と監査</p>
 <h1 tabindex="-1">A-11-4　構成管理と変更の承認</h1>
 <p class="lead"><strong>変更する構成品目から影響をたどり、実施条件と承認を確認します。</strong></p>
@@ -9427,7 +9429,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div><a href="https://www.ipa.go.jp/shiken/syllabus/nl10bi0000007tge-att/syllabus_ap_ver7_1.pdf">IPA 応用情報技術者試験シラバス</a></div>
         </details></footer>
       </article>
-      <article id="release-deployment" data-lesson data-shuffle-options>
+      <article id="release-deployment" data-lesson>
 <p class="context">A-11　ITサービス運用と監査</p>
 <h1 tabindex="-1">A-11-5　リリースと本番展開</h1>
 <p class="lead"><strong>承認された版を確かめ、先行展開の結果から次の作業を決めます。</strong></p>
@@ -9457,7 +9459,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=24">令和7年春午前問46</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf" aria-label="令和7年春午前問46の解答">解答</a></div>
         </details></footer>
       </article>
-      <article id="operations-facilities" data-lesson data-shuffle-options>
+      <article id="operations-facilities" data-lesson>
 <p class="context">A-11　ITサービス運用と監査</p>
 <h1 tabindex="-1">A-11-6　日常運用とファシリティ管理</h1>
 <p class="lead"><strong>処理の確定状態と設備の残り時間を記録から確かめ、次の作業を決めます。</strong></p>
@@ -9496,7 +9498,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div><a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf">IPA 応用情報技術者試験シラバス</a></div>
         </details></footer>
       </article>
-      <article id="business-continuity" data-lesson data-shuffle-options>
+      <article id="business-continuity" data-lesson>
 <p class="context">A-11　ITサービス運用と監査</p>
 <h1 tabindex="-1">A-11-7　事業継続計画と復旧訓練</h1>
 <p class="lead"><strong>停止の影響と期限を比べ、限られた人員で業務を再開します。</strong></p>
@@ -9530,7 +9532,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_pm_cmnt.pdf#page=3">IPA 令和5年度秋期 午後問11 採点講評</a></div>
         </details></footer>
       </article>
-      <article id="service-improvement" data-lesson data-shuffle-options>
+      <article id="service-improvement" data-lesson>
 <p class="context">A-11　ITサービス運用と監査</p>
 <h1 tabindex="-1">A-11-8　サービス報告と継続的改善</h1>
 <p class="lead"><strong>利用者の困り事を測れる指標にし、改善前後を比較します。</strong></p>
@@ -9572,7 +9574,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_cmnt.pdf#page=3">IPA 令和7年度秋期 午後問10 採点講評</a></div>
         </details></footer>
       </article>
-      <article id="internal-controls" data-lesson data-shuffle-options>
+      <article id="internal-controls" data-lesson>
 <p class="context">A-11　ITサービス運用と監査</p>
 <h1 tabindex="-1">A-11-9　内部統制とIT統制</h1>
 <p class="lead"><strong>支払業務のリスクに対し、誰がいつ何を確認するかを決めます。</strong></p>
@@ -9599,7 +9601,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_pm_qs.pdf#page=63">令和6年春午後問11</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_pm_ans.pdf#page=6" aria-label="令和6年春午後問11の解答">解答</a></div>
         </details></footer>
       </article>
-      <article id="audit" data-lesson data-shuffle-options>
+      <article id="audit" data-lesson>
         <p class="context">A-11　ITサービス運用と監査</p>
         <h1 tabindex="-1">A-11-10　システム監査の計画と証拠</h1>
         <p class="lead"><strong>実施された変更がすべて事前承認されたかを調べるなら、実際に本番へ反映した記録から調べます。</strong></p>
@@ -9682,7 +9684,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=28">令和6年秋午前問58・59</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_ans.pdf" aria-label="令和6年秋午前問58・59の解答">解答</a></div>
         </details></footer>
       </article>
-      <article id="audit-followup" data-lesson data-shuffle-options>
+      <article id="audit-followup" data-lesson>
 <p class="context">A-11　ITサービス運用と監査</p>
 <h1 tabindex="-1">A-11-11　監査報告とフォローアップ</h1>
 <p class="lead"><strong>監査の証拠から事実・影響・改善勧告をまとめ、改善後の運用を確かめます。</strong></p>
@@ -9712,7 +9714,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=32">令和6年春午前問58</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_ans.pdf" aria-label="令和6年春午前問58の解答">解答</a></div>
         </details></footer>
       </article>
-      <article id="business-strategy" data-lesson data-shuffle-options data-choice-score>
+      <article id="business-strategy" data-lesson data-choice-score>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-1　経営環境の分析と競争戦略</h1>
         <p class="lead"><strong>自社の強みと市場の変化を結び付け、顧客に選ばれる施策を考えます。</strong></p>
@@ -9738,7 +9740,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_cmnt.pdf#page=1">令和7年春 午後 問2 採点講評</a></div>
         </details></footer>
       </article>
-      <article id="business-portfolio" data-lesson data-shuffle-options data-choice-score>
+      <article id="business-portfolio" data-lesson data-choice-score>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-2　事業ポートフォリオと成長戦略</h1>
         <p class="lead"><strong>事業の成長性と競争上の位置を調べ、資源配分と成長の方向を考えます。</strong></p>
@@ -9764,7 +9766,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_cmnt.pdf#page=1">令和7年春 午後 問2 採点講評</a></div>
         </details></footer>
       </article>
-      <article id="customer-marketing" data-lesson data-shuffle-options data-choice-score>
+      <article id="customer-marketing" data-lesson data-choice-score>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-3　顧客の選択とマーケティング</h1>
         <p class="lead"><strong>顧客層を比べ、選んだ層の購買行動に合う施策と効果指標を考えます。</strong></p>
@@ -9798,7 +9800,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_cmnt.pdf#page=1">令和7年秋 午後 問2 採点講評</a></div>
         </details></footer>
       </article>
-      <article id="business-goals" data-lesson data-shuffle-options data-choice-score>
+      <article id="business-goals" data-lesson data-choice-score>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-4　事業目標と成果指標</h1>
         <p class="lead"><strong>目指す成果から必要な行動を考え、途中の指標と結果をつないで改善します。</strong></p>
@@ -9822,7 +9824,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div class="exam-pair"><span>平成29年春 午後 問2（バランススコアカード）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fzx1-att/2017h29h_ap_pm_qs.pdf#page=10" aria-label="平成29年春 午後 問2の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fzx1-att/2017h29h_ap_pm_ans.pdf#page=1" aria-label="平成29年春 午後 問2の公式解答（外部PDF）">解答例</a></div></div>
         </details></footer>
       </article>
-      <article id="technology-strategy" data-lesson data-shuffle-options data-choice-score>
+      <article id="technology-strategy" data-lesson data-choice-score>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-5　技術戦略と新事業の立上げ</h1>
         <p class="lead"><strong>サービス開始から技術の準備期限を逆算し、技術と需要の両方を確かめます。</strong></p>
@@ -9863,7 +9865,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_cmnt.pdf#page=1">令和7年秋 午後 問2 採点講評</a></div>
         </details></footer>
       </article>
-      <article id="business-process" data-lesson data-shuffle-options data-choice-score>
+      <article id="business-process" data-lesson data-choice-score>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-6　業務プロセスの分析と改善</h1>
         <p class="lead"><strong>作業・待ち・手戻りを分け、必要な承認を保ちながら業務を改善します。</strong></p>
@@ -9908,7 +9910,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div><a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf">IPA 応用情報技術者試験シラバス</a></div>
         </details></footer>
       </article>
-      <article id="business-integration" data-lesson data-shuffle-options data-choice-score>
+      <article id="business-integration" data-lesson data-choice-score>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-7　業務システムと企業間の情報連携</h1>
         <p class="lead"><strong>必要な情報を、必要な時点で担当者に共有し、補充や顧客対応の判断につなげます。</strong></p>
@@ -9944,7 +9946,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_pm_cmnt.pdf#page=3">令和4年春 午後 問11 採点講評</a></div>
         </details></footer>
       </article>
-      <article id="information-planning" data-lesson data-shuffle-options data-choice-score>
+      <article id="information-planning" data-lesson data-choice-score>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-8　情報戦略とシステム化計画</h1>
         <p class="lead"><strong>経営目標から必要な業務とデータの変更を考え、依存関係に沿って導入します。</strong></p>
@@ -9976,7 +9978,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div><a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf">IPA 応用情報技術者試験シラバス</a></div>
         </details></footer>
       </article>
-      <article id="investment-evaluation" data-lesson data-shuffle-options data-choice-score>
+      <article id="investment-evaluation" data-lesson data-choice-score>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-9　IT投資の費用対効果</h1><small class="term-name" lang="en">IT — Information Technology</small>
         <p class="lead"><strong>費用と便益の期間をそろえ、予算と採用基準に沿って投資案を比較します。</strong></p>
@@ -10010,7 +10012,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div><a href="https://www.ipa.go.jp/shiken/syllabus/nl10bi0000007tge-att/syllabus_ap_ver7_1.pdf">IPA 応用情報技術者試験シラバス</a></div>
         </details></footer>
       </article>
-      <article id="procurement-planning" data-lesson data-shuffle-options data-choice-score>
+      <article id="procurement-planning" data-lesson data-choice-score>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-10　調達方針と提案依頼</h1>
         <p class="lead"><strong>導入の制約から調達方式を選び、各社が同じ前提で回答できる条件を示します。</strong></p>
@@ -10032,7 +10034,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div class="exam-pair"><span>令和7年春 午後 問9（調達の事例）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_qs.pdf#page=52" aria-label="令和7年春 午後 問9の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_ans.pdf#page=5" aria-label="令和7年春 午後 問9の公式解答（外部PDF）">解答例</a></div></div>
         </details></footer>
       </article>
-      <article id="procurement-selection" data-lesson data-shuffle-options data-choice-score>
+      <article id="procurement-selection" data-lesson data-choice-score>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-11　提案の評価と調達先の選定</h1>
         <p class="lead"><strong>まず必須条件で候補を絞り、条件を満たした提案の総合点を比べます。</strong></p>
@@ -10121,7 +10123,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         </template>
       </article>
 
-      <article id="business-data-analysis" data-lesson data-shuffle-options data-choice-score>
+      <article id="business-data-analysis" data-lesson data-choice-score>
         <p class="context">A-12　経営戦略・情報戦略・調達</p>
         <h1 tabindex="-1">A-12-12　店舗データの分析と需要予測</h1>
         <p class="lead"><strong>最初に、何を1件と数え、何を知りたいのかを決めます。</strong> 同じ店でも、商品棚の並べ方と来週の仕入量では使うデータが変わります。</p>
@@ -10150,7 +10152,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div class="exam-pair"><span>令和7年春 午前 問74（需要予測）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=38" aria-label="令和7年春 午前 問74の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf#page=1" aria-label="令和7年春 午前 問74の公式解答（外部PDF）">解答</a></div></div>
         </details></footer>
       </article>
-      <article id="organization-decisions" data-lesson data-shuffle-options data-choice-score>
+      <article id="organization-decisions" data-lesson data-choice-score>
         <p class="context">A-13　企業活動・会計・法務</p>
         <h1 tabindex="-1">A-13-1　組織の形と意思決定</h1>
         <p class="lead"><strong>組織を何で分け、誰が配置や投資を決めるかを読み取ります。</strong></p>
@@ -10174,7 +10176,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div><a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf">IPA 応用情報技術者試験シラバス</a></div>
         </details></footer>
       </article>
-      <article id="production-planning" data-lesson data-shuffle-options data-choice-score>
+      <article id="production-planning" data-lesson data-choice-score>
         <p class="context">A-13　企業活動・会計・法務</p>
         <h1 tabindex="-1">A-13-2　制約から生産計画を決める</h1>
         <p class="lead"><strong>資源の上限を式にし、条件を満たす生産量の中から利益が最大の組合せを選びます。</strong></p>
@@ -10206,7 +10208,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div class="exam-pair"><span>令和7年秋 午前 問77（生産計画と利益）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=37" aria-label="令和7年秋 午前 問77の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf#page=1" aria-label="令和7年秋 午前 問77の公式解答（外部PDF）">解答</a></div></div>
         </details></footer>
       </article>
-      <article id="inventory-ordering" data-lesson data-shuffle-options data-choice-score>
+      <article id="inventory-ordering" data-lesson data-choice-score>
         <p class="context">A-13　企業活動・会計・法務</p>
         <h1 tabindex="-1">A-13-3　発注量と在庫費用</h1>
         <p class="lead"><strong>納入までの需要から発注する時点を、発注費と保管費から1回の量を決めます。</strong></p>
@@ -10246,7 +10248,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div class="exam-pair"><span>令和6年秋 午前 問73（共通部品の正味所要量）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=35" aria-label="令和6年秋 午前 問73の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_ans.pdf#page=1" aria-label="令和6年秋 午前 問73の公式解答（外部PDF）">解答</a></div></div>
         </details></footer>
       </article>
-      <article id="financial-statements" data-lesson data-shuffle-options data-choice-score>
+      <article id="financial-statements" data-lesson data-choice-score>
         <p class="context">A-13　企業活動・会計・法務</p>
         <h1 tabindex="-1">A-13-4　取引から財務三表を読む</h1>
         <p class="lead"><strong>取引を時系列で追い、利益・財産の残高・現金がいつ動くかを確かめます。</strong></p>
@@ -10284,7 +10286,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000fqpm-att/2017h29a_ap_pm_cmnt.pdf#page=1">平成29年秋 午後 問2 採点講評</a></div>
         </details></footer>
       </article>
-      <article id="job-costing" data-lesson data-shuffle-options data-choice-score>
+      <article id="job-costing" data-lesson data-choice-score>
         <p class="context">A-13　企業活動・会計・法務</p>
         <h1 tabindex="-1">A-13-5　製品・案件ごとの原価を求める</h1>
         <p class="lead"><strong>直接費と共通費を案件ごとに集計し、費用の発生に合う基準で配賦します。</strong></p>
@@ -10322,7 +10324,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div><a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf">IPA 応用情報技術者試験シラバス</a></div>
         </details></footer>
       </article>
-      <article id="break-even" data-lesson data-shuffle-options data-choice-score>
+      <article id="break-even" data-lesson data-choice-score>
         <p class="context">A-13　企業活動・会計・法務</p>
         <h1 tabindex="-1">A-13-6　損益分岐点と目標利益</h1>
         <p class="lead"><strong>売上から変動費を引いた残りで固定費を回収します。その残りが固定費と等しくなるところが損益分岐点です。</strong></p>
@@ -10384,7 +10386,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div class="exam-pair"><span>令和4年春 午前 問76（価格と需要）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_am_qs.pdf#page=33" aria-label="令和4年春 午前 問76の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_am_ans.pdf#page=1" aria-label="令和4年春 午前 問76の公式解答（外部PDF）">解答</a></div></div>
         </details></footer>
       </article>
-      <article id="financial-ratios" data-lesson data-shuffle-options data-choice-score>
+      <article id="financial-ratios" data-lesson data-choice-score>
         <p class="context">A-13　企業活動・会計・法務</p>
         <h1 tabindex="-1">A-13-7　財務指標で企業を比較する</h1>
         <p class="lead"><strong>同じ定義の指標で収益性と支払余力を比べ、その内訳まで読みます。</strong></p>
@@ -10423,7 +10425,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div><a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf">IPA 応用情報技術者試験シラバス</a></div>
         </details></footer>
       </article>
-      <article id="intellectual-property" data-lesson data-shuffle-options data-choice-score>
+      <article id="intellectual-property" data-lesson data-choice-score>
         <p class="context">A-13　企業活動・会計・法務</p>
         <h1 tabindex="-1">A-13-8　ソフトウェアと知的財産権</h1>
         <p class="lead"><strong>保護する対象と条件を区別し、外部のソフトウェアを配布するときの利用条件を確認します。</strong></p>
@@ -10464,7 +10466,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div><a href="https://www.bunka.go.jp/seisaku/bunkashingikai/chosakuken/workingteam/r06_01/pdf/94080501_10.pdf#page=12">文化庁　AI生成物の利用段階</a></div>
         </details></footer>
       </article>
-      <article id="development-contract" data-lesson data-shuffle-options data-choice-score>
+      <article id="development-contract" data-lesson data-choice-score>
         <p class="context">A-13　企業活動・会計・法務</p>
         <h1 tabindex="-1">A-13-9　開発委託の契約と責任</h1>
         <p class="lead"><strong>何を約束したか、納品物をどう確かめるか、納品後に何ができるかを契約から読み取ります。</strong></p>
@@ -10499,7 +10501,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div><a href="https://www.ipa.go.jp/digital/model/model20201222.html">IPA 情報システム・モデル取引・契約書</a></div>
         </details></footer>
       </article>
-      <article id="work-instructions" data-lesson data-shuffle-options data-choice-score>
+      <article id="work-instructions" data-lesson data-choice-score>
         <p class="context">A-13　企業活動・会計・法務</p>
         <h1 tabindex="-1">A-13-10　指揮命令と取引のルール</h1>
         <p class="lead"><strong>契約と現場の指示を照合し、取引の内容と事業者の規模から適用されるルールを確認します。</strong></p>
@@ -10543,7 +10545,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div><a href="https://www.mhlw.go.jp/web/t_doc?dataId=00011660&amp;dataType=0">厚生労働省　職場のパワーハラスメント防止指針</a></div>
         </details></footer>
       </article>
-      <article id="privacy-law" data-lesson data-shuffle-options data-choice-score>
+      <article id="privacy-law" data-lesson data-choice-score>
         <p class="context">A-13　企業活動・会計・法務</p>
         <h1 tabindex="-1">A-13-11　個人情報と情報セキュリティの法務</h1>
         <p class="lead"><strong>誰が何のために扱う情報かを読み、提供時と漏えい時に必要な対応を判断します。</strong></p>
@@ -10581,7 +10583,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div><a href="https://laws.e-gov.go.jp/law/411AC0000000128">不正アクセス禁止法 第2・3条</a></div>
         </details></footer>
       </article>
-      <article id="professional-ethics" data-lesson data-shuffle-options data-choice-score>
+      <article id="professional-ethics" data-lesson data-choice-score>
         <p class="context">A-13　企業活動・会計・法務</p>
         <h1 tabindex="-1">A-13-12　企業の説明責任と技術者倫理</h1>
         <p class="lead"><strong>誰が影響を受けるか、何が事実か、誰に判断を求めるかを分けて考えます。</strong></p>
@@ -10624,7 +10626,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div><a href="https://www.fsa.go.jp/common/diet/221/02/03.pdf#page=14">金融庁　改正事項の施行期日</a></div>
         </details></footer>
       </article>
-      <article id="standards-conformity" data-lesson data-shuffle-options data-choice-score>
+      <article id="standards-conformity" data-lesson data-choice-score>
         <p class="context">A-13　企業活動・会計・法務</p>
         <h1 tabindex="-1">A-13-13　標準化と適合性の確認</h1>
         <p class="lead"><strong>誰が何を確認したのかを読み、証明書や試験結果が調達条件を満たすか判断します。</strong></p>
@@ -10663,7 +10665,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         </details></footer>
       </article>
 
-      <article id="strategy-mixed" data-lesson data-shuffle-options data-choice-score data-shuffle-questions>
+      <article id="strategy-mixed" data-lesson data-choice-score data-shuffle-questions>
         <p class="context">A-12・A-13　ストラテジ系</p>
         <h1 tabindex="-1">A-13-14　ストラテジ横断演習</h1>
         <p class="lead">A-12・A-13から12問。使う考え方も自分で選びます。</p>
@@ -10684,7 +10686,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div class="exam-pair"><span>令和7年春 午前 問80（RoHS）</span><div><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=41" aria-label="令和7年春 午前 問80の問題（外部PDF）">問題</a><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf#page=1" aria-label="令和7年春 午前 問80の公式解答（外部PDF）">解答</a></div></div>
         </details></footer>
       </article>
-      <article id="counting-probability" data-lesson data-shuffle-options data-choice-score>
+      <article id="counting-probability" data-lesson data-choice-score>
         <p class="context">A-9　確率・統計・AI</p>
         <h1 tabindex="-1">A-9-1　場合の数と事象の確率</h1>
         <p class="lead">5本のケーブルから2本を取ります。本番用と予備用を選ぶときと、検査する2本を選ぶときで、同じ取り方を何通りと数えるでしょうか。</p>
@@ -10702,7 +10704,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <template id="counting-probability-5-solution"><div class="table-wrap"><table><caption>根拠を照合する</caption><thead><tr><th scope="col">見ているもの</th><th scope="col">式・結果</th></tr></thead><tbody><tr><th scope="row">良品0個</th><td>1組</td></tr><tr><th scope="row">良品1個</th><td>4×2＝8組</td></tr><tr><th scope="row">良品2個</th><td>6組</td></tr></tbody></table></div></template>
         <footer class="sources">確認問題は本教材の独自問題です。公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_am_qs.pdf#page=3">令和4年秋・午前問3</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_am_ans.pdf">公式解答</a></footer>
       </article>
-      <article id="conditional-probability" data-lesson data-shuffle-options data-choice-score>
+      <article id="conditional-probability" data-lesson data-choice-score>
         <p class="context">A-9　確率・統計・AI</p>
         <h1 tabindex="-1">A-9-2　条件付き確率とベイズの定理</h1>
         <p class="lead">Bラインの不良率は4%です。では、不良品を一つ手に取ったとき、それがB製である確率も4%でしょうか。何を知った後で数えているかを確かめます。</p>
@@ -10721,7 +10723,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <template id="conditional-probability-5-solution"><div class="table-wrap"><table><caption>根拠を照合する</caption><thead><tr><th scope="col">見ているもの</th><th scope="col">式・結果</th></tr></thead><tbody><tr><th scope="row">Aかつ2回点灯</th><td>(1/2)(4/5)²＝16/50</td></tr><tr><th scope="row">Bかつ2回点灯</th><td>(1/2)(1/5)²＝1/50</td></tr></tbody></table></div></template>
         <footer class="sources">確認問題は本教材の独自問題です。公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=4">令和6年春・午前問1</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_ans.pdf">公式解答</a></footer>
       </article>
-      <article id="expected-value" data-lesson data-shuffle-options data-choice-score>
+      <article id="expected-value" data-lesson data-choice-score>
         <p class="context">A-9　確率・統計・AI</p>
         <h1 tabindex="-1">A-9-3　期待値と確率分布</h1>
         <p class="lead">試作品を作れば、受注時に18万円の増収があります。試作費4万円は失注しても支払います。受注率が1/3のとき、この提案をどう評価しますか。</p>
@@ -10740,7 +10742,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <template id="expected-value-5-solution"><div class="table-wrap"><table><caption>根拠を照合する</caption><thead><tr><th scope="col">見ているもの</th><th scope="col">式・結果</th></tr></thead><tbody><tr><th scope="row">二項分布</th><td>良品率0.9を10回掛ける</td></tr><tr><th scope="row">正規分布</th><td>−1から1 mmの曲線下の面積</td></tr></tbody></table></div></template>
         <footer class="sources">確認問題は本教材の独自問題です。公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf#page=38">令和5年春・午前問75</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_ans.pdf">公式解答</a></footer>
       </article>
-      <article id="distribution-spread" data-lesson data-shuffle-options data-choice-score>
+      <article id="distribution-spread" data-lesson data-choice-score>
         <p class="context">A-9　確率・統計・AI</p>
         <h1 tabindex="-1">A-9-4　分布の中心とばらつき</h1>
         <p class="lead">7件の処理に3、4、4、5、5、6、120分かかりました。通常の1件にかかる処理時間を伝えるときと、全件分の作業時間を計算するときでは、どの数値が役立つでしょうか。</p>
@@ -10770,7 +10772,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <template id="distribution-spread-5-solution"><div class="table-wrap"><table><caption>根拠を照合する</caption><thead><tr><th scope="col">見ているもの</th><th scope="col">式・結果</th></tr></thead><tbody><tr><th scope="row">Aのz</th><td>(26−20)/4＝1.5</td></tr><tr><th scope="row">Bのz</th><td>(34−30)/2＝2</td></tr></tbody></table></div></template>
         <footer class="sources">確認問題は本教材の独自問題です。公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf#page=3">令和5年春・午前問2</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_ans.pdf">公式解答</a></footer>
       </article>
-      <article id="scatter-correlation" data-lesson data-shuffle-options data-choice-score>
+      <article id="scatter-correlation" data-lesson data-choice-score>
         <p class="context">A-9　確率・統計・AI</p>
         <h1 tabindex="-1">A-9-5　散布図と相関の読み方</h1>
         <p class="lead">来客数の多い日ほど、冷たい飲料がよく売れていました。この売店で来客を増やせば、飲料の売上も増えると言えるでしょうか。</p>
@@ -11004,7 +11006,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         </template>
         <footer class="sources">確認問題は本教材の独自問題です。公式過去問　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ug65p90000003ya2-att/2011h23tokubetsu_ap_am_qs.pdf#page=3">平成23年度特別・午前問3</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ug65p90000003ya2-att/2011h23tokubetsu_ap_am_ans.pdf">公式解答</a></footer>
       </article>
-      <article id="sample-estimation" data-lesson data-shuffle-options data-choice-score>
+      <article id="sample-estimation" data-lesson data-choice-score>
         <p class="context">A-9　確率・統計・AI</p>
         <h1 tabindex="-1">A-9-6　標本から母集団を推定する</h1>
         <p class="lead">36件の問合せを調べると、処理時間は平均50秒でした。全件の平均をもっと精度よく推定するには、標本をどれだけ増やすとよいでしょうか。</p>
@@ -11081,7 +11083,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         </template>
         <footer class="sources">確認問題は本教材の独自問題です。アンケートの標本設計に関する公式過去問　平成26年春・午後問2　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ug65p90000001dzu-att/2014h26h_ap_pm_qs.pdf#page=10">調査条件と式（10ページ）</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ug65p90000001dzu-att/2014h26h_ap_pm_qs.pdf#page=12">設問2（12ページ）</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ug65p90000001dzu-att/2014h26h_ap_pm_ans.pdf#page=1">公式解答例</a></footer>
       </article>
-      <article id="hypothesis-testing" data-lesson data-shuffle-options data-choice-score>
+      <article id="hypothesis-testing" data-lesson data-choice-score>
         <p class="context">A-9　確率・統計・AI</p>
         <h1 tabindex="-1">A-9-7　仮説検定で差を判断する</h1>
         <p class="lead">新版の処理時間は旧版より平均3.2ミリ秒短くなりました。新旧の処理時間に平均して差がないとしたら、今回の測定結果はどれくらい珍しいでしょうか。測定前に決めた基準で判断します。</p>
@@ -11126,7 +11128,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         </template>
         <footer class="sources">確認問題は本教材の独自問題です。<a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf#page=8">IPA 応用情報技術者試験シラバス「応用数学」</a> <a href="https://www.ipa.go.jp/digital/software-survey/metrics/hjuojm000000c6it-att/000102171.pdf#page=238">IPA ソフトウェア開発分析データ集「p値」</a></footer>
       </article>
-      <article id="matrix-prediction" data-lesson data-shuffle-options data-choice-score>
+      <article id="matrix-prediction" data-lesson data-choice-score>
         <p class="context">A-9　確率・統計・AI</p>
         <h1 tabindex="-1">A-9-8　ベクトルと行列で予測値を求める</h1>
         <p class="lead">売場の広さと営業時間から、明日焼くパンの個数を店舗別に予測します。北店の「4」と「8」には、それぞれどの重みを掛けるでしょうか。</p>
@@ -11177,7 +11179,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         </template>
         <footer class="sources">確認問題は本教材の独自問題です。<a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf#page=8">IPAシラバス・数値計算</a>　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=36">令和7年春・午前問71（推論）</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf">公式解答</a></footer>
       </article>
-      <article id="regression-classification" data-lesson data-shuffle-options data-choice-score>
+      <article id="regression-classification" data-lesson data-choice-score>
         <p class="context">A-9　確率・統計・AI</p>
         <h1 tabindex="-1">A-9-9　正解データから学ぶ回帰と分類</h1>
         <p class="lead">同じ店の予約記録でも、「明日は何個注文されるか」と「欠品するか」では、閉店後に書き込む正解が変わります。</p>
@@ -11209,7 +11211,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         </template>
         <footer class="sources">確認問題は本教材の独自問題です。<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=29">令和7年秋・午前問63（分析手法の識別）</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf">公式解答</a> <a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf#page=10">IPAシラバス・機械学習</a></footer>
       </article>
-      <article id="clusters-rewards" data-lesson data-shuffle-options data-choice-score>
+      <article id="clusters-rewards" data-lesson data-choice-score>
         <p class="context">A-9　確率・統計・AI</p>
         <h1 tabindex="-1">A-9-10　グループ分けと報酬からの学習</h1>
         <p class="lead">5人の来店日数は1、2、4、9、10日です。来店日数が近い二群に分けるとき、最初に群Bの中心に選んだ「4日」の人は、最後まで群Bにいるでしょうか。</p>
@@ -11242,7 +11244,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         </template>
         <footer class="sources">確認問題は本教材の独自問題です。<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000d5ru-att/2021r03h_ap_pm_qs.pdf#page=14">令和3年春・午後問3（k-means法）</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000d5ru-att/2021r03h_ap_pm_ans.pdf#page=2">公式解答</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=29">令和7年秋・午前問63（分析手法）</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf">公式解答</a></footer>
       </article>
-      <article id="model-validation" data-lesson data-shuffle-options data-choice-score>
+      <article id="model-validation" data-lesson data-choice-score>
         <p class="context">A-9　確率・統計・AI</p>
         <h1 tabindex="-1">A-9-11　未知のデータで予測を検証する</h1>
         <p class="lead">来月の需要を当てるモデルが、過去の記録ではよく当たりました。その点数を信じる前に、予測する日に本当に手に入る情報だけで解いたかを確かめます。</p>
@@ -11345,7 +11347,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
           <tbody><tr><th>遅延と予測</th><td>18</td><td>12</td></tr><tr><th>予定どおりと予測</th><td>6</td><td>64</td></tr></tbody></table>
         <div data-practice></div>
       </article>
-      <article id="neural-network-learning" data-lesson data-shuffle-options data-choice-score>
+      <article id="neural-network-learning" data-lesson data-choice-score>
         <p class="context">A-9　確率・統計・AI</p>
         <h1 tabindex="-1">A-9-13　ニューラルネットワークの学習</h1>
         <p class="lead">同じセンサーで同じ傷を測ったまま、予測を実測値に近づけたい。学習の前後を比べて、どの重みをどちらへ動かすかを確かめます。</p>
@@ -11370,7 +11372,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div data-practice></div>
         <footer class="sources">確認問題は本教材の独自問題です。<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000apad-att/2021r03a_ap_am_qs.pdf#page=5">令和3年秋・午前問3</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000apad-att/2021r03a_ap_am_ans.pdf">公式解答</a></footer>
       </article>
-      <article id="generative-ai" data-lesson data-shuffle-options data-choice-score>
+      <article id="generative-ai" data-lesson data-choice-score>
         <p class="context">A-9　確率・統計・AI</p>
         <h1 tabindex="-1">A-9-14　生成AIの学習と応答の仕組み</h1><small class="term-name" lang="en">AI — Artificial Intelligence</small>
         <p class="lead">「4月の国内出張で、宿泊費はいくらまで出ますか」。自然な日本語で答えられることと、社内規程の正しい金額を答えられることには、それぞれ別の仕組みが関わります。</p>
@@ -11389,7 +11391,7 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
         <div data-practice></div>
         <footer class="sources">確認問題は本教材の独自問題です。<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=34">令和6年秋・午前問71</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_ans.pdf">公式解答</a></footer>
       </article>
-      <article id="basket-analysis" data-lesson data-shuffle-options data-choice-score>
+      <article id="basket-analysis" data-lesson data-choice-score>
         <p class="context">A-9　確率・統計・AI</p>
         <h1 tabindex="-1">A-9-15　一緒に買われやすい商品を見つける</h1>
         <p class="lead">ジャムを買った人の多くがパンも買いました。パンはもともと人気です。ジャムとの組合せが特に多いと言うには、何と比べればよいでしょうか。</p>
@@ -13699,7 +13701,11 @@ WHERE p.点検月 = :対象月</code></pre></div>
   </template>
   <template id="practice-template">
     <h2>確認問題</h2>
-    <p>1問ずつ解答と解説を確認し、最後に正答数を表示します。</p>
+    <p data-practice-intro>1問ずつ解答と解説を確認し、最後に正答数を表示します。</p>
+    <div class="controls" data-round-tools hidden>
+      <strong data-round-title></strong><button type="button" data-leave-round>通常の演習に戻る</button>
+    </div>
+    <p data-answer-storage-error class="note" role="status" hidden>このブラウザに答案を保存できません。必要な答案を控えてください。</p>
     <div class="panel">
       <div class="quiz-pager" role="group" aria-label="確認問題の移動">
         <button type="button" data-previous disabled>前の問題</button>
@@ -13717,6 +13723,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
               <textarea rows="3"></textarea>
             </label>
             <p class="answer-note-count" data-note-count></p>
+            <details data-last-answer hidden><summary>前回の答案と書き漏らし</summary><p data-last-note></p><ul data-last-missing></ul></details>
           </div>
           <div data-written-grading hidden>
             <label data-ai-auth hidden>採点用の合言葉 <input type="password" autocomplete="off" maxlength="160"></label>
@@ -13740,11 +13747,20 @@ WHERE p.点検月 = :対象月</code></pre></div>
           <legend>セルフチェック</legend>
           <p>自分の解答に同じ意味を含められた項目にチェックしてください。</p>
           <div data-self-check-items></div>
+          <p data-check-count role="status"></p>
+          <button type="button" data-check-none>どの項目も書けなかった</button>
         </fieldset>
       </div>
       <p class="feedback" data-feedback role="status" hidden></p>
       <div data-solution></div>
-      <div data-result hidden><p data-score class="number" tabindex="-1"></p><button type="button" data-retry>もう一度解く</button></div>
+      <div data-result hidden>
+        <p data-score class="number" tabindex="-1"></p>
+        <div class="controls">
+          <button type="button" data-retry-missing hidden></button>
+          <button type="button" data-retry-incorrect hidden></button>
+          <button type="button" data-retry>もう一度解く</button>
+        </div>
+      </div>
     </div>
     <div class="record">
       <label><input data-done type="checkbox"> 学習済み</label>
@@ -13783,6 +13799,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
     <p id="study-transfer-status" role="status"></p>
   </dialog>
   <script src="written-grading.js"></script>
+  <script src="practice-history.js"></script>
   <script>
     const byId = (id) => document.getElementById(id);
     const lessons = Array.from(document.querySelectorAll("#toc > details > a"), link => byId(link.hash.slice(1)));
@@ -13796,6 +13813,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
     const recordControls = new Map();
     const subjectBNote = document.createElement("div");
     subjectBNote.innerHTML = `<p>情報セキュリティは必須です。<br>残り10分野から4分野を選びます。</p>
+      <div><details id="written-review-list" hidden><summary>前回の復習</summary><div></div></details></div>
       <details>
         <summary>B-1　情報セキュリティ（必須）</summary>
         <a href="#b-1-1">B-1-1　契約終了後に使われたIDを追う</a>
@@ -13962,6 +13980,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
     tocFilter.addEventListener("change", () => {
       tocSpacer.style.height = "";
       filterContents();
+      markTocLocation();
     });
     toc.addEventListener("click", (event) => {
       const summary = event.target.closest("summary");
@@ -13985,7 +14004,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
       }
     });
     const tocToggle = byId("toc-toggle");
-    const navLinks = Array.from(toc.querySelectorAll("a"));
+    const navLinks = Array.from(toc.querySelectorAll('a[href^="#"]'));
     const narrowScreen = window.matchMedia("(max-width: 760px)");
     const themeControls = document.querySelector(".theme-controls");
     const calcLaunch = byId("calc-launch");
@@ -14028,7 +14047,10 @@ WHERE p.点検月 = :対象月</code></pre></div>
     tocToggle.addEventListener("click", () => {
       if (narrowScreen.matches && notePageId) selectSubject(subjectForPage(notePageId));
       else if (narrowScreen.matches && history.state?.fromLesson) history.back();
-      else setTocOpen(toc.hidden);
+      else {
+        setTocOpen(toc.hidden);
+        if (!toc.hidden) markTocLocation(true)?.focus({ preventScroll: true });
+      }
     });
     document.addEventListener("keydown", (event) => {
       if (event.key !== "Escape" || toc.hidden || !narrowScreen.matches || document.querySelector("dialog[open]")) return;
@@ -14431,6 +14453,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
       if (!subject) return;
       if (currentId === subject) {
         if (toc.hidden) setTocOpen(true);
+        markTocLocation(true);
         return;
       }
       const sameSubject = subjectForPage(currentId) === subject;
@@ -14445,7 +14468,10 @@ WHERE p.点検月 = :対象月</code></pre></div>
         return;
       }
       setTocOpen(true);
-      if (sameSubject) return;
+      if (sameSubject) {
+        markTocLocation(true)?.focus({ preventScroll: true });
+        return;
+      }
       rememberReaderPosition();
       tocSpacer.style.height = "";
       toc.scrollTop = 0;
@@ -14453,6 +14479,36 @@ WHERE p.点検月 = :対象月</code></pre></div>
     }
     subjectA.addEventListener("click", () => selectSubject("subject-a"));
     subjectB.addEventListener("click", () => selectSubject("subject-b"));
+
+    function markTocLocation(reveal = false) {
+      const page = location.hash.slice(1);
+      const origin = history.state?.fromLesson;
+      const inSubjectMenu = page === "subject-a" || page === "subject-b";
+      const id = inSubjectMenu && subjectForPage(origin) === page ? origin : page;
+      const entry = lessonEntries.get(id);
+      const fallback = byId("toc-current-filtered");
+      fallback.hidden = !entry?.hidden;
+      if (!fallback.hidden) {
+        fallback.href = entry.hash;
+        fallback.textContent = "現在の単元（絞り込み対象外）　" + entry.textContent;
+      }
+      const active = entry?.hidden ? fallback : entry;
+      for (const link of [...navLinks, fallback]) {
+        if (link === active) link.setAttribute("aria-current", inSubjectMenu ? "location" : "page");
+        else link.removeAttribute("aria-current");
+      }
+      if (!active) return;
+      const chapter = active.closest("details");
+      if (chapter) chapter.open = true;
+      if (reveal && !toc.hidden) {
+        const row = active.getBoundingClientRect();
+        const panel = toc.getBoundingClientRect();
+        if (row.top < panel.top + 2 || row.bottom > panel.bottom - 2) {
+          toc.scrollTop += (row.top + row.bottom - panel.top - panel.bottom) / 2;
+        }
+      }
+      return active;
+    }
 
     function showSection(moveFocus) {
       if (moveFocus) closeNoteSheet();
@@ -14484,15 +14540,10 @@ WHERE p.点検月 = :対象月</code></pre></div>
         setTocOpen(hash === "subject-a" || hash === "subject-b");
       }
       displayNotes();
-      for (const link of navLinks) {
-        if (link.hash === "#" + current.id) link.setAttribute("aria-current", "page");
-        else link.removeAttribute("aria-current");
-      }
-      const chapter = toc.querySelector('a[aria-current="page"]')?.closest("details");
-      if (chapter) chapter.open = true;
+      const active = markTocLocation(narrowScreen.matches && !toc.hidden);
       if (!moveFocus) return;
       if (byId("main").hidden) {
-        toc.focus({ preventScroll: true });
+        (active ?? toc).focus({ preventScroll: true });
         return;
       }
       const heading = current.querySelector("h1");
@@ -14519,13 +14570,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
       jump.addEventListener("click", () => {
         if (narrowScreen.matches) selectSubject(subjectForPage(page.id));
         else setTocOpen(true);
-        if (entry.hidden) {
-          tocFilter.focus();
-          return;
-        }
-        chapter.open = true;
-        entry.focus({ preventScroll: true });
-        entry.scrollIntoView({ block: "center" });
+        markTocLocation(true)?.focus({ preventScroll: true });
       });
       if (isA) page.querySelector(":scope > .context").remove();
       page.prepend(jump);
@@ -22406,7 +22451,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
             "M18の発行済みセッションを失効させると書けた",
             "サインイン停止だけでは発行済みセッションで操作が続き得ると書けた"
           ],
-          explanation: "資料E。解説で証拠保全と出荷停止の継続も位置付ける。"
+          explanation: "資料Eでは、サインイン停止で防げるのは新規認証だけです。既に発行されたセッションでの操作も止めるには、そのセッションを失効させます。調査用に認証・操作ログを保全し、影響範囲を確認するまでは誤出荷を防ぐために出荷指示の停止を続けます。"
         },
         {
           prompt: "5　08:55版と09:10版を全体復元に使わない理由を一つずつ答える。続けて、採用する修正方法と再開前の確認、再開見込み時刻を示す。",
@@ -29213,7 +29258,10 @@ WHERE p.点検月 = :対象月</code></pre></div>
     };
 
     function initializeQuiz(practice, questions, { isSubjectB = false } = {}) {
-      const shuffleOptions = isSubjectB || practice.closest("article[data-shuffle-options]") !== null;
+      const lesson = practice.closest("article");
+      const allQuestions = questions;
+      const historyBook = isSubjectB && typeof WrittenPracticeHistory === "function" ? new WrittenPracticeHistory(lesson.id, questions) : null;
+      let round = historyBook?.currentRound();
       const form = practice.querySelector("form");
       const position = practice.querySelector("[data-quiz-position]");
       const legend = form.querySelector("legend");
@@ -29228,6 +29276,8 @@ WHERE p.点検月 = :対象月</code></pre></div>
       const modelAnswer = noteReview.querySelector("[data-note-model]");
       const selfCheck = noteReview.querySelector("[data-self-check]");
       const selfCheckItems = selfCheck.querySelector("[data-self-check-items]");
+      const checkCount = selfCheck.querySelector("[data-check-count]");
+      const checkNone = selfCheck.querySelector("[data-check-none]");
       const options = form.querySelector("[data-options]");
       const reveal = form.querySelector("[data-reveal]");
       const grade = form.querySelector('button[type="submit"]');
@@ -29238,6 +29288,10 @@ WHERE p.点検月 = :対象月</code></pre></div>
       const solution = practice.querySelector("[data-solution]");
       const result = practice.querySelector("[data-result]");
       const score = practice.querySelector("[data-score]");
+      const retry = practice.querySelector("[data-retry]");
+      const roundTools = practice.querySelector("[data-round-tools]");
+      const retryMissing = practice.querySelector("[data-retry-missing]");
+      const retryIncorrect = practice.querySelector("[data-retry-incorrect]");
       const aiArea = practice.querySelector("[data-written-grading]");
       let aiControl;
       function updateWrittenGrading() {
@@ -29246,8 +29300,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
         aiArea.hidden = !eligible || (responses[questionIndex].graded && !noteInput.value.trim());
         if (aiArea.hidden) return;
         aiControl ??= window.APWrittenGrading.attach(aiArea, noteInput);
-        const lesson = practice.closest("article").id;
-        aiControl.show(responses[questionIndex], { lesson, index: questionSets[lesson].indexOf(question), prompt: question.prompt });
+        aiControl.show(responses[questionIndex], { lesson: lesson.id, index: allQuestions.indexOf(question), prompt: question.prompt });
       }
       let questionIndex = 0;
       const mixedLesson = practice.closest("article[data-shuffle-questions]");
@@ -29267,7 +29320,79 @@ WHERE p.点検月 = :対象月</code></pre></div>
         mixedLesson.querySelector(".sources").hidden = true;
       }
       startQuestionOrder();
-      const responses = [];
+      let responses = [];
+
+      function loadAttempt() {
+        questions = round?.questions ?? allQuestions;
+        responses = questions.map(question => historyBook.loadAnswer(question, round));
+        questionIndex = historyBook.cursor(questions, round);
+        // Require earlier questions to be complete if a saved question was revised.
+        const firstOpen = questions.findIndex((_, i) => !responses[i]?.graded);
+        if (firstOpen >= 0) questionIndex = Math.min(questionIndex, firstOpen);
+        roundTools.hidden = !round;
+        if (round) roundTools.querySelector("[data-round-title]").textContent =
+          round.kind === "missing" ? "記述の書き漏らしを解き直す" : "選択肢の誤答を解き直す";
+        retry.textContent = round ? "通常の演習に戻る" : "もう一度解く";
+        showStorageStatus();
+      }
+
+      function showStorageStatus() {
+        practice.querySelector("[data-answer-storage-error]").hidden = !historyBook.unavailable;
+      }
+
+      function saveAnswer(action) {
+        if (!historyBook) return;
+        historyBook.saveAnswer(questions[questionIndex], responses[questionIndex], round, action);
+        showStorageStatus();
+        if (action === "check" || action === "grade") {
+          updateRetryButtons();
+          renderWrittenReviewList();
+        }
+      }
+
+      function updateRetryButtons() {
+        for (const [kind, button] of [["missing", retryMissing], ["incorrect", retryIncorrect]]) {
+          const count = historyBook.targets(kind).length;
+          button.hidden = count === 0;
+          button.textContent = reviewLabels[kind] + "だけ解き直す（" + count + "問）";
+        }
+      }
+
+      function openReview(kind, resume = false) {
+        const target = historyBook.startRound(kind, resume);
+        if (!target) return;
+        round = target;
+        loadAttempt();
+        renderWrittenReviewList();
+        showQuestionAt(readerPane.getBoundingClientRect().top + readerPane.clientTop);
+      }
+
+      function leaveReview() {
+        historyBook.leaveRound();
+        round = null;
+        loadAttempt();
+        renderWrittenReviewList();
+        showQuestionAt(readerPane.getBoundingClientRect().top + readerPane.clientTop);
+      }
+
+      function showCheckCount(question, response) {
+        checkNone.hidden = response.assessed;
+        if (!response.assessed) {
+          checkCount.textContent = "記述の自己チェック　未確認";
+          return;
+        }
+        const count = response.checks.filter(Boolean).length;
+        const status = count === question.selfCheck.length ? "（全項目を確認）" : historyBook ? "（書き漏らしの復習対象）" : "";
+        checkCount.textContent = "記述の自己チェック　" + count + " / " + question.selfCheck.length + "項目" + status;
+      }
+
+      function recordChecks() {
+        const response = responses[questionIndex];
+        response.checks = Array.from(selfCheckItems.querySelectorAll("input"), input => input.checked);
+        response.assessed = true;
+        saveAnswer("check");
+        showCheckCount(questions[questionIndex], response);
+      }
 
       function updateNoteCount() {
         const { prompt, noteLimitPart } = questions[questionIndex];
@@ -29288,26 +29413,57 @@ WHERE p.点検月 = :対象月</code></pre></div>
       }
 
       if (isSubjectB) {
-        noteCount.id = practice.closest("article").id + "-note-count";
+        noteCount.id = lesson.id + "-note-count";
         noteInput.setAttribute("aria-describedby", noteCount.id);
-        noteInput.addEventListener("input", updateNoteCount);
+        noteInput.addEventListener("input", () => {
+          responses[questionIndex].note = noteInput.value;
+          updateNoteCount();
+          saveAnswer();
+        });
+        options.addEventListener("change", event => {
+          responses[questionIndex].selected = Number(event.target.value);
+          saveAnswer();
+        });
+        selfCheckItems.addEventListener("change", recordChecks);
+        checkNone.addEventListener("click", () => {
+          recordChecks();
+          selfCheckItems.querySelector("input")?.focus({ preventScroll: true });
+        });
+      }
+      if (historyBook) {
+        practice.querySelector("[data-practice-intro]").textContent =
+          "このブラウザに答案・自己チェック・解答位置を保存します。書き漏らした問題は科目Bの目次から解き直せます。";
+        roundTools.querySelector("[data-leave-round]").addEventListener("click", leaveReview);
+        retryMissing.addEventListener("click", () => openReview("missing", !round));
+        retryIncorrect.addEventListener("click", () => openReview("incorrect", !round));
+        writtenReviews.set(lesson.id, { historyBook, openReview, sync() {
+          historyBook.refresh();
+          if (practice.contains(document.activeElement) && !lesson.hidden) {
+            updateRetryButtons();
+            return;
+          }
+          round = historyBook.currentRound();
+          loadAttempt();
+          renderQuestion();
+        } });
+        loadAttempt();
+      } else if (isSubjectB) {
+        practice.querySelector("[data-answer-storage-error]").hidden = false;
       }
 
       function newResponse(question) {
         const optionOrder = question.options.map((_, index) => index);
-        if (shuffleOptions) {
-          for (let last = optionOrder.length - 1; last > 0; last--) {
-            const randomIndex = Math.floor(Math.random() * (last + 1));
-            [optionOrder[last], optionOrder[randomIndex]] = [optionOrder[randomIndex], optionOrder[last]];
-          }
+        for (let last = optionOrder.length - 1; last > 0; last--) {
+          const randomIndex = Math.floor(Math.random() * (last + 1));
+          [optionOrder[last], optionOrder[randomIndex]] = [optionOrder[randomIndex], optionOrder[last]];
         }
-        return { optionOrder, selected: null, graded: false, revealed: false, note: "", checks: [] };
+        return { optionOrder, selected: null, graded: false, revealed: false, note: "", checks: [], assessed: false };
       }
 
       function renderQuestion() {
         const question = questions[questionIndex];
         const response = responses[questionIndex] ??= newResponse(question);
-        position.textContent = (questionIndex + 1) + " / " + questions.length + "問";
+        position.textContent = (round ? "復習 " : "") + (questionIndex + 1) + " / " + questions.length + "問";
         legend.textContent = question.prompt;
         context.textContent = question.context ?? "";
         const contextIds = [].concat(question.contextId ?? []);
@@ -29376,7 +29532,22 @@ WHERE p.点検月 = :対象月</code></pre></div>
         const showNote = isSubjectB && question.thinkFirst === true;
         answerNote.hidden = !showNote;
         noteInput.value = response.note;
-        if (showNote) updateNoteCount();
+        if (showNote) {
+          updateNoteCount();
+          const last = answerNote.querySelector("[data-last-answer]");
+          const prior = round && historyBook.assessment(question);
+          last.hidden = !prior;
+          last.open = false;
+          if (prior) {
+            last.querySelector("[data-last-note]").textContent = prior.note || "前回の答案は空欄です。";
+            const missing = question.selfCheck.filter((_, i) => !prior.checks[i]);
+            last.querySelector("ul").replaceChildren(...missing.map(text => {
+              const item = document.createElement("li");
+              item.textContent = "前回未チェック　" + text;
+              return item;
+            }));
+          }
+        }
         noteReview.hidden = true;
         selfCheck.hidden = true;
         selfCheckItems.replaceChildren();
@@ -29402,6 +29573,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
       }
       reveal.addEventListener("click", () => {
         responses[questionIndex].revealed = true;
+        saveAnswer();
         options.hidden = false;
         grade.hidden = false;
         thinkFirst.hidden = true;
@@ -29415,6 +29587,8 @@ WHERE p.点検月 = :対象月</code></pre></div>
         if (selected === null || grade.hidden || response.graded) return;
         response.selected = Number(selected);
         response.graded = true;
+        response.note = noteInput.value;
+        saveAnswer("grade");
         showGrading(questions[questionIndex], response, true);
         updateWrittenGrading();
       });
@@ -29438,6 +29612,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
               selfCheckItems.append(label);
             }
             selfCheck.hidden = false;
+            showCheckCount(question, response);
           }
           noteReview.hidden = false;
           answerNote.hidden = true;
@@ -29469,10 +29644,11 @@ WHERE p.点検月 = :対象月</code></pre></div>
           next.disabled = false;
           if (moveFocus && selfCheck.hidden) next.focus({ preventScroll: true });
         } else {
-          const correctCount = responses.filter((item, index) => item.graded && item.selected === questions[index].answer).length;
+          const correctCount = responses.filter((item, index) => item?.graded && item.selected === questions[index].answer).length;
           const count = correctCount + " / " + questions.length + "問";
           if (mixedLesson) mixedLesson.querySelector(".sources").hidden = false;
           score.textContent = showChoiceScore ? "選択肢での正答数　" + count : count + " 正解";
+          if (historyBook) updateRetryButtons();
           result.hidden = false;
           if (moveFocus && selfCheck.hidden) score.focus({ preventScroll: true });
         }
@@ -29501,6 +29677,10 @@ WHERE p.点検月 = :対象月</code></pre></div>
         response.note = noteInput.value;
         response.checks = Array.from(selfCheckItems.querySelectorAll("input"), input => input.checked);
         questionIndex = index;
+        if (historyBook) {
+          historyBook.move(questions[index], round);
+          showStorageStatus();
+        }
         showQuestionAt(pagerTop, button);
       }
       previous.addEventListener("click", () => {
@@ -29509,7 +29689,12 @@ WHERE p.点検月 = :対象月</code></pre></div>
       next.addEventListener("click", () => {
         if (responses[questionIndex].graded && questionIndex + 1 < questions.length) moveTo(questionIndex + 1, next);
       });
-      practice.querySelector("[data-retry]").addEventListener("click", () => {
+      retry.addEventListener("click", () => {
+        if (round) {
+          leaveReview();
+          return;
+        }
+        historyBook?.resetNormal();
         startQuestionOrder();
         questionIndex = 0;
         responses.length = 0;
@@ -29521,6 +29706,55 @@ WHERE p.点検月 = :対象月</code></pre></div>
 
     const template = byId("practice-template");
     const studyRecordsKey = "ap-study-note.checks.v1";
+    const writtenReviews = new Map();
+    const reviewLabels = { missing: "書き漏らした問題", incorrect: "選択肢を間違えた問題" };
+    const writtenReviewList = byId("written-review-list");
+
+    function renderWrittenReviewList() {
+      const rows = document.createDocumentFragment();
+      let total = 0;
+      for (const [id, { historyBook }] of writtenReviews) {
+        const missing = historyBook.targets("missing");
+        const incorrect = historyBook.targets("incorrect");
+        if (!missing.length && !incorrect.length) continue;
+        total += new Set([...missing, ...incorrect]).size;
+        const title = document.createElement("strong");
+        title.textContent = lessonEntries.get(id).textContent;
+        rows.append(title);
+        for (const [kind, count] of [["missing", missing.length], ["incorrect", incorrect.length]]) {
+          if (count === 0) continue;
+          const button = document.createElement("button");
+          button.type = "button";
+          button.dataset.lesson = id;
+          button.dataset.kind = kind;
+          button.textContent = reviewLabels[kind] + "　" + count + "問";
+          rows.append(button);
+        }
+      }
+      writtenReviewList.hidden = total === 0;
+      writtenReviewList.querySelector("summary").textContent = "前回の復習（" + total + "問）";
+      writtenReviewList.querySelector("div").replaceChildren(rows);
+    }
+
+    writtenReviewList.addEventListener("click", event => {
+      const button = event.target.closest("button[data-lesson]");
+      if (!button) return;
+      const { lesson, kind } = button.dataset;
+      if (location.hash !== "#" + lesson) {
+        rememberReaderPosition();
+        history.pushState(null, "", "#" + lesson);
+      }
+      showSection(true);
+      writtenReviews.get(lesson).openReview(kind, true);
+    });
+
+    window.addEventListener("storage", event => {
+      if (event.key !== null && !event.key.startsWith("ap-study-note.written.v1.")) return;
+      for (const { historyBook, sync } of writtenReviews.values()) {
+        if (event.key === null || event.key === historyBook.key) sync();
+      }
+      renderWrittenReviewList();
+    });
 
     function readStudyChecks(raw = localStorage.getItem(studyRecordsKey)) {
       const saved = JSON.parse(raw);
@@ -29554,6 +29788,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
 
     function updateProgress() {
       filterContents();
+      markTocLocation();
       const countDone = pages => pages.filter(({ id }) => recordControls.get(id).done.checked).length;
       byId("progress").textContent = "学習済み " + countDone(lessons) + " / " + lessons.length + "単元";
       byId("progress-b").textContent = "学習済み " + countDone(subjectBLessons) + " / " + subjectBLessons.length + "演習";
@@ -29580,6 +29815,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
         }
       });
     }
+    renderWrittenReviewList();
     try {
       showStudyChecks(readStudyChecks());
     } catch {
