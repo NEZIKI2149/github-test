@@ -63,10 +63,30 @@ async function checkReference(page, url, mobile) {
     await page.reload();
     assert.equal(await level.inputValue(), 'E');
     assert.equal(await page.locator('main>.section').count(), 0);
-    for(const [value,href] of [['std::reverse','#std/reverse-1'],['lower_bound()','#std/bounds-1']]){
+    for(const [value,href] of [
+        ['std::reverse','#std/reverse-1'],['lower_bound()','#std/bounds-1'],
+        ['std::vector<int>','#std/vector-1'],['v.push_back(x);','#std/vector-9'],
+        ['atcoder::pow_mod','#acl/acl-extra-1'],['vector push_back','#std/vector-9']
+    ]){
         await search.fill(value);
-        assert(await scope.locator('a[href="'+href+'"]').count());
+        assert(await scope.locator('a[href="'+href+'"]').count(),value);
     }
+    for(const [term,expected] of [
+        ['std::vector<std::pair<int, int>>::push_back()', ['vector-9']],
+        ['std::string::find', ['string-12','string-13']],
+        ['std::set::lower_bound', ['set-12','set-14']],
+        ['std::stack<int>::push(x)', ['queue-6']],
+        ['std::map<int, long long>::find', ['map-6']]
+    ]){
+        await search.fill(term);
+        assert.deepEqual(await links.evaluateAll(nodes=>nodes.map(a=>a.hash)),expected.map(id=>'#std/'+id),term);
+    }
+    const qualifiedURL=page.url();
+    await links.first().click();
+    assert(page.url().endsWith('#std/map-6'));
+    await page.goBack();
+    assert.equal(page.url(),qualifiedURL);
+    assert.equal(await search.inputValue(),'std::map<int, long long>::find');
     await search.fill('a');
     const later=links.nth(65),laterHref=await later.getAttribute('href');
     await later.click();

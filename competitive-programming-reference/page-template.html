@@ -355,12 +355,35 @@ function homeLinks(){
             return '<a href="'+esc(tab.getAttribute('href'))+'"><span>'+esc(tab.textContent)+'</span><small>'+esc(hints[key])+'</small></a>';
         }).join('')+'</nav>';
 }
+// Parse a single pasted operation. Keep ordinary words, formulas and mixed searches intact.
+function cppSearch(text){
+    const plain={term:text};
+    if(!text||text.length>512)return plain;
+    const name=text.replace(/^(?:::)?(?:(?:std|atcoder)::)?/,'');
+    const api=name.match(/^([a-z_]\w*)(?:\s*<[\w\s:,<>]+>)?(?:\s*(::|\.)\s*([a-z_]\w*))?(?:\s*\((.*)\))?;?$/);
+    if(!api)return plain;
+    const [,type,separator,member,args]=api;
+    if(!member)return args?.trim()&&name===text?plain:{term:type};
+    const containers=new Map([
+        ['vector','vector'],['string','string'],['set','set'],['multiset','set'],
+        ['map','map'],['unordered_map','map'],['priority_queue','priority-queue'],
+        ['queue','queue'],['stack','queue'],['deque','queue'],['pair','pair'],
+        ['modint','modint'],['modint998244353','modint'],['modint1000000007','modint']
+    ]);
+    const group=containers.get(type);
+    if(!group&&separator==='::')return plain;
+    // The receiver in a.push_back(x) is a variable, not a type declaration.
+    const operation=new RegExp('(?:\\.|::)\\s*'+member+'\\b');
+    return {term:member,match:(g,i)=>{
+        if(group&&group!==g.key||!operation.test(i.code))return false;
+        if(group!=='queue'||member==='size'||member==='empty')return true;
+        return new RegExp('\\b'+type+'\\s*<').test(i.full);
+    }};
+}
 function render(){
     query=$('#search').value.trim();const searching=!!query;
-    normalizedQuery=searchText(query);
-    // A pasted C++ name such as std::lower_bound() refers to the same operation.
-    const apiName=normalizedQuery.match(/^(?:::)?(?:std::)?([a-z_][a-z0-9_]*)(?:\s*\(\s*\))?$/);
-    if(apiName)normalizedQuery=apiName[1];
+    const api=cppSearch(searchText(query));
+    normalizedQuery=api.term;
     searchWords=normalizedQuery.split(/\s+/);
     document.querySelectorAll('.tab').forEach(b=>{b.classList.toggle('active',b.dataset.page===page);b.setAttribute('aria-current',b.dataset.page===page?'page':'false');});
     revealActiveCategory();
@@ -370,10 +393,11 @@ function render(){
     const functionCall=/^[a-z_][a-z_0-9]*$/.test(normalizedQuery)?new RegExp('\\b'+normalizedQuery+'\\s*\\(','i'):null;
     for(const g of DATA.groups){
         if(!searching&&g.page!==page)continue;
-        if(g.page==='algo'){rows.push(...algorithmRows(g,searching));continue;}
+        if(g.page==='algo'){if(!api.match)rows.push(...algorithmRows(g,searching));continue;}
         const groupText=g.title+' '+(g.keywords||'');
         const hasDirectFunction=functionCall&&g.items.some(i=>functionCall.test(i.code));
         for(const i of g.items){
+            if(api.match&&!api.match(g,i))continue;
             const title=i.desc;
             const ownText=[title,i.code,i.keywords].filter(Boolean).join(' ');
             const rank=searching?Math.min(titleRank(title),termsMatch(ownText)?1:2):0;
@@ -383,8 +407,8 @@ function render(){
             }
         }
     }
-    if(searching||page==='limits')for(const s of DATA.limits)if(!searching||termsMatch(s.title+' '+s.content.replace(/<[^>]*>/g,' ')))rows.push({key:s.key,title:s.title,page:'limits',html:limitSection(s),label:'計算量・メモリ',tool:!!s.tool,rank:titleRank(s.title)});
-    if(searching||page==='notes')for(const n of DATA.notes||[])if((!searching||n.kind!=='updates')&&(!searching||termsMatch(n.title+' '+n.category+' '+n.text+' '+n.at)))rows.push({key:n.id,title:n.title,page:'notes',html:noteSection(n),label:n.kind==='updates'?'更新履歴':'制作者メモ',rank:titleRank(n.title)});
+    if(!api.match&&(searching||page==='limits'))for(const s of DATA.limits)if(!searching||termsMatch(s.title+' '+s.content.replace(/<[^>]*>/g,' ')))rows.push({key:s.key,title:s.title,page:'limits',html:limitSection(s),label:'計算量・メモリ',tool:!!s.tool,rank:titleRank(s.title)});
+    if(!api.match&&(searching||page==='notes'))for(const n of DATA.notes||[])if((!searching||n.kind!=='updates')&&(!searching||termsMatch(n.title+' '+n.category+' '+n.text+' '+n.at)))rows.push({key:n.id,title:n.title,page:'notes',html:noteSection(n),label:n.kind==='updates'?'更新履歴':'制作者メモ',rank:titleRank(n.title)});
     if(searching)rows.sort((a,b)=>a.rank-b.rank);
     const matchesLevel=r=>searching||r.page!=='algo'||!algorithmLevel||algorithmLevels[r.parent||r.key]===algorithmLevel;
     const visibleRows=rows.filter(matchesLevel);

@@ -4040,6 +4040,15 @@
   ],
   "notes": [
     {
+      "id": "20261215-search-draft-position",
+      "at": "2026-12-15 01:41",
+      "title": "C++ の式で検索し、下書きの選択位置に戻れるようにしました",
+      "category": "サイト全体",
+      "text": "std::vector<int>::push_back() や v.push_back(x) を検索欄に貼り付けると、該当する操作を探せます。スマホ用 C++ エディタでは、同じタブで下書きを切り替えても選択した範囲と向きを復元します。",
+      "published": true,
+      "kind": "updates"
+    },
+    {
       "id": "20261215-cpp-values-memory-estimates",
       "at": "2026-12-15 01:33",
       "title": "値を取り出すコードとメモリ見積もりを修正",

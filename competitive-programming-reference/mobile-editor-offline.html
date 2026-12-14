@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-1kTLd3/EHhyvJhuLZy/5jh+HpFxxxwoj97n7oXZu8VA=&#x27; &#x27;sha256-h6J+NHW7brC599TDJQ51XREsIW0gG4KUgXOvrDHM9B0=&#x27; &#x27;sha256-Lu2ykj/RpAc6vxkNr9cBW4ztrfrX8r634UPBgJ64z5A=&#x27; &#x27;wasm-unsafe-eval&#x27;; script-src-attr &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;self&#x27;">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-1kTLd3/EHhyvJhuLZy/5jh+HpFxxxwoj97n7oXZu8VA=&#x27; &#x27;sha256-h6J+NHW7brC599TDJQ51XREsIW0gG4KUgXOvrDHM9B0=&#x27; &#x27;sha256-r4+/ESf26m6Je+SCbzXV2XF5obSbjAsfdTIbAUlIi5o=&#x27; &#x27;wasm-unsafe-eval&#x27;; script-src-attr &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;self&#x27;">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#151b22"><title>スマホC++エディタ | ネジキチートシート</title>
 <style>
@@ -2902,7 +2902,11 @@ function readDraft(raw){
   return draft&&typeof draft.code==="string"?draft:null;
 }
 function storedRevision(id){
-  return readDraft(localStorage.getItem(draftPrefix+id))||readDraft(localStorage.getItem(archivePrefix+id));
+  const live=readDraft(localStorage.getItem(draftPrefix+id));
+  const archived=readDraft(localStorage.getItem(archivePrefix+id));
+  // A switch can update only the selection; never substitute different text.
+  if(!live||archived?.code===live.code&&archived.at>=live.at)return archived;
+  return live;
 }
 let revision="",draftTitle="",importToken="",lastSavedCode=code,pendingSave=null;
 function restoreDraft(draft,position){
@@ -2949,6 +2953,10 @@ function protectCurrentDraft(){
   const id=revision||crypto.randomUUID();
   localStorage.setItem(archivePrefix+id,JSON.stringify({...snap(),title:draftTitle,importToken,revision:id,at:Date.now()}));
   revision=id;
+  // Keep both ends in order: the active end can be before the anchor.
+  const position={revision,anchor,head};
+  draftHistories.set(revision,{undo,redo,position});
+  try{sessionStorage.setItem(KEY+":position:"+revision,JSON.stringify(position));}catch(_){}
 }
 function notice(t){toast.textContent=t;toast.classList.add("show");clearTimeout(timer);timer=setTimeout(function(){toast.classList.remove("show");},2400);}
 const recovery=document.getElementById("draft-recovery"),choices=document.getElementById("draft-choices");
@@ -2982,10 +2990,14 @@ choices.addEventListener("change",()=>{
     protectCurrentDraft();
     stopUndoGroup();
     cancelInputFormat();
-    draftHistories.set(revision,{undo,redo});
-    ({undo,redo}=draftHistories.get(draft.revision)||{undo:[],redo:[]});
+    const saved=draftHistories.get(draft.revision);
+    let position=saved?.position;
+    if(!position){
+      try{position=parseStored(sessionStorage.getItem(KEY+":position:"+draft.revision));}catch(_){}
+    }
+    ({undo,redo}=saved||{undo:[],redo:[]});
     draftHistories.delete(draft.revision);
-    restoreDraft(draft);
+    restoreDraft(draft,position);
     render();refreshDraftChoices();focusForTyping();requestAnimationFrame(revealPadCaret);
   }catch(_){notice("下書きを開けませんでした");}
 });
@@ -4055,7 +4067,6 @@ function startSeparateDraft(text,cursor,title,undoReset=false,token=""){
   if(pendingSave||code!==lastSavedCode){notice("現在のコードを保存できないため、新しい下書きを開けません");return false;}
   const previous=snap();
   try{protectCurrentDraft();}catch(_){notice("前のコードを保存できないため、新しい下書きを開けません");return false;}
-  if(revision)draftHistories.set(revision,{undo,redo});
   undo=undoReset?[previous]:[];redo=[];revision="";lastSavedCode=null;
   draftTitle=title;importToken=token;code=text;autoPairs=[];anchor=head=cursor;shift=0;ctrl=false;
   render();refreshDraftChoices();requestAnimationFrame(revealPadCaret);return true;

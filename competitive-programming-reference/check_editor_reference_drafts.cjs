@@ -150,6 +150,48 @@ async function main() {
     await page.bringToFront();await restore(sample.full);
     const editor=page.locator('#editor'),mode=page.locator('#editor-mode');
     await mode.selectOption('native');
+    // A cursor-only move does not create a revision. Recover its direction
+    // and keep the editing history with the draft, not the active textarea.
+    const selectedCode='int initial;';
+    const selectRange=(field,a,b,direction)=>field.evaluate((el,[a,b,direction])=>{
+      el.focus();el.setSelectionRange(a,b,direction);el.dispatchEvent(new Event('select'));
+    },[a,b,direction]);
+    const endpoints=()=>page.evaluate(k=>{
+      const {anchor,head}=JSON.parse(sessionStorage.getItem(k+':position'));
+      return [anchor,head];
+    },key);
+    await editor.fill(selectedCode);
+    await selectRange(editor,4,11,'backward');
+    const sharedId=await page.evaluate(k=>JSON.parse(sessionStorage.getItem(k+':position')).revision,key);
+    await command('new');
+    // A second tab archives its own cursor for the very same revision.
+    await peer.bringToFront();await peer.reload();
+    const peerId=await peer.evaluate(k=>JSON.parse(sessionStorage.getItem(k+':position')).revision,key);
+    const switchPeer=async id=>{
+      await peer.locator('#open-editor-options').click();
+      await peer.locator('#draft-choices').selectOption(id);
+    };
+    await switchPeer(sharedId);
+    await peer.locator('#editor-mode').selectOption('native');
+    await selectRange(peerEditor,0,0,'forward');
+    await switchPeer(peerId);
+    assert.equal(await peerEditor.inputValue(),peerDraft);
+    await page.bringToFront();await page.reload();
+    await restore(selectedCode);
+    assert.deepEqual(await endpoints(),[11,4]);
+    await editor.press('x');await equals('int x;');
+    await editor.press('Control+z');await equals(selectedCode);
+    assert.deepEqual(await endpoints(),[11,4]);
+    await selectRange(editor,0,3,'forward');
+    const ownId=await page.evaluate(k=>JSON.parse(sessionStorage.getItem(k+':position')).revision,key);
+    assert.notEqual(ownId,sharedId);
+    await command('new');
+    await page.locator('#open-editor-options').click();
+    await page.locator('#draft-choices').selectOption(ownId);
+    await equals(selectedCode);
+    assert.deepEqual(await endpoints(),[0,3]);
+    await editor.press('Control+Shift+z');await equals('int x;');
+    await editor.press('Control+z');await equals(selectedCode);
     await editor.fill('ab\nXYZ');
     await editor.press('End');
     for(let i=0;i<4;i++)await editor.press('Backspace');
