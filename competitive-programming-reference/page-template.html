@@ -52,6 +52,14 @@ aside{top:155px;height:calc(100vh - 155px)}
 .toc-tools{display:grid;gap:8px;padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid var(--line)}.toc-tools .side-link{display:block;border:1px solid var(--line);border-radius:6px;background:var(--paper);padding:10px 12px;margin:0;color:var(--ink);text-align:center}.toc-tools .side-link:hover,.toc-tools .side-link.current{background:var(--tint);border-color:var(--accent);color:var(--accent)}
 .dimension-controls{display:flex;gap:8px;flex-wrap:wrap}.dimension-controls button[aria-pressed="true"]{background:var(--tint);border-color:var(--accent);color:var(--accent)}
 .layout.home{display:block}.layout.home aside{display:none}
+.home main{max-width:1040px;margin:auto;padding-top:24px}
+.home-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}
+.home-links a{display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:center;padding:16px 4px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+.home-links a::after{content:"›";grid-area:1/2/3/3;font:22px/1 system-ui;color:var(--accent)}
+.home-links span{font-size:15px;font-weight:650}
+.home-links small{color:var(--muted);font-size:12px}
+.home-links a:is(:hover,:focus-visible){background:var(--tint);color:var(--accent)}
+@media(max-width:750px){.home main{padding-top:6px}.home-links{grid-template-columns:1fr}.home-links a{padding:10px 4px}}
 @media(max-width:750px){.mobile-index{margin-top:8px}.mobile-index>div{padding-top:8px}}
 main>.section{min-height:calc(100dvh - var(--reference-header-height,155px) - 12px);padding-bottom:48px}
 main>.section>h2{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.back-to-index{font:400 12px/1.5 system-ui;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:6px 10px;margin-left:auto;white-space:nowrap}
@@ -316,6 +324,21 @@ function algorithmRows(g,searching){
 function levelMark(level){
     return '<span class="algorithm-level level-'+level+'" aria-label="'+level+'問題からの目安" title="'+level+'問題からの目安">'+level+'</span>';
 }
+function homeLinks(){
+    const hints={
+        std:'vector・文字列・ソート・二分探索',
+        acl:'modint・累乗・文字列の照合',
+        algo:'累積和・グラフ・動的計画法',
+        limits:'実行回数とメモリ使用量の計算機',
+        editor:'C++の入力・下書き・コピー',
+        notes:'変更点と制作者のメモ'
+    };
+    return '<nav class="home-links" aria-label="目的から探す">'+
+        Array.from(categoryTabs.querySelectorAll('a'),tab=>{
+            const key=tab.dataset.page||'editor';
+            return '<a href="'+esc(tab.getAttribute('href'))+'"><span>'+esc(tab.textContent)+'</span><small>'+esc(hints[key])+'</small></a>';
+        }).join('')+'</nav>';
+}
 function render(){
     query=$('#search').value.trim();const searching=!!query;
     normalizedQuery=searchText(query);
@@ -375,7 +398,7 @@ function render(){
     }
     if(currentGroup)sideHTML+=groupEnd;
     $('#sidebar').innerHTML=sideHTML;
-    if(home){$('#sidebar').innerHTML='';$('#main').innerHTML='<p>カテゴリを選択するか、検索バーを利用してください。</p>';return;}
+    if(home){$('#sidebar').innerHTML='';$('#main').innerHTML=homeLinks();return;}
     $('#main').innerHTML=(mobileIndexOpen?'<div class="mobile-index" role="navigation" aria-label="目次"><div>'+sideHTML+'</div></div>':'')+(chosen?.html||'<div class="empty">'+(visibleRows.length?'目次から項目を選んでください。':'該当する項目がありません。検索語や選択条件を変更してください。')+'</div>')+sourceNote();
     document.documentElement.style.setProperty('--reference-header-height',$('header').getBoundingClientRect().height+'px');
     const heading=$('main>.section>h2');if(heading){const back=document.createElement('button');back.type='button';back.className='back-to-index';back.textContent='目次に戻る';heading.append(back);}
@@ -425,6 +448,14 @@ function setReferenceLocation(hash,replace=false){
 function tocLink(scope,href){
     return scope&&Array.from(scope.querySelectorAll('.side-link')).find(link=>link.getAttribute('href')===href);
 }
+function setOpenGroup(key){
+    openGroup=key;
+    document.querySelectorAll('details.toc-group').forEach(g=>{g.open=g.dataset.group===key;});
+}
+function revealGroup(link){
+    const group=link.closest('details.toc-group');
+    if(group)setOpenGroup(group.dataset.group);
+}
 function scrollToTocLink(link,offset=12){
     const mobile=isMobile(),sidebar=$('#sidebar');
     const top=mobile?$('header').getBoundingClientRect().bottom:sidebar.getBoundingClientRect().top;
@@ -438,25 +469,33 @@ document.addEventListener('click',e=>{
     if(e.target.closest('.back-to-index')){
         const link=tocLink(isMobile()?$('.mobile-index'):$('#sidebar'),selectedTocHref);
         if(link){
-            const group=link.closest('details.toc-group');
-            if(group){
-                openGroup=group.dataset.group;
-                document.querySelectorAll('details.toc-group').forEach(g=>{g.open=g.dataset.group===openGroup;});
-            }
+            revealGroup(link);
             scrollToTocLink(link);
             link.focus({preventScroll:true});
         }
         return;
     }
-    const summary=e.target.closest('.toc-group>summary');if(summary){e.preventDefault();const top=summary.getBoundingClientRect().top;const key=summary.parentElement.dataset.group;openGroup=openGroup===key?'':key;document.querySelectorAll('.toc-group').forEach(g=>{g.open=g.dataset.group===openGroup;});if(isMobile())requestAnimationFrame(()=>{window.scrollBy({top:summary.getBoundingClientRect().top-top,behavior:'instant'});});return;}
+    const summary=e.target.closest('.toc-group>summary');
+    if(summary){
+        e.preventDefault();
+        const top=summary.getBoundingClientRect().top;
+        const key=summary.parentElement.dataset.group;
+        setOpenGroup(openGroup===key?'':key);
+        const delta=summary.getBoundingClientRect().top-top;
+        if(isMobile())window.scrollBy({top:delta,behavior:'instant'});
+        else $('#sidebar').scrollTop+=delta;
+        return;
+    }
     const link=e.target.closest('.side-link,.problem-types a');
     if(!link||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey){return;}
     e.preventDefault();
-    selectedTocHref=link.getAttribute('href');
-    if(query){
+    const href=link.getAttribute('href');
+    // 一覧を離れる直前に、検索結果と通常の目次で同じ復帰情報を残す。
+    if(query||(!selectedTocHref&&link.matches('.side-link'))){
         const top=isMobile()?$('header').getBoundingClientRect().bottom:$('#sidebar').getBoundingClientRect().top;
-        history.replaceState({...history.state,resultHref:selectedTocHref,resultOffset:link.getBoundingClientRect().top-top},'');
+        history.replaceState({...history.state,resultHref:href,resultOffset:link.getBoundingClientRect().top-top},'');
     }
+    selectedTocHref=href;
     if(!setReferenceLocation(selectedTocHref))return;
     const fromSearch=!!query;
     if(fromSearch)$('#search').value='';
@@ -573,12 +612,16 @@ function restoreLocation(){
     if(location.hash==='#algo'||location.hash.startsWith('#algo/'))algorithmLevel=history.state?.algorithmLevel||'';
     jumpFromHash();
     const scope=isMobile()?$('.mobile-index'):$('#sidebar');
-    if(query){
+    if(!selectedTocHref){
         const link=tocLink(scope,history.state?.resultHref);
-        if(link){scrollToTocLink(link,history.state.resultOffset);link.focus({preventScroll:true});}
-    }else if(!isMobile()&&selectedTocHref){
+        if(link){
+            revealGroup(link);
+            scrollToTocLink(link,history.state.resultOffset);
+            link.focus({preventScroll:true});
+        }else $('#sidebar').scrollTop=0;
+    }else if(!isMobile()){
         revealSelectedLink();
-    }else if(!selectedTocHref){$('#sidebar').scrollTop=0;}
+    }
 }
 history.scrollRestoration='manual';
 window.addEventListener('popstate',restoreLocation);

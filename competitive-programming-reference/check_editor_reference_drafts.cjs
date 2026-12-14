@@ -13,12 +13,46 @@ async function main() {
     const original = 'int x;\n// x x';
     const refData = JSON.parse(await fs.readFile(path.join(__dirname,'reference-data.json'),'utf8'));
     const sample = refData.groups.find(group=>group.key==='vector').items[0];
-    await context.route(root+'**',async route=>{
+    const serve=async route=>{
       const name = new URL(route.request().url()).pathname.slice(1);
       if (!['index.html','mobile-editor.html','editor-highlighter.js','editor-formatter.js'].includes(name)) return route.abort();
       const file=name==='mobile-editor.html'&&process.env.EDITOR_OFFLINE==='1'?'mobile-editor-offline.html':name;
       await route.fulfill({contentType:name.endsWith('.html')?'text/html; charset=utf-8':'text/javascript',body:await fs.readFile(path.join(__dirname,file))});
-    });
+    };
+    await context.route(root+'**',serve);
+    // A fresh template and an old-format draft have no revision yet. A reference
+    // round trip must use this tab's text and caret even if a peer saved meanwhile.
+    for(const legacy of [false,true]){
+      const isolated=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+      await isolated.route(root+'**',serve);
+      const tab=await isolated.newPage();
+      tab.setDefaultTimeout(7000);
+      if(legacy){
+        await tab.goto(root+'index.html');
+        await tab.evaluate(({key,original})=>localStorage.setItem(key,JSON.stringify({code:original,anchor:4,head:4})),{key,original});
+      }
+      await tab.goto(root+'mobile-editor.html');
+      const field=tab.locator('#editor');
+      await tab.locator('#editor-mode').selectOption('native');
+      const initial=await field.inputValue();
+      if(legacy)assert.equal(initial,original);
+      await field.evaluate(el=>{el.focus();el.setSelectionRange(0,0);el.dispatchEvent(new Event('select'));});
+      await tab.locator('#open-reference').click();
+      await tab.locator('a[href="index.html#std"]').click();
+      await tab.locator('#search').fill('vector');
+      await tab.locator('.mobile-index a[href="#std/'+sample.id+'"]').click();
+      const other=await isolated.newPage();
+      await other.goto(root+'mobile-editor.html');
+      await other.locator('#editor-mode').selectOption('native');
+      const otherCode='int independent;';
+      await other.locator('#editor').fill(otherCode);
+      await tab.bringToFront();
+      await tab.locator('[data-editor-insert="'+sample.id+'"]').click();
+      await tab.waitForFunction(t=>document.querySelector('#editor')?.value===t,sample.code+initial);
+      assert(await tab.evaluate(({key,otherCode})=>Object.keys(localStorage)
+        .some(k=>k.startsWith(key+':draft:')&&JSON.parse(localStorage.getItem(k)).code===otherCode),{key,otherCode}));
+      await isolated.close();
+    }
     await context.addInitScript(({key,original})=>{
       if (!localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify({code:original,anchor:4,head:4}));
       Object.defineProperty(navigator,'clipboard',{configurable:true,value:{readText:async()=>{throw Error('denied');}}});

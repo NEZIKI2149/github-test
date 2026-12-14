@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-JXDI4pptbaf0L0fTOo7p/D8pkQgT+WS+ThR2yWMjLRk=&#x27; &#x27;sha256-htsdmM5qPxRuy+UOJuxf30dNuCBMlfyOxaV9+VuBj5w=&#x27; &#x27;sha256-f74+cXmyY/IxkVxQ6f+ZqDpztwTaprb1hu8SreRYDuQ=&#x27; &#x27;sha256-3iOqEnsSqbYBhCUvUYKDfD4GtJPLQhoWnIOCvj+jhm8=&#x27; &#x27;wasm-unsafe-eval&#x27;; script-src-attr &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;self&#x27;">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-JXDI4pptbaf0L0fTOo7p/D8pkQgT+WS+ThR2yWMjLRk=&#x27; &#x27;sha256-Lu2ykj/RpAc6vxkNr9cBW4ztrfrX8r634UPBgJ64z5A=&#x27; &#x27;sha256-f74+cXmyY/IxkVxQ6f+ZqDpztwTaprb1hu8SreRYDuQ=&#x27; &#x27;sha256-3iOqEnsSqbYBhCUvUYKDfD4GtJPLQhoWnIOCvj+jhm8=&#x27; &#x27;wasm-unsafe-eval&#x27;; script-src-attr &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;self&#x27;">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#151b22"><title>スマホC++エディタ | ネジキチートシート</title>
 <style>
@@ -758,7 +758,8 @@ try{
   const staged=pending?.next&&readDraft(localStorage.getItem(draftPrefix+pending.next));
   if(staged)pendingSave=pending;
   let draft=staged||(position?.revision&&storedRevision(position.revision));
-  if(!draft&&position?.revision){
+  // Empty revision is valid for the initial template and legacy drafts. The tab snapshot includes its own caret.
+  if(!draft&&typeof position?.revision==="string"){
     const leaving=readDraft(sessionStorage.getItem(KEY+":leaving"));
     if(leaving?.revision===position.revision)draft=leaving;
   }
@@ -850,7 +851,7 @@ function save(){
 refreshDraftChoices();
 window.addEventListener("pagehide",()=>{
   save();
-  if(revision&&!pendingSave&&lastSavedCode===code){
+  if(!pendingSave&&lastSavedCode===code){
     try{sessionStorage.setItem(KEY+":leaving",JSON.stringify({...snap(),revision,title:draftTitle,importToken}));}catch(_){}
   }
 });

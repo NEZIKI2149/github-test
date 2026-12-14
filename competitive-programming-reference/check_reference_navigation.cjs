@@ -109,7 +109,10 @@ async function checkReference(page, url, mobile) {
 
 async function checkPatterns(page, url, mobile) {
     await page.goto(url);
-    await page.locator('.tab[data-page=algo]').click();
+    const home=page.locator('.home-links a');
+    assert.equal(await home.count(),6);
+    assert.equal(await home.filter({hasText:'スマホ用エディタ'}).getAttribute('href'),'mobile-editor.html');
+    await home.filter({hasText:'アルゴリズム'}).click();
     const scope=page.locator(mobile ? '.mobile-index' : '#sidebar');
     const group=scope.locator('details[data-group=prefix-sum]');
     const summary=group.locator('summary');
@@ -123,6 +126,12 @@ async function checkPatterns(page, url, mobile) {
     assert(Math.abs((await summary.boundingBox()).y-before.y)<2);
     const windowLink=group.locator('a[href="#algo/prefix-sum-window"]');
     await windowLink.click();
+    await page.goBack();
+    await windowLink.waitFor();
+    assert(await windowLink.evaluate(el=>el===document.activeElement));
+    assert((await windowLink.boundingBox()).y >= (await page.locator('header').boundingBox()).height-1);
+    await page.goForward();
+    await page.locator('[data-copy="prefix-sum-window"]').waitFor();
     assert.equal(await page.locator('.algorithm-entry').count(),1);
     assert.match(await page.locator('.algorithm-example').innerText(),/4, 5, 6/);
     assert.equal(await page.locator('main>.section h2 a').getAttribute('href'),'#algo/prefix-sum-window');
