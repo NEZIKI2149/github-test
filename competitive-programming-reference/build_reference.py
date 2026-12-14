@@ -8,6 +8,7 @@ import pathlib
 import re
 import textwrap
 import unicodedata
+from algorithm_patterns import add_patterns
 from operation_metadata import enrich
 from license_bundle import with_bundled_licenses
 from security_policy import with_security_policy
@@ -906,7 +907,7 @@ def limits_sections():
     return result
 
 
-# 表示するアルゴリズムは1機能ずつ独立させ、明示した読みで並べる。
+# アルゴリズムの親項目は明示した読みで並べ、各項目の中で問題の形を選ぶ。
 # 元の項目IDはコードや検証データの対応を保つため変更しない。
 ALGORITHM_SECTIONS = {
     "factorial-1": ("factorial", "階乗", "かいじょう"),
@@ -957,8 +958,8 @@ ALGORITHM_NOTES = {
     "enumeration-2": "⚠︎ 同じ値を入れ替えただけの並びは、別の並びとして数えない",
     "enumeration-3": "⚠︎ 圧縮後の番号の差は、元の値の差にはならない",
     "enumeration-4": "",
-    "answer-search-1": "⚠︎ ある値以上なら必ず条件を満たす問題限定",
-    "answer-search-2": "⚠︎ 配列の値がすべて0以上のとき限定",
+    "answer-search-1": "⚠︎ この実装は 1 ≤ K ≤ 10¹⁸。条件を変えるときは ok と ng の初期値も確認する。",
+    "answer-search-2": "⚠︎ 配列の各要素と K は0以上。",
     "graph-1": "⚠︎ すべてのルートを同じ1回の移動として数えられるとき限定",
     "graph-2": "⚠︎ 各ルートを通るコストがすべて0以上のとき限定",
     "graph-3": "",
@@ -1016,7 +1017,7 @@ def display_groups():
 PAGES = {
     "std": dict(title="標準ライブラリ", subtitle="容器と操作関数を、名前から引く。", file="standard-library.md"),
     "acl": dict(title="AtCoder Library", subtitle="グループ・区間集計・余りの計算。", file="atcoder-library.md"),
-    "algo": dict(title="アルゴリズム", subtitle="名前と機能を1項目ずつ、読みの50音順で掲載。", file="algorithms.md"),
+    "algo": dict(title="アルゴリズム", subtitle="五十音順のアルゴリズム名から、問題の形に合う使い方を選ぶ。", file="algorithms.md"),
     "limits": dict(title="計算量・メモリ", subtitle="制約と必要な容量を確認する。", file="complexity-memory.md"),
     "notes": dict(title="更新履歴・制作者メモ", subtitle="公開した更新と制作者メモ。", file="site-notes.md"),
 }
@@ -1076,21 +1077,7 @@ def generate():
             g["keywords"] = "doubling 2乗前計算 関数合成 K回移動"
         elif g["key"] == "scc":
             g["keywords"] = "強連結成分 strongly connected components Kosaraju"
-    for g in groups:
-        if g["key"] == "factorial":
-            full = "// Reference: " + PUBLIC + "\n" + program("""
-int N;
-cin >> N;
-vector<int> A = {
-    1, 1, 2, 6, 24, 120, 720,
-    5040, 40320, 362880, 3628800, 39916800, 479001600
-};
-A.resize(N+1);
-for(int i = 1;i < N+1;i++){
-    cout << A.at(i) << endl;
-}
-""")
-            g["items"][0]["extras"] = [dict(id="factorial-array", input="5\n", expected="1\n2\n6\n24\n120\n", title="階乗の配列を作る", desc="int型の配列を、A.at(i)がiの階乗になる初期値で作る", time="O(N)", memory="O(N)", note="⚠︎ この実装はNが1以上12以下のとき限定", full=full, fullHtml=html.escape(full, quote=True))]
+    add_patterns(groups, program, PUBLIC, WIDE_DECIMAL)
     enrich(groups)
     limits = limits_sections()
     limits.insert(2, dict(key="memory-calculator", title="メモリ計算機", tool="memory", content="<p>コンテナを選択してメモリ容量を計算する。配列（vector）は一次元／二次元を切り替えられる。set・multiset・map・unordered_set・unordered_mapにも対応し、管理領域込みの推定容量を選択式のメモリ制限と比較する。</p>"))
@@ -1103,8 +1090,11 @@ for(int i = 1;i < N+1;i++){
     public_notes = visible_notes(notes, local_notes)
     highlighting = json.loads((ROOT / "syntax-highlighting.json").read_text(encoding="utf-8"))
     for g in groups:
-        for item in g["items"]:
+        examples = [example for base in g["items"] for example in (base, *base.get("extras", []))]
+        for item in examples:
             for field in ("code", "full"):
+                if field not in item:
+                    continue
                 cached = highlighting["items"].get(item["id"], {}).get(field)
                 digest = hashlib.sha256(item[field].encode("utf-8")).hexdigest()
                 # New/edited examples remain readable until the optional Node build runs.
@@ -1146,13 +1136,14 @@ for(int i = 1;i < N+1;i++){
                 for item in g["items"]:
                     desc = item["desc"]
                     if page == "algo":
-                        definition = "（"+item["cost_definition"]+"）" if item.get("cost_definition") else ""
-                        lines += ["**目的** : "+desc, "", "計算量："+item["time"]+"　メモリ："+item["memory"]+definition, ""]
-                        for note in [g["note"], item["note"]]:
-                            if note: lines += [note, ""]
-                        lines += ["```cpp", item["full"].rstrip(), "```", ""]
-                        for extra in item.get("extras", []):
-                            lines += ["### "+extra["title"], "", "目的 : "+extra["desc"], "", "計算量 "+extra["time"]+" / メモリ "+extra["memory"], "", extra["note"], "", "```cpp", extra["full"].rstrip(), "```", ""]
+                        for case in (item, *item.get("extras", [])):
+                            definition = "（"+case["cost_definition"]+"）" if case.get("cost_definition") else ""
+                            lines += ["### "+case["title"], "", case.get("cue", case["desc"]), "",
+                                      "**例**　"+case["example"], "",
+                                      "計算量 "+case["time"]+"　メモリ "+case["memory"]+definition, ""]
+                            if case["note"]:
+                                lines += [case["note"], ""]
+                            lines += ["```cpp", case["full"].rstrip(), "```", ""]
                         continue
                     lines += ["### "+desc, "", "計算量："+item["cost"]+" / 追加メモリ："+item["memory"], "", item["definitions"], ""]
                     if page != "algo": lines += ["```cpp", item["code"], "```", ""]
@@ -1160,7 +1151,8 @@ for(int i = 1;i < N+1;i++){
                     if item.get("example"): lines += ["```text", item["example"], "```", ""]
                     lines += ["```cpp", item["full"].rstrip(), "```", ""]
         (docs / info["file"]).write_text("\n".join(lines), encoding="utf-8")
-    print(f"Generated: {len(groups)} sections, {sum(len(g['items']) for g in groups)} complete examples")
+    total = sum(1 + len(i.get("extras", [])) for g in groups for i in g["items"])
+    print(f"Generated: {len(groups)} sections, {total} complete examples")
 
 
 if __name__ == "__main__":

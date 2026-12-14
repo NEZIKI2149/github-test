@@ -107,6 +107,57 @@ async function checkReference(page, url, mobile) {
     assert.match(await page.locator('#time-result tr').last().innerText(), /N × N!\s+3.63×10⁷ 回/);
 }
 
+async function checkPatterns(page, url, mobile) {
+    await page.goto(url);
+    await page.locator('.tab[data-page=algo]').click();
+    const scope=page.locator(mobile ? '.mobile-index' : '#sidebar');
+    const group=scope.locator('details[data-group=prefix-sum]');
+    const summary=group.locator('summary');
+    await summary.scrollIntoViewIfNeeded();
+    await summary.focus();
+    const before=await summary.boundingBox();
+    await summary.press('Enter');
+    await group.locator('a').first().waitFor();
+    assert.equal(await page.locator('main>.section').count(),0);
+    assert.equal(await group.locator('a').count(),4);
+    assert(Math.abs((await summary.boundingBox()).y-before.y)<2);
+    const windowLink=group.locator('a[href="#algo/prefix-sum-window"]');
+    await windowLink.click();
+    assert.equal(await page.locator('.algorithm-entry').count(),1);
+    assert.match(await page.locator('.algorithm-example').innerText(),/4, 5, 6/);
+    assert.equal(await page.locator('main>.section h2 a').getAttribute('href'),'#algo/prefix-sum-window');
+    assert((await page.locator('main>.section h2').boundingBox()).y >= (await page.locator('header').boundingBox()).height-1);
+    await page.locator('.back-to-index').click();
+    assert(await windowLink.evaluate(el=>el===document.activeElement && el.getAttribute('aria-current')==='location'));
+    await group.locator('a[href="#algo/prefix-sum"]').click();
+    assert.equal(await page.locator('main [data-copy]').getAttribute('data-copy'),'prefix-1');
+    await page.locator('.problem-types a[href="#algo/prefix-sum-target"]').click();
+    await page.reload();
+    assert.equal(await page.locator('.problem-types [aria-current]').getAttribute('href'),'#algo/prefix-sum-target');
+    await page.goBack();
+    await page.locator('[data-copy="prefix-1"]').waitFor();
+    const search=page.locator('#search');
+    for(const [term,key] of [['累積和 固定長','prefix-sum-window'],['しゃくとり 最短','two-pointers-shortest'],
+        ['ナップサック 無制限','knapsack-unbounded'],['BFS 経路復元','bfs-path'],['階乗の配列','factorial-array']]){
+        await search.fill(term);
+        const hit=scope.locator('.side-link').first();
+        assert.equal(await hit.getAttribute('href'),'#algo/'+key,term);
+        await hit.click();
+        assert.equal(await page.locator('main [data-download]').getAttribute('data-download'),key);
+        await page.goBack();
+        await scope.locator('a[href="#algo/'+key+'"]').waitFor();
+        assert.equal(await search.inputValue(),term);
+    }
+    await page.goto(url+'#algo');
+    const level=scope.locator('.algorithm-level-select');
+    await level.selectOption('C');
+    assert.equal(await group.count(),1);
+    await level.selectOption('D');
+    assert.equal(await group.count(),0);
+    assert.equal(await scope.locator('details[data-group=knapsack]').count(),1);
+    await level.selectOption('');
+}
+
 async function checkEditor(page, url) {
     await page.goto(url);
     const editor = page.locator('#editor');
@@ -142,6 +193,7 @@ async function checkEditor(page, url) {
             const page = await browser.newPage({viewport:{width,height:844},hasTouch:width===390});
             for (const url of [base+'index.html',pathToFileURL(path.join(__dirname,'index.html')).href]) {
                 await checkReference(page,url,width===390);
+                await checkPatterns(page,url,width===390);
             }
             await page.close();
         }
@@ -150,6 +202,6 @@ async function checkEditor(page, url) {
             await checkEditor(page,base+'mobile-editor.html');
             await page.close();
         }
-        console.log('PASS: desktop and mobile search, navigation, calculators, landscape keyboard and Unicode');
+        console.log('PASS: desktop and mobile search, algorithm patterns, navigation, calculators, landscape keyboard and Unicode');
     } finally { await browser.close(); server.close(); }
 })().catch(error=>{console.error(error);process.exitCode=1;});

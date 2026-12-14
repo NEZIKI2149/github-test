@@ -82,6 +82,7 @@ async function main() {
     const items = {};
     for (const group of data.groups) for (const item of group.items) {
         items[item.id] = {full: highlight(item.full), code: highlight(item.code)};
+        for (const extra of item.extras || []) items[extra.id] = {full: highlight(extra.full)};
     }
     fs.writeFileSync(path.join(__dirname, 'syntax-highlighting.json'), JSON.stringify({theme: theme.name, background: theme.colors['editor.background'], foreground: theme.colors['editor.foreground'], items}) + '\n');
     // Embed the same engine for arbitrary text typed in the offline mobile editor.

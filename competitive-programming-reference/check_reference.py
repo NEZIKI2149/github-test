@@ -30,7 +30,8 @@ assert "C++23 (GCC 15.2.0)" in page and "C++17" not in page
 keys = [g["key"] for g in data["groups"]] + [s["key"] for s in data["limits"]]
 assert len(keys) == len(set(keys))
 assert not (set(keys) & {"search", "main", "source", "sidebar", "theme", "clear", "toast", "reference-data"})
-items = [i for g in data["groups"] for i in g["items"]]
+items = [i for g in data["groups"] for base in g["items"]
+         for i in (base, *base.get("extras", []))]
 by_id = {i["id"]: i for i in items}
 for key in ("reverse-2", "reverse-4", "reverse-7", "fill-2", "aggregate-8"):
     assert by_id[key]["cost"] == "O(K)", key
@@ -51,6 +52,8 @@ class CodeText(HTMLParser):
 highlighting = json.loads((ROOT / "syntax-highlighting.json").read_text(encoding="utf-8"))
 for item in items:
     for field in ("code", "full"):
+        if field == "code" and field not in item:
+            continue
         parser = CodeText()
         parser.feed(item[field+"Html"])
         assert "".join(parser.text) == item[field], (item["id"], field)
@@ -59,6 +62,17 @@ for item in items:
         assert item[field+"Html"] == cached["html"]
 algorithms = [g for g in data["groups"] if g["page"] == "algo"]
 assert len(algorithms) == 29
+markdown = (ROOT / "docs/algorithms.md").read_text(encoding="utf-8")
+for g in algorithms:
+    base = g["items"][0]
+    assert base["cue"]
+    cases = [base, *base.get("extras", [])]
+    assert len({case["title"] for case in cases}) == len(cases)
+    for case in cases:
+        assert case["example"] and case["input"] and case["expected"] is not None
+        assert case["example"] in markdown and case["full"].rstrip() in markdown
+        assert case["id"] not in keys
+assert {"prefix-sum-window", "prefix-sum-count", "prefix-sum-target", "factorial-array"} <= by_id.keys()
 assert all(len(g["items"]) == 1 and g.get("reading") for g in algorithms)
 assert len({g["title"] for g in algorithms}) == len(algorithms)
 import unicodedata
@@ -70,7 +84,7 @@ assert algorithms[0]["title"] == "いもす法" and algorithms[-1]["title"] == "
 assert len({i["id"] for i in items}) == len(items)
 assert all("#include" in i["full"] and "int main()" in i["full"] and "// Reference:" in i["full"] for i in items)
 assert all("万" not in s["content"] and "億" not in s["content"] for s in data["limits"])
-assert any("reverse(A.begin()+l, A.begin()+r);" == i["code"] for i in items)
+assert any("reverse(A.begin()+l, A.begin()+r);" == i.get("code") for i in items)
 scripts = re.findall(r'<script>(.*?)</script>', page, re.S)
 assert len(scripts) == 1
 with tempfile.TemporaryDirectory() as tmp:
