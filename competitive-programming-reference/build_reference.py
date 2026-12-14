@@ -62,10 +62,10 @@ V = "vector<int> A = {3, 1, 4, 1, 5};\nint N = A.size();\nint i = 2, x = 9, l = 
 for desc, code, cost, setup, note in [
     ("N個の要素を0で初期化する", "vector<int> A(N, 0);", "O(N)", "int N = 5;", ""),
     ("H行W列を−1で初期化する", "vector<vector<int>> A(H);\nfor(int h = 0;h < H;h++){\n    A.at(h).assign(W, -1);\n}", "O(HW + H)", "int H = 3, W = 4;", ""),
-    ("添字iの要素を読む", "int x = A.at(i);", "O(1)", "vector<int> A = {3,1,4};\nint i = 1;", "0 ≤ i < N"),
+    ("添字iの要素を読む", "auto x = A.at(i);", "O(1)", "vector<int> A = {3,1,4};\nint i = 1;", "0 ≤ i < N"),
     ("添字iの要素を変更する", "A.at(i) = x;", "O(1)", V, "0 ≤ i < N"),
-    ("先頭の要素を読む", "int x = A.front();", "O(1)", "vector<int> A = {3,1,4};\nint i = 1;", "空でないこと"),
-    ("末尾の要素を読む", "int x = A.back();", "O(1)", "vector<int> A = {3,1,4};\nint i = 1;", "空でないこと"),
+    ("先頭の要素を読む", "auto x = A.front();", "O(1)", "vector<int> A = {3,1,4};\nint i = 1;", "空でないこと"),
+    ("末尾の要素を読む", "auto x = A.back();", "O(1)", "vector<int> A = {3,1,4};\nint i = 1;", "空でないこと"),
     ("要素数を求める", "int N = A.size();", "O(1)", "vector<int> A = {3,1,4};", "size()自体は符号なし整数を返す"),
     ("空か判定する", "bool empty = A.empty();", "O(1)", V, ""),
     ("末尾にxを追加する", "A.push_back(x);", "ならし O(1)", V, ""),
@@ -77,7 +77,7 @@ for desc, code, cost, setup, note in [
     ("N要素ぶんの容量を予約する", "A.reserve(N);", "再確保時 O(現在の要素数)", V, "要素数は増えない。atで新しい位置を読めるようにはならない"),
     ("全体をxがN個の配列に置き換える", "A.assign(N, x);", "O(N + 変更前の要素数)", V, ""),
     ("全要素を削除する", "A.clear();", "O(N)", V, "確保済みの容量は通常残る"),
-    ("配列全体をコピーする", "vector<int> B = A;", "O(N)", V, "Bにも要素ぶんのメモリが必要"),
+    ("配列全体をコピーする", "auto B = A;", "O(N)", V, "Bにも要素ぶんのメモリが必要"),
 ]:
     add(g, desc, code, cost, setup, note)
 
@@ -93,7 +93,7 @@ specs = [
     ("同じ文字をN個並べる", "string S(N, 'a');", "O(N)", "int N = 5;", ""),
     ("添字iの文字を読む", "char c = S.at(i);", "O(1)", 'string S = "abc"; int i = 1;', ""),
     ("添字iの文字を変更する", "S.at(i) = c;", "O(1)", S, ""),
-    ("文字数を求める", "int N = S.size();", "O(1)", S, ""),
+    ("文字数を求める（1文字1バイトの場合）", "int N = S.size();", "O(1)", S, "S.size() はバイト数。UTF-8 の「あ」は1文字でも3バイト"),
     ("空か判定する", "bool empty = S.empty();", "O(1)", S, ""),
     ("末尾に1文字追加する", "S.push_back(c);", "ならし O(1)", S, ""),
     ("末尾に文字列Tを連結する", "S += T;", "ならし O(Tの長さ)", S, "再確保時は元の文字列のコピーも発生"),
@@ -134,8 +134,8 @@ for desc, code, cost, setup, note in [
     ("xの個数を求める", "int cnt = S.count(x);", "set: O(log N) / multiset: O(log N + K)", "multiset<int> S = {2,5,5}; int x = 5;", ""),
     ("xをすべて削除する", "S.erase(x);", "O(log N + 削除数)", "multiset<int> S = {2,5,5}; int x = 5;", "multisetでは同じ値が全部消える"),
     ("xを1個だけ削除する", "auto it = S.find(x);\nif(it != S.end()){\n    S.erase(it);\n}", "検索 O(log N) / 位置指定削除はならし O(1)", "multiset<int> S = {2,5,5}; int x = 5;", "存在しない場合は削除しない"),
-    ("最小値を読む", "int x = *S.begin();", "O(1)", "set<int> S = {2,5,9};", "空でないこと"),
-    ("最大値を読む", "int x = *S.rbegin();", "O(1)", "set<int> S = {2,5,9};", "空でないこと"),
+    ("最小値を読む", "auto x = *S.begin();", "O(1)", "set<int> S = {2,5,9};", "空でないこと"),
+    ("最大値を読む", "auto x = *S.rbegin();", "O(1)", "set<int> S = {2,5,9};", "空でないこと"),
     ("最小値を1個削除する", "S.erase(S.begin());", "ならし O(1)", "multiset<int> S = {2,5,5};", "空でないこと"),
     ("x以上の最小値を探す", "auto it = S.lower_bound(x);\nif(it != S.end()){\n    auto ans = *it;\n}", "O(log N)", "set<int> S = {2,5,9}; int x = 6;", "endなら該当なし"),
     ("xより大きい最小値を探す", "auto it = S.upper_bound(x);\nif(it != S.end()){\n    auto ans = *it;\n}", "O(log N)", "set<int> S = {2,5,9}; int x = 5;", ""),
@@ -169,7 +169,7 @@ for name, decl, push, read, pop in [
 ]:
     add(g, name+"で取り出す容器を作る", decl, "O(1)")
     add(g, name+"の容器へ追加する", push, "O(1)", decl+" int x = 3;")
-    add(g, name+"の次の値を読む", "int ans = "+read+";", "O(1)", decl+" Q.push(3);", "空でないこと")
+    add(g, name+"の次の値を読む", "auto ans = "+read+";", "O(1)", decl+" Q.push(3);", "空でないこと")
     add(g, name+"の次の要素を削除する", pop, "O(1)", decl+" Q.push(3);", "空でないこと")
 add(g, "空か判定する（各容器共通）", "bool empty = Q.empty();", "O(1)", "queue<int> Q;")
 add(g, "要素数を求める（各容器共通）", "int N = Q.size();", "O(1)", "queue<int> Q;")
@@ -179,7 +179,7 @@ for desc, code in [
     ("末尾にxを追加する", "D.push_back(x);"),
     ("先頭の要素を削除する", "D.pop_front();"),
     ("末尾の要素を削除する", "D.pop_back();"),
-    ("添字iの要素を読む", "int ans = D.at(i);"),
+    ("添字iの要素を読む", "auto ans = D.at(i);"),
 ]:
     add(g, desc, code, "O(1)", "" if code.startswith("deque") else "deque<int> D = {1,2,3}; int x = 9, i = 1;",
         "削除する場合は空でないこと" if "pop_" in code else "")
@@ -189,18 +189,18 @@ for desc, code, cost, setup, note in [
     ("最大値を先に取り出す容器を作る", "priority_queue<int> Q;", "O(1)", "", ""),
     ("最小値を先に取り出す容器を作る", "priority_queue<int, vector<int>, greater<int>> Q;", "O(1)", "", "long longなら3か所のintをlong longにする"),
     ("値xを追加する", "Q.push(x);", "ならし O(log N) / 再確保時 O(N)", "priority_queue<int> Q; int x = 3;", ""),
-    ("次に取り出す値を読む", "int ans = Q.top();", "O(1)", "priority_queue<int> Q; Q.push(3);", "空でないこと"),
+    ("次に取り出す値を読む", "auto ans = Q.top();", "O(1)", "priority_queue<int> Q; Q.push(3);", "空でないこと"),
     ("次の要素を削除する", "Q.pop();", "O(log N)", "priority_queue<int> Q; Q.push(3);", "値は返さない"),
-    ("距離・頂点の組を距離の小さい順に取り出す", "priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<pair<long long, int>>> Q;", "構築 O(1)", "", "pairはfirst、同値ならsecondで比較する"),
+    ("距離・頂点の組を距離の小さい順に取り出す容器を作る", "priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<pair<long long, int>>> Q;", "構築 O(1)", "", "pairはfirst、同値ならsecondで比較する"),
 ]:
     add(g, desc, code, cost, setup, note)
 
 g = group("std", "pair", "pair / tuple：複数の値をまとめる", "比較は先頭から順に行う。pairはfirst、同値ならsecond。tupleはget<0>、get<1>…の順。")
 for desc, code, setup in [
     ("2つの値をまとめる", "pair<int, int> P = {3, 7};", ""),
-    ("組の1つ目・2つ目を読む", "int a = P.first;\nint b = P.second;", "pair<int, int> P = {3,7};"),
+    ("組の1つ目・2つ目を読む", "auto a = P.first;\nauto b = P.second;", "pair<int, int> P = {3,7};"),
     ("3つの値をまとめる", "tuple<int, int, int> T = {2, 5, 8};", ""),
-    ("tupleの添字1の項目を読む", "int x = get<1>(T);", "tuple<int,int,int> T = {2,5,8};"),
+    ("tupleの添字1の項目を読む", "auto x = get<1>(T);", "tuple<int,int,int> T = {2,5,8};"),
     ("組の中身を変数に分ける", "auto [a, b] = P;", "pair<int,int> P = {3,7};"),
 ]:
     add(g, desc, code, "O(1)", setup, "getの< >内はコンパイル時に決まる整数" if "get<" in code else "")
@@ -253,9 +253,9 @@ for desc, code, note in [
     ("xより大きい要素数を求める", "int cnt = N - ("+UB+");", ""),
     ("xと等しい要素数を求める", "int cnt = upper_bound(A.begin(), A.end(), x) - lower_bound(A.begin(), A.end(), x);", ""),
     ("xがあるか判定する", "bool exists = binary_search(A.begin(), A.end(), x);", ""),
-    ("x以上で最小の値を読む", "int p = "+LB+";\nif(p < N){\n    int ans = A.at(p);\n}", "p==Nなら該当なし"),
-    ("x未満で最大の値を読む", "int p = "+LB+";\nif(p > 0){\n    int ans = A.at(p-1);\n}", "p==0なら該当なし"),
-    ("x以下で最大の値を読む", "int p = "+UB+";\nif(p > 0){\n    int ans = A.at(p-1);\n}", ""),
+    ("x以上で最小の値を読む", "int p = "+LB+";\nif(p < N){\n    auto ans = A.at(p);\n}", "p==Nなら該当なし"),
+    ("x未満で最大の値を読む", "int p = "+LB+";\nif(p > 0){\n    auto ans = A.at(p-1);\n}", "p==0なら該当なし"),
+    ("x以下で最大の値を読む", "int p = "+UB+";\nif(p > 0){\n    auto ans = A.at(p-1);\n}", ""),
 ]:
     add(g, desc, code, "O(log N)", V, note)
 
@@ -263,14 +263,14 @@ g = group("std", "aggregate", "min / max / accumulate / count / find：集計・
 V = "vector<int> A = {4,1,7}; int x = 4;"
 for desc, code, cost, setup, note in [
     ("2つの値の小さい方を求める", "auto ans = min(a, b);", "O(1)", "int a = 3, b = 5;", "2引数の型をそろえる"),
-    ("2つの値の大きい方を求める", "long long ans = max(0LL, x);", "O(1)", "long long x = 5;", "xがlong longなら0LL"),
+    ("2つの値の大きい方を求める", "auto ans = max(a, b);", "O(1)", "int a = 3, b = 5;", "2引数の型をそろえる。long long の x と 0 を比べるなら max(0LL, x)"),
     ("複数の値の最大を求める", "auto ans = max({a, b, c});", "O(個数)", "int a = 2, b = 5, c = 3;", ""),
     ("2つの変数の値を交換する", "swap(a, b);", "O(1)", "int a = 2, b = 5;", "intなどの値の場合"),
     ("配列の最小値を求める", "auto ans = *min_element(A.begin(), A.end());", "O(N)", V, "空でないこと"),
     ("配列の最大値を求める", "auto ans = *max_element(A.begin(), A.end());", "O(N)", V, "空でないこと"),
     ("最小値が最初に現れる添字を求める", "int p = min_element(A.begin(), A.end()) - A.begin();", "O(N)", V, "空ならpは0。A.at(p)は読めない"),
     ("添字l以上r未満の最大値を求める", "auto ans = *max_element(A.begin()+l, A.begin()+r);", "O(K)", V+" int l = 0, r = 2;", "0 ≤ l < r ≤ 要素数"),
-    ("配列の合計をlong longで求める", "long long sum = accumulate(A.begin(), A.end(), 0LL);", "O(N)", V, "0ではなく0LLを使う"),
+    ("配列の合計をlong longで求める", "long long sum = accumulate(A.begin(), A.end(), 0LL);", "O(N)", V, "初期値は0LL。最終結果に加えて、途中の合計もすべて long long に収まること"),
     ("値xの個数を数える", "int cnt = count(A.begin(), A.end(), x);", "O(N)", V, "ソート不要"),
     ("条件を満たす要素数を求める", "int cnt = count_if(A.begin(), A.end(), [](auto x){\n    return x % 2 == 0;\n});", "O(N)", V, ""),
     ("値xが最初に現れる添字を求める", "auto it = find(A.begin(), A.end(), x);\nif(it != A.end()){\n    int p = it - A.begin();\n}", "O(N)", V, "見つからないとend。ソート不要"),
@@ -334,7 +334,7 @@ for desc, code, cost, setup, note in [
     ("余りを取りながら加減乗算する", "mint ans = mint(a)*b + c;", "O(1)", "mint a = 10, b = 3, c = 5;", ""),
     ("余りを整数として出力する", "cout << x.val() << endl;", "O(1)（桁数固定）", "mint x = 123;", ""),
     ("xのn乗の余りを求める", "mint ans = x.pow(n);", "O(log n)", "mint x = 3; long long n = 5;", "n ≥ 0"),
-    ("逆元を掛ける割り算をする", "mint ans = mint(a)/b;", "O(log MOD)", "mint a = 10, b = 3;", "整数の切り捨て除算ではない。bの余りが0なら不可"),
+    ("逆元を掛ける割り算をする", "mint ans = mint(a)/b;", "O(log MOD)", "mint a = 10, b = 3;", "b と法が互いに素のときだけ割れる。法が素数なら b の余りが0でないこと"),
     ("余りを管理するDP配列を作る", "vector<mint> dp(N+1, 0);", "O(N)", "int N = 5;", ""),
 ]:
     add(g, desc, code, cost, setup, note, before=before, includes="#include <atcoder/modint>\n")
@@ -949,7 +949,7 @@ ALGORITHM_NOTES = {
     'connected-components-1': '',
     'bipartite-1': '',
     'floyd-warshall-1': '⚠︎ この実装は、各ルートを通るコストが0以上のとき限定',
-    'run-length-1': '',
+    'run-length-1': '⚠︎ 英数字など1文字1バイトの文字列向け。',
 
     "prefix-1": "⚠︎ 配列の値を途中で書き換えないとき限定",
     "prefix-2": "⚠︎ 盤面の値を途中で書き換えないとき限定",
@@ -972,7 +972,7 @@ ALGORITHM_NOTES = {
     "dp-4": "⚠︎ 重さは0以上の整数限定",
     "number-1": "",
     "number-2": "",
-    "number-3": "",
+    "number-3": "⚠︎ N は0以上で、N+1 個の表がメモリに収まる範囲。",
     "number-4": "⚠︎ 処理後はNの値が変わる。元の値も使うなら先にコピー。",
 }
 

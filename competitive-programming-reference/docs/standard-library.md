@@ -71,7 +71,7 @@ int main(){
 
 
 ```cpp
-int x = A.at(i);
+auto x = A.at(i);
 ```
 
 ⚠︎ 0以上、要素数未満の添字を指定する
@@ -84,7 +84,7 @@ using namespace std;
 int main(){
     vector<int> A = {3,1,4};
     int i = 1;
-    int x = A.at(i);
+    auto x = A.at(i);
     return 0;
 }
 ```
@@ -122,7 +122,7 @@ int main(){
 
 
 ```cpp
-int x = A.front();
+auto x = A.front();
 ```
 
 ⚠︎ 容器が空のときは使えない
@@ -135,7 +135,7 @@ using namespace std;
 int main(){
     vector<int> A = {3,1,4};
     int i = 1;
-    int x = A.front();
+    auto x = A.front();
     return 0;
 }
 ```
@@ -147,7 +147,7 @@ int main(){
 
 
 ```cpp
-int x = A.back();
+auto x = A.back();
 ```
 
 ⚠︎ 容器が空のときは使えない
@@ -160,7 +160,7 @@ using namespace std;
 int main(){
     vector<int> A = {3,1,4};
     int i = 1;
-    int x = A.back();
+    auto x = A.back();
     return 0;
 }
 ```
@@ -465,7 +465,7 @@ int main(){
 N：操作前の要素数
 
 ```cpp
-vector<int> B = A;
+auto B = A;
 ```
 
 ```cpp
@@ -477,7 +477,7 @@ int main(){
     vector<int> A = {3, 1, 4, 1, 5};
     int N = A.size();
     int i = 2, x = 9, l = 1, r = 4;
-    vector<int> B = A;
+    auto B = A;
     return 0;
 }
 ```
@@ -549,7 +549,7 @@ int main(){
 char c = S.at(i);
 ```
 
-⚠︎ 0以上、文字数未満の添字を指定する
+⚠︎ 英数字など1文字1バイトの文字列向け。0以上、文字数未満の添字を指定する
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -573,7 +573,7 @@ int main(){
 S.at(i) = c;
 ```
 
-⚠︎ 0以上、文字数未満の添字を指定する
+⚠︎ 英数字など1文字1バイトの文字列向け。0以上、文字数未満の添字を指定する
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -590,7 +590,7 @@ int main(){
 }
 ```
 
-### 文字数を求める
+### 文字数を求める（1文字1バイトの場合）
 
 計算量：O(1) / 追加メモリ：O(1)
 
@@ -599,6 +599,8 @@ int main(){
 ```cpp
 int N = S.size();
 ```
+
+⚠︎ S.size() はバイト数。UTF-8 の「あ」は1文字でも3バイト
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -704,7 +706,7 @@ int main(){
 char last = S.back();
 ```
 
-⚠︎ 容器が空のときは使えない
+⚠︎ 英数字など1文字1バイトの文字列向け。容器が空のときは使えない
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -731,7 +733,7 @@ int main(){
 S.pop_back();
 ```
 
-⚠︎ 容器が空のときは使えない
+⚠︎ 英数字など1文字1バイトの文字列向け。容器が空のときは使えない
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -758,7 +760,7 @@ K：取り出す文字数
 string U = S.substr(pos, k);
 ```
 
-⚠︎ 第2引数は終点ではなく文字数。posは0以上、文字数以下。残りがk文字未満なら末尾まで
+⚠︎ 英数字など1文字1バイトの文字列向け。第2引数は終点ではなく文字数。posは0以上、文字数以下。残りがk文字未満なら末尾まで
 
 ```text
 pos = 1、k = 3
@@ -788,7 +790,7 @@ N：文字列の文字数 / pos：取り出しを始める添字
 string U = S.substr(pos);
 ```
 
-⚠︎ posは0以上、文字数以下
+⚠︎ 英数字など1文字1バイトの文字列向け。posは0以上、文字数以下
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -924,7 +926,7 @@ N：文字列の文字数
 S.insert(pos, T);
 ```
 
-⚠︎ posは0以上、文字数以下
+⚠︎ 英数字など1文字1バイトの文字列向け。posは0以上、文字数以下
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -951,7 +953,7 @@ N：文字列の文字数
 S.erase(pos, k);
 ```
 
-⚠︎ posは0以上、文字数以下。末尾までの残りがk文字未満なら末尾までが対象
+⚠︎ 英数字など1文字1バイトの文字列向け。posは0以上、文字数以下。末尾までの残りがk文字未満なら末尾までが対象
 
 ```text
 pos = 1、k = 2
@@ -981,7 +983,7 @@ N：文字列の文字数
 S.replace(pos, k, T);
 ```
 
-⚠︎ posは0以上、文字数以下。末尾までの残りがk文字未満なら末尾までが対象
+⚠︎ 英数字など1文字1バイトの文字列向け。posは0以上、文字数以下。末尾までの残りがk文字未満なら末尾までが対象
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -1396,7 +1398,7 @@ int main(){
 
 
 ```cpp
-int x = *S.begin();
+auto x = *S.begin();
 ```
 
 ⚠︎ 容器が空のときは使えない
@@ -1408,7 +1410,7 @@ using namespace std;
 
 int main(){
     set<int> S = {2,5,9};
-    int x = *S.begin();
+    auto x = *S.begin();
     return 0;
 }
 ```
@@ -1420,7 +1422,7 @@ int main(){
 
 
 ```cpp
-int x = *S.rbegin();
+auto x = *S.rbegin();
 ```
 
 ⚠︎ 容器が空のときは使えない
@@ -1432,7 +1434,7 @@ using namespace std;
 
 int main(){
     set<int> S = {2,5,9};
-    int x = *S.rbegin();
+    auto x = *S.rbegin();
     return 0;
 }
 ```
@@ -1927,7 +1929,7 @@ int main(){
 
 
 ```cpp
-int ans = Q.front();
+auto ans = Q.front();
 ```
 
 ⚠︎ 容器が空のときは使えない
@@ -1939,7 +1941,7 @@ using namespace std;
 
 int main(){
     queue<int> Q; Q.push(3);
-    int ans = Q.front();
+    auto ans = Q.front();
     return 0;
 }
 ```
@@ -2018,7 +2020,7 @@ int main(){
 
 
 ```cpp
-int ans = Q.top();
+auto ans = Q.top();
 ```
 
 ⚠︎ 容器が空のときは使えない
@@ -2030,7 +2032,7 @@ using namespace std;
 
 int main(){
     stack<int> Q; Q.push(3);
-    int ans = Q.top();
+    auto ans = Q.top();
     return 0;
 }
 ```
@@ -2223,7 +2225,7 @@ int main(){
 
 
 ```cpp
-int ans = D.at(i);
+auto ans = D.at(i);
 ```
 
 ⚠︎ 0以上、要素数未満の添字を指定する
@@ -2235,7 +2237,7 @@ using namespace std;
 
 int main(){
     deque<int> D = {1,2,3}; int x = 9, i = 1;
-    int ans = D.at(i);
+    auto ans = D.at(i);
     return 0;
 }
 ```
@@ -2319,7 +2321,7 @@ int main(){
 
 
 ```cpp
-int ans = Q.top();
+auto ans = Q.top();
 ```
 
 ⚠︎ 容器が空のときは使えない
@@ -2331,7 +2333,7 @@ using namespace std;
 
 int main(){
     priority_queue<int> Q; Q.push(3);
-    int ans = Q.top();
+    auto ans = Q.top();
     return 0;
 }
 ```
@@ -2360,7 +2362,7 @@ int main(){
 }
 ```
 
-### 距離・頂点の組を距離の小さい順に取り出す
+### 距離・頂点の組を距離の小さい順に取り出す容器を作る
 
 計算量：構築 O(1) / 追加メモリ：O(1)
 
@@ -2371,6 +2373,11 @@ priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<pair<
 ```
 
 ⚠︎ pairはfirst、同値ならsecondで比較する
+
+```text
+（距離, 頂点）を (8, 1), (2, 5), (2, 3) の順に追加
+Q.top() と Q.pop() を繰り返すと (2, 3), (2, 5), (8, 1) の順
+```
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -2415,8 +2422,8 @@ int main(){
 
 
 ```cpp
-int a = P.first;
-int b = P.second;
+auto a = P.first;
+auto b = P.second;
 ```
 
 ```cpp
@@ -2426,8 +2433,8 @@ using namespace std;
 
 int main(){
     pair<int, int> P = {3,7};
-    int a = P.first;
-    int b = P.second;
+    auto a = P.first;
+    auto b = P.second;
     return 0;
 }
 ```
@@ -2460,7 +2467,7 @@ int main(){
 
 
 ```cpp
-int x = get<1>(T);
+auto x = get<1>(T);
 ```
 
 ⚠︎ getの< >内はコンパイル時に決まる整数
@@ -2472,7 +2479,7 @@ using namespace std;
 
 int main(){
     tuple<int,int,int> T = {2,5,8};
-    int x = get<1>(T);
+    auto x = get<1>(T);
     return 0;
 }
 ```
@@ -2588,7 +2595,7 @@ N：文字列の文字数
 sort(S.begin(), S.end());
 ```
 
-⚠︎ 追加メモリはGCCの一般的な実装の目安
+⚠︎ 英数字など1文字1バイトの文字列向け。 追加メモリはGCCの一般的な実装の目安
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -2759,6 +2766,8 @@ N：文字列の文字数
 reverse(S.begin(), S.end());
 ```
 
+⚠︎ 英数字など1文字1バイトの文字列向け
+
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
@@ -2780,6 +2789,8 @@ K：操作する区間の要素数
 ```cpp
 reverse(S.begin()+l, S.begin()+r);
 ```
+
+⚠︎ 英数字など1文字1バイトの文字列向け
 
 ```text
 l = 1、r = 4
@@ -3328,7 +3339,7 @@ N：操作前の要素数
 ```cpp
 int p = lower_bound(A.begin(), A.end(), x) - A.begin();
 if(p < N){
-    int ans = A.at(p);
+    auto ans = A.at(p);
 }
 ```
 
@@ -3345,7 +3356,7 @@ int main(){
     int x = 3;
     int p = lower_bound(A.begin(), A.end(), x) - A.begin();
     if(p < N){
-        int ans = A.at(p);
+        auto ans = A.at(p);
     }
     return 0;
 }
@@ -3360,7 +3371,7 @@ N：操作前の要素数
 ```cpp
 int p = lower_bound(A.begin(), A.end(), x) - A.begin();
 if(p > 0){
-    int ans = A.at(p-1);
+    auto ans = A.at(p-1);
 }
 ```
 
@@ -3377,7 +3388,7 @@ int main(){
     int x = 3;
     int p = lower_bound(A.begin(), A.end(), x) - A.begin();
     if(p > 0){
-        int ans = A.at(p-1);
+        auto ans = A.at(p-1);
     }
     return 0;
 }
@@ -3392,7 +3403,7 @@ N：操作前の要素数
 ```cpp
 int p = upper_bound(A.begin(), A.end(), x) - A.begin();
 if(p > 0){
-    int ans = A.at(p-1);
+    auto ans = A.at(p-1);
 }
 ```
 
@@ -3409,7 +3420,7 @@ int main(){
     int x = 3;
     int p = upper_bound(A.begin(), A.end(), x) - A.begin();
     if(p > 0){
-        int ans = A.at(p-1);
+        auto ans = A.at(p-1);
     }
     return 0;
 }
@@ -3450,10 +3461,10 @@ int main(){
 
 
 ```cpp
-long long ans = max(0LL, x);
+auto ans = max(a, b);
 ```
 
-⚠︎ xがlong longなら0LL
+⚠︎ 2引数の型をそろえる。long long の x と 0 を比べるなら max(0LL, x)
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -3461,8 +3472,8 @@ long long ans = max(0LL, x);
 using namespace std;
 
 int main(){
-    long long x = 5;
-    long long ans = max(0LL, x);
+    int a = 3, b = 5;
+    auto ans = max(a, b);
     return 0;
 }
 ```
@@ -3619,7 +3630,7 @@ N：操作前の要素数
 long long sum = accumulate(A.begin(), A.end(), 0LL);
 ```
 
-⚠︎ 0ではなく0LLを使う
+⚠︎ 初期値は0LL。最終結果に加えて、途中の合計もすべて long long に収まること
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference

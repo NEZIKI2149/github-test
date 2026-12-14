@@ -211,6 +211,14 @@ function memoryEstimate(state){
     if(keys.some(k=>state[k].length>12))return {error:'要素数・行数・列数・個数は12桁以内で入力してください。'};
     if(keys.some(k=>!/^\d{1,12}$/.test(state[k])||BigInt(state[k])<1n))return {error:'要素数・行数・列数・個数には、1以上の整数を入力してください。'};
     const copies=BigInt(state.count),rows=two?BigInt(state.rows):1n,n=two?rows*BigInt(state.cols):BigInt(state.size);
+    // 個数の上限はコンテナ1個ごと。map の値や multiset の要素は重複できる。
+    if(map||state.kind==='set'||state.kind==='unordered_set'){
+        const type=map?state.keyType:state.type;
+        const maxDistinct=type==='char'?256n:type==='int'?4294967296n:null;
+        if(maxDistinct!==null&&n>maxDistinct){
+            return {error:type+' の異なる'+(map?'キー':'値')+'は、コンテナ1個につき'+maxDistinct.toLocaleString('ja-JP')+'個までです。'};
+        }
+    }
     let {bytes:value,align}=memoryTypes[state.type];
     if(map){
         const key=memoryTypes[state.keyType],mapped=memoryTypes[state.valueType];
@@ -247,9 +255,17 @@ function updateMemory(){
     if(estimate.unselected){result.textContent='';if(help)help.textContent='';return;}
     if(estimate.error){result.textContent=estimate.error;if(help)help.textContent='';return;}
     const {payload,low,high,estimated,assumption}=estimate,limit=BigInt(calcState.limit)*1024n*1024n;
-    const percent=n=>memoryNumber(Number(n)/Number(limit)*100);
-    result.innerHTML='使用メモリ量 : '+memoryBytes(high)+' / '+memoryBytes(limit)+'<br>制限に対する割合 : 約'+percent(high)+'％';
-    if(help)help.innerHTML=(high>limit?'<p>推定使用メモリ量がメモリ制限を超えています。</p>':'')+'<p>'+esc(assumption)+'</p>'+(estimated?'<p>64 bit Linux・GCC系の一般的な実装での概算。使用メモリ量と割合には、大きい方の推定値を使っています。実測値や絶対的な上限ではありません。確保処理の管理分や配置の隙間も考慮しているが、ほかの変数・再確保中の一時領域などは別に必要。</p>':'');
+    const percent=memoryNumber(Number(high)/Number(limit)*100);
+    const used=memoryBytes(high),allowed=memoryBytes(limit);
+    result.innerHTML='使用メモリ量 : '+used+' / '+allowed+'<br>制限に対する割合 : 約'+percent+'％';
+    let warning=high>limit?'推定使用メモリ量がメモリ制限を超えています。':'';
+    if(used===allowed||percent===memoryNumber(100)){
+        // 四捨五入で同じ表示になっても、判定と差は丸める前のバイト数を使う。
+        const gap=(Number(high>limit?high-limit:limit-high)/1e6).toLocaleString('ja-JP',{maximumFractionDigits:6})+' MB';
+        warning=high===limit?'推定使用メモリ量がメモリ制限と同じです。':
+            high>limit?'推定使用メモリ量が制限を '+gap+' 超えています。':'推定使用メモリ量は制限を '+gap+' 下回っています。';
+    }
+    if(help)help.innerHTML=(warning?'<p>'+esc(warning)+'</p>':'')+'<p>'+esc(assumption)+'</p>'+(estimated?'<p>64 bit Linux・GCC系の一般的な実装での概算。使用メモリ量と割合には、大きい方の推定値を使っています。実測値や絶対的な上限ではありません。確保処理の管理分や配置の隙間も考慮しているが、ほかの変数・再確保中の一時領域などは別に必要。</p>':'');
 }
 document.addEventListener('toggle',e=>{if(e.target.id==='memory-details'&&e.target.isConnected)memoryDetailsOpen=e.target.open;},true);
 function refreshMemory(){const details=$('#memory-details');if(details)memoryDetailsOpen=details.open;const panel=$('#memory-panel');if(panel)panel.innerHTML=memoryFields();updateMemory();}

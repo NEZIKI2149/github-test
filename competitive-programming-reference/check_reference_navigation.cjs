@@ -102,6 +102,44 @@ async function checkReference(page, url, mobile) {
     assert.match(await details.innerText(), /木の接続/);
     await kind.selectOption('unordered_map');
     assert.match(await details.innerText(), /バケット/);
+    const memory = page.locator('#memory-result');
+    const field = name => page.locator('[data-calc="'+name+'"]');
+    await field('count').fill('2');
+    for(const container of ['set','unordered_set','map','unordered_map']){
+        await kind.selectOption(container);
+        const type=field(container.endsWith('map')?'keyType':'type');
+        await type.selectOption('char');
+        await field('size').fill('256');
+        assert.match(await memory.innerText(), /使用メモリ量/);
+        await field('size').fill('２５７');
+        assert.match(await memory.innerText(), /char .*256個まで/);
+        assert(await details.isHidden());
+        await type.selectOption('int');
+        if(container.endsWith('map'))await field('valueType').selectOption('char');
+        await field('size').fill('4294967296');
+        assert.match(await memory.innerText(), /使用メモリ量/);
+        await field('size').fill('4294967297');
+        assert.match(await memory.innerText(), /int .*4,294,967,296個まで/);
+        await type.selectOption('longlong');
+        assert.match(await memory.innerText(), /使用メモリ量/);
+    }
+    for(const container of ['multiset','vector']){
+        await kind.selectOption(container);
+        await field('type').selectOption('char');
+        await field('size').fill('100000');
+        assert.match(await memory.innerText(), /使用メモリ量/);
+    }
+    await field('type').selectOption('int');
+    await field('count').fill('1');
+    await field('limit').selectOption('256');
+    const assumptions=page.locator('#memory-assumptions');
+    await field('size').fill('67108864');
+    assert.match(await memory.innerText(), /268\.4 MB \/ 268\.4 MB/);
+    assert.match(await assumptions.innerText(), /0\.000056 MB 超え/);
+    await field('size').fill('67108848');
+    assert.match(await assumptions.innerText(), /0\.000008 MB 下回/);
+    await field('size').fill('100000');
+    assert.doesNotMatch(await assumptions.innerText(), /下回|超え/);
     await page.goto(url + '#limits/time-count');
     await page.selectOption('[data-calc=n]', '10');
     assert.match(await page.locator('#time-result tr').last().innerText(), /N × N!\s+3.63×10⁷ 回/);

@@ -200,6 +200,15 @@ with tempfile.TemporaryDirectory(prefix="cpp-reference-") as directory:
     # 「この部分をコピー」のコードを、全体コードとは異なる型の入力でも検証する。
     snippets = {item["id"]: item["code"] for item in items if "code" in item}
     copy_cases = [
+        ("vector-3", "vector<long long> A = {3000000000LL}; int i = 0;", "x == A[0]"),
+        ("vector-18", "vector<long long> A = {3000000000LL};", "B == A"),
+        ("set-9", "set<long long> S = {3000000000LL};", "x == *S.begin()"),
+        ("queue-3", "queue<long long> Q; Q.push(3000000000LL);", "ans == Q.front()"),
+        ("priority-queue-4", "priority_queue<long long> Q; Q.push(3000000000LL);", "ans == Q.top()"),
+        ("priority-queue-4", snippets["priority-queue-6"]+" Q.push({3000000000LL, 2});", "ans == Q.top()"),
+        ("pair-2", "pair<long long,int> P = {3000000000LL,3};", "a == P.first && b == P.second"),
+        ("aggregate-2", "int a = -4, b = -3;", "ans == -3"),
+        ("aggregate-2", "long long a = 3000000000LL, b = 7;", "ans == a"),
         ("sort-2", "vector<long long> A = {1, 3000000000LL};", "A.front() == 3000000000LL"),
         ("sort-6", "vector<pair<long long,int>> A = {{3000000000LL,0},{1,1},{1,2}};",
          "A[0].second == 1 && A[1].second == 2 && A[2].second == 0"),
@@ -214,6 +223,15 @@ with tempfile.TemporaryDirectory(prefix="cpp-reference-") as directory:
          "ans.val() == 10000000001LL % 998244353"),
         ("modint-5", "using mint = atcoder::modint998244353; int a = 1, b = 2;", "ans.val() == 499122177"),
     ]
+    # ans は範囲確認のブロック内でのみ有効なので、そこで読み取った値を検証する。
+    for key in ("bounds-9", "bounds-10", "bounds-11"):
+        sample = snippets[key].removesuffix("}") + "    observed = ans; }"
+        x = 1 if key == "bounds-9" else 4000000000
+        runs.append(f"""{{ vector<long long> A = {{3000000000LL}};
+            int N = A.size(); long long x = {x}LL, observed = 0;
+            {sample}
+            if(observed != A.front()){{ cerr << "Copy mismatch: {key}" << endl; return 1; }}
+        }}""")
     for key, setup, condition in copy_cases:
         runs.append(f"""{{ {setup}
             {snippets[key]}

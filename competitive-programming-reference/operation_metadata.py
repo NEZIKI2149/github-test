@@ -32,9 +32,11 @@ NOTES = {
     "fill-4": "隣り合う重複だけが対象。掲載コードはeraseも行うので、要素数も減る",
     "fill-5": "並べ替えるので元の順序は失われる",
     "queue-16": "0以上、要素数未満の添字を指定する",
-    "modint-3": "", "modint-5": "普通の整数の割り算とは異なる。bを法で割った余りが0のときは使えない",
+    "modint-3": "",
 }
 EXAMPLES = {
+    "priority-queue-6": "（距離, 頂点）を (8, 1), (2, 5), (2, 3) の順に追加\nQ.top() と Q.pop() を繰り返すと (2, 3), (2, 5), (8, 1) の順",
+    "modint-5": "法が 998244353 のとき、1 ÷ 2 の結果は 499122177。\n2倍すると 998244354 で、法で割った余りは1。",
     "vector-11": "i = 1、x = 9\n実行前：[3, 1, 4]\n実行後：[3, 9, 1, 4]",
     "vector-12": "i = 1\n実行前：[3, 1, 4]\n実行後：[3, 4]",
     "vector-13": "l = 1、r = 3\n実行前：[3, 1, 4, 2, 5]\n実行後：[3, 2, 5]",
@@ -100,6 +102,8 @@ def enrich(groups):
             note = NOTES.get(key, i['note'])
             note = note.replace('削除する場合は空でないこと','容器が空のときは使えない').replace('空でないこと', '容器が空のときは使えない')
             note = note.replace('0 ≤ pos ≤ N', 'posは0以上、文字数以下').replace('0 ≤ l ≤ r ≤ N','0 ≤ l ≤ r ≤ 要素数')
+            if key in {'reverse-3','reverse-4','sort-4','string-2','string-3','string-8','string-9','string-10','string-11','string-16','string-17','string-18','acl-extra-2'}:
+                note = '英数字など1文字1バイトの文字列向け。' + note
             if g['key']=='bounds': note = '配列を昇順に並べてあるとき限定。'+note
             if key in {'bounds-1','bounds-2'}: note = '配列を昇順に並べてあるとき限定。該当なしならp == N。その位置の値は読めない。'
             if key=='sort-1' or key=='sort-2' or key=='sort-3' or key=='sort-4' or key=='sort-5' or key=='fill-5':

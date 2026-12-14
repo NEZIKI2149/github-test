@@ -127,6 +127,8 @@ int main(){
 
 計算量 O(N log log N)　メモリ O(N)
 
+⚠︎ N は0以上で、N+1 個の表がメモリに収まる範囲。
+
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
@@ -2164,6 +2166,8 @@ int main(){
 **例**　aaabbc → (a, 3), (b, 2), (c, 1)
 
 計算量 O(N)　メモリ O(N)
+
+⚠︎ 英数字など1文字1バイトの文字列向け。
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference

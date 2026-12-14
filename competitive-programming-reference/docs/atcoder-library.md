@@ -128,7 +128,12 @@ MOD：余りを求めるときの法
 mint ans = mint(a)/b;
 ```
 
-⚠︎ 普通の整数の割り算とは異なる。bを法で割った余りが0のときは使えない
+⚠︎ b と法が互いに素のときだけ割れる。法が素数なら b の余りが0でないこと
+
+```text
+法が 998244353 のとき、1 ÷ 2 の結果は 499122177。
+2倍すると 998244354 で、法で割った余りは1。
+```
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -209,7 +214,7 @@ N：文字列の文字数
 vector<int> Z = atcoder::z_algorithm(S);
 ```
 
-⚠︎ Z[i]はSの先頭とS[i..N)の共通接頭辞長
+⚠︎ 英数字など1文字1バイトの文字列向け。Z[i]はSの先頭とS[i..N)の共通接頭辞長
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
