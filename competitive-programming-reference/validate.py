@@ -133,8 +133,7 @@ with tempfile.TemporaryDirectory(prefix="cpp-reference-") as directory:
     includes = set()
     namespaces, runs = [], []
     edge_cases = {
-        "prefix-sum-window": [("3 1\n-4 -3 -2\n", "-4\n-3\n-2\n"),
-                              ("2 2\n9223372036854775807 1\n", "9223372036854775808\n")],
+        "prefix-sum-window": [("3 1\n-4 -3 -2\n", "-4\n-3\n-2\n")],
         "prefix-sum-count": [("3 3\n-2 -1 0\n0 3\n1 2\n3 3\n", "2\n0\n0\n")],
         "prefix-sum-target": [("3 0\n0 0 0\n", "6\n"), ("4 0\n1 -1 1 -1\n", "4\n")],
         "prefix-sum-2d-window": [("2 2 1 2\n-4 -3\n-2 -1\n", "-3\n")],
@@ -158,19 +157,50 @@ with tempfile.TemporaryDirectory(prefix="cpp-reference-") as directory:
         "stair-dp-broken": [("3 1\n3\n", "0\n"), ("3 2\n1\n2\n", "0\n")],
         "lis-nondecreasing": [("3\n2 2 2\n", "3\n")],
         "answer-binary-search-max": [("2 5\n2 2\n", "0\n"), ("1 1\n7\n", "7\n")],
+        "prefix-1": [("2 2\n4000000000 -7000000000\n0 2\n1 1\n", "-3000000000\n0\n")],
+        "prefix-2": [("2 2 2\n9223372036854775807 0\n0 0\n0 0 2 2\n1 1 2 2\n", "9223372036854775807\n0\n")],
+        "prefix-sum-2d-window": [("2 2 1 1\n9223372036854775807 0\n0 0\n", "9223372036854775807\n")],
+        "prefix-3": [("3 2\n0 2 -4000000000\n1 3 3000000000\n", "-4000000000\n-1000000000\n3000000000\n")],
+        "graph-2": [("3 2\n1 2 4000000000\n2 3 3000000000\n", "0\n4000000000\n7000000000\n")],
+        "dp-4": [("2 0\n0 4000000000\n0 3000000000\n", "7000000000\n")],
+        "dp-3": [("5\n5 5 5 1 1\n", "1\n")],
+        "dp-1": [("0\n", "1\n"), ("1\n", "1\n")],
+        "number-4": [("1\n", ""), ("13\n", "13 1\n"), ("49\n", "7 2\n")],
+        "run-length-1": [("aabaa\n", "a 2\nb 1\na 2\n")],
+        "factorial-array": [("12\n", "1\n2\n6\n24\n120\n720\n5040\n40320\n362880\n3628800\n39916800\n479001600\n")],
+        "set-16": [("", "2\n5\n9\n")],
+        "map-9": [("", "2 1\n5 2\n")],
+        "answer-search-2": [("2 9223372036854775807\n9223372036854775807 1\n", "2\n")],
+        "enumeration-1": [("2 -9223372036854775808\n9223372036854775807 1\n", "0\n")],
+    }
+    edge_cases["knapsack-value"].append(("2 9223372036854775807\n9223372036854775807 4\n1 2\n", "4\n"))
+    edge_cases["answer-binary-search-max"].append(("10 9223372036854775807\n"+"1000000000000000000 "*10+"\n", "1\n"))
+    # 通常のテストは両方の版で実行。long long の前提を超える入力は広い版で検証。
+    wide_cases = {
+        "prefix-sum-window": [("2 2\n9223372036854775807 1\n", "9223372036854775808\n")],
+        "prefix-sum-target": [("2 -1\n9223372036854775807 -1\n", "1\n")],
+        "prefix-sum-2d-window": [("1 2 1 2\n9223372036854775807 1\n", "9223372036854775808\n")],
+        "imos-2d": [("1 1 2\n0 0 1 1 9223372036854775807\n0 0 1 1 1\n", "9223372036854775808\n")],
+        "knapsack-unbounded": [("1 2\n1 5000000000000000000\n", "10000000000000000000\n")],
+        "permutation-tour": [("2\n0 9223372036854775807\n1 0\n", "9223372036854775808\n")],
+        "dijkstra-path": [("3 2\n1 2 9223372036854775807\n2 3 1\n", "1 2 3\n")],
         "prefix-1": [("3 3\n9223372036854775807 1 -9223372036854775807\n0 2\n1 2\n0 3\n",
                       "9223372036854775808\n1\n1\n")],
         "prefix-2": [("1 2 2\n9223372036854775807 1\n0 0 1 2\n0 1 1 2\n", "9223372036854775808\n1\n")],
         "dp-4": [("2 0\n0 9223372036854775807\n0 1\n", "9223372036854775808\n")],
-        "answer-search-2": [("2 9223372036854775807\n9223372036854775807 1\n", "2\n")],
-        "enumeration-1": [("2 -9223372036854775808\n9223372036854775807 1\n", "0\n")],
         "prefix-3": [("2 2\n0 1 -5000000000000000000\n1 2 5000000000000000000\n",
                       "-5000000000000000000\n5000000000000000000\n")],
         "graph-2": [("4 2\n1 2 9223372036854775807\n2 3 1\n", "0\n9223372036854775807\n9223372036854775808\n-1\n")],
         "floyd-warshall-1": [("3 2\n1 2 9223372036854775807\n2 3 1\n",
                              "0 9223372036854775807 9223372036854775808\n-1 0 1\n-1 -1 0\n")],
     }
-    for index, item in enumerate(items):
+    wide = [dict(item, full=item["wide"], id=item["id"]+"-wide")
+            for item in items if "wide" in item]
+    assert set(wide_cases) == {item["id"] for item in items if "wide" in item}
+    for key, cases in wide_cases.items():
+        edge_cases[key+"-wide"] = edge_cases.get(key, []) + cases
+    assert set(edge_cases) <= {item["id"] for item in items + wide}
+    for index, item in enumerate(items + wide):
         full = item["full"]
         assert "int main()" in full and "#include" in full, item["id"]
         includes.update(re.findall(r"^#include[^\n]+", full, re.M))
@@ -200,6 +230,9 @@ with tempfile.TemporaryDirectory(prefix="cpp-reference-") as directory:
     # 「この部分をコピー」のコードを、全体コードとは異なる型の入力でも検証する。
     snippets = {item["id"]: item["code"] for item in items if "code" in item}
     copy_cases = [
+        ("bounds-5", "vector<int> A = {1,3,3,7}; int x = 3;", "cnt == 3"),
+        ("bounds-6", "vector<int> A = {1,3,3,7}; int x = 3;", "cnt == 1"),
+        ("map-4", "map<int,double> cnt = {{2,3.5}}; int x = 2;", "num == 3.5"),
         ("vector-3", "vector<long long> A = {3000000000LL}; int i = 0;", "x == A[0]"),
         ("vector-18", "vector<long long> A = {3000000000LL};", "B == A"),
         ("set-9", "set<long long> S = {3000000000LL};", "x == *S.begin()"),
@@ -246,5 +279,5 @@ with tempfile.TemporaryDirectory(prefix="cpp-reference-") as directory:
                              str(bundle), "-o", str(binary)], capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
     subprocess.run([str(binary)], check=True, timeout=20)
-    print(f"PASS: {len(programs)} standalone files compiled; {count} randomized/boundary output checks; {len(items)} reference examples compiled; {len(runs)} reference cases executed")
+    print(f"PASS: {len(programs)} standalone files compiled; {count} randomized/boundary output checks; {len(items)} reference examples and {len(wide)} wide variants compiled; {len(runs)} reference cases executed")
     print(f"ACL revision: {commit}")

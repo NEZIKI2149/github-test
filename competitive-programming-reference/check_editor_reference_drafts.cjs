@@ -51,6 +51,20 @@ async function main() {
       await tab.waitForFunction(t=>document.querySelector('#editor')?.value===t,sample.code+initial);
       assert(await tab.evaluate(({key,otherCode})=>Object.keys(localStorage)
         .some(k=>k.startsWith(key+':draft:')&&JSON.parse(localStorage.getItem(k)).code===otherCode),{key,otherCode}));
+      // The clipboard and a fresh draft must use the same integer type as the listing.
+      const prefix=refData.groups.find(group=>group.key==='prefix-sum').items[0];
+      const variant=legacy?'wide':'full';
+      await tab.goto(root+'index.html#algo/prefix-sum');
+      await tab.evaluate(()=>Object.defineProperty(navigator,'clipboard',{
+        configurable:true,value:{writeText:async text=>{window.copied=text;}}
+      }));
+      await tab.locator('[data-integer-type]').selectOption(variant);
+      await tab.locator('[data-copy="prefix-1"]').click();
+      assert.equal(await tab.evaluate(()=>window.copied),prefix[variant]);
+      await tab.locator('[data-editor-full="prefix-1"]').click();
+      await tab.waitForFunction(t=>document.querySelector('#editor')?.value===t,prefix[variant]);
+      await tab.reload();
+      await tab.waitForFunction(t=>document.querySelector('#editor')?.value===t,prefix[variant]);
       await isolated.close();
     }
     await context.addInitScript(({key,original})=>{

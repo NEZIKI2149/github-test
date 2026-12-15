@@ -51,6 +51,8 @@ int main(){
 mint ans = mint(a)*b + c;
 ```
 
+⚠︎ 掛け算の前にaをmintに変換する。mint(a*b)では先にintの範囲を超えることがある
+
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
@@ -60,7 +62,7 @@ using namespace std;
 using mint = atcoder::modint998244353;
 
 int main(){
-    mint a = 10, b = 3, c = 5;
+    int a = 100000, b = 100000, c = 1;
     mint ans = mint(a)*b + c;
     return 0;
 }
@@ -144,7 +146,7 @@ using namespace std;
 using mint = atcoder::modint998244353;
 
 int main(){
-    mint a = 10, b = 3;
+    int a = 1, b = 2;
     mint ans = mint(a)/b;
     return 0;
 }

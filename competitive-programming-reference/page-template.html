@@ -7,6 +7,7 @@
 <meta name="description" content="C++標準ライブラリ・AtCoder Library・定番アルゴリズム・計算量とメモリの参照資料">
 <title>ネジキチートシート</title>
 <style>
+/*__TOKEN_COLORS__*/
 :root{--bg:#f7f8fa;--paper:#fff;--ink:#202c38;--muted:#65727f;--line:#dfe5eb;--accent:#087c72;--tint:#e9f5f2;--code:#f2f5f8;--header:rgba(247,248,250,.97);color-scheme:light}
 :root[data-theme=dark]{--bg:#151b22;--paper:#1c242d;--ink:#e5ebf2;--muted:#a7b3c1;--line:#35414e;--accent:#73d9c4;--tint:#233e3c;--code:#131a22;--header:rgba(21,27,34,.97);color-scheme:dark}
 :root{--glow:rgba(8,124,114,.18)}
@@ -19,6 +20,10 @@
 .theme-controls{display:flex;align-items:center;gap:8px}
 .side-link.current{font-weight:750;box-shadow:inset 3px 0 0 var(--accent),0 0 12px var(--glow)}
 .algorithm-purpose{margin:18px 0 10px;font-size:14px}.algorithm-cost{font-weight:400;font-size:12px;margin:0 0 14px;color:var(--ink)}.algorithm-entry>.section-note{color:var(--ink)}.algorithm-entry>.full-code{border:1px solid var(--line);border-radius:7px;margin-top:16px}
+.integer-choice{margin:12px 0;display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;font-size:13px}
+.integer-choice label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.integer-choice select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:6px;min-height:38px;max-width:100%;padding:6px}
+.integer-choice p{margin:0;flex:1 1 300px;line-height:1.6;overflow-wrap:anywhere}
 /* Navigation stays readable; only the selected content title is bold. */
 .side-link,.side-label,.tab{color:var(--ink)}
 main{font-weight:400}
@@ -141,8 +146,32 @@ function clearTocHighlight(){
 }
 function notify(message){ $('#toast').textContent=message;$('#toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('#toast').classList.remove('show'),2200); }
 function sourceNote(){return '<footer><a href="'+DATA.source+'" target="_blank" rel="noopener">公開ソース・共通の前提</a> · <a href="https://info.atcoder.jp/entry/llm-rules-ja" target="_blank" rel="noopener">AtCoderの利用ルール</a>'+$('#code-permission').innerHTML+'</footer>';}
+// A choice applies only to this example and this page session.
+const wideExamples=new Set();
+function selectedCode(item){
+    return wideExamples.has(item.id)?item.wide:item.full;
+}
+function integerChoice(item){
+    if(!item.wide)return '';
+    const wide=wideExamples.has(item.id);
+    return '<div class="integer-choice"><label>計算の型<select autocomplete="off" data-integer-type="'+item.id+'" aria-describedby="type-hint-'+item.id+'">'+
+        '<option value="full"'+(wide?'':' selected')+'>long long（8バイト）</option>'+
+        '<option value="wide"'+(wide?' selected':'')+'>__int128（16バイト）</option></select></label>'+
+        '<p id="type-hint-'+item.id+'">long long で安全な目安は '+esc(item.bound)+'。超えそうなら __int128 に切り替える。入力の型は共通。</p></div>';
+}
+document.addEventListener('change',event=>{
+    const select=event.target.closest('[data-integer-type]');
+    if(!select)return;
+    const item=entries.get(select.dataset.integerType);
+    if(!item?.wide)return;
+    if(select.value==='wide')wideExamples.add(item.id);
+    else wideExamples.delete(item.id);
+    const code=select.closest('.algorithm-entry').querySelector('.full-code code');
+    code.innerHTML=wideExamples.has(item.id)?item.wideHtml:item.fullHtml;
+    code.parentElement.scrollLeft=0;
+});
 function fullCode(i){
-    return '<div class="full-code"><div class="code-toolbar"><span>C++23 (GCC 15.2.0) · #include / main() を含む全体コード</span><div class="code-actions"><button type="button" class="copy" data-copy="'+i.id+'">全体コードをコピー</button><button type="button" class="download" data-download="'+i.id+'">C++ファイルを保存</button><button type="button" class="copy" data-editor-full="'+i.id+'">別の下書きで開く</button></div></div><pre class="cpp-highlight"><code>'+i.fullHtml+'</code></pre></div>';
+    return '<div class="full-code"><div class="code-toolbar"><span>C++23 (GCC 15.2.0) · #include / main() を含む全体コード</span><div class="code-actions"><button type="button" class="copy" data-copy="'+i.id+'">全体コードをコピー</button><button type="button" class="download" data-download="'+i.id+'">C++ファイルを保存</button><button type="button" class="copy" data-editor-full="'+i.id+'">別の下書きで開く</button></div></div><pre class="cpp-highlight"><code>'+(wideExamples.has(i.id)?i.wideHtml:i.fullHtml)+'</code></pre></div>';
 }
 function operation(i){
     return '<article class="operation-entry" id="'+i.id+'-operation"><div class="operation-short"><pre class="cpp-highlight"><code>'+i.codeHtml+'</code></pre><div class="code-actions"><button type="button" class="copy" data-shortcopy="'+i.id+'">この部分をコピー</button><button type="button" class="copy" data-editor-insert="'+i.id+'">カーソル位置に挿入</button></div></div><p class="operation-cost">計算量 '+esc(i.cost)+'　 /　 追加メモリ '+esc(i.memory)+'</p>'+(i.definitions?'<p class="symbol-definitions">'+esc(i.definitions)+'</p>':'')+(i.note?'<p class="section-note">'+esc(i.note)+'</p>':'')+(i.example?'<pre class="operation-example">'+esc(i.example)+'</pre>':'')+fullCode(i)+'</article>';
@@ -164,7 +193,7 @@ function algorithmSection(g,item){
         '<p class="algorithm-purpose">'+esc(item.cue||item.desc)+'</p>'+
         '<p class="algorithm-example"><span>例</span>'+esc(item.example)+'</p>'+
         '<p class="algorithm-cost">計算量 '+esc(item.time)+'　 /　 メモリ '+esc(item.memory)+definition+'</p>'+
-        (item.note?'<p class="section-note">'+esc(item.note)+'</p>':'')+fullCode(item)+'</article></section>';
+        (item.note?'<p class="section-note">'+esc(item.note)+'</p>':'')+integerChoice(item)+fullCode(item)+'</article></section>';
 }
 function noteSection(n){return '<section class="section" id="'+esc(n.id)+'"><h2>'+esc(n.title)+'</h2><p class="section-note">'+esc(n.at)+' JST　 /　 '+esc(n.category)+'</p><p>'+esc(n.text)+'</p></section>';}
 function searchText(text){return text.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));}
@@ -319,7 +348,7 @@ function algorithmRows(g,searching){
     const rows=[];
     for(const item of [base,...(base.extras||[])]){
         if(byName&&item!==base)continue;
-        const detail=[item.title,item.desc,item.cue,item.code,item.keywords].filter(Boolean).join(' ');
+        const detail=searching?[item.title,item.desc,item.cue,item.code,item.keywords,item.wide?'long long __int128':''].filter(Boolean).join(' '):'';
         let rank=0;
         if(searching){
             if(!termsMatch([name,detail,item.note].join(' ')))continue;
@@ -333,7 +362,7 @@ function algorithmRows(g,searching){
         const title=grouped?item.title:searching&&!byName&&base.extras?g.title+' ／ '+item.title:g.title;
         rows.push({page:'algo',key,parent:g.key,title,rank,label:searching?'アルゴリズム':'五十音順',
             group:grouped?g.key:'',groupTitle:g.title,viewTitle:item===base?g.title:item.title+' | '+g.title,
-            html:selectedTocHref==='#algo/'+key?algorithmSection(g,item):''});
+            renderBody:()=>algorithmSection(g,item)});
     }
     return rows;
 }
@@ -391,7 +420,7 @@ function render(){
     document.querySelector('.layout').classList.toggle('home',home);
     const rows=[];
     const functionCall=/^[a-z_][a-z_0-9]*$/.test(normalizedQuery)?new RegExp('\\b'+normalizedQuery+'\\s*\\(','i'):null;
-    for(const g of DATA.groups){
+    for(const [groupIndex,g] of DATA.groups.entries()){
         if(!searching&&g.page!==page)continue;
         if(g.page==='algo'){if(!api.match)rows.push(...algorithmRows(g,searching));continue;}
         const groupText=g.title+' '+(g.keywords||'');
@@ -399,16 +428,16 @@ function render(){
         for(const i of g.items){
             if(api.match&&!api.match(g,i))continue;
             const title=i.desc;
-            const ownText=[title,i.code,i.keywords].filter(Boolean).join(' ');
+            const ownText=searching?[title,i.code,i.keywords].filter(Boolean).join(' '):'';
             const rank=searching?Math.min(titleRank(title),termsMatch(ownText)?1:2):0;
             if(hasDirectFunction&&rank===2)continue;
             if(!searching||rank<2||termsMatch([groupText,ownText,i.note].join(' '))){
-                rows.push({key:i.id,title,page:g.page,group:g.key,groupTitle:g.title,html:librarySection(g,i),label:g.page==='acl'?(searching?'AtCoder Library':''):DATA.groups.findIndex(x=>x.key===g.key)<7?'コンテナ':'操作関数',rank});
+                rows.push({key:i.id,title,page:g.page,group:g.key,groupTitle:g.title,renderBody:()=>librarySection(g,i),label:g.page==='acl'?(searching?'AtCoder Library':''):groupIndex<7?'コンテナ':'操作関数',rank});
             }
         }
     }
-    if(!api.match&&(searching||page==='limits'))for(const s of DATA.limits)if(!searching||termsMatch(s.title+' '+s.content.replace(/<[^>]*>/g,' ')))rows.push({key:s.key,title:s.title,page:'limits',html:limitSection(s),label:'計算量・メモリ',tool:!!s.tool,rank:titleRank(s.title)});
-    if(!api.match&&(searching||page==='notes'))for(const n of DATA.notes||[])if((!searching||n.kind!=='updates')&&(!searching||termsMatch(n.title+' '+n.category+' '+n.text+' '+n.at)))rows.push({key:n.id,title:n.title,page:'notes',html:noteSection(n),label:n.kind==='updates'?'更新履歴':'制作者メモ',rank:titleRank(n.title)});
+    if(!api.match&&(searching||page==='limits'))for(const s of DATA.limits)if(!searching||termsMatch(s.title+' '+s.content.replace(/<[^>]*>/g,' ')))rows.push({key:s.key,title:s.title,page:'limits',renderBody:()=>limitSection(s),label:'計算量・メモリ',tool:!!s.tool,rank:titleRank(s.title)});
+    if(!api.match&&(searching||page==='notes'))for(const n of DATA.notes||[])if((!searching||n.kind!=='updates')&&(!searching||termsMatch(n.title+' '+n.category+' '+n.text+' '+n.at)))rows.push({key:n.id,title:n.title,page:'notes',renderBody:()=>noteSection(n),label:n.kind==='updates'?'更新履歴':'制作者メモ',rank:titleRank(n.title)});
     if(searching)rows.sort((a,b)=>a.rank-b.rank);
     const matchesLevel=r=>searching||r.page!=='algo'||!algorithmLevel||algorithmLevels[r.parent||r.key]===algorithmLevel;
     const visibleRows=rows.filter(matchesLevel);
@@ -439,7 +468,7 @@ function render(){
     if(currentGroup)sideHTML+=groupEnd;
     $('#sidebar').innerHTML=sideHTML;
     if(home){$('#sidebar').innerHTML='';$('#main').innerHTML=homeLinks();return;}
-    $('#main').innerHTML=(mobileIndexOpen?'<div class="mobile-index" role="navigation" aria-label="目次"><div>'+sideHTML+'</div></div>':'')+(chosen?.html||'<div class="empty">'+(visibleRows.length?'目次から項目を選んでください。':'該当する項目がありません。検索語や選択条件を変更してください。')+'</div>')+sourceNote();
+    $('#main').innerHTML=(mobileIndexOpen?'<div class="mobile-index" role="navigation" aria-label="目次"><div>'+sideHTML+'</div></div>':'')+(chosen?.renderBody()||'<div class="empty">'+(visibleRows.length?'目次から項目を選んでください。':'該当する項目がありません。検索語や選択条件を変更してください。')+'</div>')+sourceNote();
     document.documentElement.style.setProperty('--reference-header-height',$('header').getBoundingClientRect().height+'px');
     const heading=$('main>.section>h2');if(heading){const back=document.createElement('button');back.type='button';back.className='back-to-index';back.textContent='目次に戻る';heading.append(back);}
     syncTocHighlight();updateTools();
@@ -602,8 +631,8 @@ categoryTabs.addEventListener('click',event=>{
     if(setReferenceLocation('#'+page)){render();showResultsTop();}
 });
 document.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229||e.ctrlKey||e.altKey||e.metaKey)return;const editing=['INPUT','TEXTAREA'].includes(document.activeElement.tagName)||document.activeElement.isContentEditable;if(e.key==='/'&&!editing){e.preventDefault();$('#search').focus();}if(e.key==='Escape'&&document.activeElement===$('#search')){clearSearch();$('#search').blur();}});
-document.addEventListener('click',async e=>{const copy=e.target.closest('[data-copy],[data-shortcopy]');if(copy){const short=!!copy.dataset.shortcopy;const item=entries.get(copy.dataset.shortcopy||copy.dataset.copy);const code=short?item.code:item.full;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(code);}else{const ta=document.createElement('textarea');ta.value=code;ta.style.position='fixed';ta.style.left='-9999px';document.body.append(ta);ta.select();const success=document.execCommand('copy');ta.remove();if(!success)throw Error('copy');}notify(short?'短いコードをコピーしました':'全体コードをコピーしました');}catch{notify('コピーできませんでした。.cppを保存するか、コードを選択してください');}}
-const dl=e.target.closest('[data-download]');if(dl){const item=entries.get(dl.dataset.download);const url=URL.createObjectURL(new Blob([item.full],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=item.id+'.cpp';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}});
+document.addEventListener('click',async e=>{const copy=e.target.closest('[data-copy],[data-shortcopy]');if(copy){const short=!!copy.dataset.shortcopy;const item=entries.get(copy.dataset.shortcopy||copy.dataset.copy);const code=short?item.code:selectedCode(item);try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(code);}else{const ta=document.createElement('textarea');ta.value=code;ta.style.position='fixed';ta.style.left='-9999px';document.body.append(ta);ta.select();const success=document.execCommand('copy');ta.remove();if(!success)throw Error('copy');}notify(short?'短いコードをコピーしました':'全体コードをコピーしました');}catch{notify('コピーできませんでした。.cppを保存するか、コードを選択してください');}}
+const dl=e.target.closest('[data-download]');if(dl){const item=entries.get(dl.dataset.download);const url=URL.createObjectURL(new Blob([selectedCode(item)],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=item.id+(wideExamples.has(item.id)?'-int128':'')+'.cpp';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}});
 let lastStandardTheme='dark';
 let outgoingExample=null;
 window.addEventListener('pageshow',()=>{outgoingExample=null;});
@@ -614,11 +643,13 @@ document.addEventListener('click',event=>{
     if(!item)return;
     try{
         // Reuse the same transfer if a double tap starts two navigations.
-        const token=(outgoingExample?.id===item.id&&outgoingExample.full===full)?outgoingExample.token:crypto.randomUUID();
+        const variant=wideExamples.has(item.id);
+        const token=(outgoingExample?.id===item.id&&outgoingExample.full===full&&outgoingExample.variant===variant)?outgoingExample.token:crypto.randomUUID();
         sessionStorage.setItem('neziki-cpp-mobile-editor-v1:handoff',JSON.stringify({
-            token,action:full?'draft':'insert',text:full?item.full:item.code,title:item.name||item.title||item.desc||item.id
+            token,action:full?'draft':'insert',text:full?selectedCode(item):item.code,
+            title:(variant?'[__int128] ':'')+(item.name||item.title||item.desc||item.id)
         }));
-        outgoingExample={id:item.id,full,token};
+        outgoingExample={id:item.id,full,variant,token};
         location.assign('mobile-editor.html#reference-'+token);
     }catch(_){notify('コードをエディタに渡せませんでした。コピーまたはファイル保存を利用してください');}
 });

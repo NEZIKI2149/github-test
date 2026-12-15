@@ -68,7 +68,26 @@ async function check(browser) {
     assert.equal(await page.locator('#keyboard-viewport').evaluate(el=>el.scrollWidth>el.clientWidth),true);
     await mode.selectOption('native');
     await checkCodeFont();
+    // Preserve textarea (UTF-16) columns, including empty final lines and backward selections.
+    async function checkPosition(start,end,direction,line,column) {
+        await editor.evaluate((el,range)=>{
+            el.focus();el.setSelectionRange(...range);el.dispatchEvent(new Event('select'));
+        },[start,end,direction]);
+        assert.equal(await page.locator('#status').textContent(),'自動保存 · Ln '+line+', Col '+column);
+        const active=page.locator('.line-number.active');
+        if(start===end)assert.equal(await active.textContent(),String(line));
+        else assert.equal(await active.count(),0);
+    }
+    await editor.fill('あ\n😀a\n');
+    assert.equal(await page.locator('.line-number').count(),3);
+    await checkPosition(4,4,'forward',2,3);
+    await checkPosition(2,6,'backward',2,1);
+    await checkPosition(6,6,'forward',3,1);
+    await editor.fill('\nあ😀\na'); // Same length, different newline offsets.
+    await checkPosition(1,1,'forward',2,1);
+    await checkPosition(6,6,'forward',3,2);
     await editor.fill('cin ');
+    assert.equal(await page.locator('.line-number').count(),1);
     await page.locator('#operator-keys').getByRole('button',{name:'>>',exact:true}).tap();
     await page.waitForFunction(()=>document.querySelector('#editor').value==='cin >>');
     await editor.press('Control+a');

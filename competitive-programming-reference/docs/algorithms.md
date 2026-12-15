@@ -16,6 +16,37 @@
 
 計算量 O(N+Q)　メモリ O(N)
 
+**long long で安全な目安**　Q × 加算値の絶対値の最大値 ≤ 2⁶³−1（差分も含む）。超える可能性があれば下の __int128 版を使う。
+
+```cpp
+// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
+#include <bits/stdc++.h>
+using namespace std;
+
+// long long で安全な目安　Q × 加算値の絶対値の最大値 ≤ 2⁶³−1（差分も含む）
+int main(){
+    int N, Q;
+    cin >> N >> Q;
+    vector<long long> D(N+1, 0);
+    for(int i = 0;i < Q;i++){
+        int l, r;
+        long long x;
+        cin >> l >> r >> x; // 添字l以上r未満
+        D.at(l) += x;
+        D.at(r) -= x;
+    }
+    for(int i = 0;i < N;i++){
+        if(i > 0){
+            D.at(i) += D.at(i-1);
+        }
+        cout << D.at(i) << '\n';
+    }
+    return 0;
+}
+```
+
+<details><summary>__int128 版（入力値は long long）</summary>
+
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
@@ -52,11 +83,13 @@ int main(){
         if(i > 0){
             D.at(i) += D.at(i-1);
         }
-        cout << decimal(D.at(i)) << endl;
+        cout << decimal(D.at(i)) << '\n';
     }
     return 0;
 }
 ```
+
+</details>
 
 ### 長方形に加算して最後に盤面を求める
 
@@ -65,6 +98,46 @@ int main(){
 **例**　2×3の盤面で左2列に +1、上段の右2マスに +2 → 上段 [1, 3, 2]、下段 [1, 1, 0]
 
 計算量 O(HW+Q)　メモリ O(HW)
+
+**long long で安全な目安**　Q × 加算値の絶対値の最大値 ≤ 2⁶³−1（四隅の差分も含む）。超える可能性があれば下の __int128 版を使う。
+
+```cpp
+// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
+#include <bits/stdc++.h>
+using namespace std;
+
+// long long で安全な目安　Q × 加算値の絶対値の最大値 ≤ 2⁶³−1（四隅の差分も含む）
+int main(){
+    int H, W, Q;
+    cin >> H >> W >> Q;
+    vector<vector<long long>> D(H+1, vector<long long>(W+1, 0));
+    for(int i = 0;i < Q;i++){
+        int h1, w1, h2, w2;
+        long long x;
+        cin >> h1 >> w1 >> h2 >> w2 >> x; // 行 [h1,h2)、列 [w1,w2)
+        D[h1][w1] += x;
+        D[h1][w2] -= x;
+        D[h2][w1] -= x;
+        D[h2][w2] += x;
+    }
+    for(int h = 0;h < H;h++){
+        for(int w = 1;w < W;w++){
+            D[h][w] += D[h][w-1];
+        }
+    }
+    for(int h = 0;h < H;h++){
+        for(int w = 0;w < W;w++){
+            if(h > 0){
+                D[h][w] += D[h-1][w];
+            }
+            cout << D[h][w] << (w+1 == W ? '\n' : ' ');
+        }
+    }
+    return 0;
+}
+```
+
+<details><summary>__int128 版（入力値は long long）</summary>
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -117,6 +190,8 @@ int main(){
 }
 ```
 
+</details>
+
 ## エラトステネスの篩
 
 ### N以下の素数をすべて列挙する
@@ -152,7 +227,7 @@ int main(){
     }
     for(int x = 2;x <= N;x++){
         if(prime.at(x)){
-            cout << x << endl;
+            cout << x << '\n';
         }
     }
     return 0;
@@ -249,13 +324,11 @@ using namespace std;
 int main(){
     int N;
     cin >> N;
-    vector<int> A = {
-        1, 1, 2, 6, 24, 120, 720,
-        5040, 40320, 362880, 3628800, 39916800, 479001600
-    };
-    A.resize(N+1);
-    for(int i = 1;i < N+1;i++){
-        cout << A.at(i) << endl;
+    vector<int> A(N+1);
+    A[0] = 1; // 0! = 1
+    for(int i = 1;i <= N;i++){
+        A[i] = A[i-1] * i;
+        cout << A[i] << '\n';
     }
     return 0;
 }
@@ -518,11 +591,12 @@ int main(){
     long long ng = *max_element(A.begin(), A.end()) + 1;
     while(ng-ok > 1){
         long long mid = ok + (ng-ok)/2;
-        __int128 count = 0;
+        long long remaining = K;
         for(long long a : A){
-            count += a/mid;
+            remaining -= a/mid;
+            if(remaining <= 0) break; // 必要な本数に達した
         }
-        if(count >= K){
+        if(remaining <= 0){
             ok = mid;
         }
         else{
@@ -554,11 +628,11 @@ using namespace std;
 int main(){
     int N;
     cin >> N;
+
     vector<int> A(N);
     for(int i = 0;i < N;i++){
         cin >> A.at(i);
     }
-
     vector<int> dp(N, 1);
     int ans = 0;
     for(int i = 0;i < N;i++){
@@ -594,19 +668,16 @@ using namespace std;
 int main(){
     int N;
     cin >> N;
-    vector<int> A(N);
-    for(int i = 0;i < N;i++){
-        cin >> A.at(i);
-    }
 
     vector<int> tail;
     for(int i = 0;i < N;i++){
-        auto it = lower_bound(tail.begin(), tail.end(), A.at(i));
+        int x;
+        cin >> x;
+        auto it = lower_bound(tail.begin(), tail.end(), x);
         if(it == tail.end()){
-            tail.push_back(A.at(i));
-        }
-        else{
-            *it = A.at(i);
+            tail.push_back(x);
+        }else{
+            *it = x;
         }
     }
     cout << tail.size() << endl;
@@ -750,7 +821,7 @@ int main(){
     cin >> N >> K;
     vector<long long> A(N);
     int l = 0, ans = 0;
-    __int128 sum = 0;
+    __int128 sum = 0; // 左端を縮める前の和が long long を超える場合に備える
     for(int r = 0;r < N;r++){
         cin >> A.at(r);
         sum += A.at(r);
@@ -785,7 +856,7 @@ int main(){
     cin >> N >> K;
     vector<long long> A(N);
     int l = 0, ans = N+1;
-    __int128 sum = 0;
+    __int128 sum = 0; // 左端を縮める前の和が long long を超える場合に備える
     for(int r = 0;r < N;r++){
         cin >> A.at(r);
         sum += A.at(r);
@@ -847,6 +918,42 @@ int main(){
 
 ⚠︎ N ≥ 2。全地点間の費用が与えられ、順列をすべて試せる小さな N 向け。
 
+**long long で安全な目安**　N × 移動費用の絶対値の最大値 ≤ 2⁶³−1。超える可能性があれば下の __int128 版を使う。
+
+```cpp
+// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
+#include <bits/stdc++.h>
+using namespace std;
+
+// long long で安全な目安　N × 移動費用の絶対値の最大値 ≤ 2⁶³−1
+int main(){
+    int N;
+    cin >> N;
+    vector<vector<long long>> C(N, vector<long long>(N));
+    for(auto &row : C){
+        for(long long &x : row){
+            cin >> x;
+        }
+    }
+    vector<int> order(N);
+    iota(order.begin(), order.end(), 0);
+    optional<long long> best;
+    do{
+        long long cost = C[order.back()][0]; // 帰りの費用
+        for(int i = 1;i < N;i++){
+            cost += C[order[i-1]][order[i]];
+        }
+        if(!best || cost < *best){
+            best = cost;
+        }
+    }while(next_permutation(order.begin()+1, order.end()));
+    cout << *best << endl;
+    return 0;
+}
+```
+
+<details><summary>__int128 版（入力値は long long）</summary>
+
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
@@ -894,6 +1001,8 @@ int main(){
 }
 ```
 
+</details>
+
 ## 素因数分解
 
 ### 素因数と指数を列挙する
@@ -902,7 +1011,7 @@ int main(){
 
 **例**　360 = 2³ × 3² × 5 → (2, 3), (3, 2), (5, 1)
 
-計算量 O(√N)　メモリ O(log N)
+計算量 O(√N)　メモリ O(1)
 
 ⚠︎ 処理後はNの値が変わる。元の値も使うなら先にコピー。
 
@@ -914,7 +1023,6 @@ using namespace std;
 int main(){
     long long N;
     cin >> N;
-    vector<pair<long long,int>> factors;
     for(long long x = 2;x <= N/x;x++){
         int cnt = 0;
         while(N % x == 0){
@@ -922,14 +1030,11 @@ int main(){
             cnt++;
         }
         if(cnt > 0){
-            factors.push_back({x,cnt});
+            cout << x << ' ' << cnt << '\n';
         }
     }
     if(N > 1){
-        factors.push_back({N,1});
-    }
-    for(int i = 0;i < (int)factors.size();i++){
-        cout << factors.at(i).first << " " << factors.at(i).second << endl;
+        cout << N << " 1\n";
     }
     return 0;
 }
@@ -1017,6 +1122,57 @@ int main(){
 
 ⚠︎ 各ルートを通るコストがすべて0以上のとき限定
 
+**long long で安全な目安**　N × 辺の最大コスト ≤ 2⁶³−1（次の辺を足す分も含む）。超える可能性があれば下の __int128 版を使う。
+
+```cpp
+// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
+#include <bits/stdc++.h>
+using namespace std;
+
+// 入力: N M、続いてM本の有向辺 a b cost (頂点は1始まり)
+// N >= 1、cost >= 0（各辺のコストはlong long）
+// 出力: 頂点1から各頂点への最短距離。到達不可は-1
+// long long で安全な目安　N × 辺の最大コスト ≤ 2⁶³−1（次の辺を足す分も含む）
+int main(){
+    int N, M;
+    cin >> N >> M;
+    vector<vector<pair<int, long long>>> G(N);
+    for(int i = 0;i < M;i++){
+        int a, b;
+        long long cost;
+        cin >> a >> b >> cost;
+        a--; b--;
+        G.at(a).push_back({b, cost});
+        // 無向グラフなら次の行も有効にする
+        // G.at(b).push_back({a, cost});
+    }
+    vector<long long> dist(N, -1); // -1は未到達
+    using State = pair<long long, int>; // 距離と頂点
+    priority_queue<State, vector<State>, greater<State>> Q;
+    dist.at(0) = 0;
+    Q.push({0, 0});
+    while(!Q.empty()){
+        auto [d, v] = Q.top();
+        Q.pop();
+        if(d != dist.at(v)){
+            continue;
+        }
+        for(const auto& [to, cost] : G.at(v)){
+            auto candidate = d + cost;
+            if(dist.at(to) == -1 || candidate < dist.at(to)){
+                dist.at(to) = candidate;
+                Q.push({dist.at(to), to});
+            }
+        }
+    }
+    for(auto d : dist){
+        cout << d << '\n';
+    }
+}
+```
+
+<details><summary>__int128 版（入力値は long long）</summary>
+
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
@@ -1055,31 +1211,31 @@ int main(){
         // G.at(b).push_back({a, cost});
     }
     vector<__int128> dist(N, -1); // -1は未到達
-    priority_queue<pair<__int128, int>, vector<pair<__int128, int>>,
-                   greater<pair<__int128, int>>> Q;
+    using State = pair<__int128, int>; // 距離と頂点
+    priority_queue<State, vector<State>, greater<State>> Q;
     dist.at(0) = 0;
     Q.push({0, 0});
     while(!Q.empty()){
-        __int128 d = Q.top().first;
-        int v = Q.top().second;
+        auto [d, v] = Q.top();
         Q.pop();
         if(d != dist.at(v)){
             continue;
         }
-        for(int i = 0;i < (int)G.at(v).size();i++){
-            int to = G.at(v).at(i).first;
-            long long cost = G.at(v).at(i).second;
-            if(dist.at(to) == -1 || dist.at(to) > d+cost){
-                dist.at(to) = d+cost;
+        for(const auto& [to, cost] : G.at(v)){
+            auto candidate = d + cost;
+            if(dist.at(to) == -1 || candidate < dist.at(to)){
+                dist.at(to) = candidate;
                 Q.push({dist.at(to), to});
             }
         }
     }
-    for(int i = 0;i < N;i++){
-        cout << decimal(dist.at(i)) << endl;
+    for(auto d : dist){
+        cout << decimal(d) << '\n';
     }
 }
 ```
+
+</details>
 
 ### 頂点1からNへの最小コストの経路を復元する
 
@@ -1090,6 +1246,66 @@ int main(){
 計算量 O((N+M) log(N+M))　メモリ O(N+M)
 
 ⚠︎ 各辺のコストは0以上。最小コストの経路が複数あれば1つを出力し、届かなければ−1。
+
+**long long で安全な目安**　N × 辺の最大コスト ≤ 2⁶³−1（次の辺を足す分も含む）。超える可能性があれば下の __int128 版を使う。
+
+```cpp
+// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
+#include <bits/stdc++.h>
+using namespace std;
+
+// long long で安全な目安　N × 辺の最大コスト ≤ 2⁶³−1（次の辺を足す分も含む）
+int main(){
+    // N M、M本の有向辺 a b cost。頂点は1始まり、N ≥ 1
+    int N, M;
+    cin >> N >> M;
+    vector<vector<pair<int, long long>>> G(N);
+    for(int i = 0;i < M;i++){
+        int a, b;
+        long long cost;
+        cin >> a >> b >> cost;
+        G.at(a-1).push_back({b-1, cost});
+    }
+    vector<long long> dist(N, -1);
+    vector<int> parent(N, -1);
+    using State = pair<long long, int>;
+    priority_queue<State, vector<State>, greater<State>> Q;
+    dist.at(0) = 0;
+    Q.push({0, 0});
+    while(!Q.empty()){
+        auto [d, v] = Q.top();
+        Q.pop();
+        if(d != dist.at(v)){
+            continue;
+        }
+        for(const auto& [to, cost] : G.at(v)){
+            auto candidate = d + cost;
+            if(dist.at(to) == -1 || candidate < dist.at(to)){
+                dist.at(to) = candidate;
+                parent.at(to) = v;
+                Q.push({dist.at(to), to});
+            }
+        }
+    }
+    if(dist.at(N-1) == -1){
+        cout << -1 << endl;
+        return 0;
+    }
+    vector<int> path;
+    for(int v = N-1;v != -1;v = parent.at(v)){
+        path.push_back(v+1);
+    }
+    reverse(path.begin(), path.end());
+    for(int i = 0;i < (int)path.size();i++){
+        if(i > 0) cout << " ";
+        cout << path.at(i);
+    }
+    cout << endl;
+    return 0;
+}
+```
+
+<details><summary>__int128 版（入力値は long long）</summary>
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -1119,9 +1335,10 @@ int main(){
         if(d != dist.at(v)){
             continue;
         }
-        for(auto [to, cost] : G.at(v)){
-            if(dist.at(to) == -1 || d+cost < dist.at(to)){
-                dist.at(to) = d+cost;
+        for(const auto& [to, cost] : G.at(v)){
+            auto candidate = d + cost;
+            if(dist.at(to) == -1 || candidate < dist.at(to)){
+                dist.at(to) = candidate;
                 parent.at(to) = v;
                 Q.push({dist.at(to), to});
             }
@@ -1145,6 +1362,8 @@ int main(){
 }
 ```
 
+</details>
+
 ## ダブリング
 
 ### K回移動した後の位置を求める
@@ -1165,17 +1384,16 @@ using namespace std;
 int main(){
     int N, Q;
     cin >> N >> Q;
-    vector<int> next(N);
-    for(int v = 0;v < N;v++){
-        cin >> next.at(v);
-        next.at(v)--;
-    }
     const int LOG = 61;
     vector<vector<int>> jump(LOG, vector<int>(N));
-    jump.at(0) = next;
+    for(int v = 0;v < N;v++){
+        cin >> jump[0][v];
+        jump[0][v]--; // 1回の移動先を0始まりにする
+    }
     for(int bit = 1;bit < LOG;bit++){
         for(int v = 0;v < N;v++){
-            jump.at(bit).at(v) = jump.at(bit-1).at(jump.at(bit-1).at(v));
+            int mid = jump[bit-1][v];
+            jump[bit][v] = jump[bit-1][mid];
         }
     }
     for(int q = 0;q < Q;q++){
@@ -1185,10 +1403,10 @@ int main(){
         v--;
         for(int bit = 0;bit < LOG;bit++){
             if((K >> bit) & 1LL){
-                v = jump.at(bit).at(v);
+                v = jump[bit][v];
             }
         }
-        cout << v+1 << endl;
+        cout << v+1 << '\n';
     }
     return 0;
 }
@@ -1202,7 +1420,7 @@ int main(){
 
 計算量 O(61 × (N+Q))　メモリ O(61N)
 
-⚠︎ 頂点は1始まりで、各頂点の移動先は1つ。0 ≤ K ≤ 10¹⁸。最後の到着点の得点は含めない。
+⚠︎ 頂点は1始まりで、各頂点の移動先は1つ。0 ≤ K ≤ 10¹⁸。最後の到着点の得点は含めない。10¹⁸回分の得点を扱うので、合計には __int128 を使う。
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -1259,7 +1477,7 @@ int main(){
                 v = jump[b][v];
             }
         }
-        cout << decimal(sum) << endl;
+        cout << decimal(sum) << '\n';
     }
     return 0;
 }
@@ -1269,11 +1487,11 @@ int main(){
 
 ### すべての段を使えるときの上り方を数える
 
-1段または2段ずつ進める。各段からゴールまでの通り数を、1段先と2段先の和で求める。
+1段または2段ずつ進める。ゴールから逆にたどり、1段先と2段先の通り数だけを覚えて足す。
 
 **例**　5段 → 1段目からの5通りと2段目からの3通りで計8通り
 
-計算量 O(N)　メモリ O(N)
+計算量 O(N)　メモリ O(1)
 
 ⚠︎ 余りは998244353で計算する。AtCoder Libraryが必要。
 
@@ -1289,12 +1507,14 @@ using mint = atcoder::modint998244353;
 int main(){
     int N;
     cin >> N;
-    vector<mint> dp(N+2, 0);
-    dp.at(N) = 1;
+    // ゴールから逆に計算。ゴールは1通り、1段先は0通り。
+    mint one = 1, two = 0;
     for(int i = N-1;i >= 0;i--){
-        dp.at(i) = dp.at(i+1) + dp.at(i+2);
+        mint ways = one + two; // 1段先と2段先の通り数
+        two = one;
+        one = ways;
     }
-    cout << dp.at(0).val() << endl;
+    cout << one.val() << '\n';
 }
 ```
 
@@ -1324,16 +1544,14 @@ int main(){
         cin >> a;
         broken.at(a) = true;
     }
-    vector<mint> dp(N+2, 0);
-    if(!broken.at(N)){
-        dp.at(N) = 1;
-    }
+    mint one = broken.at(N) ? 0 : 1; // ゴールに立てるときだけ1通り
+    mint two = 0;
     for(int i = N-1;i >= 0;i--){
-        if(!broken.at(i)){
-            dp.at(i) = dp.at(i+1) + dp.at(i+2);
-        }
+        mint ways = broken.at(i) ? mint(0) : one + two;
+        two = one;
+        one = ways;
     }
-    cout << dp.at(0).val() << endl;
+    cout << one.val() << '\n';
     return 0;
 }
 ```
@@ -1349,6 +1567,33 @@ int main(){
 計算量 O(N(W+1))　メモリ O(W+1)
 
 ⚠︎ 重さは0以上の整数限定
+
+**long long で安全な目安**　N × 価値の絶対値の最大値 ≤ 2⁶³−1。超える可能性があれば下の __int128 版を使う。
+
+```cpp
+// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
+#include <bits/stdc++.h>
+using namespace std;
+
+// long long で安全な目安　N × 価値の絶対値の最大値 ≤ 2⁶³−1
+int main(){
+    int N, W;
+    cin >> N >> W;
+    vector<long long> dp(W+1, 0);
+    for(int i = 0;i < N;i++){
+        int weight;
+        long long value;
+        cin >> weight >> value;
+        for(int w = W;w >= weight;w--){
+            dp.at(w) = max(dp.at(w), dp.at(w-weight)+value);
+        }
+    }
+    cout << dp.at(W) << endl;
+    return 0;
+}
+```
+
+<details><summary>__int128 版（入力値は long long）</summary>
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -1388,6 +1633,8 @@ int main(){
 }
 ```
 
+</details>
+
 ### 同じ品物を何個でも選ぶ
 
 同じ品物を繰り返し使えるなら、重さを小さい順に更新して、今の品物を使った結果も次に使う。
@@ -1397,6 +1644,33 @@ int main(){
 計算量 O(N(W+1))　メモリ O(W+1)
 
 ⚠︎ 重さは正の整数限定。重さ0で価値が正の品物があると、価値に上限がない。
+
+**long long で安全な目安**　W × 価値の絶対値の最大値 ≤ 2⁶³−1（重さは1以上）。超える可能性があれば下の __int128 版を使う。
+
+```cpp
+// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
+#include <bits/stdc++.h>
+using namespace std;
+
+// long long で安全な目安　W × 価値の絶対値の最大値 ≤ 2⁶³−1（重さは1以上）
+int main(){
+    int N, W;
+    cin >> N >> W;
+    vector<long long> dp(W+1, 0);
+    for(int i = 0;i < N;i++){
+        int weight;
+        long long value;
+        cin >> weight >> value;
+        for(int w = weight;w <= W;w++){
+            dp.at(w) = max(dp.at(w), dp.at(w-weight)+value);
+        }
+    }
+    cout << dp.at(W) << endl;
+    return 0;
+}
+```
+
+<details><summary>__int128 版（入力値は long long）</summary>
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -1436,6 +1710,8 @@ int main(){
 }
 ```
 
+</details>
+
 ### 価値ごとに最小の重さを求める
 
 上限Wが大きく、価値の総和Vが小さいなら、価値を添字にする。各品物は1個まで選べる。
@@ -1455,21 +1731,24 @@ int main(){
     int N;
     long long W;
     cin >> N >> W;
-    const __int128 INF = (__int128)W + 1;
-    vector<__int128> dp(1, 0); // dp[v] は価値vを達成する最小の重さ。上限超過はINF
+    vector<long long> dp(1, 0); // 価値vを達成する最小の重さ。上限内で作れないときは -1
     int V = 0;
     for(int i = 0;i < N;i++){
         long long weight;
         int value;
         cin >> weight >> value;
         V += value;
-        dp.resize(V+1, INF);
+        dp.resize(V+1, -1);
         for(int v = V;v >= value;v--){
-            dp.at(v) = min(dp.at(v), dp.at(v-value)+weight);
+            long long prev = dp.at(v-value);
+            if(prev == -1 || weight > W-prev) continue; // 足す前に上限を確認
+            if(dp.at(v) == -1 || prev+weight < dp.at(v)){
+                dp.at(v) = prev+weight;
+            }
         }
     }
     for(int v = V;v >= 0;v--){
-        if(dp.at(v) <= W){
+        if(dp.at(v) != -1){
             cout << v << endl;
             break;
         }
@@ -1516,8 +1795,7 @@ int main(){
         int v = Q.front();
         Q.pop();
         order.push_back(v);
-        for(int i = 0;i < (int)G.at(v).size();i++){
-            int to = G.at(v).at(i);
+        for(int to : G.at(v)){
             indeg.at(to)--;
             if(indeg.at(to) == 0){
                 Q.push(to);
@@ -1596,13 +1874,47 @@ int main(){
 
 ### 指定された長方形の和を返す
 
-クエリごとに左上と右下が変わる。右下までの和から上と左を引き、二重に引いた左上を足し戻す。
+クエリごとに左上と右下が変わる。指定した行の範囲で、右端までの和から左端の手前までの和を引く。
 
 **例**　上段 [1, 2]、下段 [3, 4] で行 [0, 2)、列 [1, 2) → 2 + 4 = 6
 
 計算量 O(HW+Q)　メモリ O(HW)
 
 ⚠︎ 盤面の値を途中で書き換えないとき限定
+
+**long long で安全な目安**　H × W × マスの絶対値の最大値 ≤ 2⁶³−1。超える可能性があれば下の __int128 版を使う。
+
+```cpp
+// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
+#include <bits/stdc++.h>
+using namespace std;
+
+// long long で安全な目安　H × W × マスの絶対値の最大値 ≤ 2⁶³−1
+int main(){
+    int H, W, Q;
+    cin >> H >> W >> Q;
+    vector<vector<long long>> S(H+1, vector<long long>(W+1, 0));
+    for(int h = 1;h <= H;h++){
+        long long row = 0;
+        for(int w = 1;w <= W;w++){
+            long long x;
+            cin >> x;
+            row += x;
+            S[h][w] = S[h-1][w] + row; // 上の長方形と、この行の左からw個
+        }
+    }
+    for(int i = 0;i < Q;i++){
+        int h1, w1, h2, w2;
+        cin >> h1 >> w1 >> h2 >> w2; // 行[h1,h2)、列[w1,w2)
+        // 同じ行範囲の左端からの和を2つ求め、差を取る
+        long long ans = (S[h2][w2] - S[h1][w2]) - (S[h2][w1] - S[h1][w1]);
+        cout << ans << '\n';
+    }
+    return 0;
+}
+```
+
+<details><summary>__int128 版（入力値は long long）</summary>
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -1629,22 +1941,27 @@ int main(){
     int H, W, Q;
     cin >> H >> W >> Q;
     vector<vector<__int128>> S(H+1, vector<__int128>(W+1, 0));
-    for(int h = 0;h < H;h++){
-        for(int w = 0;w < W;w++){
+    for(int h = 1;h <= H;h++){
+        __int128 row = 0;
+        for(int w = 1;w <= W;w++){
             long long x;
             cin >> x;
-            S.at(h+1).at(w+1) = x + S.at(h).at(w+1) + S.at(h+1).at(w) - S.at(h).at(w);
+            row += x;
+            S[h][w] = S[h-1][w] + row; // 上の長方形と、この行の左からw個
         }
     }
     for(int i = 0;i < Q;i++){
         int h1, w1, h2, w2;
         cin >> h1 >> w1 >> h2 >> w2; // 行[h1,h2)、列[w1,w2)
-        __int128 ans = S.at(h2).at(w2) - S.at(h1).at(w2) - S.at(h2).at(w1) + S.at(h1).at(w1);
-        cout << decimal(ans) << endl;
+        // 同じ行範囲の左端からの和を2つ求め、差を取る
+        __int128 ans = (S[h2][w2] - S[h1][w2]) - (S[h2][w1] - S[h1][w1]);
+        cout << decimal(ans) << '\n';
     }
     return 0;
 }
 ```
+
+</details>
 
 ### 同じ大きさの長方形で和を最大化する
 
@@ -1655,6 +1972,41 @@ int main(){
 計算量 O(HW)　メモリ O(HW)
 
 ⚠︎ 1 ≤ A ≤ H、1 ≤ B ≤ W。
+
+**long long で安全な目安**　H × W × マスの絶対値の最大値 ≤ 2⁶³−1。超える可能性があれば下の __int128 版を使う。
+
+```cpp
+// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
+#include <bits/stdc++.h>
+using namespace std;
+
+// long long で安全な目安　H × W × マスの絶対値の最大値 ≤ 2⁶³−1
+int main(){
+    int H, W, A, B;
+    cin >> H >> W >> A >> B;
+    vector<vector<long long>> S(H+1, vector<long long>(W+1));
+    for(int h = 1;h <= H;h++){
+        long long row = 0;
+        for(int w = 1;w <= W;w++){
+            long long x;
+            cin >> x;
+            row += x;
+            S[h][w] = S[h-1][w] + row;
+        }
+    }
+    long long best = S[A][B];
+    for(int h = A;h <= H;h++){
+        for(int w = B;w <= W;w++){
+            long long sum = (S[h][w] - S[h-A][w]) - (S[h][w-B] - S[h-A][w-B]);
+            best = max(best, sum);
+        }
+    }
+    cout << best << endl;
+    return 0;
+}
+```
+
+<details><summary>__int128 版（入力値は long long）</summary>
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -1682,16 +2034,18 @@ int main(){
     cin >> H >> W >> A >> B;
     vector<vector<__int128>> S(H+1, vector<__int128>(W+1));
     for(int h = 1;h <= H;h++){
+        __int128 row = 0;
         for(int w = 1;w <= W;w++){
             long long x;
             cin >> x;
-            S[h][w] = x + S[h-1][w] + S[h][w-1] - S[h-1][w-1];
+            row += x;
+            S[h][w] = S[h-1][w] + row;
         }
     }
     __int128 best = S[A][B];
     for(int h = A;h <= H;h++){
         for(int w = B;w <= W;w++){
-            __int128 sum = S[h][w] - S[h-A][w] - S[h][w-B] + S[h-A][w-B];
+            __int128 sum = (S[h][w] - S[h-A][w]) - (S[h][w-B] - S[h-A][w-B]);
             best = max(best, sum);
         }
     }
@@ -1699,6 +2053,8 @@ int main(){
     return 0;
 }
 ```
+
+</details>
 
 ## 二部グラフ判定
 
@@ -1791,8 +2147,7 @@ int main(){
     while(!Q.empty()){
         int v = Q.front();
         Q.pop();
-        for(int i = 0;i < (int)G.at(v).size();i++){
-            int to = G.at(v).at(i);
+        for(int to : G.at(v)){
             if(dist.at(to) != -1){
                 continue;
             }
@@ -1800,8 +2155,8 @@ int main(){
             Q.push(to);
         }
     }
-    for(int i = 0;i < N;i++){
-        cout << dist.at(i) << endl;
+    for(int d : dist){
+        cout << d << '\n';
     }
 }
 ```
@@ -1950,7 +2305,7 @@ int main(){
     }
     long long ans = 0;
     for(long long bit = 0;bit < (1LL << N);bit++){
-        __int128 sum = 0;
+        __int128 sum = 0; // 選んだ値の合計だけは long long を超える場合がある
         for(int i = 0;i < N;i++){
             if((bit >> i) & 1LL){
                 sum += A.at(i);
@@ -1993,7 +2348,7 @@ int main(){
         if(popcount(bit) != R){
             continue;
         }
-        __int128 sum = 0;
+        __int128 sum = 0; // 選んだ値の合計だけは long long を超える場合がある
         for(int i = 0;i < N;i++){
             if((bit >> i) & 1ULL){
                 sum += A.at(i);
@@ -2061,7 +2416,7 @@ int main(){
 
 ### 配列全体の同じ値のペアを数える
 
-同じ値を取る添字を2つ選ぶ。出現回数が c なら、順序を区別しないペアは c(c−1)/2 組。
+値を1つ読むたびに、同じ値が前に出た回数だけペアが増える。計 c 回なら 0+1+…+(c−1) = c(c−1)/2 組。
 
 **例**　[2, 2, 2, 3, 3] → 2のペアが3組、3のペアが1組で計4組
 
@@ -2075,16 +2430,14 @@ using namespace std;
 int main(){
     int N;
     cin >> N;
-    map<long long, long long> cnt;
+    map<long long, int> cnt;
+    long long ans = 0;
     for(int i = 0;i < N;i++){
         long long x;
         cin >> x;
-        cnt[x]++;
-    }
-    long long ans = 0;
-    for(auto it = cnt.begin();it != cnt.end();it++){
-        long long num = it->second;
-        ans += num*(num-1)/2;
+        auto& count = cnt[x];
+        ans += count; // これまでに読んだ同じ値の個数
+        count++;
     }
     cout << ans << endl;
     return 0;
@@ -2112,11 +2465,12 @@ int main(){
     long long pairs = 0;
     for(long long &x : A){
         cin >> x;
-        pairs += freq[x];
-        freq[x]++;
+        auto& count = freq[x];
+        pairs += count;
+        count++;
     }
     for(long long x : A){
-        cout << pairs - (freq[x]-1) << endl;
+        cout << pairs - (freq[x]-1) << '\n';
     }
     return 0;
 }
@@ -2167,7 +2521,7 @@ int main(){
 
 計算量 O(N)　メモリ O(N)
 
-⚠︎ 英数字など1文字1バイトの文字列向け。
+⚠︎ 英数字など1文字1バイトの文字列向け。入力文字列以外の追加メモリは O(1)。
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -2175,20 +2529,16 @@ int main(){
 using namespace std;
 
 int main(){
-    // 空白を含まない文字列S。各連続部分の文字と個数を出力。
     string S;
     cin >> S;
-    vector<pair<char,int>> runs;
-    for(int i = 0;i < (int)S.size();i++){
-        if(runs.empty() || runs.back().first != S.at(i)){
-            runs.push_back({S.at(i), 1});
+    int N = S.size();
+    for(int l = 0;l < N;){
+        int r = l+1;
+        while(r < N && S[r] == S[l]){
+            r++;
         }
-        else{
-            runs.back().second++;
-        }
-    }
-    for(int i = 0;i < (int)runs.size();i++){
-        cout << runs.at(i).first << " " << runs.at(i).second << endl;
+        cout << S[l] << ' ' << r-l << '\n'; // [l,r) が1つのまとまり
+        l = r;
     }
     return 0;
 }
@@ -2238,6 +2588,34 @@ int main(){
 
 ⚠︎ 配列の値を途中で書き換えないとき限定
 
+**long long で安全な目安**　N × 最大の |A[i]| ≤ 2⁶³−1。超える可能性があれば下の __int128 版を使う。
+
+```cpp
+// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
+#include <bits/stdc++.h>
+using namespace std;
+
+// long long で安全な目安　N × 最大の |A[i]| ≤ 2⁶³−1
+int main(){
+    int N, Q;
+    cin >> N >> Q;
+    vector<long long> S(N+1, 0);
+    for(int i = 0;i < N;i++){
+        long long x;
+        cin >> x;
+        S.at(i+1) = S.at(i) + x;
+    }
+    for(int i = 0;i < Q;i++){
+        int l, r;
+        cin >> l >> r; // 添字l以上r未満
+        cout << S.at(r)-S.at(l) << '\n';
+    }
+    return 0;
+}
+```
+
+<details><summary>__int128 版（入力値は long long）</summary>
+
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
@@ -2271,11 +2649,13 @@ int main(){
     for(int i = 0;i < Q;i++){
         int l, r;
         cin >> l >> r; // 添字l以上r未満
-        cout << decimal(S.at(r)-S.at(l)) << endl;
+        cout << decimal(S.at(r)-S.at(l)) << '\n';
     }
     return 0;
 }
 ```
+
+</details>
 
 ### 固定長Kの窓を全位置で調べる
 
@@ -2286,6 +2666,33 @@ int main(){
 計算量 O(N)　メモリ O(N)
 
 ⚠︎ 1 ≤ K ≤ N。最大値だけなら、最初の窓の和で初期化すると全要素が負でも正しく求まる。
+
+**long long で安全な目安**　N × 最大の |A[i]| ≤ 2⁶³−1（窓の外も含む）。超える可能性があれば下の __int128 版を使う。
+
+```cpp
+// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
+#include <bits/stdc++.h>
+using namespace std;
+
+// long long で安全な目安　N × 最大の |A[i]| ≤ 2⁶³−1（窓の外も含む）
+int main(){
+    int N, K;
+    cin >> N >> K;
+    vector<long long> S(N+1, 0);
+    for(int i = 0;i < N;i++){
+        long long x;
+        cin >> x;
+        S.at(i+1) = S.at(i) + x;
+    }
+    for(int l = 0;l <= N-K;l++){
+        long long sum = S.at(l+K) - S.at(l);
+        cout << sum << '\n';
+    }
+    return 0;
+}
+```
+
+<details><summary>__int128 版（入力値は long long）</summary>
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -2319,11 +2726,13 @@ int main(){
     }
     for(int l = 0;l <= N-K;l++){
         __int128 sum = S.at(l+K) - S.at(l);
-        cout << decimal(sum) << endl;
+        cout << decimal(sum) << '\n';
     }
     return 0;
 }
 ```
+
+</details>
 
 ### 条件に合う区間内の要素数を返す
 
@@ -2352,7 +2761,7 @@ int main(){
     for(int i = 0;i < Q;i++){
         int l, r;
         cin >> l >> r; // 0始まりの [l, r)
-        cout << S.at(r) - S.at(l) << endl;
+        cout << S.at(r) - S.at(l) << '\n';
     }
     return 0;
 }
@@ -2365,6 +2774,39 @@ int main(){
 **例**　[1, −1, 1]、K=1 → [0, 1), [2, 3), [0, 3) の3区間
 
 計算量 O(N log N)　メモリ O(N)
+
+**long long で安全な目安**　N × 最大の |A[i]| ＋ |K| ≤ 2⁶³−1（sum − K も計算）。超える可能性があれば下の __int128 版を使う。
+
+```cpp
+// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
+#include <bits/stdc++.h>
+using namespace std;
+
+// long long で安全な目安　N × 最大の |A[i]| ＋ |K| ≤ 2⁶³−1（sum − K も計算）
+int main(){
+    int N;
+    long long K;
+    cin >> N >> K;
+    map<long long, long long> freq;
+    freq[0] = 1; // 先頭から始まる区間のために S[0] を登録
+    long long sum = 0;
+    long long ans = 0;
+    for(int r = 1;r <= N;r++){
+        long long x;
+        cin >> x;
+        sum += x;
+        auto it = freq.find(sum-K);
+        if(it != freq.end()){
+            ans += it->second;
+        }
+        freq[sum]++; // K=0 で空区間を数えないよう、調べた後に登録
+    }
+    cout << ans << endl;
+    return 0;
+}
+```
+
+<details><summary>__int128 版（入力値は long long）</summary>
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -2393,6 +2835,8 @@ int main(){
     return 0;
 }
 ```
+
+</details>
 
 ## 連結成分分解（無向グラフ）
 
@@ -2460,6 +2904,52 @@ int main(){
 
 ⚠︎ この実装は、各ルートを通るコストが0以上のとき限定
 
+**long long で安全な目安**　2 × N × 辺の最大コスト ≤ 2⁶³−1（経由地の前後を足すため）。超える可能性があれば下の __int128 版を使う。
+
+```cpp
+// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
+#include <bits/stdc++.h>
+using namespace std;
+
+// long long で安全な目安　2 × N × 辺の最大コスト ≤ 2⁶³−1（経由地の前後を足すため）
+int main(){
+    // N M、M本の有向辺 a b cost（頂点1始まり）。距離行列を出力、到達不可は-1。
+    int N, M;
+    cin >> N >> M;
+    vector<vector<long long>> dist(N, vector<long long>(N, -1));
+    for(int v = 0;v < N;v++){dist.at(v).at(v) = 0;}
+    for(int i = 0;i < M;i++){
+        int a, b;
+        long long cost;
+        cin >> a >> b >> cost;
+        a--; b--;
+        if(dist.at(a).at(b) == -1 || cost < dist.at(a).at(b)){
+            dist.at(a).at(b) = cost;
+        }
+    }
+    for(int k = 0;k < N;k++){
+        for(int i = 0;i < N;i++){
+            for(int j = 0;j < N;j++){
+                if(dist.at(i).at(k) == -1 || dist.at(k).at(j) == -1){continue;}
+                long long candidate = dist.at(i).at(k) + dist.at(k).at(j);
+                if(dist.at(i).at(j) == -1 || candidate < dist.at(i).at(j)){
+                    dist.at(i).at(j) = candidate;
+                }
+            }
+        }
+    }
+    for(int i = 0;i < N;i++){
+        for(int j = 0;j < N;j++){
+            cout << dist.at(i).at(j);
+            cout << (j+1 == N ? '\n' : ' ');
+        }
+    }
+    return 0;
+}
+```
+
+<details><summary>__int128 版（入力値は long long）</summary>
+
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
@@ -2516,3 +3006,5 @@ int main(){
     return 0;
 }
 ```
+
+</details>

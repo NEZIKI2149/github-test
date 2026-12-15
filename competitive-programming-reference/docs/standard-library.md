@@ -44,8 +44,8 @@ H：行数、W：列数
 
 ```cpp
 vector<vector<int>> A(H);
-for(int h = 0;h < H;h++){
-    A.at(h).assign(W, -1);
+for(auto& row : A){
+    row.assign(W, -1);
 }
 ```
 
@@ -57,8 +57,8 @@ using namespace std;
 int main(){
     int H = 3, W = 4;
     vector<vector<int>> A(H);
-    for(int h = 0;h < H;h++){
-        A.at(h).assign(W, -1);
+    for(auto& row : A){
+        row.assign(W, -1);
     }
     return 0;
 }
@@ -1592,8 +1592,8 @@ int main(){
 N：操作前の要素数
 
 ```cpp
-for(auto it = S.begin();it != S.end();it++){
-    cout << *it << endl;
+for(const auto& x : S){
+    cout << x << '\n';
 }
 ```
 
@@ -1604,8 +1604,8 @@ using namespace std;
 
 int main(){
     set<int> S = {2,5,9};
-    for(auto it = S.begin();it != S.end();it++){
-        cout << *it << endl;
+    for(const auto& x : S){
+        cout << x << '\n';
     }
     return 0;
 }
@@ -1688,7 +1688,7 @@ int main(){
 K：キーの種類数
 
 ```cpp
-long long num = cnt[x];
+auto num = cnt[x];
 ```
 
 ⚠︎ キーがないと値0の要素を追加する
@@ -1700,7 +1700,7 @@ using namespace std;
 
 int main(){
     map<int, long long> cnt; int x = 5;
-    long long num = cnt[x];
+    auto num = cnt[x];
     return 0;
 }
 ```
@@ -1738,9 +1738,11 @@ K：キーの種類数
 ```cpp
 auto it = cnt.find(x);
 if(it != cnt.end()){
-    long long num = it->second;
+    auto num = it->second;
 }
 ```
+
+⚠︎ 要素を追加しない
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -1751,7 +1753,7 @@ int main(){
     map<int, long long> cnt; int x = 5;
     auto it = cnt.find(x);
     if(it != cnt.end()){
-        long long num = it->second;
+        auto num = it->second;
     }
     return 0;
 }
@@ -1810,10 +1812,12 @@ int main(){
 K：キーの種類数
 
 ```cpp
-for(auto it = cnt.begin();it != cnt.end();it++){
-    cout << it->first << " " << it->second << endl;
+for(const auto& [key, value] : cnt){
+    cout << key << ' ' << value << '\n';
 }
 ```
+
+⚠︎ keyがキー、valueが対応する値。&で要素をコピーせずに読む
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -1822,8 +1826,8 @@ using namespace std;
 
 int main(){
     map<int, long long> cnt = {{5,2},{2,1}};
-    for(auto it = cnt.begin();it != cnt.end();it++){
-        cout << it->first << " " << it->second << endl;
+    for(const auto& [key, value] : cnt){
+        cout << key << ' ' << value << '\n';
     }
     return 0;
 }
@@ -2369,10 +2373,11 @@ int main(){
 
 
 ```cpp
-priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<pair<long long, int>>> Q;
+using State = pair<long long, int>;
+priority_queue<State, vector<State>, greater<State>> Q;
 ```
 
-⚠︎ pairはfirst、同値ならsecondで比較する
+⚠︎ State は（距離, 頂点）の組。距離が同じときは頂点番号が小さい方が先
 
 ```text
 （距離, 頂点）を (8, 1), (2, 5), (2, 3) の順に追加
@@ -2385,7 +2390,8 @@ Q.top() と Q.pop() を繰り返すと (2, 3), (2, 5), (8, 1) の順
 using namespace std;
 
 int main(){
-    priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<pair<long long, int>>> Q;
+    using State = pair<long long, int>;
+    priority_queue<State, vector<State>, greater<State>> Q;
     return 0;
 }
 ```
@@ -3136,7 +3142,6 @@ using namespace std;
 
 int main(){
     vector<int> A = {1,3,3,7};
-    int N = A.size();
     int x = 3;
     int p = lower_bound(A.begin(), A.end(), x) - A.begin();
     return 0;
@@ -3167,7 +3172,6 @@ using namespace std;
 
 int main(){
     vector<int> A = {1,3,3,7};
-    int N = A.size();
     int x = 3;
     int p = upper_bound(A.begin(), A.end(), x) - A.begin();
     return 0;
@@ -3193,7 +3197,6 @@ using namespace std;
 
 int main(){
     vector<int> A = {1,3,3,7};
-    int N = A.size();
     int x = 3;
     int cnt = lower_bound(A.begin(), A.end(), x) - A.begin();
     return 0;
@@ -3219,7 +3222,6 @@ using namespace std;
 
 int main(){
     vector<int> A = {1,3,3,7};
-    int N = A.size();
     int x = 3;
     int cnt = upper_bound(A.begin(), A.end(), x) - A.begin();
     return 0;
@@ -3233,10 +3235,15 @@ int main(){
 N：操作前の要素数
 
 ```cpp
-int cnt = N - (lower_bound(A.begin(), A.end(), x) - A.begin());
+int cnt = A.end() - lower_bound(A.begin(), A.end(), x);
 ```
 
 ⚠︎ 配列を昇順に並べてあるとき限定
+
+```text
+A = [1, 3, 3, 7]、x = 3
+最初の3から末尾までの [3, 3, 7] → 3個
+```
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -3245,9 +3252,8 @@ using namespace std;
 
 int main(){
     vector<int> A = {1,3,3,7};
-    int N = A.size();
     int x = 3;
-    int cnt = N - (lower_bound(A.begin(), A.end(), x) - A.begin());
+    int cnt = A.end() - lower_bound(A.begin(), A.end(), x);
     return 0;
 }
 ```
@@ -3259,10 +3265,15 @@ int main(){
 N：操作前の要素数
 
 ```cpp
-int cnt = N - (upper_bound(A.begin(), A.end(), x) - A.begin());
+int cnt = A.end() - upper_bound(A.begin(), A.end(), x);
 ```
 
 ⚠︎ 配列を昇順に並べてあるとき限定
+
+```text
+A = [1, 3, 3, 7]、x = 3
+最初に3を超える7から末尾までの [7] → 1個
+```
 
 ```cpp
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
@@ -3271,9 +3282,8 @@ using namespace std;
 
 int main(){
     vector<int> A = {1,3,3,7};
-    int N = A.size();
     int x = 3;
-    int cnt = N - (upper_bound(A.begin(), A.end(), x) - A.begin());
+    int cnt = A.end() - upper_bound(A.begin(), A.end(), x);
     return 0;
 }
 ```
@@ -3297,7 +3307,6 @@ using namespace std;
 
 int main(){
     vector<int> A = {1,3,3,7};
-    int N = A.size();
     int x = 3;
     int cnt = upper_bound(A.begin(), A.end(), x) - lower_bound(A.begin(), A.end(), x);
     return 0;
@@ -3323,7 +3332,6 @@ using namespace std;
 
 int main(){
     vector<int> A = {1,3,3,7};
-    int N = A.size();
     int x = 3;
     bool exists = binary_search(A.begin(), A.end(), x);
     return 0;
@@ -3352,8 +3360,8 @@ using namespace std;
 
 int main(){
     vector<int> A = {1,3,3,7};
-    int N = A.size();
     int x = 3;
+    int N = A.size();
     int p = lower_bound(A.begin(), A.end(), x) - A.begin();
     if(p < N){
         auto ans = A.at(p);
@@ -3384,7 +3392,6 @@ using namespace std;
 
 int main(){
     vector<int> A = {1,3,3,7};
-    int N = A.size();
     int x = 3;
     int p = lower_bound(A.begin(), A.end(), x) - A.begin();
     if(p > 0){
@@ -3416,7 +3423,6 @@ using namespace std;
 
 int main(){
     vector<int> A = {1,3,3,7};
-    int N = A.size();
     int x = 3;
     int p = upper_bound(A.begin(), A.end(), x) - A.begin();
     if(p > 0){

@@ -61,7 +61,7 @@ g = group("std", "vector", "vector：可変長の配列", "Nは現在の要素�
 V = "vector<int> A = {3, 1, 4, 1, 5};\nint N = A.size();\nint i = 2, x = 9, l = 1, r = 4;"
 for desc, code, cost, setup, note in [
     ("N個の要素を0で初期化する", "vector<int> A(N, 0);", "O(N)", "int N = 5;", ""),
-    ("H行W列を−1で初期化する", "vector<vector<int>> A(H);\nfor(int h = 0;h < H;h++){\n    A.at(h).assign(W, -1);\n}", "O(HW + H)", "int H = 3, W = 4;", ""),
+    ("H行W列を−1で初期化する", "vector<vector<int>> A(H);\nfor(auto& row : A){\n    row.assign(W, -1);\n}", "O(HW + H)", "int H = 3, W = 4;", ""),
     ("添字iの要素を読む", "auto x = A.at(i);", "O(1)", "vector<int> A = {3,1,4};\nint i = 1;", "0 ≤ i < N"),
     ("添字iの要素を変更する", "A.at(i) = x;", "O(1)", V, "0 ≤ i < N"),
     ("先頭の要素を読む", "auto x = A.front();", "O(1)", "vector<int> A = {3,1,4};\nint i = 1;", "空でないこと"),
@@ -141,7 +141,7 @@ for desc, code, cost, setup, note in [
     ("xより大きい最小値を探す", "auto it = S.upper_bound(x);\nif(it != S.end()){\n    auto ans = *it;\n}", "O(log N)", "set<int> S = {2,5,9}; int x = 5;", ""),
     ("x未満の最大値を探す", "auto it = S.lower_bound(x);\nif(it != S.begin()){\n    it--;\n    auto ans = *it;\n}", "O(log N)", "set<int> S = {2,5,9}; int x = 6;", "beginから前に戻さない"),
     ("x以下の最大値を探す", "auto it = S.upper_bound(x);\nif(it != S.begin()){\n    it--;\n    auto ans = *it;\n}", "O(log N)", "set<int> S = {2,5,9}; int x = 5;", ""),
-    ("小さい順に全要素を読む", "for(auto it = S.begin();it != S.end();it++){\n    cout << *it << endl;\n}", "O(N)", "set<int> S = {2,5,9};", ""),
+    ("小さい順に全要素を読む", "for(const auto& x : S){\n    cout << x << '\\n';\n}", "O(N)", "set<int> S = {2,5,9};", ""),
 ]:
     add(g, desc, code, cost, setup, note)
 g["note"] += " setではS.lower_bound(x)を使う。lower_bound(S.begin(), S.end(), x)やdistanceによる順位取得はO(N)の移動が発生する。"
@@ -151,12 +151,12 @@ for desc, code, cost, setup, note in [
     ("整数ごとに回数を持つ", "map<int, long long> cnt;", "構築 O(1)", "", ""),
     ("文字列ごとに回数を持つ", "map<string, int> cnt;", "構築 O(1)", "", ""),
     ("xの回数を1増やす", "cnt[x]++;", "O(log K)", "map<int, long long> cnt; int x = 5;", "キーがなければ0から始まる"),
-    ("キーxの値を読む", "long long num = cnt[x];", "O(log K)", "map<int, long long> cnt; int x = 5;", "キーがないと値0の要素を追加する"),
+    ("キーxの値を読む", "auto num = cnt[x];", "O(log K)", "map<int, long long> cnt; int x = 5;", "キーがないと値0の要素を追加する"),
     ("キーxがあるか判定する", "bool exists = cnt.count(x) > 0;", "O(log K)", "map<int, long long> cnt; int x = 5;", "値が0かどうかとは別。要素は追加しない"),
-    ("キーxがあれば値を読む", "auto it = cnt.find(x);\nif(it != cnt.end()){\n    long long num = it->second;\n}", "O(log K)", "map<int, long long> cnt; int x = 5;", "要素を追加しない"),
+    ("キーxがあれば値を読む", "auto it = cnt.find(x);\nif(it != cnt.end()){\n    auto num = it->second;\n}", "O(log K)", "map<int, long long> cnt; int x = 5;", "要素を追加しない"),
     ("キーxとその値を削除する", "cnt.erase(x);", "O(log K)", "map<int, long long> cnt; int x = 5;", "値を0にするだけではキーは消えない"),
     ("キーの種類数を求める", "int kinds = cnt.size();", "O(1)", "map<int, long long> cnt;", ""),
-    ("キーの昇順にキーと値を読む", "for(auto it = cnt.begin();it != cnt.end();it++){\n    cout << it->first << \" \" << it->second << endl;\n}", "O(K)", "map<int, long long> cnt = {{5,2},{2,1}};", "firstがキー、secondが値"),
+    ("キーの昇順にキーと値を読む", "for(const auto& [key, value] : cnt){\n    cout << key << ' ' << value << '\\n';\n}", "O(K)", "map<int, long long> cnt = {{5,2},{2,1}};", "keyがキー、valueが対応する値。&で要素をコピーせずに読む"),
     ("順序なしの対応表を作る", "unordered_map<int, int> M;", "検索等は平均 O(1) / 最悪 O(K)", "", "lower_bound・大小順の走査は不可"),
     ("順序なしの重複しない集合を作る", "unordered_set<int> S;", "検索等は平均 O(1) / 最悪 O(N)", "", "順序不要でも最悪計算量に注意"),
 ]:
@@ -191,7 +191,7 @@ for desc, code, cost, setup, note in [
     ("値xを追加する", "Q.push(x);", "ならし O(log N) / 再確保時 O(N)", "priority_queue<int> Q; int x = 3;", ""),
     ("次に取り出す値を読む", "auto ans = Q.top();", "O(1)", "priority_queue<int> Q; Q.push(3);", "空でないこと"),
     ("次の要素を削除する", "Q.pop();", "O(log N)", "priority_queue<int> Q; Q.push(3);", "値は返さない"),
-    ("距離・頂点の組を距離の小さい順に取り出す容器を作る", "priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<pair<long long, int>>> Q;", "構築 O(1)", "", "pairはfirst、同値ならsecondで比較する"),
+    ("距離・頂点の組を距離の小さい順に取り出す容器を作る", "using State = pair<long long, int>;\npriority_queue<State, vector<State>, greater<State>> Q;", "構築 O(1)", "", "State は（距離, 頂点）の組。距離が同じときは頂点番号が小さい方が先"),
 ]:
     add(g, desc, code, cost, setup, note)
 
@@ -241,7 +241,7 @@ for desc, code, cost, setup, note in [
     add(g, desc, code, cost, setup, note)
 
 g = group("std", "bounds", "lower_bound / upper_bound / binary_search：二分探索", "昇順にソート済みのvectorが前提。Nは配列長。返る位置がNなら該当なし。setではメンバ関数を使う。")
-V = "vector<int> A = {1,3,3,7};\nint N = A.size();\nint x = 3;"
+V = "vector<int> A = {1,3,3,7};\nint x = 3;"
 LB = "lower_bound(A.begin(), A.end(), x) - A.begin()"
 UB = "upper_bound(A.begin(), A.end(), x) - A.begin()"
 for desc, code, note in [
@@ -249,15 +249,16 @@ for desc, code, note in [
     ("xより大きい値が最初に現れる添字を求める", "int p = "+UB+";", "値そのものではなく添字"),
     ("x未満の要素数を求める", "int cnt = "+LB+";", ""),
     ("x以下の要素数を求める", "int cnt = "+UB+";", ""),
-    ("x以上の要素数を求める", "int cnt = N - ("+LB+");", ""),
-    ("xより大きい要素数を求める", "int cnt = N - ("+UB+");", ""),
+    ("x以上の要素数を求める", "int cnt = A.end() - lower_bound(A.begin(), A.end(), x);", ""),
+    ("xより大きい要素数を求める", "int cnt = A.end() - upper_bound(A.begin(), A.end(), x);", ""),
     ("xと等しい要素数を求める", "int cnt = upper_bound(A.begin(), A.end(), x) - lower_bound(A.begin(), A.end(), x);", ""),
     ("xがあるか判定する", "bool exists = binary_search(A.begin(), A.end(), x);", ""),
     ("x以上で最小の値を読む", "int p = "+LB+";\nif(p < N){\n    auto ans = A.at(p);\n}", "p==Nなら該当なし"),
     ("x未満で最大の値を読む", "int p = "+LB+";\nif(p > 0){\n    auto ans = A.at(p-1);\n}", "p==0なら該当なし"),
     ("x以下で最大の値を読む", "int p = "+UB+";\nif(p > 0){\n    auto ans = A.at(p-1);\n}", ""),
 ]:
-    add(g, desc, code, "O(log N)", V, note)
+    setup = V + "\nint N = A.size();" if "p < N" in code else V
+    add(g, desc, code, "O(log N)", setup, note)
 
 g = group("std", "aggregate", "min / max / accumulate / count / find：集計・検索", "配列を走査する操作を質問ごとに繰り返すとO(NQ)になる。最小・最大の位置の読み取りは空の配列では使えない。")
 V = "vector<int> A = {4,1,7}; int x = 4;"
@@ -331,10 +332,10 @@ g = group("acl", "modint", "modint：余りを取りながら整数計算", "法
 before = "using mint = atcoder::modint998244353;\n\n"
 for desc, code, cost, setup, note in [
     ("998244353で割った余りを管理する", "mint x = a;", "O(1)", "long long a = 123;", "法を変えるには全体コードの型の別名を変更"),
-    ("余りを取りながら加減乗算する", "mint ans = mint(a)*b + c;", "O(1)", "mint a = 10, b = 3, c = 5;", ""),
+    ("余りを取りながら加減乗算する", "mint ans = mint(a)*b + c;", "O(1)", "int a = 100000, b = 100000, c = 1;", "掛け算の前にaをmintに変換する。mint(a*b)では先にintの範囲を超えることがある"),
     ("余りを整数として出力する", "cout << x.val() << endl;", "O(1)（桁数固定）", "mint x = 123;", ""),
     ("xのn乗の余りを求める", "mint ans = x.pow(n);", "O(log n)", "mint x = 3; long long n = 5;", "n ≥ 0"),
-    ("逆元を掛ける割り算をする", "mint ans = mint(a)/b;", "O(log MOD)", "mint a = 10, b = 3;", "b と法が互いに素のときだけ割れる。法が素数なら b の余りが0でないこと"),
+    ("逆元を掛ける割り算をする", "mint ans = mint(a)/b;", "O(log MOD)", "int a = 1, b = 2;", "b と法が互いに素のときだけ割れる。法が素数なら b の余りが0でないこと"),
     ("余りを管理するDP配列を作る", "vector<mint> dp(N+1, 0);", "O(N)", "int N = 5;", ""),
 ]:
     add(g, desc, code, cost, setup, note, before=before, includes="#include <atcoder/modint>\n")
@@ -357,25 +358,28 @@ for(int i = 0;i < N;i++){
 for(int i = 0;i < Q;i++){
     int l, r;
     cin >> l >> r; // 添字l以上r未満
-    cout << decimal(S.at(r)-S.at(l)) << endl;
+    cout << decimal(S.at(r)-S.at(l)) << '\\n';
 }
 """, before=WIDE_DECIMAL, input="4 3\n3 1 4 2\n1 3\n0 4\n2 2\n", expected="5\n10\n0\n")
-add(g, "二次元配列の長方形内の和を求める", "S.at(h2).at(w2) - S.at(h1).at(w2) - S.at(h2).at(w1) + S.at(h1).at(w1)", "前処理 O(HW) / 質問 O(1) / メモリ O(HW)", body="""
+add(g, "二次元配列の長方形内の和を求める", "(S[h2][w2] - S[h1][w2]) - (S[h2][w1] - S[h1][w1])", "前処理 O(HW) / 質問 O(1) / メモリ O(HW)", body="""
 int H, W, Q;
 cin >> H >> W >> Q;
 vector<vector<__int128>> S(H+1, vector<__int128>(W+1, 0));
-for(int h = 0;h < H;h++){
-    for(int w = 0;w < W;w++){
+for(int h = 1;h <= H;h++){
+    __int128 row = 0;
+    for(int w = 1;w <= W;w++){
         long long x;
         cin >> x;
-        S.at(h+1).at(w+1) = x + S.at(h).at(w+1) + S.at(h+1).at(w) - S.at(h).at(w);
+        row += x;
+        S[h][w] = S[h-1][w] + row; // 上の長方形と、この行の左からw個
     }
 }
 for(int i = 0;i < Q;i++){
     int h1, w1, h2, w2;
     cin >> h1 >> w1 >> h2 >> w2; // 行[h1,h2)、列[w1,w2)
-    __int128 ans = S.at(h2).at(w2) - S.at(h1).at(w2) - S.at(h2).at(w1) + S.at(h1).at(w1);
-    cout << decimal(ans) << endl;
+    // 同じ行範囲の左端からの和を2つ求め、差を取る
+    __int128 ans = (S[h2][w2] - S[h1][w2]) - (S[h2][w1] - S[h1][w1]);
+    cout << decimal(ans) << '\\n';
 }
 """, before=WIDE_DECIMAL, input="2 2 1\n1 2\n3 4\n0 1 2 2\n", expected="6\n")
 add(g, "区間への加算をすべて行った後、各要素の値を求める", "D.at(l) += x; D.at(r) -= x;", "更新合計 O(Q) / 復元 O(N) / メモリ O(N)", body="""
@@ -393,7 +397,7 @@ for(int i = 0;i < N;i++){
     if(i > 0){
         D.at(i) += D.at(i-1);
     }
-    cout << decimal(D.at(i)) << endl;
+    cout << decimal(D.at(i)) << '\\n';
 }
 """, before=WIDE_DECIMAL, input="5 1\n1 4 3\n", expected="0\n3\n3\n3\n0\n")
 
@@ -408,7 +412,7 @@ for(int i = 0;i < N;i++){
 }
 long long ans = 0;
 for(long long bit = 0;bit < (1LL << N);bit++){
-    __int128 sum = 0;
+    __int128 sum = 0; // 選んだ値の合計だけは long long を超える場合がある
     for(int i = 0;i < N;i++){
         if((bit >> i) & 1LL){
             sum += A.at(i);
@@ -453,19 +457,17 @@ for(int i = 0;i < N;i++){
     cout << p << endl;
 }
 """, input="4\n100 5 100 20\n", expected="2\n0\n2\n1\n")
-add(g, "同じ値を持つ添字のペア数を求める", "num * (num-1) / 2", "時間 O(N log N) / メモリ O(値の種類数)", body="""
+add(g, "同じ値を持つ添字のペア数を求める", "ans += count;", "時間 O(N log N) / メモリ O(値の種類数)", body="""
 int N;
 cin >> N;
-map<long long, long long> cnt;
+map<long long, int> cnt;
+long long ans = 0;
 for(int i = 0;i < N;i++){
     long long x;
     cin >> x;
-    cnt[x]++;
-}
-long long ans = 0;
-for(auto it = cnt.begin();it != cnt.end();it++){
-    long long num = it->second;
-    ans += num*(num-1)/2;
+    auto& count = cnt[x];
+    ans += count; // これまでに読んだ同じ値の個数
+    count++;
 }
 cout << ans << endl;
 """, input="5\n2 2 2 3 3\n", expected="4\n")
@@ -562,8 +564,7 @@ while(!Q.empty()){
     int v = Q.front();
     Q.pop();
     order.push_back(v);
-    for(int i = 0;i < (int)G.at(v).size();i++){
-        int to = G.at(v).at(i);
+    for(int to : G.at(v)){
         indeg.at(to)--;
         if(indeg.at(to) == 0){
             Q.push(to);
@@ -580,20 +581,19 @@ else{
 }
 """, input="3 2\n1 2\n2 3\n", expected="1\n2\n3\n")
 
-add(g, "各頂点から決まった回数だけ移動した先を求める", "jump.at(bit).at(v)", "時間 O(61 × (N+Q)) / メモリ O(61N)", note="⚠︎ 移動回数Kは0以上10¹⁸以下。各頂点の移動先が1つに決まるとき限定", body="""
+add(g, "各頂点から決まった回数だけ移動した先を求める", "jump[bit][v]", "時間 O(61 × (N+Q)) / メモリ O(61N)", note="⚠︎ 移動回数Kは0以上10¹⁸以下。各頂点の移動先が1つに決まるとき限定", body="""
 int N, Q;
 cin >> N >> Q;
-vector<int> next(N);
-for(int v = 0;v < N;v++){
-    cin >> next.at(v);
-    next.at(v)--;
-}
 const int LOG = 61;
 vector<vector<int>> jump(LOG, vector<int>(N));
-jump.at(0) = next;
+for(int v = 0;v < N;v++){
+    cin >> jump[0][v];
+    jump[0][v]--; // 1回の移動先を0始まりにする
+}
 for(int bit = 1;bit < LOG;bit++){
     for(int v = 0;v < N;v++){
-        jump.at(bit).at(v) = jump.at(bit-1).at(jump.at(bit-1).at(v));
+        int mid = jump[bit-1][v];
+        jump[bit][v] = jump[bit-1][mid];
     }
 }
 for(int q = 0;q < Q;q++){
@@ -603,10 +603,10 @@ for(int q = 0;q < Q;q++){
     v--;
     for(int bit = 0;bit < LOG;bit++){
         if((K >> bit) & 1LL){
-            v = jump.at(bit).at(v);
+            v = jump[bit][v];
         }
     }
-    cout << v+1 << endl;
+    cout << v+1 << '\\n';
 }
 """, input="4 3\n2 3 4 2\n1 0\n1 3\n4 10\n", expected="1\n4\n2\n")
 
@@ -680,30 +680,31 @@ cout << endl;
 """, input="5 6\n1 2\n2 1\n2 3\n3 4\n4 3\n4 5\n", expected="3\n1 1 2 2 3\n")
 
 g = group("algo", "dp", "DP：階段・LIS・ナップサック")
-add(g, "1段・2段ずつN段上る方法の数を余りで求める", "dp.at(i) = dp.at(i+1)+dp.at(i+2);", "時間 O(N) / メモリ O(N)", body="")
+add(g, "1段・2段ずつN段上る方法の数を余りで求める", "mint ways = one + two;", "時間 O(N) / メモリ O(1)", body="")
 g["items"][-1].update(full=(ROOT / "examples/acl_modint.cpp").read_text(encoding="utf-8"), input="5\n", expected="8\n", note="法998244353。ACLが必要。")
 for fast in [False, True]:
     body = """
 int N;
 cin >> N;
-vector<int> A(N);
-for(int i = 0;i < N;i++){
-    cin >> A.at(i);
-}
 """
     body += """
 vector<int> tail;
 for(int i = 0;i < N;i++){
-    auto it = lower_bound(tail.begin(), tail.end(), A.at(i));
+    int x;
+    cin >> x;
+    auto it = lower_bound(tail.begin(), tail.end(), x);
     if(it == tail.end()){
-        tail.push_back(A.at(i));
-    }
-    else{
-        *it = A.at(i);
+        tail.push_back(x);
+    }else{
+        *it = x;
     }
 }
 cout << tail.size() << endl;
 """ if fast else """
+vector<int> A(N);
+for(int i = 0;i < N;i++){
+    cin >> A.at(i);
+}
 vector<int> dp(N, 1);
 int ans = 0;
 for(int i = 0;i < N;i++){
@@ -781,14 +782,13 @@ for(long long x = 2;x*x <= N;x++){
 }
 for(int x = 2;x <= N;x++){
     if(prime.at(x)){
-        cout << x << endl;
+        cout << x << '\\n';
     }
 }
 """, input="10\n", expected="2\n3\n5\n7\n")
-add(g, "正整数Nを素因数と指数に分解する", "while(N % x == 0)", "時間 O(√N) / メモリ O(log N)", note="N ≥ 1。N自体を途中で変更する。", body="""
+add(g, "正整数Nを素因数と指数に分解する", "while(N % x == 0)", "時間 O(√N) / メモリ O(1)", note="N ≥ 1。N自体を途中で変更する。", body="""
 long long N;
 cin >> N;
-vector<pair<long long,int>> factors;
 for(long long x = 2;x <= N/x;x++){
     int cnt = 0;
     while(N % x == 0){
@@ -796,14 +796,11 @@ for(long long x = 2;x <= N/x;x++){
         cnt++;
     }
     if(cnt > 0){
-        factors.push_back({x,cnt});
+        cout << x << ' ' << cnt << '\\n';
     }
 }
 if(N > 1){
-    factors.push_back({N,1});
-}
-for(int i = 0;i < (int)factors.size();i++){
-    cout << factors.at(i).first << " " << factors.at(i).second << endl;
+    cout << N << " 1\\n";
 }
 """, input="360\n", expected="2 3\n3 2\n5 1\n")
 
@@ -853,7 +850,19 @@ for(int i = 0;i < N;i++){
 """,
     input="2 1\n1 2 4\n", expected="0 4\n-1 0\n")
 g = group("algo", 'run-length', 'ランレングス圧縮')
-add(g, '同じ文字が連続する部分を、文字と個数にまとめる', 'run-length', '時間 O(N) / メモリ O(N)', body='// 空白を含まない文字列S。各連続部分の文字と個数を出力。\nstring S;\ncin >> S;\nvector<pair<char,int>> runs;\nfor(int i = 0;i < (int)S.size();i++){\n    if(runs.empty() || runs.back().first != S.at(i)){\n        runs.push_back({S.at(i), 1});\n    }\n    else{\n        runs.back().second++;\n    }\n}\nfor(int i = 0;i < (int)runs.size();i++){\n    cout << runs.at(i).first << " " << runs.at(i).second << endl;\n}\n',
+add(g, '同じ文字が連続する部分を、文字と個数にまとめる', 'run-length', '時間 O(N) / メモリ O(N)', body=r"""
+string S;
+cin >> S;
+int N = S.size();
+for(int l = 0;l < N;){
+    int r = l+1;
+    while(r < N && S[r] == S[l]){
+        r++;
+    }
+    cout << S[l] << ' ' << r-l << '\n'; // [l,r) が1つのまとまり
+    l = r;
+}
+""",
     input="aaabbc\n", expected="a 3\nb 2\nc 1\n")
 
 g = group("algo", "factorial", "階乗")
@@ -889,8 +898,11 @@ def limits_sections():
         rows.append([sci(n), sci(n*math.log2(n)), sci(n*n), sci(n**3)])
     result.append(dict(key="time-count", title="計算量：式にNを入れた規模", content=table(["N / O(N)", "N log₂N", "N²", "N³"], rows) + table(["N", "2ᴺ", "N × 2ᴺ", "N!", "N × N!"], [[str(n), sci(2**n), sci(n*2**n), sci(math.factorial(n)), sci(n*math.factorial(n))] for n in [10, 15, 20, 25, 30]]) + '<p class="note">実際のCPU命令数ではなく、計算量の式の値。文字列コピーやmap操作などは単純な加算より重い。</p>'))
     result.append(dict(key="type-memory", title="型と配列のメモリ", content=table(["型", "1要素の目安", "10⁵要素", "10⁶要素", "10⁷要素"], [
-        ["char", "0.000001 MB", "0.1 MB", "1 MB", "10 MB"], ["int", "0.000004 MB", "0.4 MB", "4 MB", "40 MB"],
-        ["long long / double", "0.000008 MB", "0.8 MB", "8 MB", "80 MB"], ["__int128", "0.000016 MB", "1.6 MB", "16 MB", "160 MB"], ["pair&lt;int,int&gt;", "通常0.000008 MB", "約0.8 MB", "約8 MB", "約80 MB"]])))
+        ["char", "1バイト", "0.1 MB", "1 MB", "10 MB"], ["int", "4バイト", "0.4 MB", "4 MB", "40 MB"],
+        ["long long / double", "8バイト", "0.8 MB", "8 MB", "80 MB"], ["__int128", "16バイト", "1.6 MB", "16 MB", "160 MB"], ["pair&lt;int,int&gt;", "通常8バイト", "約0.8 MB", "約8 MB", "約80 MB"]]) +
+        '<p>配列の要素だけを数えた目安。1 MB = 10⁶ バイト。vector の管理領域や余分な容量は別にかかる。</p>'
+        '<p>累積和なら N × 最大の |A[i]| を確認する。N ≤ 2×10⁵、|A[i]| ≤ 10⁹ なら最大でも 2×10¹⁴ なので long long で足りる。'
+        '途中の計算が 2⁶³−1（約 9.22×10¹⁸）を超えそうなら __int128 版を使う。どちらも前処理 O(N)、区間和は1回 O(1)。</p>'))
     result.append(dict(key="matrix-memory", title="二次元配列のメモリ", content=table(["H × W", "要素数", "int", "long long / double"], [
         ["10² × 10²", "10⁴", "0.04 MB", "0.08 MB"], ["10³ × 10³", "10⁶", "4 MB", "8 MB"],
         ["2×10³ × 2×10³", "4×10⁶", "16 MB", "32 MB"], ["3×10³ × 3×10³", "9×10⁶", "36 MB", "72 MB"],
@@ -900,7 +912,7 @@ def limits_sections():
         ["vector&lt;vector&lt;T&gt;&gt;", "各行のcapacity × sizeof(T) ÷ 10⁶ MB + H個のvector管理領域 + 各確保の管理領域"],
         ["map / set / multiset", "ノードごとの参照などで、値本体より大きくなる。要素数 × sizeof(値) ÷ 10⁶ MBだけでは不足"],
         ["unordered_map / unordered_set", "要素ノードに加え、バケット配列も必要"],
-        ["無向グラフの隣接リスト", "頂点数N、辺数Mの場合、intの行き先を通常2M個持つ。本体約M × 0.000008 MB + N個のvectorなど"],
+        ["無向グラフの隣接リスト", "頂点数N、辺数Mの場合、intの行き先を通常2M個持つ。本体は約 8 × M バイト + N個のvectorなど"],
         ["vector&lt;bool&gt;", "一般にbit圧縮。通常のbool配列とは扱いが異なる。分かりやすさ重視ならvector&lt;char&gt;"],
         ["関数の引数", "vector&lt;int&gt; Aはコピー。const vector&lt;int&gt;&amp; Aなら読むだけで参照"],
         ["再帰DFS", "呼び出しごとのスタックも消費。深いグラフではstackなどの反復実装を検討"]])))
@@ -949,7 +961,7 @@ ALGORITHM_NOTES = {
     'connected-components-1': '',
     'bipartite-1': '',
     'floyd-warshall-1': '⚠︎ この実装は、各ルートを通るコストが0以上のとき限定',
-    'run-length-1': '⚠︎ 英数字など1文字1バイトの文字列向け。',
+    'run-length-1': '⚠︎ 英数字など1文字1バイトの文字列向け。入力文字列以外の追加メモリは O(1)。',
 
     "prefix-1": "⚠︎ 配列の値を途中で書き換えないとき限定",
     "prefix-2": "⚠︎ 盤面の値を途中で書き換えないとき限定",
@@ -1067,6 +1079,55 @@ def usage_html():
     return "\n".join(paragraphs)
 
 
+# 1つの実装から通常版と広い整数版を作る。以下は入力の制約から確認できる十分条件。
+# 2次元では各中間値も長方形の和になるよう、行の累積と帯同士の差を使う。
+TYPE_BOUNDS = {
+    "prefix-1": "N × 最大の |A[i]|",
+    "prefix-sum-window": "N × 最大の |A[i]|（窓の外も含む）",
+    "prefix-sum-target": "N × 最大の |A[i]| ＋ |K|（sum − K も計算）",
+    "prefix-2": "H × W × マスの絶対値の最大値",
+    "prefix-sum-2d-window": "H × W × マスの絶対値の最大値",
+    "prefix-3": "Q × 加算値の絶対値の最大値（差分も含む）",
+    "imos-2d": "Q × 加算値の絶対値の最大値（四隅の差分も含む）",
+    "graph-2": "N × 辺の最大コスト（次の辺を足す分も含む）",
+    "dijkstra-path": "N × 辺の最大コスト（次の辺を足す分も含む）",
+    "floyd-warshall-1": "2 × N × 辺の最大コスト（経由地の前後を足すため）",
+    "dp-4": "N × 価値の絶対値の最大値",
+    "knapsack-unbounded": "W × 価値の絶対値の最大値（重さは1以上）",
+    "permutation-tour": "N × 移動費用の絶対値の最大値",
+}
+
+
+def add_integer_choice(item):
+    bound = TYPE_BOUNDS.get(item["id"])
+    if not bound:
+        return
+    wide = item["full"]
+    assert "__int128" in wide
+    # decimal は出力時にだけ使う。long long ならそのまま cout に渡せる。
+    normal = wide.replace(WIDE_DECIMAL, "").replace("__int128", "long long")
+    normal = re.sub(r"decimal\((.+?)\)(?= <<|;)", r"\1", normal)
+    assert "decimal(" not in normal and "long long long" not in normal
+    # Keep the units and explanatory suffix outside the inequality.
+    value, sep, suffix = bound.partition("（")
+    condition = value + " ≤ 2⁶³−1" + sep + suffix
+    normal = normal.replace("int main(){", "// long long で安全な目安　" + condition + "\nint main(){")
+    item.update(full=normal, wide=wide, bound=condition)
+
+
+def compact_highlighting(packed):
+    """Share the C++ palette in the standalone page. The JSON export stays self-contained."""
+    colors = {}
+
+    def token(match):
+        name = colors.setdefault(match[1], "tok" + str(len(colors)))
+        return f"<span class={name}>"
+
+    packed = re.sub(r'<span style=\\"color:(#[0-9A-Fa-f]{6})\\">', token, packed)
+    css = "".join(f".cpp-highlight .{name}{{color:{color}}}" for color, name in colors.items())
+    return packed, css
+
+
 def generate():
     groups = [g for g in display_groups() if g["key"] not in HIDDEN_GROUPS]
     for g in groups:
@@ -1092,7 +1153,8 @@ def generate():
     for g in groups:
         examples = [example for base in g["items"] for example in (base, *base.get("extras", []))]
         for item in examples:
-            for field in ("code", "full"):
+            add_integer_choice(item)
+            for field in ("code", "full", "wide"):
                 if field not in item:
                     continue
                 cached = highlighting["items"].get(item["id"], {}).get(field)
@@ -1103,7 +1165,9 @@ def generate():
     (ROOT / "reference-data.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
     template = (ROOT / "page-template.html").read_text(encoding="utf-8").replace("__CODE_USAGE__", usage_html())
     packed = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    (ROOT / "index.html").write_text(with_security_policy(with_bundled_licenses(template.replace("__REFERENCE_DATA__", packed))), encoding="utf-8")
+    packed, css = compact_highlighting(packed)
+    page = template.replace("/*__TOKEN_COLORS__*/", css).replace("__REFERENCE_DATA__", packed)
+    (ROOT / "index.html").write_text(with_security_policy(with_bundled_licenses(page)), encoding="utf-8")
     editor = ROOT / "mobile-editor.html"
     online, offline = editor_pages(editor.read_text(encoding="utf-8"))
     editor.write_text(online, encoding="utf-8")
@@ -1143,7 +1207,12 @@ def generate():
                                       "計算量 "+case["time"]+"　メモリ "+case["memory"]+definition, ""]
                             if case["note"]:
                                 lines += [case["note"], ""]
+                            if "wide" in case:
+                                lines += ["**long long で安全な目安**　" + case["bound"] + "。超える可能性があれば下の __int128 版を使う。", ""]
                             lines += ["```cpp", case["full"].rstrip(), "```", ""]
+                            if "wide" in case:
+                                lines += ["<details><summary>__int128 版（入力値は long long）</summary>", "",
+                                          "```cpp", case["wide"].rstrip(), "```", "", "</details>", ""]
                         continue
                     lines += ["### "+desc, "", "計算量："+item["cost"]+" / 追加メモリ："+item["memory"], "", item["definitions"], ""]
                     if page != "algo": lines += ["```cpp", item["code"], "```", ""]

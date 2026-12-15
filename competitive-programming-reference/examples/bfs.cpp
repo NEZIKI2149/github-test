@@ -21,8 +21,7 @@ int main(){
     while(!Q.empty()){
         int v = Q.front();
         Q.pop();
-        for(int i = 0;i < (int)G.at(v).size();i++){
-            int to = G.at(v).at(i);
+        for(int to : G.at(v)){
             if(dist.at(to) != -1){
                 continue;
             }
@@ -30,7 +29,7 @@ int main(){
             Q.push(to);
         }
     }
-    for(int i = 0;i < N;i++){
-        cout << dist.at(i) << endl;
+    for(int d : dist){
+        cout << d << '\n';
     }
 }

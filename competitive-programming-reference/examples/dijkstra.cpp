@@ -34,27 +34,25 @@ int main(){
         // G.at(b).push_back({a, cost});
     }
     vector<__int128> dist(N, -1); // -1は未到達
-    priority_queue<pair<__int128, int>, vector<pair<__int128, int>>,
-                   greater<pair<__int128, int>>> Q;
+    using State = pair<__int128, int>; // 距離と頂点
+    priority_queue<State, vector<State>, greater<State>> Q;
     dist.at(0) = 0;
     Q.push({0, 0});
     while(!Q.empty()){
-        __int128 d = Q.top().first;
-        int v = Q.top().second;
+        auto [d, v] = Q.top();
         Q.pop();
         if(d != dist.at(v)){
             continue;
         }
-        for(int i = 0;i < (int)G.at(v).size();i++){
-            int to = G.at(v).at(i).first;
-            long long cost = G.at(v).at(i).second;
-            if(dist.at(to) == -1 || dist.at(to) > d+cost){
-                dist.at(to) = d+cost;
+        for(const auto& [to, cost] : G.at(v)){
+            auto candidate = d + cost;
+            if(dist.at(to) == -1 || candidate < dist.at(to)){
+                dist.at(to) = candidate;
                 Q.push({dist.at(to), to});
             }
         }
     }
-    for(int i = 0;i < N;i++){
-        cout << decimal(dist.at(i)) << endl;
+    for(auto d : dist){
+        cout << decimal(d) << '\n';
     }
 }

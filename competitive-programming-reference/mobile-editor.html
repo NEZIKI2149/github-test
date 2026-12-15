@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-JXDI4pptbaf0L0fTOo7p/D8pkQgT+WS+ThR2yWMjLRk=&#x27; &#x27;sha256-r4+/ESf26m6Je+SCbzXV2XF5obSbjAsfdTIbAUlIi5o=&#x27; &#x27;sha256-f74+cXmyY/IxkVxQ6f+ZqDpztwTaprb1hu8SreRYDuQ=&#x27; &#x27;sha256-3iOqEnsSqbYBhCUvUYKDfD4GtJPLQhoWnIOCvj+jhm8=&#x27; &#x27;wasm-unsafe-eval&#x27;; script-src-attr &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;self&#x27;">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-JXDI4pptbaf0L0fTOo7p/D8pkQgT+WS+ThR2yWMjLRk=&#x27; &#x27;sha256-WLztLZczv07ZdYByu96TmP5hfEfQx1tTlxsUCgyCj00=&#x27; &#x27;sha256-f74+cXmyY/IxkVxQ6f+ZqDpztwTaprb1hu8SreRYDuQ=&#x27; &#x27;sha256-3iOqEnsSqbYBhCUvUYKDfD4GtJPLQhoWnIOCvj+jhm8=&#x27; &#x27;wasm-unsafe-eval&#x27;; script-src-attr &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;self&#x27;">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#151b22"><title>スマホC++エディタ | ネジキチートシート</title>
 <style>
@@ -868,9 +868,28 @@ window.addEventListener("pagehide",()=>{
   }
 });
 categoryTabs.addEventListener("click",function(){save();});
+// Textarea offsets count UTF-16 code units. A trailing newline starts an empty line.
+let indexedCode,lineStarts;
+function currentLineStarts(){
+  if(indexedCode!==code){
+    lineStarts=[0];
+    for(let i=code.indexOf("\n");i!==-1;i=code.indexOf("\n",i+1))lineStarts.push(i+1);
+    indexedCode=code;
+  }
+  return lineStarts;
+}
+function lineAt(offset){
+  const starts=currentLineStarts();
+  let lo=0,hi=starts.length;
+  while(lo+1<hi){
+    const mid=Math.floor((lo+hi)/2);
+    if(starts[mid]<=offset)lo=mid;else hi=mid;
+  }
+  return lo;
+}
 function updateCaret(){
-  const before=code.slice(0,head),line=before.split("\n").length-1;
-  const lineText=before.slice(before.lastIndexOf("\n")+1);
+  const line=lineAt(head);
+  const lineText=code.slice(currentLineStarts()[line],head);
   // A DOM measurement follows the textarea's actual font metrics, including tabs and wide characters.
   const style=getComputedStyle(editor);
   caretMeasure.style.font=style.font;
@@ -889,20 +908,22 @@ editor.addEventListener("scroll",function(){syncSyntaxScroll();updateCaret();});
 window.addEventListener("resize",updateCaret);
 function drawLines(){
   renderSelection();
-  const lines=code.split("\n");
+  const starts=currentLineStarts();
   const selectionStart=Math.min(anchor,head),selectionEnd=Math.max(anchor,head);
   const selectionActive=selectionStart!==selectionEnd;
   activeLineMarker.hidden=selectionActive;
-  const firstLine=code.slice(0,selectionActive?selectionStart:head).split("\n").length-1;
+  const firstLine=lineAt(selectionStart);
   // Selection includes the last touched line, including the empty final line after a selected newline.
-  const lastLine=selectionActive?code.slice(0,selectionEnd).split("\n").length-1:firstLine;
+  const lastLine=selectionActive?lineAt(selectionEnd):firstLine;
+  const current=head===selectionStart?firstLine:lastLine;
+  status.textContent="自動保存 · Ln "+(current+1)+", Col "+(head-starts[current]+1);
   // 1行=20px。改行ではなくページ全体が伸びるため、縦スクロールをtextareaに持たせない。
-  editor.style.height=Math.max(110,lines.length*20+18)+"px";
+  editor.style.height=Math.max(110,starts.length*20+18)+"px";
   activeLineMarker.style.top=(9+firstLine*20)+"px";
   activeLineMarker.style.height=((lastLine-firstLine+1)*20)+"px";
-  while(gutter.childElementCount>lines.length)gutter.lastElementChild.remove();
+  while(gutter.childElementCount>starts.length)gutter.lastElementChild.remove();
   const fragment=document.createDocumentFragment();
-  for(let i=gutter.childElementCount;i<lines.length;i++){
+  for(let i=gutter.childElementCount;i<starts.length;i++){
     const button=document.createElement("button");
     button.type="button";
     button.className="line-number";
@@ -935,8 +956,6 @@ function render(){
   renderSyntax();
   drawLines();
   try{editor.setSelectionRange(Math.min(anchor,head),Math.max(anchor,head),head<anchor?"backward":"forward");}catch(_){}
-  const before=code.slice(0,head),lineStart=before.lastIndexOf("\n")+1;
-  status.textContent="自動保存 · Ln "+before.split("\n").length+", Col "+(head-lineStart+1);
   document.getElementById('undo').disabled=!undo.length;
   document.getElementById('redo').disabled=!redo.length;
   document.querySelectorAll(".key.toggle").forEach(function(el){
@@ -1073,8 +1092,6 @@ function readSelection(){
   stopUndoGroup();
   if(editor.selectionDirection==="backward"){anchor=b;head=a;}else{anchor=a;head=b;}
   drawLines();
-  const before=code.slice(0,head);
-  status.textContent="自動保存 · Ln "+before.split("\n").length+", Col "+(head-before.lastIndexOf("\n"));
   save();
 }
 // Tap-to-caret positioning is based on the rendered monospace metrics,
@@ -1825,7 +1842,7 @@ const findPrev=document.getElementById("code-find-prev"),findNext=document.getEl
 let foundOffsets=[],foundIndex=-1,findSource="";
 function revealFoundLine(){
   if(findBar.hidden||foundIndex<0)return;
-  const gutterLine=gutter.children[code.slice(0,foundOffsets[foundIndex]).split("\n").length-1];
+  const gutterLine=gutter.children[lineAt(foundOffsets[foundIndex])];
   if(!gutterLine)return;
   updateCaret();
   const caret=parseFloat(editCaret.style.left);

@@ -8,10 +8,12 @@ using mint = atcoder::modint998244353;
 int main(){
     int N;
     cin >> N;
-    vector<mint> dp(N+2, 0);
-    dp.at(N) = 1;
+    // ゴールから逆に計算。ゴールは1通り、1段先は0通り。
+    mint one = 1, two = 0;
     for(int i = N-1;i >= 0;i--){
-        dp.at(i) = dp.at(i+1) + dp.at(i+2);
+        mint ways = one + two; // 1段先と2段先の通り数
+        two = one;
+        one = ways;
     }
-    cout << dp.at(0).val() << endl;
+    cout << one.val() << '\n';
 }

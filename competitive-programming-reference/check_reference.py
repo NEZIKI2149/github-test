@@ -14,11 +14,15 @@ from security_policy import with_security_policy
 from license_bundle import with_bundled_licenses
 assert page == with_security_policy(with_bundled_licenses(page))
 editor = (ROOT / "mobile-editor.html").read_text(encoding="utf-8")
-from build_reference import editor_pages, visible_notes, usage_html
+from build_reference import editor_pages, visible_notes, usage_html, TYPE_BOUNDS
 offline_editor = ROOT / "mobile-editor-offline.html"
 assert (editor, offline_editor.read_text(encoding="utf-8")) == editor_pages(editor)
 embedded = re.search(r'<script id="reference-data" type="application/json">(.*?)</script>', page, re.S).group(1)
-assert json.loads(embedded) == data
+# Expand the shared palette and check every character and color against the standalone data.
+palette = dict(re.findall(r"\.cpp-highlight \.(tok\d+)\{color:(#[0-9A-Fa-f]{6})\}", page))
+assert palette and "/*__TOKEN_COLORS__*/" not in page
+expanded = re.sub(r"<span class=(tok\d+)>", lambda m: '<span style=\\"color:' + palette[m[1]] + '\\">', embedded)
+assert json.loads(expanded) == data
 assert usage_html() in page and '__CODE_USAGE__' not in page
 public_history = (ROOT / "docs/site-notes.md").read_text(encoding="utf-8")
 for note in data["notes"]:
@@ -51,8 +55,8 @@ class CodeText(HTMLParser):
 
 highlighting = json.loads((ROOT / "syntax-highlighting.json").read_text(encoding="utf-8"))
 for item in items:
-    for field in ("code", "full"):
-        if field == "code" and field not in item:
+    for field in ("code", "full", "wide"):
+        if field not in item:
             continue
         parser = CodeText()
         parser.feed(item[field+"Html"])
@@ -63,6 +67,7 @@ for item in items:
 algorithms = [g for g in data["groups"] if g["page"] == "algo"]
 assert len(algorithms) == 29
 markdown = (ROOT / "docs/algorithms.md").read_text(encoding="utf-8")
+assert set(TYPE_BOUNDS) == {i["id"] for i in items if "wide" in i}
 for g in algorithms:
     base = g["items"][0]
     assert base["cue"]
@@ -71,6 +76,10 @@ for g in algorithms:
     for case in cases:
         assert case["example"] and case["input"] and case["expected"] is not None
         assert case["example"] in markdown and case["full"].rstrip() in markdown
+        if "wide" in case:
+            assert case["wide"].rstrip() in markdown and "__int128" in case["wide"]
+            assert case["bound"] in case["full"] and "long long" in case["full"]
+            assert "__int128" not in case["full"] and "decimal(" not in case["full"]
         assert case["id"] not in keys
 assert {"prefix-sum-window", "prefix-sum-count", "prefix-sum-target", "factorial-array"} <= by_id.keys()
 assert all(len(g["items"]) == 1 and g.get("reading") for g in algorithms)

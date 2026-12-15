@@ -10,7 +10,7 @@ BASE = {
         "区間和 区間クエリ 範囲和 半開区間 prefix sum"),
     "prefix-sum-2d": (
         "指定された長方形の和を返す",
-        "クエリごとに左上と右下が変わる。右下までの和から上と左を引き、二重に引いた左上を足し戻す。",
+        "クエリごとに左上と右下が変わる。指定した行の範囲で、右端までの和から左端の手前までの和を引く。",
         "上段 [1, 2]、下段 [3, 4] で行 [0, 2)、列 [1, 2) → 2 + 4 = 6",
         "矩形和 矩形クエリ 区間和 2次元累積和"),
     "imos": (
@@ -40,7 +40,7 @@ BASE = {
         "並べ替え 辞書順 next_permutation"),
     "equal-pair-count": (
         "配列全体の同じ値のペアを数える",
-        "同じ値を取る添字を2つ選ぶ。出現回数が c なら、順序を区別しないペアは c(c−1)/2 組。",
+        "値を1つ読むたびに、同じ値が前に出た回数だけペアが増える。計 c 回なら 0+1+…+(c−1) = c(c−1)/2 組。",
         "[2, 2, 2, 3, 3] → 2のペアが3組、3のペアが1組で計4組",
         "組合せ 頻度 出現回数"),
     "coordinate-compression": (
@@ -100,7 +100,7 @@ BASE = {
         "全点対最短経路 全点対最短距離 Floyd Warshall"),
     "stair-dp": (
         "すべての段を使えるときの上り方を数える",
-        "1段または2段ずつ進める。各段からゴールまでの通り数を、1段先と2段先の和で求める。",
+        "1段または2段ずつ進める。ゴールから逆にたどり、1段先と2段先の通り数だけを覚えて足す。",
         "5段 → 1段目からの5通りと2段目からの3通りで計8通り",
         "階段DP 場合の数 漸化式"),
     "knapsack": (
@@ -179,7 +179,7 @@ def add_patterns(groups, program, public, wide_decimal):
     }
     for(int l = 0;l <= N-K;l++){
         __int128 sum = S.at(l+K) - S.at(l);
-        cout << decimal(sum) << endl;
+        cout << decimal(sum) << '\\n';
     }
     """, before=wide_decimal, note="⚠︎ 1 ≤ K ≤ N。最大値だけなら、最初の窓の和で初期化すると全要素が負でも正しく求まる。")
 
@@ -199,7 +199,7 @@ def add_patterns(groups, program, public, wide_decimal):
     for(int i = 0;i < Q;i++){
         int l, r;
         cin >> l >> r; // 0始まりの [l, r)
-        cout << S.at(r) - S.at(l) << endl;
+        cout << S.at(r) - S.at(l) << '\\n';
     }
     """, note="⚠︎ 配列も数える条件も途中で変わらないときに使う。")
 
@@ -237,16 +237,18 @@ def add_patterns(groups, program, public, wide_decimal):
     cin >> H >> W >> A >> B;
     vector<vector<__int128>> S(H+1, vector<__int128>(W+1));
     for(int h = 1;h <= H;h++){
+        __int128 row = 0;
         for(int w = 1;w <= W;w++){
             long long x;
             cin >> x;
-            S[h][w] = x + S[h-1][w] + S[h][w-1] - S[h-1][w-1];
+            row += x;
+            S[h][w] = S[h-1][w] + row;
         }
     }
     __int128 best = S[A][B];
     for(int h = A;h <= H;h++){
         for(int w = B;w <= W;w++){
-            __int128 sum = S[h][w] - S[h-A][w] - S[h][w-B] + S[h-A][w-B];
+            __int128 sum = (S[h][w] - S[h-A][w]) - (S[h][w-B] - S[h-A][w-B]);
             best = max(best, sum);
         }
     }
@@ -295,7 +297,7 @@ def add_patterns(groups, program, public, wide_decimal):
     cin >> N >> K;
     vector<long long> A(N);
     int l = 0, ans = 0;
-    __int128 sum = 0;
+    __int128 sum = 0; // 左端を縮める前の和が long long を超える場合に備える
     for(int r = 0;r < N;r++){
         cin >> A.at(r);
         sum += A.at(r);
@@ -317,7 +319,7 @@ def add_patterns(groups, program, public, wide_decimal):
     cin >> N >> K;
     vector<long long> A(N);
     int l = 0, ans = N+1;
-    __int128 sum = 0;
+    __int128 sum = 0; // 左端を縮める前の和が long long を超える場合に備える
     for(int r = 0;r < N;r++){
         cin >> A.at(r);
         sum += A.at(r);
@@ -346,7 +348,7 @@ def add_patterns(groups, program, public, wide_decimal):
         if(popcount(bit) != R){
             continue;
         }
-        __int128 sum = 0;
+        __int128 sum = 0; // 選んだ値の合計だけは long long を超える場合がある
         for(int i = 0;i < N;i++){
             if((bit >> i) & 1ULL){
                 sum += A.at(i);
@@ -399,11 +401,12 @@ def add_patterns(groups, program, public, wide_decimal):
     long long pairs = 0;
     for(long long &x : A){
         cin >> x;
-        pairs += freq[x];
-        freq[x]++;
+        auto& count = freq[x];
+        pairs += count;
+        count++;
     }
     for(long long x : A){
-        cout << pairs - (freq[x]-1) << endl;
+        cout << pairs - (freq[x]-1) << '\\n';
     }
     """)
 
@@ -518,9 +521,9 @@ def add_patterns(groups, program, public, wide_decimal):
                 v = jump[b][v];
             }
         }
-        cout << decimal(sum) << endl;
+        cout << decimal(sum) << '\\n';
     }
-    """, before=wide_decimal, note="⚠︎ 頂点は1始まりで、各頂点の移動先は1つ。0 ≤ K ≤ 10¹⁸。最後の到着点の得点は含めない。")
+    """, before=wide_decimal, note="⚠︎ 頂点は1始まりで、各頂点の移動先は1つ。0 ≤ K ≤ 10¹⁸。最後の到着点の得点は含めない。10¹⁸回分の得点を扱うので、合計には __int128 を使う。")
 
     variant("bfs", "bfs-multi", "各頂点から最寄りの始点までの距離を求める",
             "どの拠点からでも出発できるなら、全拠点を距離0で先にキューへ入れる。",
@@ -685,9 +688,10 @@ def add_patterns(groups, program, public, wide_decimal):
         if(d != dist.at(v)){
             continue;
         }
-        for(auto [to, cost] : G.at(v)){
-            if(dist.at(to) == -1 || d+cost < dist.at(to)){
-                dist.at(to) = d+cost;
+        for(const auto& [to, cost] : G.at(v)){
+            auto candidate = d + cost;
+            if(dist.at(to) == -1 || candidate < dist.at(to)){
+                dist.at(to) = candidate;
                 parent.at(to) = v;
                 Q.push({dist.at(to), to});
             }
@@ -781,21 +785,24 @@ def add_patterns(groups, program, public, wide_decimal):
     int N;
     long long W;
     cin >> N >> W;
-    const __int128 INF = (__int128)W + 1;
-    vector<__int128> dp(1, 0); // dp[v] は価値vを達成する最小の重さ。上限超過はINF
+    vector<long long> dp(1, 0); // 価値vを達成する最小の重さ。上限内で作れないときは -1
     int V = 0;
     for(int i = 0;i < N;i++){
         long long weight;
         int value;
         cin >> weight >> value;
         V += value;
-        dp.resize(V+1, INF);
+        dp.resize(V+1, -1);
         for(int v = V;v >= value;v--){
-            dp.at(v) = min(dp.at(v), dp.at(v-value)+weight);
+            long long prev = dp.at(v-value);
+            if(prev == -1 || weight > W-prev) continue; // 足す前に上限を確認
+            if(dp.at(v) == -1 || prev+weight < dp.at(v)){
+                dp.at(v) = prev+weight;
+            }
         }
     }
     for(int v = V;v >= 0;v--){
-        if(dp.at(v) <= W){
+        if(dp.at(v) != -1){
             cout << v << endl;
             break;
         }
@@ -816,16 +823,14 @@ def add_patterns(groups, program, public, wide_decimal):
         cin >> a;
         broken.at(a) = true;
     }
-    vector<mint> dp(N+2, 0);
-    if(!broken.at(N)){
-        dp.at(N) = 1;
-    }
+    mint one = broken.at(N) ? 0 : 1; // ゴールに立てるときだけ1通り
+    mint two = 0;
     for(int i = N-1;i >= 0;i--){
-        if(!broken.at(i)){
-            dp.at(i) = dp.at(i+1) + dp.at(i+2);
-        }
+        mint ways = broken.at(i) ? mint(0) : one + two;
+        two = one;
+        one = ways;
     }
-    cout << dp.at(0).val() << endl;
+    cout << one.val() << '\\n';
     """, includes="#include <atcoder/modint>\n",
             note="⚠︎ 0段目から出発。壊れたM段は1〜N段目から指定する。余りは998244353で計算し、AtCoder Libraryを使う。")
 
@@ -867,11 +872,12 @@ def add_patterns(groups, program, public, wide_decimal):
     long long ng = *max_element(A.begin(), A.end()) + 1;
     while(ng-ok > 1){
         long long mid = ok + (ng-ok)/2;
-        __int128 count = 0;
+        long long remaining = K;
         for(long long a : A){
-            count += a/mid;
+            remaining -= a/mid;
+            if(remaining <= 0) break; // 必要な本数に達した
         }
-        if(count >= K){
+        if(remaining <= 0){
             ok = mid;
         }
         else{
@@ -887,12 +893,10 @@ def add_patterns(groups, program, public, wide_decimal):
             "O(N)", "O(N)", "階乗表 前計算 配列", "5\n", "1\n2\n6\n24\n120\n", """
     int N;
     cin >> N;
-    vector<int> A = {
-        1, 1, 2, 6, 24, 120, 720,
-        5040, 40320, 362880, 3628800, 39916800, 479001600
-    };
-    A.resize(N+1);
-    for(int i = 1;i < N+1;i++){
-        cout << A.at(i) << endl;
+    vector<int> A(N+1);
+    A[0] = 1; // 0! = 1
+    for(int i = 1;i <= N;i++){
+        A[i] = A[i-1] * i;
+        cout << A[i] << '\\n';
     }
     """, note="⚠︎ この実装はNが1以上12以下のとき限定")
