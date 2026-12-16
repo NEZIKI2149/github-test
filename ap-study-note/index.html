@@ -102,6 +102,11 @@
     .block-unused { background: var(--wash); }
     .block-free { border: 1px dashed var(--accent); padding-inline: .2em; }
     .table-wrap { overflow-x: auto; }
+    .b1-log :is(th, td), .b1-timeline tr > :is(:first-child, :last-child), .b1-roles :is(th, td):nth-child(-n+2), #b-1-4 tr > :last-child { white-space: nowrap; }
+    @media (max-width: 540px) {
+      article[id^="b-1-"] :is(th, td) { font-size: .875rem; line-height: 1.6; padding: .45rem .2rem; }
+      .table-wrap .b1-log :is(th, td) { padding-inline: .12rem; }
+    }
     .logic-wave {
       display: grid; grid-template-columns: 3rem repeat(4, minmax(0, 1fr));
       align-items: center; row-gap: .5rem; max-width: 28rem; margin-block: .7rem 1rem;
@@ -3907,20 +3912,12 @@ return (bestStart, bestLength)</code></pre></div>
       </article>
       <article id="b-1-5" hidden>
         <h1 tabindex="-1">B-1-5　初見のインシデント報告を読み解く</h1>
-        <p class="context">解答の目安は25〜30分です。本番形式で解くときは、全6問の答えを下書きしてから選択肢を開いてください。</p>
-        <h2>設問一覧</h2>
-        <ol style="list-style: none; padding-left: 0">
-          <li>1　承認のない配送先変更に使われたIDと対象の注文を、照合の根拠を添えて55字以内で答える。</li>
-          <li>2　M18で配送先を変更できた原因を、権限設定と運用手順に触れて55字以内で答える。</li>
-          <li>3　外部への情報転送の有無を判断するため、確認できた閲覧の事実と、転送の有無が判明していない理由を答える。続けて、照合する記録、照合に使う項目、照合後に確認する項目を示す。</li>
-          <li>4　影響範囲の調査と並行して、M18での操作の継続を止める二つの処置とその理由を65字以内で答える。</li>
-          <li>5　08:55版と09:10版を全体復元に使わない理由を一つずつ答える。続けて、採用する修正方法と再開前の確認、再開見込み時刻を示す。</li>
-          <li>6　M18の保守契約を続けながら、同じ原因で一時ロールが残ることを防ぐ管理手順を75字以内で答える。</li>
-        </ol>
+        <p class="context">解答の目安は25〜30分です。本番形式で解くときは、設問一覧を開き、全問を手元に下書きしてから選択肢を確認してください。</p>
+        <details data-question-outline><summary>設問一覧（全7問）</summary></details>
         <h2>事例</h2>
         <p>卸売会社U社は受注システムで注文ごとの配送先を管理している。09:13に、配送先が顧客の注文控えと異なるとの報告があった。09:20に出荷指示を止めた時点で、該当する注文はまだ発送されていない。</p>
         <h2>資料A 業務条件と承認記録</h2>
-        <p>外部の保守担当M18は、8月1日から8月31日まで障害調査のために受注情報を閲覧できる。配送先を変更する権限は社内の配送担当だけに許可する。M18には一時的にMIGロールを付けたが、その承認期限は8月7日18:00。点検日は8月12日。社内配送担当U03による注文A273の変更は承認済み。A271とA272には同日の配送先変更の承認がない。</p>
+        <p>外部の保守担当M18は、8月1日から8月31日まで障害調査のために受注情報を閲覧できる。通常、配送先を変更できるのは社内の配送担当だけである。移行作業のため例外としてM18に一時的にMIGロールを付けたが、その承認期限は8月7日18:00。点検日は8月12日。社内配送担当U03による注文A273の変更は承認済み。A271とA272には同日の配送先変更の承認がない。</p>
         <h2>資料B 権限と棚卸し手順</h2>
         <p>閲覧ロールは閲覧のみ。MIGロールは閲覧と配送先変更を許可する。実効権限は、付与中の各ロールで許可される操作の合計。8月12日09:20時点でM18には両方のロールが残っている。契約終了時にアカウントを停止する手順があるが、一時ロールの承認期限を確認して取り消す手順はない。</p>
         <h2>資料C 認証ログと本人の申告</h2>
@@ -3929,11 +3926,9 @@ return (bestStart, bestLength)</code></pre></div>
         <p>09:06／S62／A271／配送先変更成功。09:07／S63／A273／配送先変更成功。09:09／S62／A272／配送先変更成功。09:10／S62／A271／注文詳細の閲覧成功。08:50〜09:20の配送先変更ログは全件取得済み。09:11〜09:14の閲覧・出力ログは欠落し、取得できた記録にS62によるファイル出力成功はない。各資料の時刻基準は共通。</p>
         <h2>資料E 初動手順</h2>
         <p>サインインの停止は新規認証にだけ効く。既存セッションを一括で失効できる。出荷指示の停止は影響を確認するまで継続する。認証・操作のログを保全し、漏えい調査には、別に保存されているファイル転送記録を照合できる。転送記録には時刻・操作元セッション・宛先が残る。</p>
-        <h2>資料F　復旧条件と候補</h2>
-        <p>設問5を見渡す際は、必要に応じて以下の追加資料を開いてください。</p>
         <details>
-          <summary>初動後の調査結果と復旧条件を表示</summary>
-          <p>初動後の調査で、復旧対象の誤変更はA271・A272の2件と確定した。09:35から安全な環境で作業可。09:20の停止を基準に、RPOは15分、RTOは60分。全体復元は復元後の確認を含め30分。書換えから保護され、照合値が一致する08:55時点と09:10時点のバックアップがある。独立保管された注文控えには2件の正しい配送先があり、対象2件だけを修正し、再照合と出荷指示の試験まで20分で終えられる。この方法では、他の注文データに変更を加えず、正常な受注更新を失わない。</p>
+          <summary>複数の資料を読み分けるときの下書き例</summary>
+          <p>設問ごとに「資料のどの行を使うか」「その行から言えること」「判断に足りない情報」を分けてメモします。後から新しい資料を受け取った場合は、最初の報告時点と、追加調査の後で分かったことを分けておきます。</p>
         </details>
         <div data-practice></div>
         <details>
@@ -3944,10 +3939,17 @@ return (bestStart, bestLength)</code></pre></div>
             <p>A272の配送先を独立した記録や顧客確認で確定するまで、全面再開の見込みを見直す。当該注文の出荷保留を継続し、業務責任者へ報告する。</p>
           </details>
         </details>
+        <details>
+          <summary>関連するIPAの過去問で試す（PDF）</summary>
+          <p>後から分かった事実を最初の報告に混ぜず、各時点で判断できたことを整理しましょう。</p>
+          <p>令和7年度春期　午後 問1　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_qs.pdf#page=6" target="_blank" rel="noopener noreferrer">問題</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_ans.pdf#page=1" target="_blank" rel="noopener noreferrer">解答例</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_cmnt.pdf#page=1" target="_blank" rel="noopener noreferrer">採点講評</a></p>
+          <p>令和4年度春期　午後 問1　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_pm_qs.pdf#page=4" target="_blank" rel="noopener noreferrer">問題</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_pm_ans.pdf#page=1" target="_blank" rel="noopener noreferrer">解答例</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_pm_cmnt.pdf#page=1" target="_blank" rel="noopener noreferrer">採点講評</a></p>
+        </details>
       </article>
       <article id="b-1-4" hidden>
         <h1 tabindex="-1">B-1-4　バックアップから業務を復旧できるか判断する</h1>
-        <p class="context">解答の目安は12〜15分です。</p>
+        <p class="context">解答の目安は15〜18分です。</p>
+        <details data-question-outline><summary>設問一覧（全6問）</summary></details>
         <p>T社の受注管理システムでデータが破損した。担当者は復元に使うコピーと、業務を再開できる時刻を判断する。</p>
         <h2>資料A　時系列</h2>
         <ul>
@@ -3956,12 +3958,12 @@ return (bestStart, bestLength)</code></pre></div>
           <li>09:35に、影響を受けた環境から切り離した復旧環境で復元を始められる。時刻基準はすべて共通。</li>
         </ul>
         <h2>資料B　業務条件と試験</h2>
-        <p>業務停止時刻を基準に、失われ得るデータは15分以内（RPO）、業務再開までの時間は75分以内（RTO）とする。復元後、保存済みの資料と受注件数・合計金額が一致し、試験注文を登録して出荷指示を出せることを確認する。この確認には10分かかり、完了後に業務を再開できる。</p>
+        <p>業務停止時刻を基準に、失われ得るデータは15分以内（RPO）、業務再開までの時間は75分以内（RTO）とする。復元後、復元したデータと同じ時点の保存済み資料と受注件数・合計金額が一致し、試験注文を登録して出荷指示を出せることを確認する。この確認には10分かかり、完了後に業務を再開できる。</p>
         <h2>資料C　バックアップ候補</h2>
         <p>「データの時点」はコピーに反映された受注データの時刻。保存時の照合値はコピーとは別に保全されており、コピーの書換えの確認に使う。</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="バックアップ候補の表">
           <table aria-label="バックアップ候補">
-            <thead><tr><th scope="col">候補</th><th scope="col">データの時点</th><th scope="col">保存完了</th><th scope="col">コピーの保全状態</th><th scope="col">復元時間</th></tr></thead>
+            <thead><tr><th scope="col">候補</th><th scope="col">データの時点</th><th scope="col">保存完了</th><th scope="col">コピーの保全状態</th><th scope="col">復元<br>時間</th></tr></thead>
             <tbody>
               <tr><th scope="row">A</th><td>08:50</td><td>08:58</td><td>切り離して保管。照合値と一致。</td><td>20分</td></tr>
               <tr><th scope="row">B</th><td>09:05</td><td>09:12</td><td>保存後は書換え禁止。照合値と一致。</td><td>45分</td></tr>
@@ -3972,6 +3974,14 @@ return (bestStart, bestLength)</code></pre></div>
         </div>
         <h2>資料D　代替運用</h2>
         <p>安全性と両目標を満たす案がなければ業務責任者に報告し、承認を得て手作業で受注を記録する。手作業はシステムの業務再開時刻やデータの復旧時点の計算には含めない。</p>
+        <details>
+          <summary>別の例で確認する　RPOとRTOの時計の読み方</summary>
+          <p>倉庫の在庫管理が13:40に止まりました。業務停止を基準に、失ってよい更新は直前の20分間まで、業務再開は40分以内とします。</p>
+          <ul>
+            <li><strong>RPO（目標復旧時点）</strong>　どの時点のデータまで戻ってよいかを決めます。13:40の20分前は13:20です。13:25時点の正常な在庫に戻せるなら、失う可能性のある更新は15分間で、目標を満たします。<small class="term-name" lang="en">RPO — Recovery Point Objective</small></li>
+            <li><strong>RTO（目標復旧時間）</strong>　いつまでに業務を再開するかを決めます。13:40の40分後は14:20です。13:50に作業を始め、復元に30分、再開前の確認に5分かかると、再開は14:25です。停止から45分を要し、期限を5分過ぎます。<small class="term-name" lang="en">RTO — Recovery Time Objective</small></li>
+          </ul>
+        </details>
         <div data-practice></div>
         <details>
           <summary>復元の条件を変えて解き直す</summary>
@@ -3981,10 +3991,16 @@ return (bestStart, bestLength)</code></pre></div>
             <p>Bのデータの時点は09:05のままで、損失幅は15分。RPOは達成する。09:40から復元45分と確認15分で10:40に再開する見込みなので、RTOの期限10:35を5分超える。</p>
           </details>
         </details>
+        <details>
+          <summary>関連するIPAの過去問で試す（PDF）</summary>
+          <p>上書きが行われる時刻を一つずつ並べ、発見時に残る版を確かめましょう。</p>
+          <p>令和7年度春期　午後 問1　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_qs.pdf#page=6" target="_blank" rel="noopener noreferrer">問題</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_ans.pdf#page=1" target="_blank" rel="noopener noreferrer">解答例</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_cmnt.pdf#page=1" target="_blank" rel="noopener noreferrer">採点講評</a></p>
+        </details>
       </article>
       <article id="b-1-3" hidden>
         <h1 tabindex="-1">B-1-3　不審メールを受けた後の初動を決める</h1>
-        <p class="context">解答の目安は10〜12分です。</p>
+        <p class="context">解答の目安は15〜18分です。</p>
+        <details data-question-outline><summary>設問一覧（全6問）</summary></details>
         <h2>事例</h2>
         <p>S社の情報システム担当は10:20に、社内手続を装った不審メールMの報告を受けた。担当者は次の資料を取得済みで、利用者に社内連絡手段で連絡できる。</p>
         <h2>資料A　利用者の報告とメール配送記録</h2>
@@ -4008,6 +4024,11 @@ return (bestStart, bestLength)</code></pre></div>
         <p>資料Bと時刻基準は共通。閲覧とファイル出力は別々の操作として記録される。</p>
         <h2>資料D　社内手順とサービス仕様</h2>
         <p>アカウント侵害が疑われる場合、対象IDのサインインを一時停止し、既存セッションをすべて失効させる。停止とパスワード再設定だけでは既存セッションが残る。本人を別経路で確認してパスワードを再設定し、利用の再開を判断する。メール配送・認証・サービス操作のログを保全する。</p>
+        <details>
+          <summary>メールの「確認済み」は何を確かめた印か</summary>
+          <p>メールに表示される差出人のアドレスで、@の右側がドメインです。例えば「sales@example.jp」と「office@example.jp」は、差出人欄のドメインがどちらも「example.jp」です。</p>
+          <p>メールを受け取る仕組みが照合した情報と、業務の担当者が依頼を受け付ける前に確認する事項を、それぞれ書き出してみましょう。二つの確認で使う記録は同じでしょうか。</p>
+        </details>
         <div data-practice></div>
         <details>
           <summary>追加の報告で解き直す</summary>
@@ -4017,14 +4038,21 @@ return (bestStart, bestLength)</code></pre></div>
             <p>Qも直ちに保護対象に加える。当該セッションIDで認証ログと操作ログを照合し、発行時の記録と実行された操作を確認する。</p>
           </details>
         </details>
+        <details>
+          <summary>関連するIPAの過去問で試す（PDF）</summary>
+          <p>異常と判断した根拠、初動の作業、追加調査の目的を別々に書き出しましょう。</p>
+          <p>令和4年度秋期　午後 問1　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_pm_qs.pdf#page=4" target="_blank" rel="noopener noreferrer">問題</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_pm_ans.pdf#page=1" target="_blank" rel="noopener noreferrer">解答例</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_pm_cmnt.pdf#page=1" target="_blank" rel="noopener noreferrer">採点講評</a></p>
+          <p>令和5年度春期　午後 問1　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_pm_qs.pdf#page=4" target="_blank" rel="noopener noreferrer">問題</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_pm_ans.pdf#page=1" target="_blank" rel="noopener noreferrer">解答例</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_pm_cmnt.pdf#page=1" target="_blank" rel="noopener noreferrer">採点講評</a></p>
+        </details>
       </article>
       <article id="b-1-2" hidden>
         <h1 tabindex="-1">B-1-2　共有リンクの公開範囲を見直す</h1>
-        <p class="context">解答の目安は8〜10分です。</p>
+        <p class="context">解答の目安は12〜15分です。</p>
+        <details data-question-outline><summary>設問一覧（全6問）</summary></details>
         <h2>事例</h2>
         <p>M社は配送委託先に当日の配送表をクラウドで共有している。配送表には配送先情報が含まれ、公開範囲の点検で設定の不備が見つかった。</p>
         <h2>資料A　業務上の許可</h2>
-        <p>M社の担当者は配送表を編集できる。委託先では担当P・Qだけが各自の登録アカウントで閲覧できる。委託先の他の社員、その他の社外者、未認証の利用者には閲覧を許可しない。</p>
+        <p>M社の担当者は配送表を編集できる。委託先では担当P・Qだけが各自の登録アカウントで閲覧できる。委託先には編集を許可しない。委託先の他の社員、その他の社外者、未認証の利用者には閲覧を許可しない。</p>
         <h2>資料B　共有サービスの仕様</h2>
         <ul>
           <li>親フォルダーから継承したグループ権限、ファイルへの個別付与、共有リンクのうち、どれか一つが閲覧を許可すれば開ける。</li>
@@ -4036,7 +4064,7 @@ return (bestStart, bestLength)</code></pre></div>
         <h2>資料C　配送表の設定</h2>
         <ul>
           <li>親フォルダーの配送連絡グループは閲覧権限を持ち、配送表にもその権限が継承される。グループにはP・Qと担当外のRが所属する。</li>
-          <li>M社担当者には配送表の編集権限を直接付与済み。P・Qへの個別付与はない。</li>
+          <li>M社担当者には配送表の編集権限を直接付与済み。委託先への個別付与はない。</li>
           <li>公開リンクL1は09:00から10:00の点検時まで「リンクを知っている全員」で有効だった。</li>
         </ul>
         <h2>資料D　取得できた閲覧ログ</h2>
@@ -4050,6 +4078,11 @@ return (bestStart, bestLength)</code></pre></div>
           </tbody>
         </table>
         <p>09:40〜09:50のログは収集障害で欠落している。取得できた記録にRの配送表閲覧成功は見当たらない。</p>
+        <details>
+          <summary>用語を確認する　権限の継承と個別付与</summary>
+          <p>フォルダーの中にあるファイルを調べるときは、どこで権限を設定したかに注目します。フォルダーに設定した権限を中のファイルが引き継ぐのが<strong>継承</strong>、特定のファイルに直接権限を設定するのが<strong>個別付与</strong>です。</p>
+          <p>例えば、研修用フォルダーに動画とテキストがあるとします。受講者グループがフォルダーの閲覧権限を持ち、両方のファイルがその権限を継承していれば、受講者は両方を開けます。講師だけに動画の編集権限を直接付けても、テキストの編集権限は増えません。</p>
+        </details>
         <div data-practice></div>
         <details>
           <summary>別の設定で解き直す</summary>
@@ -4060,12 +4093,25 @@ return (bestStart, bestLength)</code></pre></div>
             <p>Rへの個別付与が残るため、その付与を削除する。P・Qはグループ経由で閲覧を続けられる。</p>
           </details>
         </details>
+        <details>
+          <summary>関連するIPAの過去問で試す（PDF）</summary>
+          <p>システムで許可される操作と、会社が許可する操作を区別して読みましょう。</p>
+          <p>令和6年度春期　午後 問1　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_pm_qs.pdf#page=7" target="_blank" rel="noopener noreferrer">問題</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_pm_ans.pdf#page=1" target="_blank" rel="noopener noreferrer">解答例</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_pm_cmnt.pdf#page=1" target="_blank" rel="noopener noreferrer">採点講評</a></p>
+          <p>令和7年度秋期　午後 問1　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_qs.pdf#page=6" target="_blank" rel="noopener noreferrer">問題</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_ans.pdf#page=1" target="_blank" rel="noopener noreferrer">解答例</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_cmnt.pdf#page=1" target="_blank" rel="noopener noreferrer">採点講評</a></p>
+        </details>
       </article>
       <article id="b-1-1" hidden>
         <h1 tabindex="-1">B-1-1　契約終了後に使われたIDを追う</h1>
-        <p class="context">解答の目安は8〜10分です。</p>
+        <p class="context">解答の目安は12〜15分です。</p>
+        <details data-question-outline><summary>設問一覧（全6問）</summary></details>
+        <details>
+          <summary>B-1の進め方と、記述で確かめること</summary>
+          <p>1〜4で資料の読み方を練習し、5で初見の報告書に挑みます。6〜10で端末、暗号、委託先などの判断を練習したら、11・12は各25〜30分で解いてみましょう。</p>
+          <p>例えば「作業記録を点検する目的」を問われたら、「週に1回点検する」では手順しか伝わりません。「承認のない作業を早く見つけるため」のように、何を達成したいのかを書きます。</p>
+          <p>選択肢を見る前に答案を書き、解答例と違う言い回しでも、必要な根拠と結論が書けているかを確かめてください。各単元の末尾から、同じ考え方を使うIPAの過去問に進めます。</p>
+        </details>
         <h2>事例</h2>
-        <p>H社は顧客台帳の更新業務を委託し、委託先担当者ごとにIDを発行している。認証とファイル操作の両方に記録されるセッションIDは、ログイン成功後の一連の操作を識別する番号である。ログの時刻基準は共通で、ダウンロードの成功はファイルが取得されたことを示す。操作者の氏名は記録されない。</p>
+        <p>H社は顧客台帳の更新業務を委託し、委託先担当者ごとにIDを発行している。認証とファイル操作の両方に記録されるセッションIDは、ログイン成功後の一連の操作を識別する番号である。資料B・Cはどちらも7月1日のログで、時刻基準は共通である。ダウンロードの成功はファイルが取得されたことを示す。操作者の氏名は記録されない。</p>
         <h2>資料A　契約・権限台帳</h2>
         <ul>
           <li>EXT-17は契約K17の担当者に割り当てられ、利用期限は6月30日18:00。顧客台帳のダウンロード権限があり、7月1日09:30時点でIDは有効。</li>
@@ -4090,6 +4136,11 @@ return (bestStart, bestLength)</code></pre></div>
         </table>
         <h2>資料D　手続と処理記録</h2>
         <p>契約担当は契約台帳に終了を記録する。ID管理者は停止依頼を受けたときだけIDを無効化する。終了情報をID管理者へ通知する手順はない。K17の終了は登録済みで、EXT-17の停止依頼・処理は未登録である。</p>
+        <details>
+          <summary>二つのログをどうつなぐか迷ったら</summary>
+          <p>例えば、同じ人が窓口と事務室の端末に順にログインし、先にログインした窓口の端末でファイルを開くことがあります。二つのログインに別々のセッションIDが発行されていれば、どちらのログインに続く操作かを区別できます。</p>
+          <p>操作の行から認証の行へ戻るときは、両方にある項目を探します。その値を照合した後で、認証と操作の順序が時刻と矛盾しないか確かめます。</p>
+        </details>
         <div data-practice></div>
         <details>
           <summary>別のログで解き直す</summary>
@@ -4104,6 +4155,492 @@ return (bestStart, bestLength)</code></pre></div>
             <p>セッションIDがS82で一致するため、EXT-31で配送先一覧がダウンロードされた。</p>
             <p><strong>解説</strong>　操作時刻に最も近い認証はS83ですが、取得の記録と一致するのはS82です。</p>
           </details>
+        </details>
+        <details>
+          <summary>関連するIPAの過去問で試す（PDF）</summary>
+          <p>ログを照合する目的と、その結果から判断できる範囲を自分の言葉で説明しましょう。</p>
+          <p>令和4年度春期　午後 問1　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_pm_qs.pdf#page=4" target="_blank" rel="noopener noreferrer">問題</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_pm_ans.pdf#page=1" target="_blank" rel="noopener noreferrer">解答例</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_pm_cmnt.pdf#page=1" target="_blank" rel="noopener noreferrer">採点講評</a></p>
+        </details>
+      </article>
+      <article id="b-1-6" hidden>
+        <h1 tabindex="-1">B-1-6　利用者と端末の両方で接続を判断する</h1>
+        <p class="context">解答の目安は15〜20分です。</p>
+        <details data-question-outline><summary>設問一覧（全6問）</summary></details>
+        <h2>事例</h2>
+        <p>N出版社の校正担当者は、社内と出張先の両方で、クラウド上の未公開原稿を読む。校正部は、閲覧を許可する業務上の条件と、実際のサービスの判定が合っているかを点検する。</p>
+        <h2>資料A　校正部が定めた閲覧条件</h2>
+        <p>対象は校正担当者が原稿を1件開いて読む操作である。社内でも社外でも、原稿を開く時点で次の三つを全て満たす場合に限り、閲覧を許可する。</p>
+        <ul>
+          <li>利用者の本人確認が成功している。</li>
+          <li>使用中の端末が会社の管理台帳に登録されている。</li>
+          <li>その端末の現在の状態が利用基準に適合している。</li>
+        </ul>
+        <p>端末の登録の有無は台帳で調べる。利用基準への適合状況は、端末の更新状況などを点検する管理サービスに照会する。照会結果が得られないときは「不明」とし、閲覧を許可しない。</p>
+        <h2>資料B　現在のサービスの判定規則</h2>
+        <p>接続時に項番1から順に調べ、最初に条件を満たした行の結果を採用する。その後の行は調べない。条件に書かれていない項目は判定に使わない。接続中は、次の原稿を開くときも接続時の結果を使う。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="現行の判定規則"><table>
+          <caption>原稿の閲覧を許可するかどうかの判定順</caption>
+          <thead><tr><th scope="col">項番</th><th scope="col">条件</th><th scope="col">結果</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1</th><td>社内からの接続で、本人確認が成功</td><td>許可</td></tr>
+            <tr><th scope="row">2</th><td>本人確認が成功し、端末が登録済みで、状態が適合</td><td>許可</td></tr>
+            <tr><th scope="row">3</th><td>上のどの条件にも当てはまらない</td><td>拒否</td></tr>
+          </tbody>
+        </table></div>
+        <h2>資料C　接続時の閲覧記録</h2>
+        <p>各行は、校正担当者が新たに接続して最初の原稿を開こうとしたときの記録である。端末の登録と状態は、判定に使わない場合でも記録する。表の各値はその行の時刻のもので、接続から最初の閲覧要求までに変化はない。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="校正担当者による初回の閲覧要求"><table class="b1-log">
+          <caption>同じ日の初回閲覧の記録と実際の判定結果</caption>
+          <thead><tr><th scope="col">記<br>号</th><th scope="col">時刻</th><th scope="col">場所</th><th scope="col">本人<br>確認</th><th scope="col">端末<br>登録</th><th scope="col">端末<br>状態</th><th scope="col">結果</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">ア</th><td>09:00</td><td>社内</td><td>成功</td><td>登録済み</td><td>適合</td><td>許可</td></tr>
+            <tr><th scope="row">イ</th><td>09:03</td><td>社外</td><td>成功</td><td>登録済み</td><td>適合</td><td>許可</td></tr>
+            <tr><th scope="row">ウ</th><td>09:05</td><td>社内</td><td>成功</td><td>登録済み</td><td>不明</td><td>許可</td></tr>
+            <tr><th scope="row">エ</th><td>09:08</td><td>社外</td><td>成功</td><td>未登録</td><td>不明</td><td>拒否</td></tr>
+            <tr><th scope="row">オ</th><td>09:15</td><td>社内</td><td>失敗</td><td>登録済み</td><td>適合</td><td>拒否</td></tr>
+            <tr><th scope="row">カ</th><td>09:20</td><td>社外</td><td>成功</td><td>登録済み</td><td>不適合</td><td>拒否</td></tr>
+          </tbody>
+        </table></div>
+        <details>
+          <summary>別の例で確認する　認証と認可</summary>
+          <p>図書館の職員が職員証を使い、どの職員として貸出システムを利用するかを確かめるのが<strong>認証</strong>です。その職員が図書の貸出処理や蔵書の削除を行ってよいか、操作ごとに権限を判定するのが<strong>認可</strong>です。例えば、貸出担当の職員は本人確認に成功しても、蔵書を削除する権限がなければ削除できません。</p>
+        </details>
+        <div data-practice></div>
+        <details>
+          <summary>条件を変えて解き直す</summary>
+          <p>資料Cの記録ウで、接続場所だけを社外に変えます。本人確認は成功、端末は登録済み、端末状態は不明のままです。資料Bの規則ではどの項番が適用され、結果は資料Aの条件と一致しますか。</p>
+          <details>
+            <summary>模範解答を表示</summary>
+            <p>項番3で拒否され、資料Aの条件と一致します。社外なので項番1に該当せず、端末状態が不明なので項番2にも該当しません。資料Aでは接続場所が変わっても、端末の適合を確かめられなければ拒否します。</p>
+          </details>
+        </details>
+        <details>
+          <summary>関連するIPAの過去問で試す（PDF）</summary>
+          <p>構成図と表を往復し、どこで何を確認するのかを確かめましょう。</p>
+          <p>令和6年度春期　午後 問1　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_pm_qs.pdf#page=7" target="_blank" rel="noopener noreferrer">問題</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_pm_ans.pdf#page=1" target="_blank" rel="noopener noreferrer">解答例</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_pm_cmnt.pdf#page=1" target="_blank" rel="noopener noreferrer">採点講評</a></p>
+        </details>
+      </article>
+      <article id="b-1-7" hidden>
+        <h1 tabindex="-1">B-1-7　電子署名と暗号化で守れる範囲を見分ける</h1>
+        <p class="context">解答の目安は15〜20分です。</p>
+        <details data-question-outline><summary>設問一覧（全6問）</summary></details>
+        <h2>事例</h2>
+        <p>光設計の佐野は部品の加工を外部に委託するため、承認済みの発注票に従って図面をメールで送る。今回送るのは図面D24である。図面は、その加工を委託した会社の登録担当者だけに開示できる。</p>
+        <h2>資料A　発注票と送付先台帳</h2>
+        <p>承認済みの発注票には、図面D24の委託先コードはT3、図面D42の委託先コードはT8とある。図面ごとに発注票は1件である。送付先台帳は、契約担当者が取引先に確認して登録したものである。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="委託先コードと送付先の対応"><table class="b1-log">
+          <caption>送付先台帳の抜粋</caption>
+          <thead><tr><th scope="col">コード</th><th scope="col">会社<br>担当者</th><th scope="col">登録アドレス</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">T3</th><td>東工業<br>井上</td><td>inoue@east.example</td></tr>
+            <tr><th scope="row">T8</th><td>西工業<br>伊藤</td><td>ito@west.example</td></tr>
+          </tbody>
+        </table></div>
+        <h2>資料B　鍵と電子証明書</h2>
+        <p>各人の公開鍵と秘密鍵は対になっている。公開鍵は相手に渡せるが、秘密鍵は表の保有者だけが使える。鍵の漏えいや貸し借りはない。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="各人と認証局が持つ鍵の記号"><table>
+          <caption>鍵を区別するための記号</caption>
+          <thead><tr><th scope="col">保有者</th><th scope="col">公開鍵</th><th scope="col">秘密鍵</th><th scope="col">今回の用途</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">東工業の井上</th><td>ア</td><td>イ</td><td>井上宛ての共通鍵の保護</td></tr>
+            <tr><th scope="row">光設計の佐野</th><td>ウ</td><td>エ</td><td>図面の署名とその検証</td></tr>
+            <tr><th scope="row">西工業の伊藤</th><td>オ</td><td>カ</td><td>伊藤宛ての共通鍵の保護</td></tr>
+            <tr><th scope="row">認証局N</th><td>キ</td><td>ク</td><td>電子証明書の発行とその検証</td></tr>
+          </tbody>
+        </table></div>
+        <p>認証局Nは、各人のメールアドレスと公開鍵を記載した電子証明書に、Nの秘密鍵で直接署名して発行する。各社はNの公開鍵を事前に信頼できる方法で入手している。各証明書の有効期間、失効の有無、鍵の利用目的については確認済みで、問題はない。</p>
+        <h2>資料C　図面の送信と受信</h2>
+        <ol>
+          <li>佐野が自分の秘密鍵で図面に電子署名を付ける。署名の対象は図面の内容で、メールの宛先や発注票は含まない。</li>
+          <li>送信のたびに新しい共通鍵を作り、署名付きの図面を暗号化する。受信時には同じ共通鍵で図面を復号する。</li>
+          <li>宛先に選んだ1人の電子証明書から公開鍵を取り出し、共通鍵を暗号化する。暗号化した共通鍵と図面を一緒に送る。</li>
+          <li>受信側では、共通鍵の暗号化に使った公開鍵と対になる秘密鍵で共通鍵を取り出す。図面を復号した後、署名に使った秘密鍵と対になる公開鍵で図面の署名を検証する。</li>
+        </ol>
+        <p>図面は1件で数十MBになる。方式を選ぶ際、同じ量の短いデータで暗号化と復号を繰り返して比較したところ、公開鍵暗号の方が共通鍵暗号よりも処理に時間がかかった。</p>
+        <h2>資料D　送信画面の点検</h2>
+        <p>送信画面では図面を指定し、次に宛先を1件選ぶ。送信前にソフトが受信者の電子証明書の署名を検証し、証明書にあるメールアドレスが画面で選んだ宛先と一致することを確かめる。ソフトは発注票を参照しない。図面を開くための共通鍵は資料Cの方法だけで届ける。</p>
+        <details>
+          <summary>別の例で確認する　署名を確かめる対象</summary>
+          <p>大学が卒業証明書に電子署名を付け、卒業生が提出先への申請書に自分の電子署名を付けました。卒業証明書を検証するときに使うのは大学の公開鍵です。申請書の署名を検証するときは卒業生の公開鍵を使います。二つの書類が同じメールで届いても、誰がどの書類に署名したかを分けて考えます。</p>
+        </details>
+        <div data-practice></div>
+        <details>
+          <summary>配送先だけが変わった場合で解き直す</summary>
+          <p>佐野が図面D24に署名し、共通鍵を井上の公開鍵で暗号化した後、配送上の誤りでメールが伊藤だけに届きました。暗号化した共通鍵と図面はそのままです。伊藤は図面を読めますか。図面の内容を守れたかと、送付の目的を達成できたかを分けて答えてください。</p>
+          <details>
+            <summary>模範解答を表示</summary>
+            <p>伊藤は井上の秘密鍵を使えず、共通鍵を取り出せないので、図面の内容は読めません。図面の機密性は保たれますが、井上には届いていないので送付の目的は達成できません。</p>
+            <p>宛先の選択時に伊藤の公開鍵を使った場合は、伊藤自身の秘密鍵で共通鍵を取り出せます。どの時点で相手が変わったかが判断の分かれ目です。</p>
+          </details>
+        </details>
+        <details>
+          <summary>関連するIPAの過去問で試す（PDF）</summary>
+          <p>処理ごとに使う鍵の持ち主と、処理によって守れるものを整理しましょう。</p>
+          <p>令和5年度秋期　午後 問1　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_pm_qs.pdf#page=4" target="_blank" rel="noopener noreferrer">問題</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_pm_ans.pdf#page=1" target="_blank" rel="noopener noreferrer">解答例</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_pm_cmnt.pdf#page=1" target="_blank" rel="noopener noreferrer">採点講評</a></p>
+        </details>
+      </article>
+      <article id="b-1-8" hidden>
+        <h1 tabindex="-1">B-1-8　会員情報の保存方法と認証を見直す</h1>
+        <p class="context">解答の目安は15〜20分です。</p>
+        <details data-question-outline><summary>設問一覧（全6問）</summary></details>
+        <h2>事例</h2>
+        <p>劇場の会員サービスを運営するH社では、閲覧権限の設定に誤りがあり、集計係の1人が業務に不要な会員の電話番号を読んだことが分かった。記録の書換えやサービスの停止はなかった。H社は会員台帳の保存方法と、各業務で情報を利用できる範囲を見直す。</p>
+        <h2>資料A　業務で必要な情報</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="会員サービスの業務と情報の用途"><table class="b1-roles">
+          <caption>見直し後も続ける業務</caption>
+          <thead><tr><th scope="col">機能</th><th scope="col">利用者</th><th scope="col">必要な処理</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">ログイン</th><td>会員</td><td>入力されたパスワードが登録時と一致するかを確かめる。登録時のパスワードを表示する業務はない。</td></tr>
+            <tr><th scope="row">連絡</th><td>連絡係</td><td>公演時刻が変更されたとき、担当公演の予約者の電話番号を全桁表示して電話をかける。</td></tr>
+            <tr><th scope="row">集計</th><td>集計係</td><td>公演ごとの予約人数を集計する。個々の会員の電話番号は使わない。</td></tr>
+          </tbody>
+        </table></div>
+        <p>連絡係は担当外の公演や、時刻変更のない公演の電話番号を閲覧してはならない。システムは職員ごとの担当公演、時刻変更の有無、各公演の予約者を把握している。</p>
+        <h2>資料B　パスワードの照合に使う値</h2>
+        <p>パスワードの保存には、パスワード専用のハッシュ関数で作る検証値を使う。ログイン時は入力に対応する検証値を求め、登録時の検証値と照合する。台帳にはパスワードそのものを保存しない。</p>
+        <p>検証値は、パスワードと、ソルトと呼ばれる付加情報に応じて決まる。両方が同じなら検証値も同じになる。H社はソルトに会員ごとに異なるランダムな値を使い、各会員の検証値と一緒に台帳に保存する。ソルトは秘密にする情報として扱わない。</p>
+        <h2>資料C　台帳の保管用コピーに関する比較</h2>
+        <p>電話番号を暗号化する場合を想定して、台帳の保管用コピーに含める情報を比較した。どちらの案でも、コピーには会員番号、ソルト、検証値、暗号化した電話番号が入る。暗号化した電話番号を元に戻すには復号鍵が必要である。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="保管用コピーと復号鍵の関係"><table>
+          <caption>電話番号の復号鍵をどこに保管するか</caption>
+          <thead><tr><th scope="col">案</th><th scope="col">保管用コピー</th><th scope="col">鍵の管理</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">甲</th><td>台帳に加え、復号鍵も含める</td><td>コピー内の鍵はそのまま利用できる。</td></tr>
+            <tr><th scope="row">乙</th><td>台帳だけを含める</td><td>復号鍵は別の鍵管理サービスだけで保管し、外部に渡さない。</td></tr>
+          </tbody>
+        </table></div>
+        <h2>資料D　乙案で設定できる権限</h2>
+        <p>鍵管理サービスは、復号を依頼できる機能を個別に指定できる。許可した機能から依頼を受けると、復号した電話番号をその機能に返す。職員が直接、鍵管理サービスに依頼することはできない。</p>
+        <p>各機能では、どの職員にどの会員の情報を表示できるかを決められる。画面の表示項目を隠すだけでは、その機能から鍵管理サービスへ復号を依頼する権限は変わらない。</p>
+        <details>
+          <summary>別の例で確認する　照合と復号</summary>
+          <p>申請書を受け取ったとき、保管済みの書類と同じ内容かを確かめるのが<strong>照合</strong>です。暗号化して保管した申請書を、審査担当者が読める形に戻すのが<strong>復号</strong>です。内容が一致するかを確かめる作業と、元の文章を読む作業では、必要な結果が異なります。</p>
+        </details>
+        <div data-practice></div>
+        <details>
+          <summary>条件を変えて解き直す</summary>
+          <p>乙案で連絡機能だけに復号依頼を許可した後、集計機能にも復号依頼の権限を追加しました。鍵の保管場所と、集計画面に予約人数だけを表示する設定は変わりません。保管用コピーだけが流出した場合の保護と、集計機能が扱える情報はそれぞれどう変わりますか。</p>
+          <details>
+            <summary>模範解答を表示</summary>
+            <p>保管用コピーには引き続き鍵が含まれず、そのコピーだけでは電話番号を復号できません。一方、集計機能も復号した電話番号を受け取れるようになり、集計に不要な権限が増えます。権限の追加だけで、集計係が実際に電話番号を読んだとは判断できません。</p>
+          </details>
+        </details>
+        <details>
+          <summary>関連するIPAの過去問で試す（PDF）</summary>
+          <p>漏えいしたと仮定する情報と、別に管理されている情報に印を付けましょう。</p>
+          <p>令和6年度秋期　午後 問1　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_pm_qs.pdf#page=6" target="_blank" rel="noopener noreferrer">問題</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_pm_ans.pdf#page=1" target="_blank" rel="noopener noreferrer">解答例</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_pm_cmnt.pdf#page=1" target="_blank" rel="noopener noreferrer">採点講評</a></p>
+        </details>
+      </article>
+      <article id="b-1-9" hidden>
+        <h1 tabindex="-1">B-1-9　端末の異常を調べ、業務を継続する</h1>
+        <p class="context">解答の目安は15〜20分です。</p>
+        <details data-question-outline><summary>設問一覧（全6問）</summary></details>
+        <h2>事例</h2>
+        <p>市民講座の受付では、受講者の氏名が入った受講票を扱う。09:40に、情報システム部の対応チームが受講票の一括印刷について二つの通知を確認した。受付はこの後も続く。どの端末の利用を止め、何を調べるかを決める。</p>
+        <h2>資料A　当日の作業予定</h2>
+        <p>一括印刷の依頼は、時間帯、端末、作業内容の全てが承認済みの予定に合う場合に限り、通常の作業として扱う。09:40時点で確認できた予定は次のとおりである。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="受付端末ごとの承認済み作業"><table>
+          <caption>午前の作業予定表の抜粋</caption>
+          <thead><tr><th scope="col">端末</th><th scope="col">時間帯</th><th scope="col">承認済みの作業</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">K2</th><td>09:30〜09:45</td><td>講座L6の受講票を一括印刷する。</td></tr>
+            <tr><th scope="row">K3</th><td>09:00〜12:00</td><td>申込みを登録し、窓口で受講票を1人分ずつ印刷する。</td></tr>
+          </tbody>
+        </table></div>
+        <h2>資料B　端末の記録と監視通知</h2>
+        <p>端末で起きた動作を記録し、異常の発見やその後の調査・対応に役立てる仕組みを<strong>EDR</strong>と呼ぶ。ここではEDRが受講票の一括印刷の依頼を記録するたびに、対応チームに通知する。承認済みの業務でも同じ通知が届く。<small class="term-name" lang="en">EDR — Endpoint Detection and Response</small></p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="二つの監視通知と対応する端末の記録"><table>
+          <caption>通知に添えられた端末の記録</caption>
+          <thead><tr><th scope="col">通知</th><th scope="col">依頼時刻</th><th scope="col">端末</th><th scope="col">依頼内容</th><th scope="col">印刷番号</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">ア</th><td>09:34</td><td>K3</td><td>講座L6の受講票の一括印刷</td><td>P71</td></tr>
+            <tr><th scope="row">イ</th><td>09:35</td><td>K2</td><td>講座L6の受講票の一括印刷</td><td>P72</td></tr>
+          </tbody>
+        </table></div>
+        <p>印刷番号は依頼ごとに異なる。端末には依頼までが記録され、紙が何枚出たかは、別に保存するプリンターの出力記録に印刷番号とともに残る。各記録の時刻基準は共通である。</p>
+        <h2>資料C　予定と合わない通知を受けた場合の分担</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="通常作業と確認できないときの担当と処置"><table>
+          <caption>受付での初動とその後の調査</caption>
+          <thead><tr><th scope="col">担当</th><th scope="col">時点</th><th scope="col">行うこと</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">対応チーム</th><td>予定との不一致を確認したとき</td><td>該当端末の利用者に連絡し、その端末だけを業務ネットワークから隔離する。</td></tr>
+            <tr><th scope="row">端末の利用者</th><td>連絡を受けた直後</td><td>対象端末での操作をやめる。調査に必要な情報が失われないよう、電源を切ったり再起動したりしない。内線で窓口責任者に報告する。</td></tr>
+            <tr><th scope="row">対応チーム</th><td>隔離後</td><td>端末とプリンターの記録を保全し、実際の出力状況と原因を調べる。</td></tr>
+          </tbody>
+        </table></div>
+        <h2>資料D　受付の継続と元の端末の再接続</h2>
+        <ul>
+          <li><strong>受付の継続</strong>　ほかの端末に影響がなければ、窓口責任者は点検済みの予備端末の利用を許可できる。処理の途中で止めた申込みは、受付担当者が申込番号で受付台帳を調べ、未登録の場合だけ入力し直す。登録結果が分からなければ保留する。</li>
+          <li><strong>再接続</strong>　隔離した端末について、対応チームが原因への対処を終え、再点検で異常がないことを確認し、結果を情報システム部長に報告する。再接続を許可できるのは、報告を受けた情報システム部長だけである。</li>
+        </ul>
+        <details>
+          <summary>別の例で確認する　依頼の記録と完了の記録</summary>
+          <p>図書館の端末に「予約通知メールを送信依頼」と記録されました。送信を依頼した時点では、相手先のメールサーバが受け取ったかは分かりません。依頼番号を使って配送記録を調べると、その依頼が受け付けられた後の結果を追えます。配送が成功しても、利用者が読んだかどうかは別の確認が必要です。</p>
+        </details>
+        <div data-practice></div>
+        <details>
+          <summary>臨時作業票を追加して解き直す</summary>
+          <p>資料Cの手順でK3を隔離した後、09:20に承認された臨時作業票が見つかりました。K3でも09:30〜09:45に講座L6の受講票を一括印刷できると書かれています。臨時作業票は資料Aの予定に追加されます。通知アの見方はどう変わりますか。窓口責任者はK3の再接続を許可できますか。</p>
+          <details>
+            <summary>模範解答を表示</summary>
+            <p>通知アの端末、時間帯、作業内容が追加の予定に合うので、予定外の依頼とはいえなくなります。窓口責任者は再接続を許可できません。既に隔離したK3は、対応チームが臨時作業票を踏まえて原因と対応を確認し、再点検の結果を報告した後、情報システム部長が再接続を判断します。</p>
+          </details>
+        </details>
+        <details>
+          <summary>関連するIPAの過去問で試す（PDF）</summary>
+          <p>通常業務の記述を先に見つけ、今だけ起きている現象を探しましょう。</p>
+          <p>令和4年度秋期　午後 問1　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_pm_qs.pdf#page=4" target="_blank" rel="noopener noreferrer">問題</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_pm_ans.pdf#page=1" target="_blank" rel="noopener noreferrer">解答例</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_pm_cmnt.pdf#page=1" target="_blank" rel="noopener noreferrer">採点講評</a></p>
+          <p>令和5年度春期　午後 問1　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_pm_qs.pdf#page=4" target="_blank" rel="noopener noreferrer">問題</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_pm_ans.pdf#page=1" target="_blank" rel="noopener noreferrer">解答例</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_pm_cmnt.pdf#page=1" target="_blank" rel="noopener noreferrer">採点講評</a></p>
+        </details>
+      </article>
+      <article id="b-1-10" hidden>
+        <h1 tabindex="-1">B-1-10　委託先の管理とソフトウェアの影響調査</h1>
+        <p class="context">解答の目安は15〜20分です。</p>
+        <details data-question-outline><summary>設問一覧（全6問）</summary></details>
+        <h2>事例</h2>
+        <p>教材を販売する白葉社は、帳票システムの保守を北帆社に委託している。白葉社は契約の更新に向けて、委託先の作業をどのように管理しているかを点検した。その後、システムに組み込んでいる部品の提供元から、特定の版に関する通知が届いた。会社名、部品名、版、記録はいずれも架空のものである。</p>
+        <h2>資料A　保守の委託に関する取決め</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="白葉社の委託基準と北帆社との契約の比較"><table>
+          <caption>白葉社の基準と現行契約の抜粋</caption>
+          <thead><tr><th scope="col">項番</th><th scope="col">白葉社の委託基準</th><th scope="col">北帆社との現行契約</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1</th><td>作業者を個人ごとに識別できるようにする。</td><td>各作業者に専用のIDを割り当て、共用を禁止する。</td></tr>
+            <tr><th scope="row">2</th><td>委託先が作業を別会社に任せる場合は、事前に白葉社が書面で承認する。</td><td>北帆社は別会社に作業を任せた場合、月末に会社名と作業内容を白葉社に報告する。</td></tr>
+            <tr><th scope="row">3</th><td>作業の翌営業日までに白葉社が作業記録を受け取る。</td><td>北帆社は作業した日のうちに記録を白葉社へ提出する。</td></tr>
+          </tbody>
+        </table></div>
+        <h2>資料B　作業前の周知と作業後の点検</h2>
+        <p>白葉社は、作業者ごとのID、時刻、操作内容、対象の帳票名をシステムに記録する。作業前に北帆社の各作業者に、誰が何をしたかが記録され、後で点検されることを伝える。</p>
+        <p>白葉社の管理担当者は翌朝、実際の操作記録を承認票と照合する。次の作業で認められた操作は承認票に記載されたものだけで、追加承認はない。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="作業番号S3の承認内容と操作記録"><table>
+          <caption>同じ作業番号S3についての記録</caption>
+          <thead><tr><th scope="col">記録の種類</th><th scope="col">作業者ID</th><th scope="col">帳票と操作</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">承認票</th><td>H12</td><td>入荷表の出力</td></tr>
+            <tr><th scope="row">操作記録</th><td>H12</td><td>入荷表の出力、在庫表の出力</td></tr>
+          </tbody>
+        </table></div>
+        <h2>資料C　部品の通知と稼働中のシステムの台帳</h2>
+        <p>6月10日09:00、部品の提供元から「帳票部品『彩簿L』の2.3版と2.4版だけに、印刷時に一部の項目が欠ける問題がある。該当する場合は2.5版に更新すること」と通知が届いた。白葉社は、対象の確認と必要な更新を<strong>6月12日17:00まで</strong>に完了することにした。</p>
+        <p>システムを管理する単位ごとに資産記号を付けている。保守で変わる可能性があるのは部品の版だけで、部品名は変わらない。保守後に実際の版を確認した記録があれば、台帳の版を現行版として扱える。保守によって版が変わらない場合もある。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="帳票部品の版の確認日と最終保守日"><table>
+          <caption>6月10日09:00現在の資産台帳（日付は全て同じ年）</caption>
+          <thead><tr><th scope="col">資産記号</th><th scope="col">部品名</th><th scope="col">台帳の版</th><th scope="col">版の確認日</th><th scope="col">最終保守日</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">ア</th><td>彩簿L</td><td>2.4</td><td>6月8日</td><td>6月7日</td></tr>
+            <tr><th scope="row">イ</th><td>彩簿L</td><td>2.5</td><td>6月6日</td><td>6月9日</td></tr>
+            <tr><th scope="row">ウ</th><td>彩簿M</td><td>2.4</td><td>6月8日</td><td>6月7日</td></tr>
+            <tr><th scope="row">エ</th><td>彩簿L</td><td>2.5</td><td>6月9日</td><td>6月8日</td></tr>
+          </tbody>
+        </table></div>
+        <h2>資料D　委託先への確認と完了の判断</h2>
+        <p>白葉社が部品の通知と資産台帳を照合する定期点検は、毎月1日に行う。次回は7月1日である。必要に応じて、通知の受領時にも点検できる。</p>
+        <p>稼働中の版の確認と更新作業は北帆社が行う。白葉社は、北帆社から提出された作業後の実機の確認記録を使い、対象の資産ごとに、指定された版になったことを確認して完了とする。記録には確認した資産記号、部品名、実機で確認した版が残る。</p>
+        <details>
+          <summary>別の例で確認する　製品名、部品名、版の違い</summary>
+          <p>図書室の「貸出管理」と「新刊案内」という別々のソフトウェアが、どちらも宛名を印刷する部品「紙窓」を使っているとします。貸出管理には紙窓の1.1版、新刊案内には紙窓の1.3版が入っています。製品が違っても同じ部品を使い、部品名が同じでも版が違うことがあります。</p>
+          <p>製品を構成する部品の名称や版、提供元などを整理した一覧を<strong>ソフトウェア部品表（SBOM）</strong>と呼びます。どの製品がどこで動いているかを記録した資産台帳と組み合わせて使えます。<small class="term-name" lang="en">SBOM — Software Bill of Materials</small></p>
+        </details>
+        <div data-practice></div>
+        <details>
+          <summary>条件を変えて解き直す</summary>
+          <p>資料Cで、イの版の確認日だけが6月10日08:00だったとします。台帳の版は2.5、最終保守日は6月9日のままです。通知を受けた時点でイは更新の対象ですか。改めて版を確認する必要も含めて答えてください。</p>
+          <details>
+            <summary>模範解答を表示</summary>
+            <p>イは更新対象外で、版の再確認も不要です。最終保守の後に2.5版と確認されており、通知が対象とする2.3版、2.4版のいずれにも該当しません。</p>
+          </details>
+        </details>
+        <details>
+          <summary>関連するIPAの過去問で試す（PDF）</summary>
+          <p>対策そのものと、対策によって減らしたいリスクを別々に書きましょう。</p>
+          <p>令和7年度秋期　午後 問1　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_qs.pdf#page=6" target="_blank" rel="noopener noreferrer">問題</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_ans.pdf#page=1" target="_blank" rel="noopener noreferrer">解答例</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_cmnt.pdf#page=1" target="_blank" rel="noopener noreferrer">採点講評</a></p>
+          <p>令和4年度春期　午後 問1　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_pm_qs.pdf#page=4" target="_blank" rel="noopener noreferrer">問題</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_pm_ans.pdf#page=1" target="_blank" rel="noopener noreferrer">解答例</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_pm_cmnt.pdf#page=1" target="_blank" rel="noopener noreferrer">採点講評</a></p>
+        </details>
+      </article>
+      <article id="b-1-11" hidden>
+        <h1 tabindex="-1">B-1-11　総合演習　クラウド移行後の情報共有を監査する</h1>
+        <p class="context">解答の目安は25〜30分です。本番形式で解くときは、設問一覧を開き、全問を手元に下書きしてから選択肢を確認してください。</p>
+        <details data-question-outline><summary>設問一覧（全8問）</summary></details>
+        <h2>事例</h2>
+        <p>青波社は展示会の会場図をクラウドの共同編集サービスに移した。社内の制作班が図面を更新し、設営会社の担当者が会場で確認する。移行翌日に、青波社の監査担当者が会場図の共有範囲を点検した。資料の時刻は全て点検当日の日本時間である。</p>
+        <h2>資料A　会場図の取扱基準</h2>
+        <p>会場図には編集中の配置や未公表の出展者名が含まれる。利用者は個人ごとのIDで認証を受ける。認証後に許可する操作は次の表のとおりで、表にない操作は許可しない。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="会場図の利用者と本来の許可範囲"><table>
+          <caption>会場図について業務上必要な権限</caption>
+          <thead><tr><th scope="col">利用者</th><th scope="col">端末の条件</th><th scope="col">対象の版</th><th scope="col">操作</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">制作班のM1、M2</th><td>適合</td><td>全ての版</td><td>閲覧、編集、ダウンロード</td></tr>
+            <tr><th scope="row">設営会社のT1、T2</th><td>適合</td><td>その時点の公開版だけ</td><td>閲覧だけ</td></tr>
+          </tbody>
+        </table></div>
+        <p>端末の判定には「適合」「不適合」「不明」がある。「不明」は点検結果が得られなかった場合であり、適合を確認できた場合に限って利用を認める。設営会社の2人は、移行後も現地でそれぞれのIDを使って会場図を読む必要がある。</p>
+        <h2>資料B　移行前の登録と移行後の判定規則</h2>
+        <p>移行前は制作グループにM1とM2、設営グループにT1とT2が所属していた。T2には、別の資料である研修用見本に限り、個別に閲覧とダウンロードを認めていた。研修は移行前に終了している。</p>
+        <p>移行後は操作のたびに、項番1から順に利用者、端末、版、操作の全条件を調べる。最初に一致した行で許可し、最後まで一致しなければ拒否する。表は点検当日に会場図に適用された全規則である。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="移行後の会場図の判定規則と実際の利用者登録"><table>
+          <caption>移行後の設定を確認した結果</caption>
+          <thead><tr><th scope="col">項番</th><th scope="col">利用者の登録</th><th scope="col">端末</th><th scope="col">版</th><th scope="col">許可する操作</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1</th><td>制作グループ（M1、M2）</td><td>適合</td><td>全て</td><td>閲覧、編集、ダウンロード</td></tr>
+            <tr><th scope="row">2</th><td>設営グループ（T1）</td><td>適合</td><td>公開版だけ</td><td>閲覧</td></tr>
+            <tr><th scope="row">3</th><td>研修時の個別許可（T2）</td><td>問わない</td><td>全て</td><td>閲覧、ダウンロード</td></tr>
+          </tbody>
+        </table></div>
+        <p>グループごとに所属者を追加・削除できる。個別許可はグループ所属とは独立しており、個別に削除できる。いずれの登録を変更しても、ほかの登録には影響しない。</p>
+        <h2>資料C　版の登録と公開の承認</h2>
+        <p>制作班は図面の内容を変えるたびに新しい版を登録する。各版は登録後に上書きされない。公開責任者のH1が設営会社に見せてよいと判断すると、その版の番号と承認時刻を公開承認台帳に記録する。承認の効力はその時刻からで、次の版には引き継がれない。</p>
+        <p>その時点でH1が公開を承認済みの版のうち、版番号が最も大きいものを「公開版」と呼ぶ。新しい版が公開版になった時点で、前の公開版は設営会社の閲覧対象から外れる。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="会場図の登録と二種類の確認の時刻"><table class="b1-timeline">
+          <caption>版の履歴と公開承認台帳の照合結果（10:00現在）</caption>
+          <thead><tr><th scope="col">版</th><th scope="col">登録時刻</th><th scope="col">図面の署名者</th><th scope="col">制作班の校正完了</th><th scope="col">H1の公開承認</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">第3版</th><td>08:40</td><td>M2</td><td>08:50</td><td>08:55</td></tr>
+            <tr><th scope="row">第4版</th><td>09:05</td><td>M1</td><td>09:18</td><td>09:42</td></tr>
+            <tr><th scope="row">第5版</th><td>09:30</td><td>M2</td><td>09:39</td><td>記録なし</td></tr>
+          </tbody>
+        </table></div>
+        <p>図面の登録時に制作担当者本人が電子署名を付ける。署名の対象は図面の内容と版番号である。署名者の公開鍵は有効な電子証明書で本人のものと確認済みで、秘密鍵を使えるのは本人だけである。各版の署名の検証には成功した。公開承認台帳の記録に欠落はない。</p>
+        <h2>資料D　接続記録と操作記録</h2>
+        <p>認証が成功するたびに別々の接続番号が発行される。各接続中に利用者や端末判定は変わらない。同じIDで複数の接続を同時に利用できる。09:10〜09:50に会場図の閲覧やダウンロードに利用できた接続は次の5件で、いずれも開始から09:50まで継続した。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="認証が成功した接続と端末の判定"><table>
+          <caption>会場図の操作に使われた接続</caption>
+          <thead><tr><th scope="col">接続番号</th><th scope="col">接続開始</th><th scope="col">利用者ID</th><th scope="col">端末判定</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">S31</th><td>09:10</td><td>M1</td><td>適合</td></tr>
+            <tr><th scope="row">S32</th><td>09:13</td><td>T1</td><td>適合</td></tr>
+            <tr><th scope="row">S33</th><td>09:19</td><td>T1</td><td>不明</td></tr>
+            <tr><th scope="row">S34</th><td>09:26</td><td>T2</td><td>不明</td></tr>
+            <tr><th scope="row">S35</th><td>09:28</td><td>M2</td><td>適合</td></tr>
+          </tbody>
+        </table></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="会場図への操作とサービスの処理結果"><table class="b1-log">
+          <caption>09:10〜09:50に取得できた閲覧とダウンロードの記録</caption>
+          <thead><tr><th scope="col">記<br>号</th><th scope="col">時刻</th><th scope="col">接続<br>番号</th><th scope="col">版</th><th scope="col">操作</th><th scope="col">結果</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">ア</th><td>09:12</td><td>S31</td><td>第4版</td><td>閲覧</td><td>成功</td></tr>
+            <tr><th scope="row">イ</th><td>09:21</td><td>S32</td><td>第3版</td><td>閲覧</td><td>成功</td></tr>
+            <tr><th scope="row">ウ</th><td>09:27</td><td>S33</td><td>第3版</td><td>閲覧</td><td>拒否</td></tr>
+            <tr><th scope="row">エ</th><td>09:35</td><td>S34</td><td>第4版</td><td>閲覧</td><td>成功</td></tr>
+            <tr><th scope="row">オ</th><td>09:36</td><td>S35</td><td>第4版</td><td>ダウンロード</td><td>成功</td></tr>
+            <tr><th scope="row">カ</th><td>09:45</td><td>S32</td><td>第4版</td><td>閲覧</td><td>成功</td></tr>
+          </tbody>
+        </table></div>
+        <h2>資料E　記録の対象と取得状況</h2>
+        <p>「閲覧」はサービスの画面に図面を表示する操作である。「ダウンロード」は端末に図面ファイルを保存するために別に行う操作で、ファイルの受渡しが完了したときに成功と記録する。</p>
+        <p>資料Dの閲覧記録は全件そろっている。ダウンロードの操作記録だけは、09:37から09:41の直前まで収集障害で欠落した。サービス提供者は、ファイルの受渡しが完了するたびに、時刻、接続番号、図面の版を別の配布台帳に記録している。配布台帳に欠落はなく、監査担当者はまだ取り寄せていない。</p>
+        <div data-practice></div>
+        <details>
+          <summary>公開承認の時刻だけを変えて解き直す</summary>
+          <p>第4版に対するH1の公開承認時刻だけが09:42から09:32に変わったとします。資料Dのエでは、資料Aのどの条件を満たすようになり、どの条件に違反したままですか。操作結果と業務上の判断も答えてください。</p>
+          <details>
+            <summary>模範解答を表示</summary>
+            <p>09:35には第4版が既に公開版なので、版の条件を満たします。S34の端末判定は不明のままです。T2には項番3が適用されて閲覧は成功しますが、適合を確認できない端末からの閲覧は引き続き取扱基準違反です。</p>
+          </details>
+        </details>
+        <details>
+          <summary>関連するIPAの過去問で試す（PDF）</summary>
+          <p>図と表にある条件を照らし合わせ、解答欄ごとに指定語と字数を確認しましょう。</p>
+          <p>令和6年度春期　午後 問1　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_pm_qs.pdf#page=7" target="_blank" rel="noopener noreferrer">問題</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_pm_ans.pdf#page=1" target="_blank" rel="noopener noreferrer">解答例</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_pm_cmnt.pdf#page=1" target="_blank" rel="noopener noreferrer">採点講評</a></p>
+          <p>令和5年度秋期　午後 問1　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_pm_qs.pdf#page=4" target="_blank" rel="noopener noreferrer">問題</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_pm_ans.pdf#page=1" target="_blank" rel="noopener noreferrer">解答例</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_pm_cmnt.pdf#page=1" target="_blank" rel="noopener noreferrer">採点講評</a></p>
+        </details>
+      </article>
+      <article id="b-1-12" hidden>
+        <h1 tabindex="-1">B-1-12　総合演習　取引先の障害から受注業務を再開する</h1>
+        <p class="context">解答の目安は25〜30分です。本番形式で解くときは、設問一覧を開き、全問を手元に下書きしてから選択肢を確認してください。</p>
+        <details data-question-outline><summary>設問一覧（全9問）</summary></details>
+        <h2>事例</h2>
+        <p>教材卸の葉森社は、注文に一意の受注番号を付け、取引先の汐野社に出荷を依頼している。6月18日の朝、汐野社から連携サービスの障害について連絡が届いた。葉森社の受注部長は、受注済みの注文を漏れや重複なく処理し、通常の受注業務を再開するよう指示した。</p>
+        <p>会社名と製品名は架空のものである。日付は全て同じ年、時刻は両社共通の24時間表記とする。日付のない時刻はいずれも6月18日である。</p>
+        <h2>資料A　汐野社の連絡と葉森社の対応</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="障害の発見から再開準備まで"><table>
+          <caption>6月18日の経過</caption>
+          <thead><tr><th scope="col">時刻</th><th scope="col">出来事</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">09:50</th><td>葉森社の受注台帳に、出荷依頼の状態が正しく反映されなくなった。後の調査でこの時刻を異常の始点と確認した。</td></tr>
+            <tr><th scope="row">10:04</th><td>汐野社から、特定の条件で出荷依頼の結果の通知に誤りが生じたと連絡があり、葉森社は異常に気付いた。</td></tr>
+            <tr><th scope="row">10:10</th><td>葉森社は全業務に共通する受注台帳の更新、新規受注、出荷依頼の送信を停止した。停止まで台帳の異常は解消していなかった。</td></tr>
+            <tr><th scope="row">10:20</th><td>汐野社は通知の不具合を修正し、停止までの出荷依頼について最終結果を確定した。両社は再開準備に入った。</td></tr>
+          </tbody>
+        </table></div>
+        <p>汐野社の連絡によると、通知の誤りが生じ得たのは、連携部品「汐便R」の3.1版又は3.2版を使い、かつ<strong>一括方式</strong>で出荷を依頼する業務である。該当条件であっても、個々の出荷依頼が確定したかどうかは、この連絡からは分からない。</p>
+        <h2>資料B　葉森社の利用台帳</h2>
+        <p>部品の版は保守時に変わることがある。部品名と送信方式に変更はない。版の確認日は、稼働中の部品を実際に調べた日である。保守を担当する葉森社の運用係は、保守が終わるたびに実機で版を確認し、業務記号、稼働版、確認日を完了記録に残す。管理係がこの記録を利用台帳に反映するのは月末である。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="業務別の連携部品と送信方式"><table class="b1-log">
+          <caption>6月18日朝の利用台帳と、保守日程から転記した最終保守日（日付は全て6月）</caption>
+          <thead><tr><th scope="col">業務<br>記号</th><th scope="col">部品名</th><th scope="col">版</th><th scope="col">送信<br>方式</th><th scope="col">版の<br>確認日</th><th scope="col">最終<br>保守日</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">甲</th><td>汐便R</td><td>3.2</td><td>一括</td><td>17日</td><td>16日</td></tr>
+            <tr><th scope="row">乙</th><td>汐便R</td><td>3.2</td><td>個別</td><td>16日</td><td>14日</td></tr>
+            <tr><th scope="row">丙</th><td>汐便R</td><td>3.3</td><td>一括</td><td>12日</td><td>17日</td></tr>
+            <tr><th scope="row">丁</th><td>汐便S</td><td>3.2</td><td>一括</td><td>16日</td><td>15日</td></tr>
+            <tr><th scope="row">戊</th><td>汐便R</td><td>3.3</td><td>一括</td><td>17日</td><td>16日</td></tr>
+          </tbody>
+        </table></div>
+        <h2>資料C　両社が保管する記録</h2>
+        <p>10:20現在、次の原記録は全て残っている。両社は各記録を保管期限が来る前に別の場所に退避できる。退避した記録は調査終了まで残る。各社の担当者が並行して作業し、10:25までに退避を終えられる。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="照合に必要な原記録と保存期限"><table>
+          <caption>今回の調査に必要な範囲</caption>
+          <thead><tr><th scope="col">記録</th><th scope="col">内容</th><th scope="col">自動削除の規則</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">葉森社の受注原簿</th><td>注文を受けた時点で受注台帳と別に保存。全ての受注番号と注文内容が正常に残っている。</td><td>受注日の翌月末に削除</td></tr>
+            <tr><th scope="row">葉森社の送信履歴</th><td>汐野社に出荷依頼を送った記録。調査対象で最も古いものは09:43。</td><td>各記録を作成日の翌日00:00に削除</td></tr>
+            <tr><th scope="row">汐野社の処理履歴</th><td>依頼の受信と出荷の確定を別々に記録。調査対象で最も古いものは09:44。</td><td>各記録を作成から60分後に削除</td></tr>
+          </tbody>
+        </table></div>
+        <h2>資料D　受注台帳の退避版と復元条件</h2>
+        <p>全業務の受注台帳を一括して復元する。各版は単独で復元できる。異常が始まる前の内容であり、かつ保存時に別保管した照合値と現在の照合値が一致する版のうち、データの時点が最も新しいものを使う。データの時点から保存完了までに発生した更新は、その版には含まれない。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="台帳の退避版と照合結果"><table>
+          <caption>別の保管場所に残る退避版</caption>
+          <thead><tr><th scope="col">版記号</th><th scope="col">データの時点</th><th scope="col">保存完了</th><th scope="col">照合値</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">A</th><td>09:35</td><td>09:40</td><td>一致</td></tr>
+            <tr><th scope="row">B</th><td>09:48</td><td>09:53</td><td>一致</td></tr>
+            <tr><th scope="row">C</th><td>09:49</td><td>09:54</td><td>不一致</td></tr>
+            <tr><th scope="row">D</th><td>10:00</td><td>10:05</td><td>一致</td></tr>
+          </tbody>
+        </table></div>
+        <p>葉森社では、業務停止時刻から復元するデータの時点までさかのぼる幅を25分以内と定めている。後から受注原簿で補える更新も、この幅の計算からは除かない。</p>
+        <h2>資料E　受注と出荷依頼の突合用資料</h2>
+        <p>次は、09:35より後から停止までの全注文について、受注原簿と汐野社の処理履歴を突き合わせた結果である。注文の取消しや分割はなく、1件の受注に対して出荷を1件だけ確定する。各注文の受注番号は両社で共通である。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="受注番号ごとの出荷依頼の結果"><table>
+          <caption>10:20時点で確定した結果。横線は該当する記録なし</caption>
+          <thead><tr><th scope="col">受注番号</th><th scope="col">葉森社の受注</th><th scope="col">汐野社の受信</th><th scope="col">汐野社の出荷確定</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">U40</th><td>09:42</td><td>09:44</td><td>09:45</td></tr>
+            <tr><th scope="row">U41</th><td>09:49</td><td>09:50</td><td>09:51</td></tr>
+            <tr><th scope="row">U42</th><td>09:54</td><td>09:55</td><td>―</td></tr>
+            <tr><th scope="row">U43</th><td>09:59</td><td>10:00</td><td>10:01</td></tr>
+            <tr><th scope="row">U44</th><td>10:05</td><td>―</td><td>―</td></tr>
+          </tbody>
+        </table></div>
+        <p>汐野社が受信しただけでは出荷は確定しない。10:20の時点で、出荷未確定の依頼は全て処理待ちから外され、後から自動で確定することはない。両社で照合後、必要な依頼だけを葉森社から送信する。復元した受注台帳には、既にある受注を重ねて登録しない。</p>
+        <h2>資料F　再開作業と緊急時の取決め</h2>
+        <p>10:25に必要な記録の退避と復元候補の選定が終わり、次の作業に着手できる。作業①と②は別の担当が同時に開始し、③と④は前提となる作業が終わり次第、直ちに開始する。表以外の待ち時間はなく、動作確認と承認は所要時間に含まれる。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="業務再開までの作業順と所要時間"><table class="b1-timeline">
+          <caption>通常の受注業務を再開するまで</caption>
+          <thead><tr><th scope="col">作業</th><th scope="col">内容</th><th scope="col">開始条件</th><th scope="col">所要<br>時間</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">①</th><td>葉森社が受注台帳を復元</td><td>10:25から</td><td>25分</td></tr>
+            <tr><th scope="row">②</th><td>汐野社が連携の動作を確認し、結果を葉森社に通知</td><td>10:25から</td><td>35分</td></tr>
+            <tr><th scope="row">③</th><td>両社で受注と出荷を照合し、必要な補正と送信を終える</td><td>①と②の両方が完了</td><td>15分</td></tr>
+            <tr><th scope="row">④</th><td>受注部長が件数・内容の一致と試験注文の処理結果を確認し、再開を承認</td><td>③が完了</td><td>10分</td></tr>
+          </tbody>
+        </table></div>
+        <p>通常業務は④の完了直後に再開する。再開の期限は<strong>業務停止から80分以内</strong>である。間に合わない見込みなら、受注部長の承認を得て、新規注文を仮受付簿に番号を付けて記録する。仮受付分は通常業務の再開後に照合して取り込み、再開前には出荷依頼を送らない。仮受付は通常業務の再開とは数えず、表の作業時間にも影響しない。</p>
+        <div data-practice></div>
+        <details>
+          <summary>条件を変えて解き直す</summary>
+          <p>資料Fの作業①の所要時間だけが25分から40分に変わりました。ほかの条件は元のままです。再開できる時刻と期限の達否、仮受付の要否を答えてください。</p>
+          <details>
+            <summary>模範解答を表示</summary>
+            <p>①が11:05、②が11:00に終わります。③は遅い方の11:05から15分、④は11:20から10分なので再開は11:30です。10:10の停止から80分ちょうどで期限を満たし、仮受付は不要です。①が15分長くなっても、もともと②を待っていた10分があるため、再開が遅れるのは5分です。</p>
+          </details>
+        </details>
+        <details>
+          <summary>関連するIPAの過去問で試す（PDF）</summary>
+          <p>まず問1を時間を測って解き、解答例と表現が違うところは根拠と結論が同じかを確かめましょう。</p>
+          <p>令和7年度春期　午後 問1　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_qs.pdf#page=6" target="_blank" rel="noopener noreferrer">問題</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_ans.pdf#page=1" target="_blank" rel="noopener noreferrer">解答例</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_cmnt.pdf#page=1" target="_blank" rel="noopener noreferrer">採点講評</a></p>
+          <p>令和7年度秋期　午後 問1　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_qs.pdf#page=6" target="_blank" rel="noopener noreferrer">問題</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_ans.pdf#page=1" target="_blank" rel="noopener noreferrer">解答例</a> ／ <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_cmnt.pdf#page=1" target="_blank" rel="noopener noreferrer">採点講評</a></p>
         </details>
       </article>
       <article id="intro">
@@ -14492,7 +15029,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
   <script>
     const byId = (id) => document.getElementById(id);
     const lessons = Array.from(document.querySelectorAll("#toc > details > a"), link => byId(link.hash.slice(1)));
-    const subjectBLessons = ["b-1-1", "b-1-2", "b-1-3", "b-1-4", "b-1-5", "b-2-1", "b-2-2", "b-2-3", "b-2-4", "b-2-5", "b-2-6", "b-2-7", "b-2-8", "b-3-1", "b-3-2", "b-3-3", "b-3-4", "b-3-5", "b-3-6", "b-3-7", "b-3-8", "b-4-1", "b-4-2", "b-4-3", "b-4-4", "b-4-5", "b-4-6", "b-4-7", "b-4-8", "b-5-1", "b-5-2", "b-5-3", "b-5-4", "b-5-5", "b-5-6", "b-5-7", "b-5-8", "b-5-9", "b-5-10", "b-5-11", "b-6-1", "b-6-2", "b-6-3", "b-6-4", "b-6-5", "b-6-6", "b-6-7", "b-6-8", "b-6-9", "b-6-10", "b-6-11", "b-7-1", "b-7-2", "b-7-3", "b-7-4", "b-7-5", "b-7-6", "b-7-7", "b-7-8", "b-8-1", "b-8-2", "b-8-3", "b-8-4", "b-8-5", "b-8-6", "b-8-7", "b-8-8", "b-9-1", "b-9-2", "b-9-3", "b-9-4", "b-9-5", "b-9-6", "b-9-7", "b-9-8", "b-10-1", "b-10-2", "b-10-3", "b-10-4", "b-10-5", "b-10-6", "b-10-7", "b-10-8", "b-11-1", "b-11-2", "b-11-3", "b-11-4", "b-11-5", "b-11-6", "b-11-7", "b-11-8"].map(byId);
+    const subjectBLessons = ["b-1-1", "b-1-2", "b-1-3", "b-1-4", "b-1-5", "b-1-6", "b-1-7", "b-1-8", "b-1-9", "b-1-10", "b-1-11", "b-1-12", "b-2-1", "b-2-2", "b-2-3", "b-2-4", "b-2-5", "b-2-6", "b-2-7", "b-2-8", "b-3-1", "b-3-2", "b-3-3", "b-3-4", "b-3-5", "b-3-6", "b-3-7", "b-3-8", "b-4-1", "b-4-2", "b-4-3", "b-4-4", "b-4-5", "b-4-6", "b-4-7", "b-4-8", "b-5-1", "b-5-2", "b-5-3", "b-5-4", "b-5-5", "b-5-6", "b-5-7", "b-5-8", "b-5-9", "b-5-10", "b-5-11", "b-6-1", "b-6-2", "b-6-3", "b-6-4", "b-6-5", "b-6-6", "b-6-7", "b-6-8", "b-6-9", "b-6-10", "b-6-11", "b-7-1", "b-7-2", "b-7-3", "b-7-4", "b-7-5", "b-7-6", "b-7-7", "b-7-8", "b-8-1", "b-8-2", "b-8-3", "b-8-4", "b-8-5", "b-8-6", "b-8-7", "b-8-8", "b-9-1", "b-9-2", "b-9-3", "b-9-4", "b-9-5", "b-9-6", "b-9-7", "b-9-8", "b-10-1", "b-10-2", "b-10-3", "b-10-4", "b-10-5", "b-10-6", "b-10-7", "b-10-8", "b-11-1", "b-11-2", "b-11-3", "b-11-4", "b-11-5", "b-11-6", "b-11-7", "b-11-8"].map(byId);
     const studyLessons = [...lessons, ...subjectBLessons];
     const sections = [byId("intro"), byId("subject-a"), byId("subject-b"), ...studyLessons];
     const toc = byId("toc");
@@ -14510,6 +15047,13 @@ WHERE p.点検月 = :対象月</code></pre></div>
         <a href="#b-1-3">B-1-3　不審メールを受けた後の初動を決める</a>
         <a href="#b-1-4">B-1-4　バックアップから業務を復旧できるか判断する</a>
         <a href="#b-1-5">B-1-5　初見のインシデント報告を読み解く</a>
+        <a href="#b-1-6">B-1-6　利用者と端末の両方で接続を判断する</a>
+        <a href="#b-1-7">B-1-7　電子署名と暗号化で守れる範囲を見分ける</a>
+        <a href="#b-1-8">B-1-8　会員情報の保存方法と認証を見直す</a>
+        <a href="#b-1-9">B-1-9　端末の異常を調べ、業務を継続する</a>
+        <a href="#b-1-10">B-1-10　委託先の管理とソフトウェアの影響調査</a>
+        <a href="#b-1-11">B-1-11　総合演習　クラウド移行後の情報共有を監査する</a>
+        <a href="#b-1-12">B-1-12　総合演習　取引先の障害から受注業務を再開する</a>
       </details>
       <details>
         <summary>B-2　経営戦略・情報戦略</summary>
@@ -23584,6 +24128,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
       ],
       "b-1-5": [
         {
+          optionFeedback: ["","S63とA273の組合せは合っていますが、資料AではU03によるA273の変更は承認済みです。","認証と変更の成功から分かるのは操作が実行できたことです。業務上の承認の有無は資料Aで注文ごとに確かめます。"],
           id: "4qpmql", revision: 1,
           prompt: "1　承認のない配送先変更に使われたIDと対象の注文を、照合の根拠を添えて55字以内で答える。",
           thinkFirst: true,
@@ -23601,6 +24146,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
           explanation: "資料A・C・D。ID、共通値S62、注文2件が要点。A273は別セッションで承認済み。"
         },
         {
+          optionFeedback: ["8月12日は保守契約の期間内です。8月7日に期限を迎えたのは、一時的なMIGロールの承認です。","","閲覧ロールで許されるのは閲覧だけです。変更権限は、取り消されずに残ったMIGロールから得ています。"],
           id: "1kfof5m", revision: 1,
           prompt: "2　M18で配送先を変更できた原因を、権限設定と運用手順に触れて55字以内で答える。",
           thinkFirst: true,
@@ -23617,13 +24163,14 @@ WHERE p.点検月 = :対象月</code></pre></div>
           explanation: "資料A・B。承認期限、取消漏れ、MIGの変更権限を結び付ける。担当者本人の関与は認証ログから確定できない。"
         },
         {
+          optionFeedback: ["同じ時間帯には別の利用者の転送もあり得ます。操作元セッションがS62かを確かめないと、M18での転送に絞れません。","認証ログに残るのは使用IDとセッションIDです。仮に認証した端末が分かっても、ファイルの転送先は分かりません。",""],
           id: "1305ded", revision: 1,
           prompt: "3　外部への情報転送の有無を判断するため、確認できた閲覧の事実と、転送の有無が判明していない理由を答える。続けて、照合する記録、照合に使う項目、照合後に確認する項目を示す。",
           thinkFirst: true,
           options: [
             "S62でA271の閲覧が成功した。欠落区間は別保管のファイル転送記録を同じ時刻で絞り、その時間帯にある全セッションの宛先をM18の転送先として報告する",
             "S62でA271を閲覧。出力ログの欠落分は認証ログを時刻とS62で照合し、認証端末を外部転送の宛先とする",
-            "S62でA271の閲覧は確認済み。閲覧・出力ログに欠落があるため、別保管のファイル転送記録を時刻とS62で照合し、宛先を確認する"
+            "S62でA271の閲覧は確認済み。閲覧・出力ログに欠落があり、外部転送の有無は未確定。別保管のファイル転送記録を時刻とS62で照合し、宛先を確認する"
           ],
           answer: 2,
           selfCheck: [
@@ -23635,6 +24182,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
           explanation: "資料D・E。閲覧と外部転送を区別し、欠落を踏まえて独立した記録を選ぶ。転送記録の調査で確認できる範囲で報告する。"
         },
         {
+          optionFeedback: ["","資料Eにはパスワードの再設定で既存セッションが失効するという記載がありません。発行済みの分は別に失効させます。","出荷指示の停止は誤出荷を防ぐ処置です。既存セッションを失効させても、新たなサインインは止まりません。"],
           id: "ghs0lr", revision: 1,
           prompt: "4　影響範囲の調査と並行して、M18での操作の継続を止める二つの処置とその理由を65字以内で答える。",
           thinkFirst: true,
@@ -23652,18 +24200,19 @@ WHERE p.点検月 = :対象月</code></pre></div>
           explanation: "資料Eでは、サインイン停止で防げるのは新規認証だけです。既に発行されたセッションでの操作も止めるには、そのセッションを失効させます。調査用に認証・操作ログを保全し、影響範囲を確認するまでは誤出荷を防ぐために出荷指示の停止を続けます。"
         },
         {
+          optionFeedback: ["09:10版は停止の10分前ですが、09:06と09:09の誤変更を含みます。照合値が一致しても、保存時の配送先の正しさまでは保証されません。","","10:05という再開時刻で判断できるのはRTOです。08:55版は停止時刻09:20より25分前で、RPOの15分を超えます。"],
           id: "1d1ks0b", revision: 1,
           prompt: "5　08:55版と09:10版を全体復元に使わない理由を一つずつ答える。続けて、採用する修正方法と再開前の確認、再開見込み時刻を示す。",
           thinkFirst: true,
           contextId: "b-1-5-recovery",
           options: [
-            "08:55版は25分分を失いRPO未達。09:10版は停止の10分前なので採用し、全体復元して注文件数と出荷指示を確認した後、10:05に再開する見込み",
-            "08:55版は25分分を失いRPO未達。09:10版には誤変更が残る。注文控えからA271・A272を修正し、再照合と出荷指示の試験後、09:55に再開する見込み",
+            "08:55版は損失幅が25分でRPO未達。09:10版は停止の10分前なので採用し、全体復元して注文件数と出荷指示を確認した後、10:05に再開する見込み",
+            "08:55版は損失幅が25分でRPO未達。09:10版には誤変更が残る。注文控えからA271・A272を修正し、再照合と出荷指示の試験後、09:55に再開する見込み",
             "09:10版には誤変更が残る。08:55版なら変更前で、全体復元と確認を10:05までに終えられるので、RPOも満たして出荷を再開できる見込み"
           ],
           answer: 1,
           selfCheck: [
-            "08:55版では25分分のデータを失い得るため、RPOを満たせないと書けた",
+            "08:55版では直前25分間の更新を失い得るため、RPOを満たせないと書けた",
             "09:10版には誤った配送先が含まれると書けた",
             "注文控えを使い、A271・A272の配送先だけを修正すると書けた",
             "修正後に注文控えと再照合し、出荷指示を試すと書けた",
@@ -23672,6 +24221,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
           explanation: "資料D・F。全体復元は10:05見込みでRTO内でも、各版に別の問題がある。個別修正は09:35＋20分で、正常な更新を維持できる。"
         },
         {
+          optionFeedback: ["保守契約の満了日まで待つと、MIGロールの承認期限を過ぎても配送先を変更できる期間が残ります。","M18自体を停止すると契約中の保守に必要な閲覧もできません。一時ロールの期限管理と、事故時の一時的な利用停止を区別します。",""],
           id: "12ow1e1", revision: 1,
           prompt: "6　M18の保守契約を続けながら、同じ原因で一時ロールが残ることを防ぐ管理手順を75字以内で答える。",
           thinkFirst: true,
@@ -23687,10 +24237,35 @@ WHERE p.点検月 = :対象月</code></pre></div>
             "保守用の閲覧ロールは契約期間中維持すると書けた"
           ],
           explanation: "資料A・B。アカウントの有効期限と一時権限の期限を別に管理し、取消の完了を確認する。侵害が疑われるM18の利用再開は本人確認と安全性の確認を経て判断する。"
+        },
+        {
+          id: "b1u5q7",
+          revision: 1,
+          thinkFirst: true,
+          context: "別の点検事例。情報の持出しがなかったかを調べるため、11月6日23:30から、11月4日分の閲覧・出力ログとファイル転送記録を保全する。現在は両方とも残っている。記録した日を1日目とし、閲覧・出力ログは4日目が終わった直後の0時、転送記録は3日目が終わった直後の0時に自動削除される。閲覧・出力ログはまとめて1種類として扱う。保全は1種類に20分かかり、同時には行えない。自動削除より前に保全を完了する必要があり、削除後に復元する手段はない。",
+          prompt: "7　11月4日分のどちらの記録を先に保全すべきか。理由が分かるように両方の自動削除の日時を含め、45字以内で答える。",
+          options: [
+            "転送記録を先に保全。削除は転送記録が11月7日0時、閲覧・出力ログが8日0時。",
+            "転送記録を先に保全。削除は転送記録が11月8日0時、閲覧・出力ログが9日0時。",
+            "閲覧・出力ログを先に保全。削除は閲覧・出力ログが11月7日0時、転送記録が8日0時。"
+          ],
+          answer: 0,
+          selfCheck: [
+            "11月4日分のファイル転送記録を先に保全すると書けた",
+            "転送記録が消えるのは11月7日0時と示した",
+            "閲覧・出力ログが消えるのは11月8日0時と示した"
+          ],
+          explanation: "11月4日を1日目と数えるので、3日目は6日、4日目は7日です。それぞれの日が終わった直後の0時に削除されます。転送記録を先に保全すると6日23:50に完了し、閲覧・出力ログも7日0:10に保全できます。逆順では転送記録が作業中に消えます。「転送記録を優先。削除は転送が11月7日0時、閲覧・出力が翌8日0時」でも同じ意味です。",
+          optionFeedback: [
+            "",
+            "11月5日を1日目にすると、どちらも1日遅くなります。記録した11月4日が既に1日目です。",
+            "3日目の終わりまで残るのが転送記録、4日目の終わりまで残るのが閲覧・出力ログです。二つの保存期間が逆です。"
+          ]
         }
       ],
       "b-1-4": [
         {
+          optionFeedback: ["資料Cの照合値が一致しないのはDです。破損開始の09:10より後のデータを含むのは、09:15時点のCです。","","Cの復元は15分で、Dのデータ時点は停止前の09:07です。Cは保存した内容に、Dは保存後の照合結果に問題があります。"],
           id: "1tpdiaq", revision: 1,
           prompt: "1　CとDを候補から外す理由を、それぞれの記録を使って40字以内で答えてください。",
           thinkFirst: true,
@@ -23707,6 +24282,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
           explanation: "資料A・Cより、Cは保存後の書換えから保護されていても、元データの破損を含みます。Dはコピーの健全性を確認できません。不一致の原因までは特定できません。"
         },
         {
+          optionFeedback: ["Aは再開期限に間に合いますが、失われ得る30分間の更新は、資料Bで許容する15分間を超えます。","09:12はBの保存が終わった時刻です。コピーに反映されたのは09:05までなので、損失幅は停止時刻との差の15分です。",""],
           id: "urg7a9", revision: 1,
           prompt: "2　採用する候補の記号、失われ得るデータの時間幅（分）、業務再開見込み時刻を答えてください。計算に使った時刻・所要時間も示してください。",
           thinkFirst: true,
@@ -23725,6 +24301,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
           solutionId: "b-1-4-timeline"
         },
         {
+          optionFeedback: ["","画面の表示だけでは、試験注文の登録や出荷指示の実行が正常に完了するかを確認できません。","資料Bは業務の再開前に操作の確認を求めています。再開後に試すと、出荷指示を出せるか未確認のまま受注を始めることになります。"],
           id: "oa27gx", revision: 1,
           prompt: "3　復元結果を業務に使えるか確かめるため、何を照合し、どの操作を試すか55字以内で答えてください。",
           thinkFirst: true,
@@ -23741,6 +24318,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
           explanation: "資料Bの再開条件は、復元データの照合と、注文登録から出荷指示までの業務操作の確認です。"
         },
         {
+          optionFeedback: ["10:35はBの復元が終わる時刻です。再開前の確認にさらに10分かかり、業務再開は期限を過ぎた10:45です。","","Aは早く再開できますが、失われ得る更新は30分間でRPOを満たせません。資料Dに従い、業務責任者の承認を得て代替運用に移ります。"],
           id: "1doi1ya", revision: 1,
           prompt: "4　復元開始が09:50に遅れました。AとBについて、それぞれ未達の目標とその根拠を答えてください。続けて、当面の対応を示してください。",
           thinkFirst: true,
@@ -23756,10 +24334,59 @@ WHERE p.点検月 = :対象月</code></pre></div>
             "業務責任者に報告し、承認を得て手作業で受注を記録すると書けた"
           ],
           explanation: "資料A〜Dより、Aは09:50から復元20分と確認10分で10:20、Bは復元45分と確認10分で10:45再開です。復元開始が遅れても、コピーが反映するデータの時点は変わりません。"
+        },
+        {
+          id: "b1u4q5",
+          revision: 1,
+          thinkFirst: true,
+          context: "図書館では毎日21:00に、その時点の貸出記録を丸ごと保存します。1回の保存で独立して復元できる1世代ができ、保存が完了した時点で、設定した世代数を超える古い版は期限満了で削除されます。ほかに保存期限はありません。3月4日23:00に記録が破損し、3月8日20:00に発見するまで破損が続きました。毎日の保存は予定どおり21:00に完了しています。",
+          prompt: "5　発見時に最後の正常版を残すには、最低何世代の保存が必要ですか。正常版の保存日と、その後に保存された世代数を含めて35字以内で答えてください。",
+          options: [
+            "3月4日の正常版と、その後の3世代を残すので4世代。",
+            "3月4日以降に破損版が3世代できるので3世代。",
+            "3月4日の正常版と、5日から8日までの4世代で5世代。"
+          ],
+          answer: 0,
+          selfCheck: [
+            "最後の正常版が3月4日保存分だと書けた",
+            "正常版の後、発見までに保存されたのは3世代だと示した（5日・6日・7日と列挙してもよい）",
+            "正常版自体を含めて最低4世代と答えた"
+          ],
+          explanation: "3月4日21:00の保存は破損開始の2時間前です。その後、5日・6日・7日の21:00に各1世代が加わります。8日の発見時刻はその日の保存前です。正常版1世代と後続3世代を合わせた4世代が必要です。「4日版に5〜7日版が続くので計4世代」のように日付で根拠を示しても構いません。",
+          optionFeedback: [
+            "",
+            "後から加わる3世代だけを数えています。3世代保存では7日の保存完了時に4日の正常版が消えます。",
+            "8日の保存は21:00です。発見はその1時間前なので、8日版を含めると1世代多くなります。"
+          ]
+        },
+        {
+          id: "b1u4q6",
+          revision: 1,
+          thinkFirst: true,
+          context: "印刷会社では毎日08:00に、その時点の注文データを丸ごと保存します。1回分を独立して復元できる1世代とし、世代数の上限は設けません。各版は保存後4日間、書換えも削除もできず、ちょうど4日後の08:00に自動削除されます。4月10日09:00から注文データが破損し、4月14日08:00の保存と自動削除が終わった直後に発見しました。破損は発見まで続き、ほかにコピーはありません。保存期間は1日単位で変更できます。",
+          prompt: "6　保存後の書換えを防いでも正常版から復元できない理由と、同じ日程で発見時に正常版を残せる最短の保存期間を、合わせて55字以内で答えてください。",
+          options: [
+            "10日の正常版は消えたが、11日版は書換え禁止で正常なので4日間のままでよい。",
+            "10日の正常版が14日朝に消え、破損後の版しか残らないため、5日間保存する。",
+            "10日の正常版が期限で消え、14日版までの5世代にもう1日必要なので6日間保存する。"
+          ],
+          answer: 1,
+          selfCheck: [
+            "最後の正常版が発見時には保存期限を迎えて削除済みだと書けた",
+            "残った版は保存時点で既に破損した内容だと示した",
+            "保存期間を最短の5日間に延ばすと答えた"
+          ],
+          explanation: "最後に正常な状態を保存したのは4月10日08:00です。4日後の14日08:00にその版が消え、11日から14日までの各版は保存した時点で破損を含んでいます。保存期間を5日間にすると、10日版が消えるのは15日08:00です。「正常版が期限切れで破損版だけが残るため、保管を1日延ばす」でも同じ判断を示せます。",
+          optionFeedback: [
+            "書換え禁止で保護できるのは保存時の内容です。11日08:00の保存時には元の注文データが既に破損しています。",
+            "",
+            "5日間保存すれば10日版は15日08:00まで残ります。14日の発見時に残すために、さらに1日加える必要はありません。"
+          ]
         }
       ],
       "b-1-3": [
         {
+          optionFeedback: ["Qが報告したのはリンク先の表示までです。情報を入力していないので、Rと同じく認証情報を送ったとはいえません。","","3人に共通するのは受信です。認証情報の送信と、その後の本人の申告に反する認証成功がそろうのはRです。"],
           id: "1bkke6u", revision: 1,
           prompt: "1　最初に保護するアカウントと、その根拠を55字以内で答えてください。",
           thinkFirst: true,
@@ -23777,6 +24404,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
           explanation: "資料Aの09:57の送信と、資料Bの10:02の認証成功が根拠です。端末の登録情報だけで操作者は特定できません。"
         },
         {
+          optionFeedback: ["資料Dでは、パスワードを再設定しても発行済みのセッションは残ります。メールの隔離でもその利用を止められません。","セッションの失効で止められるのは発行済みの分です。認証ログの保全だけでは新しいサインインを防げません。",""],
           id: "zx7107", revision: 1,
           prompt: "2　Rに対して直ちに行う二つの処置と、両方が必要な理由を65字以内で答えてください。",
           thinkFirst: true,
@@ -23794,6 +24422,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
           explanation: "資料Dに従い、新規の認証と発行済みセッションの利用をそれぞれ止めます。"
         },
         {
+          optionFeedback: ["","Rには二つのセッションがあります。10:06の出力のS10は09:44の認証に対応します。","操作が認証の直後でも、セッションが同じとは限りません。閲覧はS21、出力はS10です。"],
           id: "15z6wha", revision: 1,
           prompt: "3　10:02の認証に対応する業務操作を、照合した項目と値を含め45字以内で答えてください。",
           thinkFirst: true,
@@ -23810,6 +24439,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
           explanation: "資料Bの10:02と資料Cの10:04はS21で一致します。10:06の出力はS10で、S21の操作として確認できるのは閲覧です。"
         },
         {
+          optionFeedback: ["認証ログの端末登録情報からは、メールMが誰に届いたかは分かりません。受信しただけの人も調査対象です。","","配送成功はメールが届いたことを示します。PとQで行動が異なるように、リンクを開いたかどうかも本人に確かめます。"],
           id: "cn998u", revision: 1,
           prompt: "4　初報の3人以外に対応すべき利用者がいるか調べます。どのログで何を調べ、利用者に何を尋ねるか60字以内で答えてください。",
           thinkFirst: true,
@@ -23825,10 +24455,58 @@ WHERE p.点検月 = :対象月</code></pre></div>
             "ファイルを取得したかも本人に尋ねると書けた"
           ],
           explanation: "資料Aの配送記録で候補を広げ、本人への確認で実際の行動を把握します。配送の成功は受信者の行動を示しません。"
+        },
+        {
+          id: "b1u3q5",
+          revision: 1,
+          thinkFirst: true,
+          context: "印刷用紙を販売する会社に、取引先の印刷会社から、用紙の納品先を変更してほしいというメールが届きました。受信システムは、メールの電子署名を検証でき、署名に使われたドメインと差出人欄のドメインが一致したので、送信ドメイン認証を「合格」と表示しました。両社の取決めでは、変更には印刷会社の業務部長の承認が必要です。承認記録は印刷会社の業務システムに保管されます。",
+          prompt: "5　認証の合格だけで納品先を変更できない理由を、認証で確認したことと、まだ確認できていないことを含め45字以内で答えてください。",
+          options: [
+            "差出人と署名のドメインの一致は確認できても、業務部長の承認は確認できないから。",
+            "業務部長本人が送ったことは確認できても、部長が承認を記録したかは分からないから。",
+            "署名の検証で業務部長の承認は確認できても、差出人のドメインは確認できないから。"
+          ],
+          answer: 0,
+          selfCheck: [
+            "差出人欄のドメインが、検証できた署名のドメインと一致すると書けた",
+            "納品先の変更を業務部長が承認したかは分からないと書けた"
+          ],
+          explanation: "受信システムは、検証した署名のドメインを差出人欄のドメインと照合しています。印刷会社の承認記録は照合していません。「署名と差出人のドメインは同じだが、部長の決裁は不明」でも、確認した対象と未確認の事項が伝わります。",
+          optionFeedback: [
+            "",
+            "ドメインの一致から、印刷会社の社員のうち誰が送信したかまでは特定できません。",
+            "受信システムが比較したのは二つのドメインです。業務部長の承認を示す記録は別にあります。"
+          ]
+        },
+        {
+          id: "b1u3q6",
+          revision: 1,
+          thinkFirst: true,
+          context: "仕入先から振込先口座の変更を求めるメールが届き、本文には新しい口座番号と問合せ用の電話番号が記載されています。自社の取引先台帳には契約時に確認した仕入先の経理責任者と営業担当者の直通番号があり、どちらもメールの電話番号とは異なります。自社の手順では、変更の依頼を受ける前に登録した番号へ電話し、口座変更の承認権を持つ経理責任者に確認します。変更が承認済みで、承認した口座番号と依頼の番号が一致した場合だけ登録を変更できます。",
+          prompt: "6　登録を変更する前に、どの記録を使い、どの経路で誰に何を確認するか。変更できる条件が分かるように60字以内で答えてください。",
+          options: [
+            "依頼メールにある番号へ電話し、仕入先の経理責任者に変更の承認と承認済み口座番号の一致を確認する。",
+            "取引先台帳の番号へ電話し、仕入先の営業担当者に変更の承認と承認済み口座番号の一致を確認する。",
+            "取引先台帳の番号へ電話し、仕入先の経理責任者に変更が承認済みで、承認した口座番号が依頼と一致することを確認する。"
+          ],
+          answer: 2,
+          selfCheck: [
+            "依頼より前に登録した取引先台帳の番号に電話すると書けた",
+            "仕入先の経理責任者に、変更が承認済みかを確認すると書けた",
+            "承認した口座番号と依頼メールの口座番号が一致することも確かめた"
+          ],
+          explanation: "まず依頼を受ける前から台帳にある連絡先を使い、承認権のある経理責任者に電話します。変更の承認があっても、今回記載された口座が承認の対象とは限りません。承認の有無と番号の一致を両方確かめ、片方でも確認できなければ登録を保留します。「台帳の直通電話で経理責任者に決裁の有無を聞き、決裁済みの番号をメールと照合する」でも同じ意味です。",
+          optionFeedback: [
+            "メールに記載された番号は、契約時に台帳へ登録した経理責任者の直通番号とは異なります。",
+            "営業担当者の番号も台帳にありますが、この手順で承認内容を確認する相手は経理責任者です。",
+            ""
+          ]
         }
       ],
       "b-1-2": [
         {
+          optionFeedback: ["資料CでRについて確認できるのは、配送連絡グループへの所属です。Rに配送表の閲覧権限を直接付けたという記載はありません。","","P・Qだけに認めるのは資料Aの業務上のルールです。資料CのL1はリンクを知っていれば未認証でも開ける設定でした。"],
           id: "1hj9dt3", revision: 1,
           prompt: "1　許可範囲外の人が配送表を閲覧できる二つの経路を、対象者と経路を挙げて55字以内で答えてください。",
           thinkFirst: true,
@@ -23845,6 +24523,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
           explanation: "資料Aでは社外の許可対象はP・Qだけです。資料B・Cから、Rと継承権限、リンク保有者と未認証閲覧の両方を挙げられれば正答です。"
         },
         {
+          optionFeedback: ["","グループへの所属から分かるのはRが閲覧できることです。09:12の利用者IDは記録されておらず、Rの操作とは特定できません。","09:40〜09:50はログの収集自体に障害がありました。操作があっても記録を確認できないため、閲覧がなかったとは判断できません。"],
           id: "cub2a2", revision: 1,
           prompt: "2　09:12に配送表について何が確認でき、なぜ閲覧者を特定できませんか。また、09:40〜09:50の閲覧状況を判断できない理由は何ですか。（85字以内）",
           thinkFirst: true,
@@ -23862,6 +24541,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
           explanation: "資料Dの09:12が未認証の閲覧成功です。利用者IDの記録がなく、09:40〜09:50はログも欠落しています。09:35のRの記録は別ファイルです。"
         },
         {
+          optionFeedback: ["継承を残すとRも一覧から配送表を開けます。M社担当者の編集権限は直接付与済みなので、継承を解除しても残ります。","従来のL1を有効なまま使うと、リンクを知る人はP・Q以外でもログインせずに閲覧できます。",""],
           id: "2o3ptn", revision: 1,
           prompt: "3　必要な業務を継続できるよう、配送表に行う設定変更を75字以内で答えてください。",
           thinkFirst: true,
@@ -23880,6 +24560,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
           explanation: "資料Bでは権限がどれか一つあれば閲覧できます。L1の無効化と継承解除の両方に加え、資料Aで必要なP・Qの閲覧とM社担当者の編集を残します。"
         },
         {
+          optionFeedback: ["","Rも旧L1を使って試すと、リンクの無効化だけで拒否される場合があります。Rが一覧から開けるかを別に確かめる必要があります。","Rが一覧から開く操作ではL1を使いません。未ログインの人が旧L1から開けないことも、実際にその経路で試す必要があります。"],
           id: "8jlgia", revision: 1,
           prompt: "4　設定変更後に業務が続けられ、過剰な閲覧もできなくなったことを確かめます。P・Q、M社担当者、R、未ログインで旧L1を開く人について、試す操作と期待結果を答えてください。",
           thinkFirst: true,
@@ -23896,10 +24577,57 @@ WHERE p.点検月 = :対象月</code></pre></div>
             "ログインせずに旧L1を開いても配送表を閲覧できないことを試すと書けた"
           ],
           explanation: "資料Aの許可側と拒否側を両方検証します。資料B・Cで分かった二つの経路に対応させ、Rはログインして一覧から配送表を開き、継承権限による閲覧が拒否されるかを試します。未ログインでは旧L1を開いてリンク経由の閲覧を試します。Rでも旧L1だけを使うと、継承権限が残っていても見逃せます。"
+        },
+        {
+          id: "b1u2q5",
+          revision: 1,
+          thinkFirst: true,
+          context: "設定を修正した日の11:20にRがファイルF8の閲覧に成功し、11:21にRがF9の閲覧を拒否されました。台帳には「F8＝手順案内、F9＝配送表」とあります。",
+          prompt: "5　この2件からRによる配送表の閲覧成功を確認できない理由を、11:20の対象名と11:21の結果を挙げて35字以内で答えてください。",
+          options: [
+            "11:20は配送表の閲覧、11:21は閲覧拒否だから。",
+            "11:20は手順案内の閲覧で、11:21は閲覧拒否だから。",
+            "11:20は手順案内の閲覧で、11:21は結果が欠落したから。"
+          ],
+          answer: 1,
+          selfCheck: [
+            "11:20に閲覧できた対象は手順案内だったと書けた",
+            "11:21の配送表の閲覧は拒否されたと書けた"
+          ],
+          explanation: "11:20の成功はF8（手順案内）です。11:21のF9（配送表）は拒否されています。対象と結果の両方がそろった記録はこの2件にはありません。別の経路や時刻に配送表を読んだ可能性は残ります。",
+          optionFeedback: [
+            "閲覧に成功した11:20の対象はF8です。配送表はF9です。",
+            "",
+            "F9の結果欄には閲覧拒否の記録があります。未記録と拒否は区別します。"
+          ]
+        },
+        {
+          id: "b1u2q6",
+          revision: 1,
+          thinkFirst: true,
+          context: "この設問では、配送表と同じ親フォルダーに連絡資料「当番表」があり、Rも業務で当番表を使います。Rが当番表を読めるのは、配送連絡グループの閲覧権限を当番表が継承しているためで、ほかの閲覧経路はありません。配送表のL1は既に無効で、P・Qの閲覧権限とM社担当者の編集権限は配送表に直接付与済みです。",
+          prompt: "6　Rを配送連絡グループから外すと業務にどんな支障がありますか。代わりにどの範囲で権限継承をどう変更するかと合わせて40字以内で答えてください。",
+          options: [
+            "Rが当番表を読めなくなるので、親フォルダーからグループの閲覧権限を外す。",
+            "Rは当番表を引き続き読めるので、配送表の権限継承は残してRをグループから外す。",
+            "Rが当番表を読めなくなるので、配送表だけ親からの権限継承を解除する。"
+          ],
+          answer: 2,
+          selfCheck: [
+            "グループから外すとRが業務に必要な当番表を閲覧できなくなると書けた",
+            "権限継承を解除する対象を配送表だけに限定した"
+          ],
+          explanation: "グループからRを外すと、Rは当番表の唯一の閲覧経路も失います。資料Bでは配送表だけ継承を解除できます。Rをグループに残して配送表だけ継承を解除すれば、Rは当番表を引き続き読めます。配送表にはP・QとM社担当者に直接付与した権限が残ります。",
+          optionFeedback: [
+            "親フォルダー側でグループの閲覧権限を外すと、当番表にもその権限が引き継がれず、Rの業務に支障が残ります。",
+            "当番表を読む手段はグループ経由だけです。Rをグループから外すと、当番表も開けなくなります。",
+            ""
+          ]
         }
       ],
       "b-1-1": [
         {
+          optionFeedback: ["S40で記録されたのは手順書の閲覧です。閲覧成功からファイルのダウンロードまでは確認できません。","","09:05に最も近い認証は09:04ですが、手順書を閲覧したS40は09:03のEXT-23に対応します。"],
           id: "1j3taib", revision: 1,
           prompt: "1-a　期限後にどのIDでどのファイルが取得されたか。共通するログ項目とその値を含め50字以内で答えてください。",
           thinkFirst: true,
@@ -23917,6 +24645,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
           explanation: "資料Aで期限を確認し、資料Bの09:04と資料Cの09:06をS41でつなぎます。認証成功だけではファイルの取得は分かりません。"
         },
         {
+          optionFeedback: ["09:01の認証失敗ではセッションが発行されていません。その後に別人が操作した証拠にはなりません。","認証と取得の時刻が違っても、両方のログにあるS41で取得をEXT-17に結び付けられます。",""],
           id: "18x39ev", revision: 1,
           prompt: "1-b　台帳に記載された担当者本人が取得したと断定できない理由を40字以内で答えてください。",
           thinkFirst: true,
@@ -23933,6 +24662,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
           explanation: "資料Aが示すのはIDの割当先で、資料B・Cに操作者の氏名はありません。"
         },
         {
+          optionFeedback: ["","資料DではK17の終了は登録済みです。契約台帳への登録後に何が行われるかを追います。","停止依頼が届いたとは確認できません。完了通知の有無から、無効化されなかった原因も説明できません。"],
           id: "7a9a4m", revision: 1,
           prompt: "2　契約終了が登録されていたのにIDが無効化されなかった業務上の理由を55字以内で答えてください。",
           thinkFirst: true,
@@ -23949,6 +24679,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
           explanation: "資料Dでは契約終了は登録済みで、停止依頼と停止処理は未登録です。台帳を更新しても停止処理を開始する手順がなく、口頭の連絡があったかは資料から判断できません。"
         },
         {
+          optionFeedback: ["事前に連絡しても、次の月次点検まで停止を待つと、期限を過ぎたIDが使える期間が生じます。","","月末に終了済みの契約を報告する方式では、月の途中で期限を迎えるIDの停止依頼が遅れます。"],
           id: "muzoyr", revision: 1,
           prompt: "3　現行の担当分担で再発を防ぐには、誰が、どの情報を、いつ渡し、誰がいつ何をするか。65字以内で答えてください。",
           thinkFirst: true,
@@ -23964,6 +24695,1154 @@ WHERE p.点検月 = :対象月</code></pre></div>
             "ID管理者が利用期限に合わせて対象IDを無効化すると書けた"
           ],
           explanation: "資料Dの終了登録と無効化をつなぐ手順にします。月末にまとめると、利用期限から無効化までIDが使える期間が生じます。"
+        },
+        {
+          id: "b1u1q5",
+          revision: 1,
+          thinkFirst: true,
+          context: "別の契約K38では、終了と同時にEXT-38の停止依頼を自動で送る仕組みを導入しました。契約台帳は「終了登録済み」、送信履歴は「送信完了」、ID管理者の受付簿は「該当なし」です。受付簿に記録された時点で受理とします。",
+          prompt: "4　点検時の依頼の状況を、資料Dの依頼名を使い、送信・受理の両方に触れて20字以内で答えてください。",
+          options: [
+            "停止依頼は送信済みで、受理済み。",
+            "停止依頼は未送信で、未受理。",
+            "停止依頼は送信済みだが、未受理。"
+          ],
+          answer: 2,
+          selfCheck: [
+            "資料Dの「停止依頼」を使い、送信は完了したと書けた",
+            "受付簿に記録がなく、まだ受理されていないと書けた"
+          ],
+          explanation: "送信側の履歴は、停止依頼を送ったことを示します。受理の判定に使うのは受信側の受付簿です。「停止依頼は送ったが未受理」でも構いません。",
+          optionFeedback: [
+            "送信履歴が示すのは送信側の処理の完了です。受付簿には記録がありません。",
+            "受付簿にないことから未受理とはいえますが、送信履歴には完了の記録があります。",
+            ""
+          ]
+        },
+        {
+          id: "b1u1q6",
+          revision: 1,
+          thinkFirst: true,
+          context: "別の契約について、10月1日09:00に点検します。契約終了者の一覧には、利用期限がともに9月30日18:00のEXT-51とEXT-52が載っています。停止依頼の受付簿は、同日17:55に受付番号R81でEXT-52、同じ17:55にR82でEXT-51を受け付けたと記録しています。完了簿に残るのは受付番号と完了時刻だけで、該当する記録はR82の同日18:00の1件です。IDは停止処理の完了と同時に無効になり、完了簿への記録漏れもIDの再有効化もありません。",
+          prompt: "5　利用期限後も有効なIDとその根拠を、終了者の一覧から受付簿、完了簿の順に照合するときに使う二つの項目を含め40字以内で答えてください。",
+          options: [
+            "IDと受付番号で照合すると、完了記録のないEXT-52が有効。",
+            "IDと受付時刻で照合すると、完了記録のないEXT-52が有効。",
+            "IDと受付番号で照合すると、両方とも受付済みで有効なIDはない。"
+          ],
+          answer: 0,
+          selfCheck: [
+            "終了者の一覧と受付簿をIDで照合した",
+            "受付簿と完了簿を受付番号で照合した",
+            "EXT-52は停止処理の完了記録がないので、まだ有効だと書けた"
+          ],
+          explanation: "一覧のIDから受付簿を引くと、EXT-51はR82、EXT-52はR81です。完了簿にあるのはR82だけなので、期限に無効になったのはEXT-51です。完了時に必ず記録されるという条件から、R81は受付までで停止が完了していないと判断できます。記録漏れがあり得る場合は、IDの現在の状態も別に確認します。",
+          optionFeedback: [
+            "",
+            "受付時刻はどちらも17:55で、完了簿にも載っていません。受付番号なら2件を区別できます。",
+            "R81の受付は依頼を受けたことを示します。EXT-52が無効になるのは停止処理が完了したときです。"
+          ]
+        }
+      ],
+      "b-1-6": [
+        {
+          id: "b1u6q1",
+          revision: 1,
+          thinkFirst: true,
+          noteExact: 3,
+          noteFormat: "数字・数字",
+          prompt: "1　資料Cのアとイに実際に適用された資料Bの項番を、ア、イの順に「数字・数字」の3字で答えてください。",
+          options: [
+            "2・2",
+            "1・2",
+            "1・3"
+          ],
+          answer: 1,
+          selfCheck: [
+            "アに最初に当てはまる項番を1と答えた",
+            "イは項番2とし、ア・イの順に「数字・数字」の3字で書けた"
+          ],
+          explanation: "資料Bでは最初に条件を満たした行で判定を終えます。アは社内で本人確認に成功したので項番1です。イは社外で項番1には該当せず、本人確認成功・登録済み・適合の三つがそろう項番2で許可されます。",
+          optionFeedback: [
+            "アは項番2の条件も満たしますが、その前に項番1で許可が決まり、項番2は評価されません。",
+            "",
+            "イは社外でも項番2の条件を全て満たすので、項番3まで進みません。"
+          ]
+        },
+        {
+          id: "b1u6q2",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "2　資料Cで実際の結果が資料Aの条件と一致しない記録を一つ特定し、記号、根拠となる端末状態、本来の結果と実際の結果を合わせて35字以内で答えてください。",
+          options: [
+            "イ。端末は適合だが社外なので拒否すべきところを許可した。",
+            "カ。端末は不適合でも登録済みなら許可すべきところを拒否した。",
+            "ウ。端末状態が不明なので拒否すべきところを許可した。"
+          ],
+          answer: 2,
+          selfCheck: [
+            "食い違いがある記録をウと特定した",
+            "端末状態が不明で、利用基準への適合を確認できないと示した",
+            "本来は拒否すべき閲覧を実際には許可したと書けた"
+          ],
+          explanation: "資料Cのウでは、端末が台帳に載っていても現在の状態は不明です。資料Aはこの場合に拒否を求めますが、資料Bの項番1では社内からの接続と本人確認の成功だけで許可されます。「ウは適合を確認できず、拒否が必要なのに閲覧を認めた」でも同じ意味です。",
+          optionFeedback: [
+            "資料Aは社外での校正も認めています。イでは本人確認、端末登録、端末状態の三条件が全てそろっています。",
+            "資料Aでは端末が登録済みでも利用基準への適合が必要です。不適合のカを拒否した判定は正しいものです。",
+            ""
+          ]
+        },
+        {
+          id: "b1u6q3",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "3　資料Cのエとカは、どちらも本人確認には成功しています。本人確認だけでは保証できない、資料Aが端末に求める二つの条件を合わせて30字以内で答えてください。",
+          options: [
+            "台帳に登録され、閲覧時の端末状態が利用基準に適合すること。",
+            "会社が所有し、校正担当者専用の端末として貸し出したこと。",
+            "会社の管理台帳に登録され、社内から接続していること。"
+          ],
+          answer: 0,
+          selfCheck: [
+            "使用する端末が会社の管理台帳に登録されていることを挙げた",
+            "その端末が閲覧時に利用基準を満たしていることを挙げた"
+          ],
+          explanation: "資料Cのエは本人確認に成功しても端末は未登録です。カは本人確認が成功し、登録もありますが、端末が利用基準に適合していません。資料Aの二条件を「端末の登録と閲覧時点の基準適合」のように短く表しても構いません。",
+          optionFeedback: [
+            "",
+            "資料Aが求めているのは台帳への登録と現在の状態の確認です。端末の所有者や専用貸与についての条件はありません。",
+            "社内からの接続は資料Aの必須条件に含まれません。登録に加えて、その時点の端末状態を確認する必要があります。"
+          ]
+        },
+        {
+          id: "b1u6q4",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "4　資料Bの項番を一つだけ削除して、接続時の判定を資料Aに合わせます。削除する項番と、変更後に閲覧を許可する条件を、接続場所の扱いも含めて50字以内で答えてください。",
+          options: [
+            "項番2を削除し、社内から接続して本人確認に成功した場合だけ許可する。",
+            "項番1を削除し、場所を問わず本人確認が成功し、端末が登録済みか適合のいずれかなら許可する。",
+            "項番1を削除し、場所を問わず本人確認が成功し、端末が登録済みかつ適合のときだけ許可する。"
+          ],
+          answer: 2,
+          selfCheck: [
+            "削除するのは項番1と書けた",
+            "社内と社外で同じ許可条件を使うと示した",
+            "本人確認成功、端末登録済み、利用基準への適合を全て必要とした"
+          ],
+          explanation: "資料Bの項番1は、社内であれば端末の登録や状態を調べずに許可します。この行を削除すると、社内・社外とも項番2の三条件がそろう場合に限って許可され、残りは項番3で拒否されます。三条件が同時に必要だと分かる表現であれば、列挙する順序は問いません。",
+          optionFeedback: [
+            "項番2を削除すると社外からの正当な閲覧まで拒否します。社内では端末状態を確認しない項番1が残ります。",
+            "項番2では登録と適合を両方求めます。どちらかで十分とすると、資料Cのカのような登録済みの不適合端末も許可してしまいます。",
+            ""
+          ]
+        },
+        {
+          id: "b1u6q5",
+          revision: 1,
+          thinkFirst: true,
+          context: "別の校正担当者は10:00に本人確認に成功し、登録済みで利用基準に適合した端末から原稿を開きました。10:08に管理サービスの判定が不適合に変わり、10:12に同じ接続のまま次の原稿を開こうとしました。本人確認は引き続き有効で、端末の登録にも変更はありません。管理サービスに照会すれば、その時点の状態が分かります。",
+          prompt: "5　資料Aを満たすため、接続時の判定に加えて、いつ何を確認し、10:12の閲覧要求をどう扱うべきですか。合わせて45字以内で答えてください。",
+          options: [
+            "原稿を開くたびに最新の端末状態を確認し、10:12は不適合なので閲覧を拒否する。",
+            "次の接続時に端末状態を確認し、10:12は接続時に適合していたので許可する。",
+            "原稿を開くたびに本人確認の有効性だけを調べ、10:12の閲覧を許可する。"
+          ],
+          answer: 0,
+          selfCheck: [
+            "同じ接続中でも原稿を開こうとするたびに判定すると書けた",
+            "その時点での端末の適合状況を確認すると書けた",
+            "10:12には不適合なので次の原稿の閲覧を拒否すると書けた"
+          ],
+          explanation: "資料Bのままでは10:00の判定が使われますが、資料Aの基準は各原稿を開く時点です。10:08に不適合となったため、10:12の新たな閲覧要求は拒否します。「各閲覧要求の判定時に端末状態を再照会する」のように確認の時点が同じ表現も認めます。",
+          optionFeedback: [
+            "",
+            "次に接続し直すまで待つと、既に不適合となった端末で10:12の原稿を閲覧できてしまいます。",
+            "本人確認が有効でも、10:08に変わった端末の状態は本人確認から分かりません。"
+          ]
+        },
+        {
+          id: "b1u6q6",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "6　資料Aに合わせて規則を直した後、社外で必要な校正が続けられることと、社内で生じた誤判定の解消を試験します。資料Cから再現する2件の記号、試す操作、期待結果を合わせて45字以内で答えてください。",
+          options: [
+            "アとウの条件でそれぞれ原稿を開き、アは閲覧でき、ウは拒否されることを確認する。",
+            "イとウの条件でそれぞれ原稿を開き、イは閲覧でき、ウは拒否されることを確認する。",
+            "イとエの条件でそれぞれ原稿を開き、イは閲覧でき、エは拒否されることを確認する。"
+          ],
+          answer: 1,
+          selfCheck: [
+            "資料Cの条件を再現し、原稿を開く操作を試すと書けた",
+            "社外のイでは閲覧できることを試すと書けた",
+            "社内のウでは閲覧が拒否されることを試すと書けた"
+          ],
+          explanation: "イは社外で資料Aの三条件を満たす記録です。ウは社内で端末状態が不明なのに許可された記録です。両方の条件で原稿を開けば、社外で仕事を続けられることと、誤って許可した閲覧を拒否できることの両方を確認できます。記号と結果が対応していれば、書く順序は問いません。",
+          optionFeedback: [
+            "アもウも社内からの接続です。この2件では、社外からの正当な閲覧まで拒否する変更を見落とします。",
+            "",
+            "エは社外の未登録端末で、変更前から拒否されています。この2件では、社内で起きた誤許可の解消を確認できません。"
+          ]
+        }
+      ],
+      "b-1-7": [
+        {
+          id: "b1u7q1",
+          revision: 1,
+          thinkFirst: true,
+          noteExact: 1,
+          noteFormat: "カタカナ",
+          prompt: "1　図面D24を発注票どおりに受け取った担当者が、図面に付いた佐野の署名を検証します。使う鍵を資料Bから選び、記号をカタカナ1字で答えてください。",
+          options: [
+            "キ",
+            "エ",
+            "ウ"
+          ],
+          answer: 2,
+          selfCheck: [
+            "検証の対象が、佐野が図面に付けた署名だと判断した",
+            "佐野の公開鍵を表す「ウ」を1字で書けた"
+          ],
+          explanation: "資料Cの手順1で図面に署名したのは佐野です。手順4では署名に使った秘密鍵と対になる公開鍵で検証するので、資料Bの佐野の行の公開鍵、記号ウを選びます。佐野の電子証明書に付いた署名と、図面に付いた署名では、署名した人や組織が違います。",
+          optionFeedback: [
+            "認証局Nの公開鍵で検証できるのは、Nが電子証明書に付けた署名です。図面に署名したのは佐野です。",
+            "記号エは佐野が署名を作るときに使う秘密鍵です。受信した担当者はその鍵を使えません。",
+            ""
+          ]
+        },
+        {
+          id: "b1u7q2",
+          revision: 1,
+          thinkFirst: true,
+          noteExact: 3,
+          noteFormat: "記号・記号",
+          prompt: "2　図面D24の発注票どおりに送る場合、共通鍵を送信側で暗号化する鍵と、受信側で復号する鍵を、資料Bから選び、順に「記号・記号」の3字で答えてください。",
+          options: [
+            "ア・イ",
+            "イ・ア",
+            "オ・カ"
+          ],
+          answer: 0,
+          selfCheck: [
+            "図面D24の委託先コードT3から、受信者は井上だと判断した",
+            "送信側で使うのは井上の公開鍵で、最初の記号をアとした",
+            "復号には井上の秘密鍵を選び、順に「ア・イ」と書けた"
+          ],
+          explanation: "資料Aの発注票からD24に対応するT3を拾い、送付先台帳で井上を特定します。資料Cの手順3で佐野が使えるのは井上の公開鍵です。手順4で共通鍵を取り出すには、井上だけが使える秘密鍵が必要です。資料Bに照らすと、順にア、イです。",
+          optionFeedback: [
+            "",
+            "井上の秘密鍵を佐野が送信時に使うことはできません。受信者だけが使える鍵をどちらの段階で使うか確認します。",
+            "公開鍵と秘密鍵の順序は合っていますが、オとカは伊藤の鍵です。伊藤の担当は図面D42です。"
+          ]
+        },
+        {
+          id: "b1u7q3",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "3　資料Cで、データ量の大きな図面本体に共通鍵暗号を使う理由を、処理性能の面から20字以内で答えてください。",
+          options: [
+            "図面のデータ量を減らせるから。",
+            "暗号化と復号の処理が速いから。",
+            "受信側の復号処理を省けるから。"
+          ],
+          answer: 1,
+          selfCheck: [
+            "図面の暗号化と復号にかかる処理時間に着目した",
+            "共通鍵暗号の方が高速だと分かる理由を書けた"
+          ],
+          explanation: "資料Cの比較では、共通鍵暗号を使うと、同じ量のデータの暗号化と復号を短時間で終えられました。そこで大きな図面は共通鍵で処理し、公開鍵暗号は短い共通鍵の保護に使います。「公開鍵暗号より処理が速いため」でも同じ意味です。",
+          optionFeedback: [
+            "比較したのは処理時間です。暗号化によって図面が圧縮されるという条件はありません。",
+            "",
+            "資料Cの手順4では、共通鍵を取り出した後、その鍵を使って図面を復号します。"
+          ]
+        },
+        {
+          id: "b1u7q4",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "4　資料Dのソフトは送信前に、誰のどの鍵で何の署名を検証し、続いてどの二つのアドレスを照合しますか。合わせて55字以内で答えてください。",
+          options: [
+            "佐野の公開鍵で受信者の証明書の署名を検証し、証明書のアドレスと画面の宛先を照合する。",
+            "認証局Nの公開鍵で図面の署名を検証し、発注票の宛先と画面の宛先を照合する。",
+            "認証局Nの公開鍵で受信者の証明書の署名を検証し、証明書のアドレスと画面の宛先を照合する。"
+          ],
+          answer: 2,
+          selfCheck: [
+            "認証局Nの公開鍵を使うと書けた（資料Bの記号キでもよい）",
+            "受信者の電子証明書に付けられた署名を検証すると書けた",
+            "証明書記載のメールアドレスと、送信画面で選んだ宛先を照合すると書けた"
+          ],
+          explanation: "資料Bでは、受信者の証明書に直接署名したのは認証局Nです。各社は信頼できる経路でNの公開鍵を得ているので、これで証明書の署名を検証できます。さらに資料Dのソフトは、証明書が画面上の宛先に対応するかをアドレスで確かめます。「Nの公開鍵」は資料Bの「記号キ」と書いても構いません。",
+          optionFeedback: [
+            "照合するアドレスは合っていますが、佐野の公開鍵は佐野が図面に付けた署名を検証するためのものです。",
+            "認証局Nが署名した対象は受信者の証明書です。また、資料Dのソフトは発注票を参照しません。",
+            ""
+          ]
+        },
+        {
+          id: "b1u7q5",
+          revision: 1,
+          thinkFirst: true,
+          context: "佐野が図面D24に正しく署名した後、宛先を誤って西工業の伊藤にしました。送信ソフトは伊藤の有効な証明書を選び、伊藤の公開鍵で共通鍵を暗号化しました。メールはそのまま伊藤に届き、図面の署名にも異常はありません。",
+          prompt: "5　図面D24の機密性は保たれていますか。伊藤が使える鍵と、それで何ができるかを含めて50字以内で答えてください。",
+          options: [
+            "保たれる。伊藤の秘密鍵では佐野の署名を外せず、図面の内容を読めないから。",
+            "保たれない。伊藤が自分の秘密鍵で共通鍵を取り出し、図面を読めるから。",
+            "保たれる。伊藤の秘密鍵で共通鍵を取り出しても、井上の秘密鍵がなければ図面を読めないから。"
+          ],
+          answer: 1,
+          selfCheck: [
+            "D24を開示できる相手は井上なので、伊藤に読めると機密性が保たれないと判断した",
+            "伊藤が自分の秘密鍵で共通鍵を復号できると書けた",
+            "その共通鍵で伊藤が図面の内容を読めると書けた"
+          ],
+          explanation: "資料AではD24の送付先は東工業の井上です。今回は伊藤の公開鍵で共通鍵を保護したため、伊藤が自分の秘密鍵で共通鍵を取り出せます。署名が正しくても、宛先は署名の対象に含まれません。伊藤が実際に閲覧したという記録がなくても、開示先を井上だけに限定できていません。「伊藤が秘密鍵で共通鍵を復号でき、図面も読めるため機密性を失う」でも構いません。",
+          optionFeedback: [
+            "署名は図面の内容を確認するために付けたものです。図面を読むために佐野の署名を外す必要はありません。",
+            "",
+            "図面自体の復号に使うのは取り出した共通鍵です。今回の処理に井上の鍵は登場しません。"
+          ]
+        },
+        {
+          id: "b1u7q6",
+          revision: 1,
+          thinkFirst: true,
+          context: "図面と宛先は画面で別々に選べます。どの登録担当者を選んでも、選んだアドレスに対応する有効な証明書が自動で使われます。今後は図面D24、D42のどちらを送る場合も、委託先の取り違えを送信前に止めたいと考えています。",
+          prompt: "6　資料Dの点検に加え、送信する図面と宛先の対応をどのように確かめ、どんな場合だけ送信を許可しますか。資料Aの二つの記録を使い、60字以内で答えてください。",
+          options: [
+            "図面番号で発注票を引き、委託先コードで送付先台帳を調べ、登録アドレスと画面の宛先が一致したときだけ送る。",
+            "画面の宛先から送付先台帳で委託先コードを調べ、その会社への承認済みの発注票が1件でもあれば送る。",
+            "図面番号で承認済みの発注票を確認し、画面の宛先が送付先台帳のいずれかの登録アドレスに一致すれば送る。"
+          ],
+          answer: 0,
+          selfCheck: [
+            "送信する図面の番号で承認済みの発注票を調べ、委託先コードを得ると書けた",
+            "送付先台帳で委託先コードと登録アドレスの対応を確認すると書けた",
+            "図面の委託先と画面の宛先が対応したときだけ送信を認めると書けた"
+          ],
+          explanation: "発注票はどの図面をどの会社に委託したかを、送付先台帳はその会社の誰に送るかを示します。D24ならT3を通じて井上のアドレスに、D42ならT8を通じて伊藤のアドレスに絞ります。選んだ宛先が対応する登録アドレスと異なれば送信を止めます。照合する項目が同じなら、画面の宛先から台帳を逆に引き、当該図面の発注票の委託先コードと突き合わせる説明でも構いません。",
+          optionFeedback: [
+            "",
+            "両社に承認済みの発注票があります。別の図面についての発注票があっても、今回の図面を送ってよいとは判断できません。",
+            "井上も伊藤も台帳に載っています。図面ごとの委託先コードを照合しないと、担当外の相手を選んでも点検を通ってしまいます。"
+          ]
+        }
+      ],
+      "b-1-8": [
+        {
+          id: "b1u8q1",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "1　事例で、集計係が業務上許されていない電話番号を読んだことで、情報セキュリティの3要素のうち直接損なわれたものを漢字3字で答えてください。",
+          options: [
+            "完全性",
+            "可用性",
+            "機密性"
+          ],
+          answer: 2,
+          selfCheck: [
+            "許可されていない相手に情報が伝わったことに着目した",
+            "3要素の名称を漢字3字で「機密性」と書けた"
+          ],
+          explanation: "資料Aで集計係の業務に必要なのは予約人数です。その集計係が閲覧を許されていない電話番号を読んだので、許可された人だけが情報を見られるという機密性が損なわれました。ここでは3要素の名称を漢字3字で答えます。",
+          optionFeedback: [
+            "完全性は情報の正確さや欠落がないことに関わります。事例では会員の記録は書き換えられていません。",
+            "可用性は必要なときに利用できるかに関わります。事例ではサービスは停止していません。",
+            ""
+          ],
+          noteExact: 3,
+          noteFormat: "漢字"
+        },
+        {
+          id: "b1u8q2",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "2　会員台帳の漏えいに備えるため、資料Bで台帳に残す検証値にはどのような性質が必要ですか。元のパスワードに着目し、25字以内で答えてください。",
+          options: [
+            "検証値から元のパスワードを推定するのが難しい。",
+            "検証値から元のパスワードを復号できる。",
+            "同じ入力でも照合のたびに検証値が変わる。"
+          ],
+          answer: 0,
+          selfCheck: [
+            "手元にある情報を検証値、知ろうとする対象を元のパスワードとして書けた",
+            "検証値から元の値を求めることが困難だと示した"
+          ],
+          explanation: "資料Aのログインで必要なのは一致の確認です。資料Bでは検証値を台帳に残すので、そこから元のパスワードを求めにくい性質が必要です。「検証値から元のパスワードを割り出しにくい」のように表現しても構いません。",
+          optionFeedback: [
+            "",
+            "資料Aにはパスワードを再表示する業務がありません。元の値を取り出せることは、漏えい時に求める性質と逆です。",
+            "資料Bではパスワードとソルトが同じなら検証値も同じです。照合のたびに変わると、登録時の値との一致を確かめられません。"
+          ]
+        },
+        {
+          id: "b1u8q3",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "3　2人の会員が偶然同じパスワードを登録した場合を考えます。資料Bで会員ごとに異なるソルトを使う目的を、検証値の違いと何を推測されにくくするかを含めて40字以内で答えてください。",
+          options: [
+            "ソルトを台帳から隠し、検証値が同じでも会員番号を推測されにくくする。",
+            "検証値を異ならせ、2人のパスワードが同じだと推測されにくくする。",
+            "検証値を共通にし、同じ会員が複数の公演を予約したと推測されにくくする。"
+          ],
+          answer: 1,
+          selfCheck: [
+            "パスワードが同じでも、ソルトが異なると検証値が通常は異なると示した",
+            "検証値の比較から2人が同じパスワードを使っていると推測されにくくすると書けた"
+          ],
+          explanation: "資料Bではパスワードとソルトの両方が検証値に影響します。会員ごとにソルトが違えば、パスワードが同じでも通常は異なる検証値になります。「同じパスワードでも検証値を変え、共通だと分かりにくくする」など、値の違いと保護する対象が伝われば同じ趣旨です。",
+          optionFeedback: [
+            "ソルトも会員番号も資料Cの台帳に含まれます。ソルト自体を秘密にすることを前提にしていません。",
+            "",
+            "資料Bの検証値はログイン時の照合に使います。公演の予約履歴を隠す役割はありません。"
+          ]
+        },
+        {
+          id: "b1u8q4",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "4　電話番号の保存にも資料Bのような検証値だけを残す案と、復号できる暗号化を使う案があります。資料Aの業務に適した方式とその理由を、合わせて40字以内で答えてください。",
+          options: [
+            "集計係は電話番号を必要としないので、台帳には検証値だけを残す。",
+            "連絡係が電話番号の一致を確認すれば電話をかけられるので、検証値だけを残す。",
+            "連絡係が電話をかける際に番号を全桁表示できるよう、復号可能な暗号化を使う。"
+          ],
+          answer: 2,
+          selfCheck: [
+            "保存には後で元の値に戻せる暗号化を選んだ",
+            "担当の連絡係が電話をかけるには、元の電話番号を全桁表示する必要があると書けた"
+          ],
+          explanation: "資料Aの連絡業務では、連絡係がまだ知らない電話番号を取得して電話をかけます。検証値で入力した番号の一致は確認できますが、元の番号を復号する仕組みがないので、全桁を表示する業務には使えません。「電話連絡のため元の番号を読み出せるよう暗号化する」も同じ理由を示しています。",
+          optionFeedback: [
+            "集計だけなら番号は不要ですが、同じ台帳を使う連絡係には全桁を表示する必要があります。",
+            "一致の確認には照合する電話番号が別途必要です。検証値だけでは、連絡係がかけるべき番号が分かりません。",
+            ""
+          ]
+        },
+        {
+          id: "b1u8q5",
+          revision: 1,
+          thinkFirst: true,
+          context: "資料Cの各案で、同じ範囲の会員台帳の保管用コピーが一つだけ社外に流出した場合を比較します。鍵管理サービスや各業務機能を社外の人が利用する権限はなく、ほかの情報の流出もありません。",
+          prompt: "5　電話番号の暗号文と復号鍵のうち、それぞれの案で何が流出し、流出した情報だけで電話番号を復号できるかを、両案合わせて50字以内で答えてください。",
+          options: [
+            "甲も乙も電話番号の暗号文と復号鍵が一緒に流出するので、両案とも復号できる。",
+            "甲は暗号文と復号鍵が流出し復号できる。乙は暗号文だけが流出し復号できない。",
+            "甲は暗号文と復号鍵が流出しても復号できず、乙は暗号文も鍵も流出しない。"
+          ],
+          answer: 1,
+          selfCheck: [
+            "甲では暗号文と利用可能な復号鍵が共に流出し、復号できると書けた",
+            "乙では電話番号の暗号文は流出しても鍵は別にあり、コピーだけでは復号できないと書けた"
+          ],
+          explanation: "資料Cでは電話番号の暗号文が両案のコピーに入っています。甲は鍵も同じコピーに含みます。乙では鍵を別に保管し、今回の条件では復号も依頼できません。「両案で暗号文が漏れ、鍵も漏れる甲だけが復号可能」のように共通点をまとめても構いません。実際に復号したかどうかはこの情報だけでは分かりません。",
+          optionFeedback: [
+            "乙の保管用コピーには復号鍵が含まれません。今回の条件では、コピーを入手した人に鍵管理サービスの利用権限もありません。",
+            "",
+            "甲のコピーにある鍵はそのまま使えます。乙でも電話番号の暗号文は台帳に入っているので、コピーと一緒に流出します。"
+          ]
+        },
+        {
+          id: "b1u8q6",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "6　乙案で資料Aの連絡業務を続け、不要な権限を与えないようにします。資料Dで復号を依頼できる機能と、誰にどの予約者の電話番号を表示するかを、合わせて50字以内で答えてください。",
+          options: [
+            "連絡機能だけに復号依頼を許可し、連絡係だけに時刻変更のあった担当公演の予約者の番号を表示する。",
+            "連絡機能と集計機能に復号依頼を許可し、連絡係にだけ時刻が変わった担当公演の予約者の番号を表示する。",
+            "連絡機能だけに復号依頼を許可し、連絡係には時刻が変わった全公演の予約者の番号を表示する。"
+          ],
+          answer: 0,
+          selfCheck: [
+            "鍵管理サービスに復号を依頼できるのは連絡機能だけと書けた",
+            "電話番号の表示先を連絡係に限定した",
+            "表示対象を、時刻が変更された担当公演の予約者だけに絞った"
+          ],
+          explanation: "資料Dでは機能が復号を依頼できる範囲と、職員が画面で読める範囲を別に設定できます。資料Aで番号を使う連絡機能にだけ復号依頼を認めます。連絡係にも担当と時刻変更の両条件で予約者を絞って表示します。「時刻変更のあった担当回の予約者に限定」など、対象が同じ表現も認めます。",
+          optionFeedback: [
+            "",
+            "資料Aで集計機能に必要なのは人数だけです。表示を制限しても、集計機能に復号を依頼する権限が余分に残ります。",
+            "連絡係が受け持つ公演の条件が抜けています。時刻変更があっても、担当外の公演の予約者の番号は表示できません。"
+          ]
+        }
+      ],
+      "b-1-9": [
+        {
+          id: "b1u9q1",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "1　09:40時点の資料Aに合う資料Bの通知はどちらですか。通知の記号と、端末・時刻・作業内容を照合した根拠を合わせて45字以内で答えてください。",
+          options: [
+            "ア。09:34はK3の受付時間内で、受講票の印刷が予定されている。",
+            "イ。K2の09:35の依頼は予定時間内の講座L6の一括印刷である。",
+            "ア。09:34は講座L6の一括印刷の予定時間内なので、K3でもよい。"
+          ],
+          answer: 1,
+          selfCheck: [
+            "通常の予定に合う通知をイと特定した",
+            "端末K2で09:35に依頼しており、予定時間内だと示した",
+            "講座L6の受講票の一括印刷という作業内容も合っていると示した"
+          ],
+          explanation: "資料BのイはK2からの依頼で、09:35は資料Aの09:30〜09:45に入ります。講座と印刷方法も一致します。EDRは承認済みの一括印刷にも通知を出すので、通知の有無だけでは予定外かどうかは分かりません。「イ。K2が予定どおり09:35にL6の一括印刷を依頼」でも同じ意味です。",
+          optionFeedback: [
+            "K3で予定されているのは窓口での1人分ずつの印刷です。受講票の印刷でも、依頼の単位が異なります。",
+            "",
+            "時間帯と講座は合いますが、資料Aで一括印刷を認めた端末はK2に限られます。"
+          ]
+        },
+        {
+          id: "b1u9q2",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "2　09:40時点の資料Aで、通常作業として扱えない一括印刷の依頼がある理由を、予定と実際の端末名を両方挙げて25字以内で答えてください。",
+          options: [
+            "K3で一括印刷する予定をK2が実行したから。",
+            "K2とK3の両方が予定時間を過ぎていたから。",
+            "一括印刷はK2の予定だがK3が依頼したから。"
+          ],
+          answer: 2,
+          selfCheck: [
+            "一括印刷が予定されている端末はK2だと示した",
+            "その予定にないK3から一括印刷の依頼が出たと示した"
+          ],
+          explanation: "資料Aで講座L6の一括印刷が認められているのはK2です。資料Bの09:34の依頼はK3から出ています。「K2だけに許可した一括印刷をK3が依頼」でも構いません。ここで確認できるのは予定との食い違いで、原因や印刷の成否はまだ分かりません。",
+          optionFeedback: [
+            "予定と実際が逆です。K3は1人分ずつの印刷を担当し、K2に一括印刷の予定があります。",
+            "09:34と09:35はどちらも09:30〜09:45の範囲内です。食い違いは時刻にありません。",
+            ""
+          ]
+        },
+        {
+          id: "b1u9q3",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "3　資料Cで、対応チームから連絡を受けた端末の利用者が直ちに行うことを、操作、電源、報告の手段と相手に触れて45字以内で答えてください。",
+          options: [
+            "対象端末の操作を止め、電源を切らず再起動もせず、内線で窓口責任者へ報告する。",
+            "全端末の操作を止め、対象端末を再起動してから内線で窓口責任者に報告する。",
+            "対象端末の電源は入れたまま印刷結果を調べ、出力を確認したら内線で窓口責任者に報告する。"
+          ],
+          answer: 0,
+          selfCheck: [
+            "利用者は連絡を受けた対象端末での操作を直ちにやめると書けた",
+            "電源を入れたままにし、再起動もしないと分かるように書けた",
+            "内線で窓口責任者に報告すると書けた"
+          ],
+          explanation: "資料Cでは、利用者は対象端末の操作を止め、調査に必要な情報を残すために電源の状態を変えずに報告します。端末の隔離と印刷結果の調査は対応チームが行います。「当該端末を触らず通電を保ち、内線で窓口責任者へ連絡」でも構いません。",
+          optionFeedback: [
+            "",
+            "停止の対象を無関係な端末まで広げています。再起動すると調査に必要な情報を失うおそれもあります。",
+            "実際に出力されたかを調べるのは隔離後の対応チームです。利用者の報告を調査の終了まで待たせる手順はありません。"
+          ]
+        },
+        {
+          id: "b1u9q4",
+          revision: 1,
+          thinkFirst: true,
+          context: "隔離後、対応チームが保全したプリンターの出力記録には、09:36に印刷番号P72で24枚、09:37に印刷番号P71で2枚とあります。枚数は実際に紙に印刷した合計で、記録に欠落はありません。印刷物を誰が受け取ったかは記録されません。",
+          prompt: "4　対応チームが資料Bの09:34の依頼について実際の出力枚数を調べます。照合する二つの記録、共通項目とその値、分かった枚数を合わせて50字以内で答えてください。",
+          options: [
+            "端末の依頼記録とプリンターの出力記録を印刷番号P71で照合し、2枚の出力を確認した。",
+            "端末とプリンターの記録を時刻で照合し、09:34に最も近い09:36の24枚と判断する。",
+            "端末の依頼記録とプリンターの出力記録を印刷番号P72で照合し、24枚の出力を確認した。"
+          ],
+          answer: 0,
+          selfCheck: [
+            "端末の記録とプリンターの出力記録を照合した",
+            "照合した項目を印刷番号、値をP71と示した",
+            "実際に出力されたのは2枚だと答えた"
+          ],
+          explanation: "資料Bで09:34の依頼に付いた印刷番号はP71です。この番号を出力記録で探すと09:37の2枚に対応します。「EDRの依頼と出力記録は印刷番号P71で一致し、印刷は2枚」でも構いません。紙が出たことまでは確認できますが、受取人は特定できません。",
+          optionFeedback: [
+            "",
+            "依頼時刻と出力時刻は異なります。先に出力が終わったP72は、09:35に依頼された別の印刷です。",
+            "P72の出力は確かに24枚ですが、資料Bでこの番号に対応する依頼時刻は09:35です。"
+          ]
+        },
+        {
+          id: "b1u9q5",
+          revision: 1,
+          thinkFirst: true,
+          context: "他の端末には影響がなく、点検済みの予備端末が1台あります。受付担当者が処理を中断した申込みを申込番号で受付台帳と照合すると、J8は登録済み、J9は未登録でした。J10だけは台帳から回答がなく、登録結果が不明です。",
+          prompt: "5　資料Dに従って受付を続けます。誰が何を許可し、受付担当者がJ8、J9、J10の各申込みをどう扱うかを合わせて60字以内で答えてください。",
+          options: [
+            "窓口責任者が予備端末の利用を許可し、J8は再入力せず、J9とJ10は未登録として再入力する。",
+            "対応チームが予備端末の利用を許可し、J8は再入力せず、J9だけ再入力し、J10は保留する。",
+            "窓口責任者が予備端末の利用を許可し、J8は再入力せず、J9だけ再入力し、J10は保留する。"
+          ],
+          answer: 2,
+          selfCheck: [
+            "点検済みの予備端末を使う許可は窓口責任者が出すと書けた",
+            "登録済みのJ8は再入力せず、未登録のJ9だけを再入力すると示した",
+            "登録結果を確認できないJ10は保留すると書けた"
+          ],
+          explanation: "資料Dの予備端末の利用条件は、ほかに影響がなく点検済みであることです。窓口責任者の許可を得て受付を続けます。J8は既に登録され、J10も登録済みの可能性があるので、二重登録を避けるには未登録と分かったJ9だけを入力します。「J10は台帳の確認が取れるまで待つ」も保留と同じ意味です。",
+          optionFeedback: [
+            "J10は台帳から回答を得られなかっただけです。未登録と確定したJ9と同じ扱いにすると二重登録のおそれがあります。",
+            "申込みの扱いは合っています。原因を調べるのは対応チームで、予備端末の利用を許可するのは窓口責任者です。",
+            ""
+          ]
+        },
+        {
+          id: "b1u9q6",
+          revision: 1,
+          thinkFirst: true,
+          context: "隔離した端末について、対応チームが原因を特定して必要な対処を終えました。まだ再点検は行っていません。受付は予備端末で再開できており、新しい通知も届いていません。",
+          prompt: "6　資料Dに従い、隔離した端末を再接続するまでに残る確認と報告を誰が行い、誰が再接続を許可するかを55字以内で答えてください。",
+          options: [
+            "対応チームが通知の止まったことを確認して情報システム部長に報告し、同部長が再点検を待たずに許可する。",
+            "対応チームが再点検で異常がないことを確認して情報システム部長に報告し、同部長が再接続を許可する。",
+            "対応チームが再点検で異常がないことを確認して窓口責任者に報告し、窓口責任者が再接続を許可する。"
+          ],
+          answer: 1,
+          selfCheck: [
+            "対応チームが対処後の再点検で異常がないことを確かめると書けた",
+            "対応チームが再点検の結果を情報システム部長に報告すると書けた",
+            "その報告を受けた情報システム部長が再接続を許可すると書けた"
+          ],
+          explanation: "原因への対処は済んでいても、隔離した端末の再点検は残っています。予備端末での業務再開からは、元の端末の状態を判断できません。「対応チームの再確認で異常なしとの報告を受け、情報システム部長が許可する」のように判断者を主語にしても構いません。",
+          optionFeedback: [
+            "新しい通知が来ないことだけでは、対処後の端末に異常がないと確認できません。資料Dは再点検を求めています。",
+            "",
+            "窓口責任者が許可できるのは予備端末の利用です。隔離した端末の再接続には情報システム部長の許可が必要です。"
+          ]
+        }
+      ],
+      "b-1-10": [
+        {
+          id: "b1u10q1",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "1　資料Aで白葉社の基準を満たさない項番を挙げ、北帆社が、いつ、誰から、どのような承認を得ると契約に追加すべきか、合わせて40字以内で答えてください。",
+          options: [
+            "項番3。北帆社は作業記録の提出前に白葉社の書面承認を得る。",
+            "項番2。北帆社は別会社に作業を任せた月の末に白葉社の書面承認を得る。",
+            "項番2。北帆社は別会社に作業を任せる前に白葉社の書面承認を得る。"
+          ],
+          answer: 2,
+          selfCheck: [
+            "不足している契約条件を項番2と特定した",
+            "北帆社が別会社に作業を任せる前に承認を得ると書けた",
+            "承認するのは白葉社で、書面による承認が必要だと示した"
+          ],
+          explanation: "資料Aの項番2で、月末の報告は別会社に作業を任せた後に行います。これでは白葉社が事前に可否を判断できません。別会社に作業を任せることを「再委託」と表し、「項番2。北帆社は再委託前に白葉社の書面承認を得る」としても構いません。",
+          optionFeedback: [
+            "項番3は翌営業日が期限です。作業した日の提出で間に合い、記録の提出に書面承認を求める基準もありません。",
+            "承認を月末まで待つと、既に別会社が作業を始めていることがあります。項番2では任せる前の承認が必要です。",
+            ""
+          ]
+        },
+        {
+          id: "b1u10q2",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "2　資料Bで操作記録を残すことを作業前に北帆社の作業者に知らせるのはなぜですか。作業者の心理に着目して30字以内で答えてください。",
+          options: [
+            "発覚すると思わせ、承認外の操作を思いとどまらせるため。",
+            "作業者に知らせることで承認外の操作を自動で止めるため。",
+            "管理担当者が承認外の操作を翌朝の点検で発見するため。"
+          ],
+          answer: 0,
+          selfCheck: [
+            "自分の操作が後から分かると作業者が意識する点を示した",
+            "その意識が承認外の操作を控えることにつながると説明した"
+          ],
+          explanation: "資料Bでは個人ごとのIDと操作内容が残ることを、作業に入る前に伝えています。自分の行為が分かるという意識が不正の抑止につながります。「記録から発覚することを意識させ、不正を抑止するため」も同じ意味です。",
+          optionFeedback: [
+            "",
+            "知らせるだけでシステムが操作を止めるわけではありません。作業者自身の判断にどのように働くかを考えます。",
+            "これは作業後に管理担当者が点検する目的です。設問は事前に知らされた作業者の心理を問うています。"
+          ]
+        },
+        {
+          id: "b1u10q3",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "3　資料Bの作業番号S3について、翌朝の点検で分かる承認外の操作と、事前の周知とは異なる点検の目的を、合わせて45字以内で答えてください。",
+          options: [
+            "入荷表の出力が承認外であり、実際に行われた未承認の操作を見つけるため。",
+            "在庫表の出力が承認外であり、実際に行われた未承認の操作を見つけるため。",
+            "在庫表の出力が承認外であり、作業前に発覚を意識させて操作を控えさせるため。"
+          ],
+          answer: 1,
+          selfCheck: [
+            "承認票にない在庫表の出力が行われたと示した",
+            "点検の目的を、既に行われた承認外の操作の発見として説明した"
+          ],
+          explanation: "資料Bの承認票には入荷表の出力だけがあり、操作記録には在庫表の出力もあります。同じ作業番号とIDの記録を照合すると、予定から外れた操作の実行を検知できます。「在庫表も出力された。実績と承認内容の食い違いを発見するため」でも構いません。故意だったかは記録だけでは分かりません。",
+          optionFeedback: [
+            "入荷表の出力は承認票に記載されています。操作記録だけにあるのは在庫表の出力です。",
+            "",
+            "発覚を意識させるのは事前周知の狙いです。翌朝の点検では、実行済みの操作が承認範囲を外れていないかを調べます。"
+          ]
+        },
+        {
+          id: "b1u10q4",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "4　資料Cの通知を受けた時点で、更新対象と確定する資産と、現行版の確認が必要な資産を、それぞれ記号と根拠を挙げて合わせて50字以内で答えてください。",
+          options: [
+            "アは最終保守後に彩簿Lの2.4版と確認済みで対象。イは版の確認後に保守があり、要再確認。",
+            "アとウはどちらも2.4版で対象。イは版の確認後に保守があり、現行版の確認が必要。",
+            "アは彩簿Lの2.4版で対象。イもエも台帳が2.5版なので再確認は不要。"
+          ],
+          answer: 0,
+          selfCheck: [
+            "最終保守後に彩簿Lの2.4版と確認できたアだけが対象と確定すると書けた",
+            "現行版の確認が必要な資産をイと特定した",
+            "イでは台帳の版を確認した後に保守があり、今の版が確定しないと示した"
+          ],
+          explanation: "資料Cでアは最終保守後に彩簿Lの2.4版と確認されています。イは6月6日に2.5版と確認した後、9日に保守があったため、現在の版は未確定です。ウは部品名が彩簿M、エは保守後に確認した版が2.5なので対象外です。イの根拠は「最終保守後の確認がない」とも表せます。",
+          optionFeedback: [
+            "",
+            "ウの部品名は彩簿Mです。通知が指定した彩簿Lとは別の部品なので、版の番号だけでは対象にできません。",
+            "イとエは確認日と保守日の順序が逆です。イの2.5版という記録は最終保守より前のものです。"
+          ]
+        },
+        {
+          id: "b1u10q5",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "5　資料Cの通知に対し、資料Dの定期点検だけに任せると何が問題ですか。次回点検日と対応期限を示し、35字以内で答えてください。",
+          options: [
+            "次回の6月1日には6月12日17時までに全資産を更新できない。",
+            "次回7月1日には通知受領の期限である6月10日9時を過ぎている。",
+            "次回の7月1日では確認と更新の期限である6月12日17時に遅れる。"
+          ],
+          answer: 2,
+          selfCheck: [
+            "通知受領後の次回定期点検が7月1日だと示した",
+            "6月12日17時までに対象確認と必要な更新を終える期限に間に合わないと書けた"
+          ],
+          explanation: "通知が届いた6月10日には、6月分の定期点検が終わっています。資料Dの次回点検を待つと、対象を調べ始める前に資料Cの期限が過ぎます。「7月1日の点検では6月12日17時の対応期限を過ぎる」のように、どの期限に遅れるかが明確なら十分です。",
+          optionFeedback: [
+            "6月1日は通知を受け取る前です。受領後に最初に来る定期点検は7月1日で、更新が必要なのは通知に該当する資産です。",
+            "6月10日9時は実際に通知が届いた時刻です。白葉社が定めたのは対象確認と必要な更新を完了する期限です。",
+            ""
+          ]
+        },
+        {
+          id: "b1u10q6",
+          revision: 1,
+          thinkFirst: true,
+          context: "資料Cの通知には別の資産オも該当し、彩簿Lの2.4版を2.5版に更新するよう白葉社が依頼しました。北帆社からは「資産オの更新依頼を受け付けた」とだけ連絡がありました。完了の判断には資料Dの取決めを使います。",
+          prompt: "6　資産オについて北帆社に追加で何の提出を求め、白葉社はどの内容を確かめて完了と判断すべきですか。合わせて50字以内で答えてください。",
+          options: [
+            "北帆社に作業予定表を求め、白葉社はオの彩簿Lが2.5版に更新予定なら完了とする。",
+            "北帆社に作業後の実機の確認記録を求め、白葉社はオの彩簿Lが2.5版になったと確認する。",
+            "北帆社に作業後の実機の確認記録を求め、白葉社はどれかの資産で彩簿Lが2.5版なら完了とする。"
+          ],
+          answer: 1,
+          selfCheck: [
+            "北帆社に、作業後の実機で版を確かめた記録の提出を求めた",
+            "白葉社が資産オの彩簿Lについての記録だと確かめると書けた",
+            "実機で確認された版が指定の2.5版になったことを完了の条件とした"
+          ],
+          explanation: "受付の連絡で分かるのは、北帆社が依頼を受け取ったことまでです。資料Dでは、白葉社が対象の資産記号と部品名を確かめ、実機で確認した版を指定の版と照合します。「更新後の稼働機で採取した版の記録」など、作業後の現物を確かめた証拠と分かる表現も使えます。",
+          optionFeedback: [
+            "予定表はこれから行う作業の内容を示します。更新が実施され、稼働中の版が変わったことまでは確認できません。",
+            "",
+            "別の資産で同じ部品が2.5版でも、オの更新が終わった証拠にはなりません。資産記号まで照合します。"
+          ]
+        }
+      ],
+      "b-1-11": [
+        {
+          id: "b1u11q1",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "1　資料Dのイに適用された資料Bの項番と、許可された根拠を、利用者の所属、端末判定、当時の版と操作に触れて55字以内で答えてください。",
+          options: [
+            "項番3。T1には個別許可があり、端末の判定や版を問わず閲覧できたから。",
+            "項番1。T1は制作グループに所属し、適合端末で第3版を閲覧したから。",
+            "項番2。設営グループのT1が適合端末で、その時点の公開版である第3版を閲覧したから。"
+          ],
+          answer: 2,
+          selfCheck: [
+            "適用された規則は項番2だと示した",
+            "S32は設営グループのT1による適合端末からの接続だと示した",
+            "09:21の公開版である第3版の閲覧だと書けた"
+          ],
+          explanation: "イの接続番号S32を接続記録で引くと、T1の適合端末です。09:21には第4版の校正は終わっていますが、H1の公開承認があるのは第3版までです。設営グループのT1による公開版の閲覧なので、項番2の全条件がそろいます。T1の別の接続S33の判定は使いません。",
+          optionFeedback: [
+            "資料Bで研修時の個別許可が残るのはT2です。T1とT2は同じ会社でも移行後の登録が異なります。",
+            "S32の端末は適合ですが、制作グループに登録されているのはM1とM2です。T1は設営グループに所属します。",
+            ""
+          ]
+        },
+        {
+          id: "b1u11q2",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "2　資料Dで成功した操作のうち、資料Aの取扱基準に反するものを一つ特定してください。記号、利用者ID、操作時点で満たさなかった条件を全て含めて50字以内で答えてください。",
+          options: [
+            "エ。T2の端末判定が不明で、閲覧した第4版は公開承認前だった。",
+            "ア。M1は適合端末を使ったが、公開承認前の第4版を閲覧した。",
+            "カ。T1は適合端末を使ったが、登録された最新の第5版ではなく第4版を閲覧した。"
+          ],
+          answer: 0,
+          selfCheck: [
+            "記号エを選び、S34から利用者IDをT2と特定した",
+            "端末判定が不明で、適合を確認できないと示した",
+            "第4版は閲覧時点でまだ公開版になっていなかったと示した"
+          ],
+          explanation: "エのS34はT2の接続で、端末判定は不明です。09:35の時点では第4版に対するH1の承認もありません。資料Bの項番3が両方の制約を外したため、操作は成功しました。「エ。T2が適合未確認の端末で公開前の第4版を表示」でも同じ意味です。ウも端末判定は不明ですが、閲覧は拒否されています。",
+          optionFeedback: [
+            "",
+            "制作班には全ての版の閲覧を認めています。M1は適合端末を使っているので、校正や公開の前でも閲覧できます。",
+            "09:45にH1が承認済みの最新の版は第4版です。第5版は09:39に校正が終わっていますが、公開承認はありません。"
+          ]
+        },
+        {
+          id: "b1u11q3",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "3　資料Dで画面表示の成功を示す1行だけを根拠に、図面ファイルが端末に保存されたと断定できない理由を、「閲覧」「ダウンロード」の両語を使い40字以内で答えてください。",
+          options: [
+            "閲覧を行うとダウンロードも始まるが、保存先が記録されないから。",
+            "閲覧は画面表示で、保存には別のダウンロード操作が必要だから。",
+            "閲覧とダウンロードは同じ操作だが、端末の判定によって記録名が変わるから。"
+          ],
+          answer: 1,
+          selfCheck: [
+            "指定語の「閲覧」と「ダウンロード」を両方使った",
+            "閲覧の成功が示すのは画面への表示だと説明した",
+            "端末へのファイル保存には別のダウンロード操作が要ると説明した"
+          ],
+          explanation: "資料Eでは画面を表示したときと、ファイルの受渡しを終えたときに別の操作として記録されます。仮に記録の欠落が全くなくても、閲覧の1行だけで両方の成功は示せません。「閲覧は表示に限られ、保存用のダウンロードとは別だから」も認められます。",
+          optionFeedback: [
+            "閲覧すると自動でファイルの保存が始まるという仕様はありません。保存先の記載の有無より、何を実行した記録かが重要です。",
+            "",
+            "操作名は実行した処理を表します。端末の判定は許可条件に使われ、同じ処理の名称を切り替えるものではありません。"
+          ]
+        },
+        {
+          id: "b1u11q4",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "4　第4版の電子署名の検証に成功しました。署名者と図面の内容について分かること、署名の検証だけでは分からない設営会社への公開に関する判断を、「公開責任者」を使い60字以内で答えてください。",
+          options: [
+            "M1が署名し、公開責任者も公開を承認したと分かるが、図面の内容が変わったかは分からない。",
+            "M1の署名後に図面が変わっていないと分かるが、公開責任者が図面を校正したかは分からない。",
+            "M1が署名し、署名後に図面の内容が変わっていないと分かるが、公開責任者の公開承認は分からない。"
+          ],
+          answer: 2,
+          selfCheck: [
+            "第4版に署名したのはM1だと書けた",
+            "署名後に図面の内容が変更されていないと示した",
+            "「公開責任者」を使い、設営会社への公開を承認したかは署名だけでは分からないと書けた"
+          ],
+          explanation: "資料CではM1が自分だけの秘密鍵で第4版の内容と版番号に署名し、検証に使用した公開鍵の持ち主も確認済みです。設営会社に公開するかはH1の判断で、公開承認台帳を別に読みます。「M1の署名以降は未改変だが、公開責任者の公開許可は証明できない」でも構いません。",
+          optionFeedback: [
+            "署名の対象に公開の承認は含まれません。検証が成功した図面については、署名後に内容が変わっていないことを確認できます。",
+            "校正を担当するのは制作班です。公開責任者について確かめるべき判断は、設営会社にその版を見せてよいかです。",
+            ""
+          ]
+        },
+        {
+          id: "b1u11q5",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "5　資料Aの端末条件を満たす設営会社の担当者に、09:38と09:45にそれぞれどの版を見せてよいですか。二つの時点の版と、判断が変わる根拠となる承認者・時刻を55字以内で答えてください。",
+          options: [
+            "09:38は第4版、09:45は第5版。制作班が09:39に第5版の校正を終えたため。",
+            "09:38は第3版、09:45は第4版。H1が09:42に第4版の公開を承認したため。",
+            "両時点とも第4版。H1が09:42に承認したので、登録時刻の09:05から公開できるため。"
+          ],
+          answer: 1,
+          selfCheck: [
+            "09:38に公開できるのは第3版と判断した",
+            "09:45に公開できるのは第4版と判断した",
+            "公開責任者H1が09:42に第4版の公開を承認したことを根拠にした"
+          ],
+          explanation: "09:38までに公開を承認されたのは08:55の第3版までです。09:42にH1が第4版を承認した時点で、第3版に代わって第4版が公開版になります。第5版は09:39に校正が終わっても公開承認の記録がありません。「H1」の代わりに役割名の「公開責任者」を使っても構いません。",
+          optionFeedback: [
+            "制作班の校正完了時刻を使うとこの組合せになります。公開を決めるのはH1で、照合する列が異なります。",
+            "",
+            "資料Cでは承認の効力はその時刻からです。後で承認を受けた版でも、登録時刻にさかのぼって公開はできません。"
+          ]
+        },
+        {
+          id: "b1u11q6",
+          revision: 1,
+          thinkFirst: true,
+          context: "移行後の登録を直します。資料Bの各規則の端末・版・操作の条件は変更できません。グループの所属者の変更と個別許可の削除だけが可能です。移行前の研修用見本を使う業務はもうありません。",
+          prompt: "6　資料Aどおりに共同作業を続け、余計な権限を残さないために必要な登録変更を、利用者IDと資料Bの項番を含め、最小限の変更に絞って45字以内で答えてください。",
+          options: [
+            "T2の項番3の個別許可を削除し、T2を項番2の設営グループに加える。",
+            "T2を項番2の設営グループに加え、項番3の個別許可はそのまま残す。",
+            "T2の項番3の個別許可を削除し、項番2の設営グループはT1だけのままにする。"
+          ],
+          answer: 0,
+          selfCheck: [
+            "変更する利用者をT2に絞った",
+            "項番3のT2への個別許可を削除すると示した",
+            "項番2の設営グループにT2を追加し、必要な閲覧を維持すると示した"
+          ],
+          explanation: "T2は現在、項番3だけで会場図にアクセスできます。この登録を削除し、T1と同じ項番2に加えると、適合端末での公開版の閲覧だけが認められます。所属の追加だけでは、項番2に当てはまらない要求が項番3で許可されます。二つの変更を挙げる順序は問いません。",
+          optionFeedback: [
+            "",
+            "例えばダウンロードは項番2には該当しませんが、判定はそこで終わりません。残した項番3がT2に許可を出します。",
+            "項番3を削除するだけではT2はどの規則にも当てはまらず、現地で必要な公開版の閲覧までできなくなります。"
+          ]
+        },
+        {
+          id: "b1u11q7",
+          revision: 1,
+          thinkFirst: true,
+          context: "取扱基準に合わせた設定変更後に、T2の権限を試験します。資料Cと同じ版の履歴を使い、時点を09:45、端末を適合に固定します。移行時の個別許可で認めていた二つの操作のうち、必要な方だけが使えることを確認します。",
+          prompt: "7　同じ公開版で操作だけを変えて2回試します。使用する版番号、各回の操作と期待結果を合わせて45字以内で答えてください。",
+          options: [
+            "第5版で閲覧が許可され、ダウンロードが拒否されることを確かめる。",
+            "第4版で閲覧が許可され、ダウンロードが拒否されることを確かめる。",
+            "第4版で閲覧が許可され、編集が拒否されることを確かめる。"
+          ],
+          answer: 1,
+          selfCheck: [
+            "09:45の公開版である第4版を両方の試験で使った",
+            "T2の閲覧が許可されると示した",
+            "同じ第4版のダウンロードが拒否されると示した"
+          ],
+          explanation: "09:45には第4版が公開版です。資料Bの個別許可にある閲覧とダウンロードを試せば、必要な操作を保ちながら不要な操作を止めたか確認できます。利用者、端末、時点、対象の版をそろえるので、結果が分かれる理由を操作の違いに絞れます。「第4版は閲覧可、ダウンロード不可」のように簡潔に書いても構いません。",
+          optionFeedback: [
+            "第5版には公開承認がありません。正しい設定でも閲覧は拒否されるので、必要な閲覧が保たれたか確認できません。",
+            "",
+            "編集は移行時の個別許可にも含まれていません。編集が拒否されても、ダウンロード権限が残っている可能性があります。"
+          ]
+        },
+        {
+          id: "b1u11q8",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "8　移行翌日の09:34から09:41の直前までを対象に、設営会社のIDで確認できた閲覧の事実（時刻・ID・版）、そのIDによる同じ版のダウンロードについて未確定な点と理由、追加で調べる台帳と照合条件を95字以内で報告してください。",
+          options: [
+            "09:35にT2で第4版を閲覧し、09:36に同じ版のダウンロードにも成功した。保存した担当者の氏名は不明なので、配布台帳で09:36の第4版の受取人を確認する。",
+            "09:35にT2で第4版を閲覧したが、T2のダウンロード成功記録がないので取得はなかった。念のため配布台帳で09:37から09:41直前の第4版の全件をT2の取得として数える。",
+            "09:35にT2で第4版を閲覧。記録欠落でダウンロードの有無は不明。配布台帳で09:37から09:41直前の接続番号S34と第4版に合う記録を調べる。"
+          ],
+          answer: 2,
+          selfCheck: [
+            "09:35に設営会社のIDであるT2で第4版の閲覧が成功したと書けた",
+            "記録の欠落によってT2でのダウンロードの有無が未確定だと示した",
+            "配布台帳で、欠落時間帯の接続番号S34と第4版に合う記録を確認すると書けた"
+          ],
+          explanation: "資料Dのエを接続記録のS34と照合すると、T2による第4版の閲覧が分かります。同じ版の09:36のダウンロードはS35のM2です。資料Eの収集障害中はT2による取得の有無を操作記録だけで確定できないので、配布台帳を取り寄せ、欠落した時間帯、接続番号、版を全て照合します。「09:37以上09:41未満」のように同じ区間を指定しても構いません。",
+          optionFeedback: [
+            "09:36の記録は制作班のM2の接続です。同じ版でもT2の取得とはいえません。配布台帳にも受取人の氏名は残りません。",
+            "収集障害の時間帯を含むため、取得がなかったとは断定できません。配布台帳でも時刻と版に加えて接続番号で利用者を絞る必要があります。",
+            ""
+          ]
+        }
+      ],
+      "b-1-12": [
+        {
+          id: "b1u12q1",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "1　資料Aの通知の条件に該当すると資料Bから確定できる業務を一つ選び、業務記号、部品名、保守後の版、送信方式を含めて40字以内で答えてください。",
+          options: [
+            "乙。保守後に汐便Rの3.2版と確認され、個別方式で送信する。",
+            "丁。保守後に汐便Sの3.2版と確認され、一括方式で送信する。",
+            "甲。保守後に汐便Rの3.2版と確認され、一括方式で送信する。"
+          ],
+          answer: 2,
+          selfCheck: [
+            "通知の条件に合うと確定できる業務を甲と答えた",
+            "保守後の確認で部品が汐便Rの3.2版だと分かることを示した",
+            "送信方式も一括で、通知の条件に合うと示した"
+          ],
+          explanation: "資料Aの条件は、部品名、対象の版、送信方式の全てがそろうことです。資料Bの甲は6月16日の保守後に3.2版と確認され、部品名と方式も合います。この段階で確定するのは通知の対象となる業務です。各注文の処理結果は別に照合します。",
+          optionFeedback: [
+            "乙は部品名と版が合っていますが、送信方式が個別です。資料Aの通知が対象とする一括方式に当たりません。",
+            "丁は版と方式が合いますが、部品が汐便Sです。通知が指定する汐便Rとは別の部品です。",
+            ""
+          ]
+        },
+        {
+          id: "b1u12q2",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "2　資料AとBだけでは通知の対象か判断を保留すべき業務があります。業務記号、判断できない理由、確認すべき追加の記録を、合わせて50字以内で答えてください。",
+          options: [
+            "丙。版の確認後に保守があったので、運用係の6月17日の保守完了記録で稼働版を確かめる。",
+            "戊。保守で版が変わった可能性があるので、6月16日より前の台帳で稼働版を確かめる。",
+            "丙。台帳の版が通知と異なるので、出荷依頼の送信履歴で保守後の稼働版を確かめる。"
+          ],
+          answer: 0,
+          selfCheck: [
+            "保留すべき業務を丙と答えた",
+            "台帳の版を確認した後に最終保守があり、障害時の版が未確定だと書けた",
+            "丙の最終保守の完了記録で実際の稼働版を確認すると示した"
+          ],
+          explanation: "資料Bで丙の3.3版は6月12日の確認結果です。17日の保守で変わったかどうかは、通知にも台帳にも書かれていません。運用係が業務ごとに残した最新の保守完了記録が必要です。「確認日が最終保守より古い」も同じ根拠です。",
+          optionFeedback: [
+            "",
+            "戊は6月16日の最終保守より後の17日に3.3版と確認済みです。保守前の台帳を見ても保守後の版は分かりません。",
+            "資料Cの送信履歴は依頼を送った記録です。部品の稼働版は資料Bにある保守完了記録で確認します。"
+          ]
+        },
+        {
+          id: "b1u12q3",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "3　10:20の時点で、資料Cのうち最初に一部が失われる原記録はどれですか。保全を急ぐ記録名と、最も古い記録が消える時刻の計算根拠を40字以内で答えてください。",
+          options: [
+            "葉森社の送信履歴。最古の09:43から60分後の10:43に消える。",
+            "汐野社の処理履歴。最古の09:44から60分後の10:44に消える。",
+            "汐野社の処理履歴。結果確定の10:20から60分後の11:20に消える。"
+          ],
+          answer: 1,
+          selfCheck: [
+            "汐野社の処理履歴を先に保全すべきだと特定した",
+            "最古の作成時刻09:44に保存時間60分を足すと示した",
+            "最初に消える時刻を10:44と求めた"
+          ],
+          explanation: "資料Cで汐野社の処理履歴は1件ずつ、作成から60分後に消えます。最古の09:44の記録は10:44に失われます。葉森社の送信履歴は6月19日00:00まで、受注原簿は翌月末まで残ります。記録の古さだけでなく、各社の保存期限を比べます。",
+          optionFeedback: [
+            "送信履歴の最古の記録は09:43ですが、削除は翌日00:00です。60分という規則は汐野社の処理履歴に適用されます。",
+            "",
+            "10:20は出荷の最終結果が確定した時刻です。それ以前に作られた各記録の保存期間が、この時点から始まるわけではありません。"
+          ]
+        },
+        {
+          id: "b1u12q4",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "4　資料AとDから復元に使う版を選んでください。採用する版の記号と、それよりデータの時点が新しい各版の記号と不採用の理由を、合わせて50字以内で答えてください。",
+          options: [
+            "Bを採用。Cは照合値が不一致で、Dはデータの時点が異常開始後だから。",
+            "Cを採用。Dはデータの時点が異常開始後で、Cは異常前の最新版だから。",
+            "Aを採用。BとDは保存完了が異常開始後で、Cは照合値が不一致だから。"
+          ],
+          answer: 0,
+          selfCheck: [
+            "正常性を確認できる最新の退避版としてBを選んだ",
+            "Cは保存時と現在の照合値が一致しないと書けた",
+            "Dは異常開始後の内容を含むと書けた"
+          ],
+          explanation: "資料Aで異常の始点は09:50です。資料Dで退避版Dは10:00時点の内容なので、照合値が一致しても異常を含みます。Cは09:49時点でも照合値が一致しません。残るAとBのうち、データが新しいBは09:48時点です。保存の終了が09:53でも内容の基準時刻は変わりません。",
+          optionFeedback: [
+            "",
+            "Cは異常開始前の内容ですが、現在の照合値が保存時と異なり、退避後に内容が変わっていないことを確認できません。",
+            "Bの保存完了は09:53ですが、反映したのは09:48時点の正常な内容です。照合値も一致するのでAより新しいBを使えます。"
+          ]
+        },
+        {
+          id: "b1u12q5",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "5　資料Dの条件で採用できる最新の退避版を使います。許容されるデータ損失の条件を満たすか、基準となる二つの時刻と差を示し、40字以内で答えてください。",
+          options: [
+            "停止10:10と保存完了09:53の差は17分で、25分以内を満たす。",
+            "発見10:04とデータ時点09:48の差は16分で、25分以内を満たす。",
+            "停止10:10とデータ時点09:48の差は22分で、25分以内を満たす。"
+          ],
+          answer: 2,
+          selfCheck: [
+            "業務停止の10:10と、復元できるデータの時点09:48を使った",
+            "その差を22分と計算した",
+            "許容される25分以内に収まると判定した"
+          ],
+          explanation: "資料Dで異常前の内容かつ照合値が一致する最新の版はBです。資料Aの停止時刻10:10からBのデータ時点09:48までの幅は22分です。許容幅25分に対し3分の余裕があります。受注原簿で後から補えても、この幅は変えません。",
+          optionFeedback: [
+            "09:53は保存完了の時刻です。保存中の更新は含まれないので、受注台帳の内容を戻せる時点は09:48です。",
+            "10:04は異常に気付いた時刻です。資料Dの起点はその6分後に新規受注を止めた10:10です。",
+            ""
+          ]
+        },
+        {
+          id: "b1u12q6",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "6　資料CとEに基づき、復元した台帳への受注の二重登録や欠落を防ぐ照合方法と、汐野社に送るべき出荷依頼の番号とその根拠を、「受注番号」を使い65字以内で答えてください。",
+          options: [
+            "受注番号で原簿と復元台帳を照合して不足分だけを補い、汐野社に受信記録がないU44だけを送信する。",
+            "受注番号で原簿と復元台帳を照合して不足分だけを補い、出荷未確定のU42とU44だけを送信する。",
+            "受注番号で汐野社の確定分を除き、未確定のU42とU44だけを復元台帳に登録し、両方を送信する。"
+          ],
+          answer: 1,
+          selfCheck: [
+            "「受注番号」を使い、受注原簿と復元した台帳の同じ注文を照合すると書けた",
+            "復元台帳に欠けている受注だけを補い、既にある受注を重ねて登録しないと示した",
+            "汐野社で出荷が確定していないU42とU44だけを送信すると書けた"
+          ],
+          explanation: "資料Cの受注原簿には全注文が残っています。自社では受注番号で復元台帳と照合し、不足した注文だけを補います。資料EでU42は受信済みでも出荷未確定で、U44も未確定です。処理待ちの依頼は残っていないので、この2件を送ります。退避版Bに含まれるのは09:48までの受注です。自社の台帳にはU41〜U44の4件を補いますが、U41とU43は既に出荷が確定しているので、再送しません。",
+          optionFeedback: [
+            "U42は受信済みですが、出荷は確定せず処理待ちからも外れました。U44だけを送るとU42の出荷が漏れます。",
+            "",
+            "取引先で確定しても、自社の復元台帳に受注が残っているとは限りません。自社への補充を判断する基準は受注原簿と復元台帳の差です。"
+          ]
+        },
+        {
+          id: "b1u12q7",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "7　資料AとFの計画どおりに作業した場合、通常業務は期限内に再開できますか。作業③の開始時刻とその根拠、再開時刻、期限と達否を合わせて55字以内で答えてください。",
+          options: [
+            "①と②のうち遅い②が終わる11:00に③を開始。再開は11:25で期限11:30に間に合う。",
+            "①が終わる10:50に③を開始。再開は11:15で期限11:30に間に合う。",
+            "①と②を順に行い、③を11:25に開始。再開は11:50で期限11:30を超える。"
+          ],
+          answer: 0,
+          selfCheck: [
+            "並行する①と②のうち、遅い②の終了を待ち11:00に③を始めると示した",
+            "照合と補正、再開承認までを含め、通常業務の再開を11:25と計算した",
+            "業務停止から80分後の期限11:30に間に合うと書けた"
+          ],
+          explanation: "資料Fの①と②は10:25に同時開始し、①は10:50、②は11:00に終わります。両方が終わる11:00から③に15分、④に10分かかるので再開は11:25です。資料Aの停止時刻10:10から80分後が11:30で、5分の余裕があります。「①の後に②の完了を10分待つ」も③の開始根拠になります。",
+          optionFeedback: [
+            "",
+            "①が終わった時点では汐野社の動作確認が続いています。③は②の完了通知も待つ必要があります。",
+            "①の25分と②の35分は重なります。二つを足すと、①の実行時間を余分に数えます。"
+          ]
+        },
+        {
+          id: "b1u12q8",
+          revision: 1,
+          thinkFirst: true,
+          context: "この設問だけ、資料Fの作業②が予定より15分長くかかり、所要時間が50分になると10:25に判明しました。開始時刻、作業①・③・④の所要時間、通常業務の再開期限は資料AとFのままです。",
+          prompt: "8　変更後の通常業務の再開見込みと期限の達否、再開まで新規注文をどう扱うかを、承認者と出荷依頼の扱いも含めて60字以内で答えてください。",
+          options: [
+            "11:40再開で期限超過。汐野社の承認を得て仮受付簿に番号を付けて記録し、再開までは出荷依頼を送らない。",
+            "11:40再開で期限超過。受注部長の承認を得て仮受付簿に番号を付けて記録し、再開までは出荷依頼を送らない。",
+            "11:30再開で期限内。受注部長の承認を得て仮受付簿に番号を付けて記録し、仮受付と同時に出荷依頼を送る。"
+          ],
+          answer: 1,
+          selfCheck: [
+            "通常業務の再開見込みが11:40となり、期限を超えると判断した",
+            "受注部長の承認を得て、新規注文に番号を付けて仮受付簿に記録すると示した",
+            "仮受付分の出荷依頼を通常業務の再開前には送らないと書けた"
+          ],
+          explanation: "②の完了は10:25から50分後の11:15です。そこから③と④に合計25分必要なので、再開は11:40です。10:10の停止から80分後の11:30を過ぎます。資料Fに従い、見込みが判明した段階で受注部長に承認を求めます。仮受付分は再開後に照合して取り込みます。",
+          optionFeedback: [
+            "汐野社は連携の動作を確認します。葉森社の新規注文を仮受付に切り替える権限者は、資料Fの受注部長です。",
+            "",
+            "11:30は③の終了時刻です。④の10分も必要です。また、仮受付の時点で出荷依頼を送ることは認められていません。"
+          ]
+        },
+        {
+          id: "b1u12q9",
+          revision: 1,
+          thinkFirst: true,
+          prompt: "9　次の通知で対象業務をすぐに特定できるよう、資料Bの管理係による台帳更新を改善します。更新する時点、根拠とする記録、業務ごとに更新する項目を55字以内で答えてください。",
+          options: [
+            "管理係が月末に保守完了記録から業務記号ごとの稼働版と確認日を利用台帳に反映する。",
+            "管理係が通知を受けるたび、汐野社の通知に記された対象版を各業務の稼働版として登録する。",
+            "管理係が保守完了の都度、完了記録から業務記号ごとに利用台帳の稼働版と確認日を更新する。"
+          ],
+          answer: 2,
+          selfCheck: [
+            "毎月のまとめ作業を改め、保守が完了するたびに管理係が更新すると示した",
+            "運用係が残す保守完了記録を根拠にした",
+            "業務ごとに実際の稼働版と確認日を利用台帳に反映すると示した"
+          ],
+          explanation: "資料Bの月末反映では、保守を終えてから台帳に反映するまでに古い版が残ります。運用係の完了記録を使い、保守の都度、該当業務の版と確認日を更新します。これで通知の部品名・版・方式と最新の利用状況を照合できます。「作業完了時に台帳を同期する」など、更新の時点と内容が同じ表現も認めます。",
+          optionFeedback: [
+            "これは現行の反映時期です。月末を待つ間に次の通知が届くと、保守後の版が台帳に載っていません。",
+            "通知が示すのは問題の対象となる版です。各業務に実際に入っている版を確認するには運用係の保守完了記録が必要です。",
+            ""
+          ]
         }
       ],
       "audit-followup": [
@@ -31672,21 +33551,35 @@ WHERE p.点検月 = :対象月</code></pre></div>
       }
 
       function updateNoteCount() {
-        const { prompt, noteLimitPart } = questions[questionIndex];
+        const { prompt, noteLimitPart, noteExact, noteFormat } = questions[questionIndex];
         const count = Array.from(noteInput.value.trim().replace(/\n/g, "")).length;
         const limits = [...prompt.matchAll(/(\d+)字以内/g)];
         const limit = limits.length === 1 ? Number(limits[0][1]) : null;
         const excess = limit !== null && !noteLimitPart ? Math.max(0, count - limit) : 0;
 
         let text = count + "字";
-        if (limit !== null && noteLimitPart) {
+        let formatError = false;
+        if (noteExact) {
+          text += " / " + noteExact + "字指定" + (noteFormat ? "（" + noteFormat + "）" : "");
+          if (count && count !== noteExact) {
+            text += count < noteExact ? "　" + (noteExact - count) + "字不足" : "　" + (count - noteExact) + "字超過";
+            formatError = true;
+          } else if (count && noteFormat) {
+            const value = noteInput.value.trim();
+            formatError = (noteFormat === "数字・数字" && !/^[0-9０-９]・[0-9０-９]$/.test(value)) ||
+              (noteFormat === "カタカナ" && !/^[ア-ン]$/.test(value)) ||
+              (noteFormat === "記号・記号" && !/^[ア-ン]・[ア-ン]$/.test(value)) ||
+              (noteFormat === "漢字" && !/^\p{Script=Han}+$/u.test(value));
+            if (formatError) text += "　形式を確認してください";
+          }
+        } else if (limit !== null && noteLimitPart) {
           text = "解答全体 " + text + "・" + noteLimitPart + "は" + limit + "字以内";
         } else if (limit !== null) {
           text += " / " + limit + "字以内";
           if (excess > 0) text += "（" + excess + "字超過）";
         }
         noteCount.textContent = text;
-        noteCount.toggleAttribute("data-over-limit", excess > 0);
+        noteCount.toggleAttribute("data-over-limit", excess > 0 || formatError);
       }
 
       if (isSubjectB) {
@@ -32117,6 +34010,33 @@ WHERE p.点検月 = :対象月</code></pre></div>
     for (const lesson of studyLessons) {
       const practice = lesson.querySelector("[data-practice]");
       practice.append(template.content.cloneNode(true));
+      const outline = lesson.querySelector("[data-question-outline]");
+      if (outline) {
+        const list = document.createElement("ol");
+        list.style.listStyle = "none";
+        list.style.paddingLeft = "0";
+        for (const question of questionSets[lesson.id]) {
+          const item = document.createElement("li");
+          item.append(question.prompt);
+          if (question.context) {
+            const condition = document.createElement("p");
+            condition.textContent = question.context;
+            item.append(condition);
+          }
+          if (question.contextId) {
+            const material = document.createElement("details");
+            const summary = document.createElement("summary");
+            summary.textContent = "この設問の追加資料を開く";
+            material.append(summary);
+            for (const id of [].concat(question.contextId)) {
+              material.append(byId(id).content.cloneNode(true));
+            }
+            item.append(material);
+          }
+          list.append(item);
+        }
+        outline.append(list);
+      }
       initializeQuiz(practice, questionSets[lesson.id], { isSubjectB: !lesson.hasAttribute("data-lesson") });
       const done = practice.querySelector("[data-done]");
       const review = practice.querySelector("[data-review]");
