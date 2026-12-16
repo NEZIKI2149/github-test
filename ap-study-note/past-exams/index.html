@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>科目A 過去問演習｜応用情報の学習ノート</title>
+  <script>
+    try {
+      const theme = JSON.parse(localStorage.getItem("ap-study-theme"));
+      document.documentElement.dataset.theme = theme?.poison ? "poison" : theme?.standard;
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="exam.css">
+  <script defer src="../calculator.js"></script>
+  <script defer src="papers.js"></script>
+  <script defer src="exam.js"></script>
+</head>
+<body>
+  <div id="warning" role="alert" hidden></div>
+  <div id="library">
+    <header class="masthead">
+      <div class="wrap">
+        <a class="site-name" href="../#intro"><b>AP</b>応用情報の学習ノート</a>
+        <a href="../#subject-a">科目Aの目次</a>
+      </div>
+    </header>
+    <main class="wrap shelf">
+      <h1 tabindex="-1">科目A 過去問演習</h1>
+      <p>1回80問・150分。正解と解説は試験終了後に表示します。</p>
+      <p class="subtle">全問に初めて解答した時間と、見直しを含む終了時間を記録します。</p>
+      <section id="attempts" hidden>
+        <h2>受験中</h2>
+        <div class="panel" id="resume-list"></div>
+      </section>
+      <section>
+        <h2>試験を選ぶ</h2>
+        <div class="panel" id="papers"></div>
+      </section>
+      <section id="history" hidden>
+        <h2>受験履歴</h2>
+        <div class="panel" id="past-results"></div>
+      </section>
+      <footer>
+        <p>解答と履歴はこのブラウザに保存します。</p>
+        <p>出典　独立行政法人情報処理推進機構（IPA）「応用情報技術者試験」午前問題・解答例。公開された問題冊子を設問ごとに切り出し、画面用に画像化しています。解説は本サイト独自のものです。</p>
+        <p>問題の著作権はIPAに帰属します。問題中の会社名・製品名は各社の商標または登録商標です。制度や法令を問う問題は出題当時の内容で採点します。</p>
+        <p>令和2年度は10月試験のみです。令和8年度のCBT試験問題は非公開です。</p>
+        <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/">IPAの過去問題</a>　<a href="https://www.ipa.go.jp/shiken/faq.html">過去問題の使用条件</a>
+      </footer>
+    </main>
+  </div>
+
+  <main id="waiting" class="wrap shelf" hidden>
+    <a href="#">年度一覧に戻る</a>
+    <h1>別のタブで受験中です</h1>
+    <p>解答とメモを保護するため、同じ受験回を編集できるのは1つのタブだけです。先に開いたタブで年度一覧に戻ると、ここで続きを開きます。</p>
+  </main>
+  <main id="workspace" hidden>
+    <header class="exam-head">
+      <div class="identity"><a class="back" href="#">年度一覧</a><h1 id="exam-name"></h1></div>
+      <div id="tools">
+        <button id="note-toggle" aria-controls="scratch" aria-expanded="false">メモ</button>
+        <button id="calc-toggle" aria-controls="calculator" aria-expanded="false">電卓</button>
+        <button id="contrast" aria-pressed="false">白黒反転</button>
+      </div>
+      <div id="clock" role="timer">
+        <span>経過 <b id="elapsed"></b></span>
+        <strong>残り <b id="remaining"></b></strong>
+      </div>
+      <button id="end" class="primary">試験終了</button>
+      <button id="to-score" class="primary" hidden>結果一覧</button>
+    </header>
+    <div id="exam-body">
+      <section id="question-area" aria-labelledby="q-title">
+        <div class="question-head">
+          <h2 id="q-title" tabindex="-1"></h2>
+          <button id="flag" aria-pressed="false"><span aria-hidden="true">⚑</span> 後で見直す</button>
+          <div class="zoom" role="group" aria-label="問題の表示サイズ">
+            <button id="smaller" aria-label="縮小">−</button>
+            <button id="scale" aria-label="標準サイズに戻す">100%</button>
+            <button id="larger" aria-label="拡大">＋</button>
+          </div>
+        </div>
+        <div id="paper" tabindex="0" aria-label="問題文と選択肢">
+          <button id="image-frame" aria-label="問題を拡大" title="押した位置を拡大"></button>
+          <p id="image-error" role="alert" hidden>問題画像を読み込めませんでした。<button id="reload-image">再読み込み</button></p>
+          <div id="feedback" hidden>
+            <p id="answer-judgement"></p>
+            <h3>解説</h3>
+            <p id="reason"></p>
+            <p id="review-note"></p>
+          </div>
+          <div class="credit">
+            <span id="source"></span>
+            <a id="original" target="_blank" rel="noopener">問題冊子（PDF）</a>
+            <a id="answer-pdf" target="_blank" rel="noopener" hidden>公式解答（PDF）</a>
+          </div>
+        </div>
+        <div id="answer-bar">
+          <button id="previous">前の問</button>
+          <div id="choices" role="group" aria-label="解答を選択、再度押すと解除">
+            <button aria-pressed="false">ア</button><button aria-pressed="false">イ</button>
+            <button aria-pressed="false">ウ</button><button aria-pressed="false">エ</button>
+          </div>
+          <span id="review-value" hidden></span>
+          <button id="next">次の問</button>
+        </div>
+      </section>
+      <aside id="navigator" aria-labelledby="status-title">
+        <div class="nav-head"><h2 id="status-title">解答状況</h2><button id="collapse">閉じる</button></div>
+        <div id="counts"></div>
+        <div id="meter"><div></div></div>
+        <div class="numbers" id="numbers" aria-label="問題番号"></div>
+        <p id="milestone" role="status"></p>
+        <div class="jump-group">
+          <button id="next-blank">次の未解答</button>
+          <button id="next-marked">次の見直し</button>
+        </div>
+        <p class="hint" id="answer-tip">同じ記号を押すと解除します。数字キーの1〜4で解答、← →で移動できます。</p>
+      </aside>
+    </div>
+    <div id="status-bar">
+      <button id="show-map" aria-controls="navigator" aria-expanded="false">解答状況</button>
+      <span id="compact-counts"></span>
+    </div>
+    <section id="calculator" class="floating" aria-label="電卓" tabindex="-1" hidden>
+      <div class="float-head"><b>電卓</b><button id="calc-close">閉じる</button></div>
+      <div class="calc-display"><span id="calc-operation"></span><output id="calc-value" aria-label="電卓の表示">0</output></div>
+      <small>入力順で計算</small>
+      <div class="calc-keys"></div>
+    </section>
+    <section id="scratch" class="floating" aria-label="メモ" hidden>
+      <div class="float-head"><label for="notes">この試験のメモ</label><button id="note-close">閉じる</button></div>
+      <textarea id="notes" rows="10" maxlength="10000" spellcheck="false"></textarea>
+    </section>
+  </main>
+
+  <main id="results" class="wrap shelf" hidden>
+    <a href="#">年度一覧に戻る</a>
+    <h1 id="result-title" tabindex="-1"></h1>
+    <p id="result-date" class="subtle"></p>
+    <section class="panel score-summary">
+      <h2 id="score"></h2>
+      <p id="score-detail"></p>
+      <dl>
+        <div><dt>全問の初回解答まで</dt><dd id="first-pass"></dd></div>
+        <div><dt>試験終了まで</dt><dd id="total-time"></dd></div>
+        <div><dt>全問解答後の見直し</dt><dd id="review-time"></dd></div>
+      </dl>
+    </section>
+    <section>
+      <h2>解答と解説</h2>
+      <div class="filters" role="group" aria-label="問題の絞り込み">
+        <button data-scope="all">すべて</button>
+        <button data-scope="wrong">不正解</button>
+        <button data-scope="blank">未解答</button>
+        <button data-scope="flag">見直し</button>
+      </div>
+      <div id="result-numbers" class="numbers"></div>
+    </section>
+    <p class="hint">番号を選ぶと、問題文と自分の解答、正解、解説を確認できます。⚑ は見直しを付けた問題です。</p>
+    <details id="result-memo"><summary>試験中のメモ</summary><p></p></details>
+    <footer><p id="result-source"></p><a id="result-paper" target="_blank" rel="noopener">問題冊子（PDF）</a>　<a id="result-key" target="_blank" rel="noopener">公式解答（PDF）</a></footer>
+  </main>
+
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title"></h2>
+    <div id="confirm-body"></div>
+    <div class="dialog-actions">
+      <button id="cancel" autofocus>戻る</button>
+      <button id="proceed" class="primary"></button>
+    </div>
+  </dialog>
+  <noscript>演習にはJavaScriptを有効にしてください。</noscript>
+</body>
+</html>

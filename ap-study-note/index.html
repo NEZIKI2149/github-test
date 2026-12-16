@@ -79,6 +79,10 @@
     h1 { margin: .25rem 0 1.1rem; font-size: clamp(1.65rem, 4vw, 2.4rem); scroll-margin-top: 5rem; }
     #intro h1 { position: absolute; width: 1px; height: 1px; padding: 0; margin: 0; overflow: hidden; clip-path: inset(50%); }
     #intro ul { margin: 0; }
+    .exam-entry { display: inline-flex; align-items: center; gap: .7rem; padding: .55rem .85rem; border-radius: .45rem; background: var(--accent); color: var(--on-accent); font-weight: 700; text-decoration: none; }
+    .exam-entry:hover { text-decoration: underline; }
+    #intro .exam-entry { margin-bottom: 1.1rem; }
+    #toc .exam-entry { display: flex; justify-content: space-between; margin: .55rem 0 .8rem; }
     main:has(> #intro:not([hidden])) { padding-block-start: 2lh; }
     #intro li + li { margin-block-start: .8lh; }
     h2 { margin: 2.2rem 0 .8rem; font-size: clamp(1.2rem, 3vw, 1.45rem); }
@@ -583,6 +587,7 @@
         <div id="toc-filter-result" role="status"></div>
         <a id="toc-current-filtered" hidden></a>
       </div>
+      <a class="exam-entry" href="past-exams/">科目A 過去問演習<span aria-hidden="true">›</span></a>
       <p class="chapter-field-note">各章を主な分野でまとめています。</p>
       <h3 class="toc-field">テクノロジ系</h3>
       <details>
@@ -785,7 +790,7 @@
       </div>
     </nav>
     <main id="main" tabindex="-1">
-      <article id="subject-a" hidden><h1 tabindex="-1">科目A</h1><p>目次から読みたい単元を選んでください。</p></article>
+      <article id="subject-a" hidden><h1 tabindex="-1">科目A</h1><p>目次から読みたい単元を選んでください。</p><a class="exam-entry" href="past-exams/">過去問を解く　80問・150分</a></article>
       <article id="subject-b" hidden><h1 tabindex="-1">科目B</h1><p>目次から演習を選んでください。</p></article>
       <article id="b-2-8" hidden>
         <h1 tabindex="-1">B-2-8　総合演習：成長施策と情報投資の優先順位を決める</h1>
@@ -4078,6 +4083,7 @@ return (bestStart, bestLength)</code></pre></div>
       </article>
       <article id="intro">
         <h1 tabindex="-1">応用情報の学習ノート</h1>
+        <a class="exam-entry" href="past-exams/">科目A 過去問演習　80問・150分</a>
         <ul>
           <li>科目Bの各章の終盤には、総合演習があります。</li>
           <li>記述問題は、選択肢を開く前に自分の答えを書けます。</li>
@@ -13817,6 +13823,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
     </section>
     <p id="study-transfer-status" role="status"></p>
   </dialog>
+  <script src="calculator.js"></script>
   <script src="written-grading.js"></script>
   <script src="practice-history.js"></script>
   <script>
@@ -14120,18 +14127,8 @@ WHERE p.点検月 = :対象月</code></pre></div>
     let notePageId = "";
     let showAllNotes = false;
     const calculator = byId("calculator");
-    const calcValue = byId("calc-value");
-    const calcOperation = byId("calc-operation");
-    const calcKeys = calculator.querySelector(".calc-keys");
     const calcSizes = calculator.querySelector(".calc-sizes");
     const calcFromNotes = byId("note-sheet-calculator");
-    let entry = "0";
-    let leftOperand = 0;
-    let operator = "";
-    let replaceEntry = true;
-    let repeatOperator = "";
-    let repeatOperand = 0;
-    let calcError = "";
     let calcPosition = null;
 
     function closeCalculator(restoreFocus = false) {
@@ -14156,112 +14153,7 @@ WHERE p.点検月 = :対象月</code></pre></div>
       const y = Math.max(0, Math.min(window.innerHeight - calculator.offsetHeight, calcPosition.y));
       Object.assign(calculator.style, { left: x + "px", top: y + "px", right: "auto", bottom: "auto" });
     }
-    function resetCalculation() {
-      entry = "0";
-      leftOperand = 0;
-      operator = repeatOperator = calcError = "";
-      replaceEntry = true;
-    }
-    // Align decimal places before addition/subtraction, so 1.2 − 1.1 displays 0.1.
-    function decimalParts(value) {
-      const [mantissa, exponent = "0"] = String(value).split("e");
-      const [whole, fraction = ""] = mantissa.split(".");
-      return { digits: BigInt(whole + fraction), power: Number(exponent) - fraction.length };
-    }
-    function evaluatePair(left, op, right) {
-      if (op === "÷" && right === 0) {
-        calcError = "0で割れません";
-        return;
-      }
-      let result;
-      switch (op) {
-        case "＋":
-        case "−": {
-          const a = decimalParts(left);
-          const b = decimalParts(right);
-          const power = Math.min(a.power, b.power);
-          const first = a.digits * 10n ** BigInt(a.power - power);
-          const second = b.digits * 10n ** BigInt(b.power - power);
-          result = Number(String(op === "＋" ? first + second : first - second) + "e" + power);
-          break;
-        }
-        case "×": result = left * right; break;
-        case "÷": result = left / right; break;
-      }
-      if (!Number.isFinite(result)) calcError = "計算範囲外";
-      else entry = String(Number(result.toPrecision(15)));
-    }
-    function pressCalcKey(key) {
-      const numeric = /^(?:[0-9]|00|\.)$/.test(key);
-      if (key === "AC" || (calcError && numeric)) resetCalculation();
-      if (numeric) {
-        if (replaceEntry) entry = "0";
-        replaceEntry = false;
-        repeatOperator = "";
-        if (key === ".") {
-          if (!entry.includes(".")) entry += ".";
-        } else {
-          const digits = (entry + key).replace(/^(-?)0+(?=\d)/, "$1");
-          if (digits.replace(/[-.]/g, "").length <= 15) entry = digits;
-        }
-      } else if (!calcError && key === "±") {
-        if (operator && replaceEntry) entry = "0";
-        entry = entry.startsWith("-") ? entry.slice(1) : "-" + entry;
-        replaceEntry = entry.includes("e");
-        repeatOperator = "";
-      } else if (!calcError && key === "BS") {
-        if ((replaceEntry && operator) || entry.includes("e")) entry = "0";
-        else entry = entry.slice(0, -1);
-        if (entry === "-" || !entry) entry = "0";
-        replaceEntry = false;
-        repeatOperator = "";
-      } else if (!calcError && ["＋", "−", "×", "÷"].includes(key)) {
-        if (operator && !replaceEntry) evaluatePair(leftOperand, operator, Number(entry));
-        leftOperand = Number(entry);
-        operator = key;
-        replaceEntry = true;
-        repeatOperator = "";
-      } else if (!calcError && key === "=") {
-        if (operator) {
-          repeatOperator = operator;
-          repeatOperand = Number(entry);
-          evaluatePair(leftOperand, operator, repeatOperand);
-        } else if (repeatOperator) {
-          evaluatePair(Number(entry), repeatOperator, repeatOperand);
-        }
-        operator = "";
-        replaceEntry = true;
-      }
-      calcValue.textContent = calcError || entry;
-      calcOperation.textContent = operator && !calcError ? leftOperand + " " + operator : "";
-    }
-    const keyLabels = { "±": "符号切替", AC: "全消去", BS: "1文字削除" };
-    for (const key of ["±","AC","BS","÷","7","8","9","×","4","5","6","−","1","2","3","＋","0","00",".","="]) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = key;
-      if (keyLabels[key]) button.setAttribute("aria-label", key + " " + keyLabels[key]);
-      if (key === "=") button.className = "primary";
-      button.addEventListener("click", event => {
-        pressCalcKey(key);
-        if (event.detail) calculator.focus({ preventScroll: true });
-      });
-      calcKeys.append(button);
-    }
-    calculator.addEventListener("keydown", event => {
-      if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        closeCalculator(true);
-        return;
-      }
-      if (event.key === "Enter" && event.target.closest("button")) return;
-      const keys = { "+": "＋", "-": "−", "*": "×", "/": "÷", Enter: "=", Backspace: "BS", Delete: "AC" };
-      const key = keys[event.key] ?? event.key;
-      if (!/^[0-9.=＋−×÷]$/.test(key) && key !== "BS" && key !== "AC") return;
-      event.preventDefault();
-      pressCalcKey(key);
-    });
+    window.attachAPCalculator?.(calculator, closeCalculator);
     calcLaunch.addEventListener("click", () => calculator.hidden ? openCalculator() : closeCalculator(true));
     byId("calc-close").addEventListener("click", () => closeCalculator(true));
     calcFromNotes.addEventListener("click", openCalculator);
