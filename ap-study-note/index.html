@@ -530,6 +530,20 @@
     .ap10-tree ul ul { border-inline-start: 1px solid var(--muted); margin-inline-start: .4rem; padding-inline-start: .85rem; }
     .ap10-tree ul ul > li::before { content: ""; display: inline-block; width: .5rem; margin-inline: -.85rem .35rem; border-block-start: 1px solid var(--muted); vertical-align: .25em; }
     .ap10-chance { color: var(--muted); }
+    .a4-queue { max-width: 24rem; }
+    .a4-queue svg { margin-bottom: .75rem; }
+    #tco-months, #queue-load { display: block; width: 100%; margin: 0; min-height: 2.75rem; accent-color: var(--accent); }
+    #queue-readout { display: block; white-space: pre-line; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .a4-numbers :is(th, td) { white-space: nowrap; text-align: right; }
+    .raid-capacity td:nth-child(3) { white-space: nowrap; }
+    .a4-numbers caption { text-align: left; margin-bottom: .35rem; }
+    @media (max-width: 600px) {
+      :is(#storage-raid, #fault-design) :is(th, td) { font-size: .9rem; padding-inline: .22rem; line-height: 1.65; }
+      .a4-numbers :is(th, td) { font-size: .875rem; padding: .45rem .12rem; }
+    }
+    .a4-tco { max-width: 32rem; }
+    #tco-stop { display: block; min-height: 2.75rem; min-width: 6rem; margin-top: .35rem; padding-inline: .6rem; color: var(--ink); background: var(--paper); font: inherit; border: 1px solid var(--muted); border-radius: .4rem; }
+    #tco-result { display: block; white-space: pre-line; background: var(--wash); padding: .6rem .8rem; margin-block: .75rem; font-variant-numeric: tabular-nums; }
   </style>
 </head>
 <body>
@@ -630,7 +644,18 @@
         <a href="#circuit-power">A-3-11　電子回路と消費電力</a>
       </details>
       <details><summary>A-4　システム構成・性能・信頼性</summary>
+        <a href="#processing-modes">A-4-1　処理の時期と場所を選ぶ</a>
+        <a href="#client-server-layers">A-4-2　クライアントとサーバの役割を分ける</a>
+        <a href="#virtual-cloud">A-4-3　仮想化とクラウドの管理範囲</a>
+        <a href="#storage-raid">A-4-4　ストレージの接続とRAIDの容量</a>
+        <a href="#system-performance">A-4-5　応答時間と処理能力を測る</a>
+        <a href="#queue-wait">A-4-6　利用率と待ち時間の関係</a>
+        <a href="#fault-design">A-4-7　故障に備えた構成と切替え</a>
         <a href="#availability">A-4-8　直列・並列構成の稼働率</a>
+        <a href="#parallel-speedup">A-4-9　並列化で短くなる時間と限界</a>
+        <a href="#capacity-planning">A-4-10　負荷分散と必要なサーバ台数</a>
+        <a href="#system-tco">A-4-11　導入から廃棄までの費用を比べる</a>
+        <a href="#system-selection">A-4-12　総合演習　性能・可用性・費用から構成を選ぶ</a>
       </details>
       <details><summary>A-5　データベース</summary>
         <a href="#er-model">A-5-1　データモデルとE-R図</a>
@@ -9224,21 +9249,406 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
         </template>
         <footer class="sources">確認問題は本教材の独自問題です。対象範囲の変更と承認権限の参考　<a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ug65p90000001dzu-att/2014h26h_ap_am_qs.pdf#page=25">平成26年春・午前問51</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ug65p90000001dzu-att/2014h26h_ap_am_ans.pdf">公式解答</a>・<span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_qs.pdf#page=56">令和7年秋・午後問9の変更規定</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_pm_ans.pdf#page=5">問9の解答例PDF</a></span>。終結の用語と範囲　<a href="https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf#page=84">IPAシラバスのプロジェクトの統合</a></footer>
       </article>
-      <article id="availability" data-lesson>
+      <article id="processing-modes" data-lesson data-choice-score>
+        <p class="context">A-4　システム構成・性能・信頼性</p>
+        <h1 tabindex="-1">A-4-1　処理の時期と場所を選ぶ</h1>
+        <p class="lead"><strong>温室の警報は今すぐ必要ですが、今日の最高気温は一日が終わってから確定します。</strong>結果が必要な時点と、通信断でも続けたい処理を考えます。</p>
+        <h2>結果を待てるのはいつまでか</h2>
+        <p>農園の温室三棟で1秒ごとに気温を測ります。各棟と本部を結ぶ回線は一時的に途切れることがあります。</p>
+        <div class="table-wrap"><table>
+        <caption>観測値の使い道と処理の配置例</caption>
+        <thead><tr><th scope="col">処理</th><th scope="col">結果が必要な時点</th><th scope="col">処理する場所</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">記録</th><td>測定のたび。通信断でも欠かさない</td><td>各棟に保存し、未送信分は復旧後に本部へ送る</td></tr>
+        <tr><th scope="row">警報</th><td>上限を超えた値を受け取ってから50ミリ秒以内</td><td>各棟の制御装置で判定し、その場で鳴らす</td></tr>
+        <tr><th scope="row">日報</th><td>当日分がすべて届いた後、翌朝の会議まで</td><td>本部でまとめて集計する</td></tr>
+        </tbody>
+        </table></div>
+        <p>日報のようにデータをまとめて処理するのが<strong>バッチ処理</strong>です。端末から本部に観測記録を問い合わせ、要求ごとに応答を受け取るのは<strong>オンライン処理</strong>の例です。</p>
+        <p>警報のように結果の正しさと期限の両方が求められるのが<strong>リアルタイム処理</strong>です。オンラインで平均応答時間が短くても、毎回の期限を保証できるとは限りません。</p>
+        <h2>本部の計算が速ければ間に合うか</h2>
+        <p>回線が正常なとき、測定値の受信から警報までの最長時間を比べます。各工程は順に進み、全て上限までかかる場合があります。</p>
+        <ul>
+        <li><strong>本部で判定</strong>　送信22＋判定4＋返信22＋警報作動5＝53ミリ秒。期限を3ミリ秒超えます。</li>
+        <li><strong>各棟で判定</strong>　判定12＋警報作動5＝17ミリ秒。回線が切れても期限内に鳴らせます。</li>
+        </ul>
+        <details><summary>送信と返信の上限がそれぞれ18ミリ秒に短くなったら？</summary>
+        <p>本部でも18＋4＋18＋5＝45ミリ秒です。ただし通信断の間は結果が戻りません。通信断でも警報を鳴らすには各棟での判定が必要です。</p>
+        </details>
+        <h2>何を分け、何を集めるか</h2>
+        <p>本部に処理を集める<strong>集中処理</strong>では、プログラムの更新や運用管理を一か所にまとめられます。複数のコンピュータで仕事を分担する<strong>分散処理</strong>では、拠点ごとに処理を続けられるように設計できますが、各拠点の記録をいつ、どうそろえるかも決めます。</p>
+        <p>発生源の近くでデータを処理する方式を<strong>エッジコンピューティング</strong>と呼びます。警報を各棟、日報を本部に任せるのは役割を分ける<strong>機能分散</strong>です。同じ日報作成プログラムを複数のサーバで動かし、担当する棟を分けて負担を軽くするのは<strong>負荷分散</strong>です。</p>
+        <p>日報に最高気温だけが必要なら各棟で最高値を求めて送れば済みます。ただし、本部で個々の観測記録も照会するなら、最高値だけでは足りません。</p>
+        <div data-practice></div>
+        <footer class="sources">
+          <p>本文の例と確認問題は本サイト独自のものです。関連するIPAの過去問で練習できます。</p>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=5">IPA 令和7年度春期・午前 問4</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf#page=1">問4の解答PDF</a></span>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=38">IPA 令和6年度春期・午前 問72</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_ans.pdf#page=1">問72の解答PDF</a></span>
+        </footer>
+      </article>
+      <article id="client-server-layers" data-lesson data-choice-score>
+        <p class="context">A-4　システム構成・性能・信頼性</p>
+        <h1 tabindex="-1">A-4-2　クライアントとサーバの役割を分ける</h1>
+        <p class="lead"><strong>貸会議室の予約で、料金の計算方法を変えるとき、どのプログラムを直せばよいでしょうか。</strong>画面に料金を表示する場所と、金額を決める場所を分けて考えます。</p>
+        <h2>予約の申込みを往復で追う</h2>
+        <p>処理を頼む側を<strong>クライアント</strong>、要求を受けて処理する側を<strong>サーバ</strong>と呼びます。Webサーバはブラウザの要求を受けますが、業務処理を別のサーバに頼むときは、自らがクライアントになります。</p>
+        <pre class="table-wrap" tabindex="0" aria-label="予約の要求は上から下へ、結果は下から上へ返る">ブラウザ
+  ↓ 部屋・日時     ↑ 予約結果
+Webサーバ
+  ↓ 申込内容       ↑ 成否・料金
+予約の業務処理
+  ↓ 登録依頼       ↑ 更新結果
+データベース（DB）</pre>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="予約の三つの役割"><table>
+        <caption>三層の分担と変更箇所</caption>
+        <thead><tr><th scope="col">論理層</th><th scope="col">この例の役割</th><th scope="col">変更の例</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">表示層（プレゼンテーション層）</th><td>ブラウザとWebサーバで入力を受け、結果を画面に整える</td><td>日付の表示順</td></tr>
+        <tr><th scope="row">業務層（ファンクション層）</th><td>受付条件を確認し、利用時間から料金を決める</td><td>延長時の単価</td></tr>
+        <tr><th scope="row">データ層（データベースアクセス層）</th><td>DBで空き枠だけを予約済みに更新し、結果を返す</td><td>予約の保存項目</td></tr>
+        </tbody>
+        </table></div>
+        <p>申込画面を開いた後に、別の人が同じ枠を取ることがあります。この例では、業務層はDBから更新成功の返事を受けて初めて、予約成立と料金をWebサーバへ返します。画面で空きを確認しただけでは、予約は成立しません。</p>
+        <details><summary>同じ端末がデータを受け取る側にも、渡す側にもなる場合は？</summary>
+        <p>例えば、各端末が地図データの一部をほかの端末から受け取り、自分が持つ部分は別の端末に渡します。対等な立場の端末同士で資源を提供し合う形を<strong>P2P</strong>と呼びます。相手を探す機能だけを専用サーバに任せる構成もあります。<small class="term-name" lang="en">P2P — Peer to Peer</small></p>
+        </details>
+        <h2>二層と三層で変更箇所を比べる</h2>
+        <p><strong>二層</strong>の例では、各窓口の端末が表示と料金計算を行い、直接DBに登録を頼みます。料金規則がプログラムに組み込まれていれば、改定時に全端末の更新が必要です。<strong>三層</strong>に分け、全窓口が共通の業務層で計算すれば、規則の変更をそこに集められます。</p>
+        <details><summary>Webサーバと業務処理を同じ1台に置いたら、二層になる？</summary>
+        <p>表示・業務・データの役割を分けたままなら三層です。逆に、同じDBを複製して台数を増やしても、新しい役割は増えません。層の数は、処理をどのような役割に分けたかで決まります。</p>
+        </details>
+        <h2>回線を通るものを見分ける</h2>
+        <ul>
+        <li><strong>遠隔手続呼出し（RPC）</strong>では、別のコンピュータの処理に引数を渡し、実行結果を受け取ります。</li>
+        <li><strong>ストアドプロシージャ</strong>は、あらかじめDBに登録した手続です。別々に依頼していた三つの操作を一度の呼出しにまとめると、DBとの往復は3回から1回に減ります。DB内で行う操作は三つのままです。例えば、アプリはCALL文でこの手続を呼び出せます。一方、表の更新などをきっかけにDB側で自動実行する仕組みを<strong>トリガ</strong>と呼びます。</li>
+        <li><strong>デスクトップ仮想化（VDI）</strong>では、サーバ上の仮想デスクトップでアプリを実行します。画面転送型のシンクライアントは、端末からキー入力やマウス操作を送り、画面の更新を受け取ります。</li>
+        </ul>
+        <small class="term-name" lang="en">RPC — Remote Procedure Call<br>VDI — Virtual Desktop Infrastructure</small>
+        <div data-practice></div>
+        <footer class="sources">
+          <p>本文の例と確認問題は本サイト独自のものです。関連するIPAの過去問で練習できます。</p>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000apad-att/2021r03a_ap_am_qs.pdf#page=32">IPA 令和3年度秋期・午前 問61</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000apad-att/2021r03a_ap_am_ans.pdf#page=1">問61の解答PDF</a></span>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf#page=16">IPA 令和5年度春期・午前 問27</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_ans.pdf#page=1">問27の解答PDF</a></span>
+        </footer>
+      </article>
+      <article id="virtual-cloud" data-lesson data-choice-score>
+        <p class="context">A-4　システム構成・性能・信頼性</p>
+        <h1 tabindex="-1">A-4-3　仮想化とクラウドの管理範囲</h1>
+        <p class="lead"><strong>経費申請と休暇申請を1台の物理サーバに集めても、別々のOSを使えるでしょうか。</strong>どの部分を共有するかと、誰がその部分を管理するかは、別々に確かめます。</p>
+        <h2>OSを分けるか、カーネルを共有するか</h2>
+        <p>複数の物理サーバで動かしていた処理を少数の機器に集約することを<strong>サーバコンソリデーション</strong>と呼びます。</p>
+        <p>経費申請にはOS甲、休暇申請にはOS乙が必要です。1台の物理サーバのCPUやメモリを分け、独立したコンピュータのように扱える<strong>仮想マシン（VM）</strong>を二つ作ると、各VMに専用のOS（ゲストOS）を導入できます。<small class="term-name" lang="en">VM — Virtual Machine</small></p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="仮想化方式の比較"><table>
+        <caption>物理機器からアプリまでの重なり方</caption>
+        <thead><tr><th scope="col">方式</th><th scope="col">物理機器の上に置くもの</th><th scope="col">アプリが使うOS</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">ホスト型</th><td>通常のOSの上に仮想化ソフトを置く</td><td>VMごとのゲストOS</td></tr>
+        <tr><th scope="row">ハイパーバイザー型</th><td>仮想化を担うハイパーバイザーを機器上で直接動かす</td><td>VMごとのゲストOS</td></tr>
+        <tr><th scope="row">コンテナ型</th><td>一つのOS上でアプリの実行環境を分ける</td><td>同じOSのカーネルを共有</td></tr>
+        </tbody>
+        </table></div>
+        <p>カーネルはメモリやプロセスなどを管理するOSの中核です。アプリごとに必要なライブラリの版が異なるだけなら、同じカーネル上でも<strong>コンテナ</strong>ごとに分けられます。異なるカーネルが必須なら、上の例ではVMを分けます。</p>
+        <details><summary>物理サーバを保守のために止めるときは？</summary>
+        <p>集約したまま電源を切ると、VMが二つでも両方が止まります。移動先と必要な資源を確保できれば、稼働中にVMを別の物理サーバへ移す<strong>ライブマイグレーション</strong>で、計画停止の影響を抑えられます。故障して既に止まったVMを稼働中のまま移すことはできません。</p>
+        </details>
+        <h2>クラウドで自社に残る管理を読む</h2>
+        <p>同じ申請業務でも、仮想サーバを借りるか、自作アプリを載せる環境を借りるか、完成したサービスを使うかで、更新を担当する範囲が変わります。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="クラウドの管理分担"><table>
+        <caption>申請システムの管理担当の例</caption>
+        <thead><tr><th scope="col">管理対象</th><th scope="col">IaaS</th><th scope="col">PaaS</th><th scope="col">SaaS</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">アプリが動くOS（IaaSではゲストOS）</th><td>自社</td><td>提供者</td><td>提供者</td></tr>
+        <tr><th scope="row">言語の実行環境</th><td>自社</td><td>提供者</td><td>提供者</td></tr>
+        <tr><th scope="row">申請アプリ</th><td>自社で作成</td><td>自社で作成</td><td>提供者の製品</td></tr>
+        <tr><th scope="row">承認者や閲覧権限の設定</th><td>自社</td><td>自社</td><td>自社</td></tr>
+        </tbody>
+        </table></div>
+        <p>この例ではどの契約でも物理機器は提供者が保守し、自社は退職者の利用権限を外します。実際の分担は契約で確認します。<small class="term-name" lang="en">IaaS — Infrastructure as a Service<br>PaaS — Platform as a Service<br>SaaS — Software as a Service</small></p>
+        <h2>何を渡して動かすか</h2>
+        <p><strong>FaaS</strong>は、自作の関数を登録し、例えば領収書の画像が届くたびに縮小版を作る処理を実行できるサービスです。利用者がサーバを直接管理しないサーバレスの一例です。<small class="term-name" lang="en">FaaS — Function as a Service</small></p>
+        <p>必要な資源を準備して割り当てるのが<strong>プロビジョニング</strong>です。<strong>IaC</strong>では、サーバの台数やネットワークなどの構成をコードで管理し、同じ構成の検証環境を繰り返し作れます。構成定義だけで昨日の申請記録まで戻すことはできません。記録を復元するには、データのバックアップなどが必要です。<small class="term-name" lang="en">IaC — Infrastructure as Code</small></p>
+        <div data-practice></div>
+        <footer class="sources">
+          <p>本文の例と確認問題は本サイト独自のものです。関連するIPAの過去問で練習できます。</p>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_am_qs.pdf#page=7">IPA 令和4年度秋期・午前 問12</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000008smf-att/2022r04a_ap_am_ans.pdf#page=1">問12の解答PDF</a></span>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=30">IPA 令和7年度春期・午前 問56</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf#page=1">問56の解答PDF</a></span>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=9">IPA 令和7年度秋期・午前 問12</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf#page=1">問12の解答PDF</a></span>
+        </footer>
+      </article>
+      <article id="storage-raid" data-lesson data-choice-score>
+        <p class="context">A-4　システム構成・性能・信頼性</p>
+        <h1 tabindex="-1">A-4-4　ストレージの接続とRAIDの容量</h1>
+        <p class="lead"><strong>撮影した映像を共同編集する場所と、撮影時の原本を保管する場所を選びます。</strong>利用者が何を指定して読み書きするかと、内部でディスクをどう組み合わせるかを分けて考えます。</p>
+        <h2>ファイル名で開くか、記録位置で読むか</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="ストレージの使い分け"><table>
+        <caption>映像制作会社での利用例</caption>
+        <thead><tr><th scope="col">方式</th><th scope="col">単位</th><th scope="col">使い方</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">NAS</th><td>ファイル</td><td>編集者が共有フォルダのパスを指定して映像を開く</td></tr>
+        <tr><th scope="row">SAN</th><td>ブロック</td><td>編集サーバがストレージ用のネットワークを通じ、割り当てられたディスク領域のブロック番号を指定する</td></tr>
+        <tr><th scope="row">オブジェクトストレージ</th><td>オブジェクト</td><td>原本に撮影日などの付加情報（メタデータ）を添えて保存し、固有の識別子で取り出す</td></tr>
+        </tbody>
+        </table></div>
+        <small class="term-name" lang="en">NAS — Network Attached Storage<br>SAN — Storage Area Network</small>
+        <p>NASではファイルシステムをNAS側で管理します。SANではサーバからはディスクのように見え、サーバ側でファイルシステムを作れます。接続にはファイバチャネルなどを使います。サーバに直接ストレージをつなぐ方式はDASです。<small class="term-name" lang="en">DAS — Direct Attached Storage</small></p>
+        <h2>データを分ける、複製する、復元用の情報を持つ</h2>
+        <p>複数のディスクを組み合わせて使う仕組みが<strong>RAID</strong>です。例えば、共有フォルダを提供するNASの内部にもRAIDを使えます。<small class="term-name" lang="en">RAID — Redundant Array of Independent Disks</small></p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="RAID5での配置"><table>
+        <caption>RAID5でデータA・B・Cを二つずつに分けた例</caption>
+        <thead><tr><th scope="col">組</th><th scope="col">ディスク1</th><th scope="col">ディスク2</th><th scope="col">ディスク3</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">A</th><td>A1</td><td>A2</td><td>Aのパリティ</td></tr>
+        <tr><th scope="row">B</th><td>B1</td><td>Bのパリティ</td><td>B2</td></tr>
+        <tr><th scope="row">C</th><td>Cのパリティ</td><td>C1</td><td>C2</td></tr>
+        </tbody>
+        </table></div>
+        <p>ディスク2が故障しても、A1とAのパリティ（復元用の情報）からA2を復元できます。BのパリティもB1とB2から作り直せます。パリティの置き場所は分散していても、全体で使う容量は1台分です。</p>
+        <p>データを分けて複数のディスクに書くのが<strong>ストライピング</strong>、同じ内容を複数のディスクに書くのが<strong>ミラーリング</strong>です。RAID10では、2台ずつミラーにした複数の組にデータを分けて書きます。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="RAIDの方式別比較"><table class="raid-capacity">
+        <caption>容量Dのディスクをn台使う場合（予備を除く）</caption>
+        <thead><tr><th scope="col">方式</th><th scope="col">配置</th><th scope="col">実効容量</th><th scope="col">故障耐性</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">RAID0</th><td>分割</td><td>n×D</td><td>なし</td></tr>
+        <tr><th scope="row">RAID1</th><td>2台に複製</td><td>D</td><td>1台</td></tr>
+        <tr><th scope="row">RAID5</th><td>3台以上、パリティは1台分</td><td>(n−1)×D</td><td>任意の1台</td></tr>
+        <tr><th scope="row">RAID6</th><td>4台以上、パリティは2台分</td><td>(n−2)×D</td><td>任意の2台</td></tr>
+        <tr><th scope="row">RAID10</th><td>複製＋分割</td><td>n÷2×D</td><td>各組で1台まで</td></tr>
+        </tbody>
+        </table></div>
+        <h2>予備を先に除き、必要な容量を確かめる</h2>
+        <p>1台4TBのディスク5台のうち1台を、故障時に自動で組み込む予備（ホットスペア）にします。管理領域や単位換算は無視します。RAID5に参加するのは5－1＝4台。実効容量は（4－1）×4＝<strong>12TB</strong>です。予備があっても、復元が終わる前にRAID5に参加する別の1台も故障すると、データ全体を復元できません。</p>
+        <details><summary>予備を除く4台をRAID10に変えたら、2台同時に故障しても読める？</summary>
+        <p>実効容量は4÷2×4＝8TBです。AとB、CとDをそれぞれミラーにした場合、AとCの故障ならBとDに全データが残ります。AとBの故障では同じ組の両方を失います。どの2台が故障しても読めることが条件なら、4台のRAID6で同じ8TBを確保できます。</p>
+        </details>
+        <p>原本を誤って削除すると、ミラーにも削除が反映されます。削除前の状態に戻すには、過去の版を残したバックアップなどを別に用意します。</p>
+        <div data-practice></div>
+        <footer class="sources">
+          <p>本文の例と確認問題は本サイト独自のものです。関連するIPAの過去問で練習できます。</p>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_am_qs.pdf#page=6">IPA 令和4年度春期・午前 問11</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_am_ans.pdf#page=1">問11の解答PDF</a></span>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf#page=9">IPA 令和5年度秋期・午前 問12</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_ans.pdf#page=1">問12の解答PDF</a></span>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=8">IPA 令和7年度春期・午前 問10</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf#page=1">問10の解答PDF</a></span>
+        </footer>
+      </article>
+      <article id="system-performance" data-lesson data-choice-score>
+        <p class="context">A-4　システム構成・性能・信頼性</p>
+        <h1 tabindex="-1">A-4-5　応答時間と処理能力を測る</h1>
+        <p class="lead"><strong>最初の申込みが完了するまで80ミリ秒かかります。2件目が完了するのは、さらに80ミリ秒後でしょうか。</strong>1件が通る経路と、複数の申込みが同時に進む様子を分けて追います。</p>
+        <h2>時計をどこで止めるか</h2>
+        <p>画面での要求にどれだけ早く反応するかを測るのが<strong>応答時間（レスポンスタイム）</strong>です。例えば、送信操作が終わってから0.3秒後に結果の表示が始まり、0.8秒後に表示し終えたとします。表示開始までを測れば0.3秒、表示完了までを測れば0.8秒です。設問で指定された始点と終点を確認します。</p>
+        <p>一括処理では、ジョブを投入してから結果を全て受け取るまでの<strong>ターンアラウンドタイム</strong>を測ります。9時に投入し、実行待ちが3分、処理が5分、結果の出力が2分なら、終了は9時10分です。CPUが計算していた時間だけでは、利用者が待つ10分間を説明できません。</p>
+        <h2>最初の3件を時刻表にする</h2>
+        <p>申込みは受信・変換・登録の順に進みます。各工程には専用の装置が1台ずつあり、各装置は一度に1件を処理します。後続の申込みは十分にあり、別の装置が空くまで途中のデータを置いておけます。受渡しの時間は無視します。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="申込み3件の各工程の開始時刻と終了時刻"><table>
+        <caption>1件目の受信開始からの経過時間（ミリ秒）</caption>
+        <thead><tr><th scope="col">申込み</th><th scope="col">受信（15）</th><th scope="col">変換（40）</th><th scope="col">登録（25）</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">1件目</th><td>0〜15</td><td>15〜55</td><td>55〜80</td></tr>
+        <tr><th scope="row">2件目</th><td>15〜30</td><td>55〜95</td><td>95〜120</td></tr>
+        <tr><th scope="row">3件目</th><td>30〜45</td><td>95〜135</td><td>135〜160</td></tr>
+        </tbody>
+        </table></div>
+        <p>横にたどると、1件目は15＋40＋25＝80ミリ秒で完了します。2件目は30ミリ秒で受信を終えますが、変換装置が空く55ミリ秒まで待ちます。その後は、1件目を登録している間に2件目を変換できます。</p>
+        <p>登録の終了時刻は80、120、160ミリ秒です。完了間隔は最も時間のかかる変換工程の40ミリ秒で、この工程が<strong>ボトルネック</strong>です。3件の所要時間は80＋40×（3－1）＝160ミリ秒。1件目の後の間隔は2回です。</p>
+        <p>単位時間に完了する件数を<strong>スループット</strong>と呼びます。上の例で連続運転時の上限は1,000÷40＝25件/秒です。実測値は観測中の完了件数を観測時間で割ります。申込みが少なければ、上限には届きません。</p>
+        <p>CPUや回線も、毎秒の命令数やビット数を1件分の量で割ると、件/秒にそろえて比較できます。1バイトは8ビットです。</p>
+        <details><summary>三つの工程を1台に集め、全て順番に処理すると？</summary>
+        <p>1件の登録を終えるまで次の受信ができないので、完了時刻は80、160、240ミリ秒です。1件目の時間は変わりませんが、連続運転時の上限は1,000÷80＝12.5件/秒に下がります。</p>
+        </details>
+        <h2>条件をそろえて性能を比べる</h2>
+        <p>ある時間帯の<strong>CPU使用率</strong>は、CPUが処理に使った時間を利用可能な時間で割ります。1コアで1秒間に20件を処理し、1件に30ミリ秒のCPU時間を使えば、この処理の使用率は20×30÷1,000＝60％です。</p>
+        <ul>
+        <li><strong>実測</strong>では、稼働中のシステムで繁忙時の件数や応答時間を記録します。</li>
+        <li><strong>ベンチマーク</strong>では、共通の処理と条件で候補を比べます。計算性能ならSPEC CPU、オンライン取引処理ならTPC-Cが例です。<small class="term-name" lang="en">SPEC — Standard Performance Evaluation Corporation<br>TPC — Transaction Processing Performance Council</small></li>
+        <li><strong>シミュレーション</strong>では、処理の流れをモデルにし、未導入の構成や負荷が増えた場合の性能を予測します。</li>
+        </ul>
+        <div data-practice></div>
+        <footer class="sources">
+          <p>本文の例と確認問題は本サイト独自のものです。関連するIPAの過去問で練習できます。</p>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000apad-att/2021r03a_ap_am_qs.pdf#page=10">IPA 令和3年度秋期・午前 問15</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000apad-att/2021r03a_ap_am_ans.pdf#page=1">問15の解答PDF</a></span>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=10">IPA 令和6年度秋期・午前 問15</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_ans.pdf#page=1">問15の解答PDF</a></span>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000d05l-att/2020r02o_ap_am_qs.pdf#page=10">IPA 令和2年度10月・午前 問15</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000d05l-att/2020r02o_ap_am_ans.pdf#page=1">問15の解答PDF</a></span>
+        </footer>
+      </article>
+      <article id="queue-wait" data-lesson data-choice-score>
+        <p class="context">A-4　システム構成・性能・信頼性</p>
+        <h1 tabindex="-1">A-4-6　利用率と待ち時間の関係</h1>
+        <p class="lead"><strong>1時間に平均30人を受け付けられる窓口に、平均18人が来ます。それでも行列ができるのはなぜでしょうか。</strong>人が続けて来たり、前の人の手続が長引いたりすると、次の人は窓口が空くまで待ちます。</p>
+        <h2>到着から手続が終わるまでを二つに分ける</h2>
+        <p>到着してから手続が始まるまでが<strong>待ち時間</strong>、手続が始まってから終わるまでが<strong>サービス時間</strong>です。窓口が空いていれば待ち時間は0分です。この人も含め、到着した全員の待ち時間を平均します。</p>
+        <p>ここでは先着順で、待てる人数に上限がなく、途中で帰る人もいないとします。次の条件を満たす待ち行列を<strong>M/M/1</strong>と表します。</p>
+        <ul>
+        <li><strong>最初のM</strong>　平均到着率は一定ですが、来る時刻は不規則です。到着間隔は独立に同じ指数分布に従います（ポアソン到着）。</li>
+        <li><strong>次のM</strong>　各人のサービス時間も独立に同じ指数分布に従い、到着の仕方にも左右されません。</li>
+        <li><strong>最後の1</strong>　窓口は一つで、同時に手続ができるのは1人です。</li>
+        </ul>
+        <h2>1分当たりの仕事量から利用率を求める</h2>
+        <p>平均サービス時間をT＝2分とします。1時間に平均18人の到着を分単位に直すと、平均到着率λ（ラムダ）は18÷60＝0.3人/分です。1分当たりの仕事は平均0.3×2＝0.6分。窓口が手続中の時間の割合を表す<strong>利用率ρ（ロー）</strong>は、λ×T＝0.6（60％）です。</p>
+        <p>混雑の度合いが長期的に安定しているとき、M/M/1の<strong>平均待ち時間は T×ρ÷（1－ρ）</strong>です。到着から終了までの平均時間（平均滞在時間）は、これにTを1回足すので、T÷（1－ρ）です。</p>
+        <ol>
+        <li>内蔵電卓は入力順に計算するので、先に分母を求めます。1－0.6＝0.4。</li>
+        <li>平均待ち時間は 2×0.6÷0.4＝<strong>3分</strong>です。</li>
+        <li>平均滞在時間は 3＋2＝<strong>5分</strong>です。</li>
+        </ol>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="到着人数と待ち時間の関係"><table>
+        <caption>平均サービス時間を2分に固定した場合</caption>
+        <thead><tr><th scope="col">平均到着率</th><th scope="col">利用率</th><th scope="col">平均待ち時間</th><th scope="col">平均滞在時間</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">15人/時</th><td>50％</td><td>2分</td><td>4分</td></tr>
+        <tr><th scope="row">18人/時</th><td>60％</td><td>3分</td><td>5分</td></tr>
+        <tr><th scope="row">24人/時</th><td>80％</td><td>8分</td><td>10分</td></tr>
+        <tr><th scope="row">27人/時</th><td>90％</td><td>18分</td><td>20分</td></tr>
+        </tbody>
+        </table></div>
+        <figure class="hardware-figure a4-queue">
+        <figcaption><strong>利用率が上がると、何分待つ？</strong><br>平均サービス時間を2分に固定します。利用率を60％から90％に動かしてみましょう。</figcaption>
+        <svg viewBox="0 0 320 192" aria-hidden="true" fill="currentColor" font-size="13">
+        <text x="4" y="15">平均待ち時間（分）</text>
+        <path d="M34 28H294M34 60H294M34 92H294M34 124H294" stroke="var(--line)" fill="none"/>
+        <path d="M34 28V156H294" stroke="currentColor" fill="none"/>
+        <g text-anchor="end"><text x="27" y="33">40</text><text x="27" y="65">30</text><text x="27" y="97">20</text><text x="27" y="129">10</text><text x="27" y="161">0</text></g>
+        <g text-anchor="middle"><text x="34" y="175">0</text><text x="99" y="175">25</text><text x="164" y="175">50</text><text x="229" y="175">75</text><text x="294" y="175">100</text></g>
+        <text x="164" y="191" text-anchor="middle">利用率（％）</text>
+        <polyline id="queue-curve" stroke="var(--accent)" stroke-width="2.5" fill="none"/>
+        <path id="queue-guide" stroke="currentColor" stroke-dasharray="4 3" fill="none"/>
+        <circle id="queue-point" r="5.5" fill="var(--accent)" stroke="var(--paper)" stroke-width="1.5"/>
+        </svg>
+        <label for="queue-load">利用率 <strong id="queue-percent">60％</strong></label>
+        <input type="range" id="queue-load" min="5" max="95" step="5" value="60" aria-describedby="queue-readout">
+        <output id="queue-readout" for="queue-load">平均待ち時間 3分
+        処理を含めて平均5分</output>
+        <p class="note">図の点は、列に並んでから処理が始まるまでの平均です。時間は小数第2位まで表示します。</p>
+        </figure>
+        <p>同じ毎時3人の増加でも、15人から18人では待ちが1分延び、24人から27人では10分延びます。利用率が1に近づくほど、式の分母の1－ρが小さくなるためです。</p>
+        <h2>受付をまとめても、窓口は一つ</h2>
+        <p>独立した二つのポアソン到着を一つの窓口で受けるときは、到着率を足します。毎時18人と毎時12人を合わせると、毎時30人で処理能力と同じです。到着や手続にばらつきがあるため、<strong>ρ＝1でも有限の平均待ち時間には落ち着きません</strong>。到着率が処理能力を超えた場合も、上の式は使えません。</p>
+        <details><summary>平均待ち時間を4分以内にするには、毎時何人まで受け付けられる？</summary>
+        <p>平均サービス時間は同じ2分です。ρが1未満なら分母は正なので、2×ρ÷（1－ρ）≦4 の両辺に 1－ρ を掛けます。2ρ≦4－4ρ から 6ρ≦4、つまり ρ≦2/3 です。処理能力は毎時30人なので、平均到着率の上限は 30×2÷3＝毎時20人です。個々の待ち時間が必ず4分以内になるという保証はありません。</p>
+        </details>
+        <div data-practice></div>
+        <footer class="sources">
+          <p>本文の例と確認問題は本サイト独自のものです。関連するIPAの過去問で練習できます。</p>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=4">IPA 令和7年度秋期・午前 問2</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf#page=1">問2の解答PDF</a></span>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=4">IPA 令和6年度秋期・午前 問1</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_ans.pdf#page=1">問1の解答PDF</a></span>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=4">IPA 令和6年度春期・午前 問2</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_ans.pdf#page=1">問2の解答PDF</a></span>
+        </footer>
+      </article>
+      <article id="fault-design" data-lesson data-choice-score>
+        <p class="context">A-4　システム構成・性能・信頼性</p>
+        <h1 tabindex="-1">A-4-7　故障に備えた構成と切替え</h1>
+        <p class="lead"><strong>予約サーバを2台にしても、両方が同じ最後の1席を売ってしまっては困ります。</strong>平常時の仕事の分け方と、故障時にも守るべき条件を順に確かめます。</p>
+        <h2>何を防ぎ、何を残すか</h2>
+        <p>予約受付と空き照会を提供する会社が、故障しにくい部品を選び、出荷前の試験で不具合を取り除きます。故障の発生を抑える考え方が<strong>フォールトアボイダンス</strong>です。一方、装置が故障しても予備の装置で必要な機能を維持する考え方が<strong>フォールトトレランス</strong>です。両方を組み合わせることもできます。</p>
+        <ul>
+        <li><strong>フェールソフト</strong>は、故障の影響を受ける機能を切り離し、残せる機能で運転を続けます。例えば、予約の書込みができなくなったら、新規受付を休止し、更新時刻を添えて保存済みの空き状況だけを表示します。これが縮退運転です。</li>
+        <li><strong>フェールセーフ</strong>は、故障時に安全な状態へ移します。例えば、昇降機の扉が閉じたことを確認できなければ、発進させません。何を安全な状態とするかは対象によって異なります。</li>
+        <li><strong>フールプルーフ</strong>は、人が誤った操作をしても誤りにつながらないようにします。例えば、利用終了日を開始日より前に設定した予約は登録できないようにします。</li>
+        </ul>
+        <h2>2台が平常時に何をしているか</h2>
+        <p>業務を処理する装置やプログラムのひとまとまりを「系」と呼びます。2系とも電源が入っているという情報だけでは、次の三つを区別できません。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="二つの系の仕事の比較"><table>
+        <caption>料金計算を行う2系の例</caption>
+        <thead><tr><th scope="col">構成</th><th scope="col">平常時</th><th scope="col">異常時</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">デュアル</th><td>同じ申込みを両系で計算し、結果を照合</td><td>不一致を検出できる。2通りの結果だけでは正しい方を特定できない</td></tr>
+        <tr><th scope="row">デュプレックス</th><td>現用系が計算し、待機系は引継ぎに備える</td><td>現用系の障害時に待機系へ切り替える</td></tr>
+        <tr><th scope="row">負荷分散</th><td>両系が稼働し、別々の申込みを分担</td><td>片系で残りの負荷を処理できるか確かめる</td></tr>
+        </tbody>
+        </table></div>
+        <h2>切替えに必要な作業を数える</h2>
+        <p>障害時に別の系へ処理を引き継ぐことを<strong>フェールオーバー</strong>と呼びます。どこまで準備して待つかで、再開までに必要な作業が変わります。業務アプリまで動かしておくのが<strong>ホットスタンバイ</strong>です。準備の度合いに応じて、ウォームスタンバイやコールドスタンバイも選べます。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="待機状態ごとの作業"><table>
+        <caption>待機中の準備と切替え時の作業例</caption>
+        <thead><tr><th scope="col">待機方式</th><th scope="col">待機中の状態</th><th scope="col">再開までに残る作業</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">ホット</th><td>業務アプリが起動済みでデータも同期済み</td><td>処理の引継ぎと接続先の切替え</td></tr>
+        <tr><th scope="row">ウォーム</th><td>OSだけ起動済み</td><td>アプリの起動やデータの反映も必要</td></tr>
+        <tr><th scope="row">コールド</th><td>電源を切って待機</td><td>電源投入とOSの起動から始める</td></tr>
+        </tbody>
+        </table></div>
+        <p>例えば、故障の検出に10秒、旧現用系からの書込みを止めるのに5秒、接続先の切替えに5秒かかるとします。この順に作業すれば、アプリとデータの準備が済んでいても計20秒です。具体的な作業は設問の条件で確認します。</p>
+        <details><summary>生存通知（ハートビート）が途絶えたら、すぐに待機系で予約を受け付けてよい？</summary>
+        <p>監視用の通信だけが切れて、現用系がまだ利用者から予約を受けている場合があります。両系が別々に空き1席を読み、どちらも予約成立と返すと二重予約です。片系だけが更新する設計なら、旧現用系の書込みを確実に遮断してから、待機系に更新を許します。</p>
+        </details>
+        <h2>両方が同時に止まる箇所を探す</h2>
+        <p>2台の仮想マシンを同じ物理サーバに置けば、その故障で両方が止まります。別々の物理サーバでも、共通の電源や共有ディスク装置が一つしかなければ、そこが<strong>単一障害点</strong>になり得ます。</p>
+        <p><strong>無停電電源装置（UPS）</strong>は短時間の停電を補えますが、両系を同じUPSに接続すると、そのUPS自体の故障は両系に及びます。拠点全体の停止に備えるには、別拠点でも必要なデータを使い、利用者から接続できるようにします。<small class="term-name" lang="en">UPS — Uninterruptible Power Supply</small></p>
+        <div data-practice></div>
+        <footer class="sources">
+          <p>本文の例と確認問題は本サイト独自のものです。関連するIPAの過去問で練習できます。</p>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_qs.pdf#page=10">IPA 令和6年度春期・午前 問12</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06h_ap_am_ans.pdf#page=1">問12の解答PDF</a></span>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_am_qs.pdf#page=7">IPA 令和4年度春期・午前 問13</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_am_ans.pdf#page=1">問13の解答PDF</a></span>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_qs.pdf#page=8">IPA 令和5年度春期・午前 問15</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05h_ap_am_ans.pdf#page=1">問15の解答PDF</a></span>
+        </footer>
+      </article>
+      <article id="availability" data-lesson data-choice-score>
         <p class="context">A-4　システム構成・性能・信頼性</p>
         <h1 tabindex="-1">A-4-8　直列・並列構成の稼働率</h1>
         <p class="lead"><strong>構成図を見たら、サービスが動き続けるために必要な装置を考えてから式を作ります。</strong></p>
-        <p>ここでの稼働率は、ある時点で装置が利用できる確率です。各装置の稼働・停止は互いに独立で、切替えは即時、利用できる経路が1本あれば処理できるとします。</p>
+        <p>まず1台の運転記録から、サービスを利用できる時間の割合を求めます。次に、装置を組み合わせたときに、どの故障でサービスが止まるかを確かめます。</p>
+        <h2>故障を減らすか、復旧を早めるか</h2>
+        <p>予約システムが月に何度も止まるなら、まず故障の原因を調べます。停止は年に1回でも、修理に丸一日かかるなら、故障箇所を見つけて部品を交換する手順にも改善の余地があります。システムを評価する五つの特性を、英語の頭文字から<strong>RASIS（レイシス）</strong>と呼びます。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="RASISの五つの特性と改善例"><table>
+        <caption>予約システムで何を改善したいか</caption>
+        <thead><tr><th scope="col">特性</th><th scope="col">着目する点</th><th scope="col">改善例</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">信頼性<small class="term-name" lang="en">Reliability</small></th><td>故障せず動き続けるか</td><td>発熱で故障する部品の冷却を強化する</td></tr>
+        <tr><th scope="row">可用性<small class="term-name" lang="en">Availability</small></th><td>必要なときに使えるか</td><td>故障中も待機系で予約を受け付ける</td></tr>
+        <tr><th scope="row">保守性<small class="term-name" lang="en">Serviceability</small></th><td>点検や修理がしやすいか</td><td>異常の記録から交換すべき部品を特定できるようにする</td></tr>
+        <tr><th scope="row">完全性<small class="term-name" lang="en">Integrity</small></th><td>データを正しく保てるか</td><td>予約の登録と空き枠の更新を一組にし、片方だけが残るのを防ぐ</td></tr>
+        <tr><th scope="row">安全性<small class="term-name" lang="en">Security</small></th><td>不正な利用を防げるか</td><td>担当者だけが予約者の連絡先を閲覧できるようにする</td></tr>
+        </tbody>
+        </table></div>
+        <h2>使用時間とともに故障の起こりやすさはどう変わるか</h2>
+        <p>同じ種類の部品を多数使い始めたとします。ある時点まで正常に動いてきた部品が、その先の単位時間当たりにどれだけ故障しやすいかを表すのが<strong>故障率</strong>です。横軸に使用時間、縦軸に故障率をとった代表的な形を、浴槽の断面に似ていることから<strong>バスタブ曲線</strong>と呼びます。</p>
+        <figure class="hardware-figure">
+        <figcaption>使用時間と故障率の関係（バスタブ曲線の例）</figcaption>
+        <svg viewBox="0 0 340 186" role="img" aria-label="故障率は使用開始直後に高く、初期故障期に下がり、偶発故障期はほぼ一定で、摩耗故障期に上がる。" fill="currentColor" font-size="15">
+        <text x="7" y="16">故障率</text>
+        <path d="M18 29V145H327M13 35L18 29L23 35M320 140L327 145L320 150" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M107 25V145M235 25V145" fill="none" stroke="var(--muted)" stroke-dasharray="4 4"/>
+        <path d="M23 40C28 90 48 121 107 121H235C282 121 310 97 320 38" stroke="var(--accent)" stroke-width="3" fill="none"/>
+        <g text-anchor="middle">
+        <text x="65" y="42">初期</text><text x="65" y="64">低下</text>
+        <text x="171" y="42">偶発</text><text x="171" y="64">ほぼ一定</text>
+        <text x="275" y="42">摩耗</text><text x="275" y="64">上昇</text>
+        <text x="171" y="171">使用時間</text>
+        </g>
+        </svg>
+        </figure>
+        <ul>
+        <li><strong>初期故障期</strong>　製造時に不具合を抱えた部品が早く故障し、残った部品の故障率は次第に下がります。</li>
+        <li><strong>偶発故障期</strong>　故障率は低く、ほぼ一定です。この間にも故障は起こるので、故障した部品の累計は増え得ます。</li>
+        <li><strong>摩耗故障期</strong>　部品の摩耗や劣化が進み、故障率が上がります。この時期に入る前に交換するのが予防保全の一例です。</li>
+        </ul>
         <h2>運転と修理の記録から1台の稼働率を求める</h2>
-        <p>修理可能な装置が「18時間運転 → 故障・2時間修理 → 36時間運転 → 故障・4時間修理」と動いたとします。故障するまでの平均運転時間を<strong>MTBF（平均故障間隔）</strong>、故障から修理を終えて復帰するまでの平均時間を<strong>MTTR（平均修復時間）</strong>と呼びます。この例ではMTBFは（18＋36）÷2＝27時間、MTTRは（2＋4）÷2＝3時間です。</p>
+        <p>修理可能な装置が「18時間運転 → 故障・2時間修理 → 36時間運転 → 故障・4時間修理」と動いたとします。故障するまでの平均運転時間を<strong>MTBF（平均故障間隔）</strong>、故障から修理を終えて復帰するまでの平均時間を<strong>MTTR（平均修復時間）</strong>と呼びます。この例ではMTBFは（18＋36）÷2＝27時間、MTTRは（2＋4）÷2＝3時間です。<small class="term-name" lang="en">MTBF — Mean Time Between Failures<br>MTTR — Mean Time To Repair</small></p>
         <p>運転と修理を繰り返す装置の稼働率は <strong>MTBF ÷（MTBF ＋ MTTR）</strong> です。27 ÷（27＋3）＝90％。記録全体で見ても、60時間のうち54時間運転したので同じ90％です。</p>
+        <details><summary>MTBFが2倍になっても、稼働率が変わらないのはどんなとき？</summary>
+        <p>別の装置のMTBFが54時間、MTTRが6時間なら、稼働率は54÷（54＋6）＝90％です。先の装置と比べて故障までの平均運転時間は2倍ですが、修理にも平均で2倍かかります。MTBFとMTTRの比がどちらも9対1なので、稼働率は同じです。</p>
+        </details>
+        <h2>利用者が予約できなかった時間を数える</h2>
+        <p>予約を受け付ける予定の1,000分間に、現用系が1回故障しました。故障から5分後に待機系で予約を再開し、現用系の修理は故障から120分後に終わりました。ほかに停止がなければ、利用者が予約できなかったのは<strong>切替えにかかった5分</strong>です。サービスの実測稼働率は（1,000－5）÷1,000＝<strong>99.5％</strong>です。</p>
+        <p>この例では、修理中の残り115分間は待機系が予約を受け付けています。</p>
         <h2>両方必要なら、稼働率を掛ける</h2>
-        <pre aria-label="入力から装置A、装置Bを順に通って出力">入力 ── [A] ── [B] ── 出力</pre>
+        <p>ここからの構成図では、稼働率をある時点で装置が利用できる確率として扱います。各装置の稼働・停止は互いに独立で、切替えは即時、利用できる経路が1本あれば処理できるとします。</p>
+        <figure class="hardware-figure">
+        <svg viewBox="0 0 328 52" role="img" aria-label="入力から装置A、装置Bを順に通って出力" font-size="18" text-anchor="middle" fill="currentColor">
+        <g transform="translate(0 0)">
+        <path d="M42 26H283" fill="none" stroke="currentColor" stroke-width="2"/>
+        <text x="19" y="32">入力</text><text x="308" y="32">出力</text>
+        <rect x="74" y="7" width="72" height="38" rx="4" stroke="var(--accent)" stroke-width="2" fill="var(--wash)"/><text x="110" y="32">A</text>
+        <rect x="182" y="7" width="72" height="38" rx="4" stroke="var(--accent)" stroke-width="2" fill="var(--wash)"/><text x="218" y="32">B</text>
+        </g></svg></figure>
         <p>AとBの両方が必要な<strong>直列</strong>構成です。それぞれ90％で稼働するなら、全体は 0.9 × 0.9 ＝ <strong>81％</strong>。どちらかが止まるとサービスも止まります。</p>
         <h2>どちらか1本で足りるなら、停止する場合から考える</h2>
-        <pre aria-label="入力から二本の回線のどちらかを通って出力">       ┌── [回線A] ──┐
-入力 ──┤             ├── 出力
-       └── [回線B] ──┘</pre>
+        <figure class="hardware-figure">
+        <svg viewBox="0 0 328 106" role="img" aria-label="入力から二本の回線のどちらかを通って出力" font-size="18" text-anchor="middle" fill="currentColor">
+        <g transform="translate(43 0)">
+        <path d="M42 53H59V24H165V82H59V53M165 53H197" fill="none" stroke="currentColor" stroke-width="2"/>
+        <text x="19" y="59">入力</text><text x="222" y="59">出力</text>
+        <rect x="76" y="5" width="72" height="38" rx="4" stroke="var(--accent)" stroke-width="2" fill="var(--wash)"/><text x="112" y="30">回線A</text>
+        <rect x="76" y="63" width="72" height="38" rx="4" stroke="var(--accent)" stroke-width="2" fill="var(--wash)"/><text x="112" y="88">回線B</text>
+        </g></svg></figure>
         <p>各回線の稼働率は90％、停止する確率は10％です。通信が止まるのは両方が停止するときだけ。停止確率は 0.1 × 0.1 ＝ 0.01 なので、稼働率は 1 − 0.01 ＝ <strong>99％</strong>です。</p>
         <div class="table-wrap"><table>
           <caption>二つの回線の状態</caption>
@@ -9247,9 +9657,15 @@ WHERE id = 1 AND balance &gt;= 200;</code></pre>
         </table></div>
         <p>90％を単純に足すと、「両方とも稼働」を二度数えることになります。</p>
         <h2>共通ルータは一台だけ</h2>
-        <pre aria-label="二本の回線の合流後に共通ルータがある">       ┌── [回線A] ──┐
-入力 ──┤             ├── [ルータ] ── 出力
-       └── [回線B] ──┘</pre>
+        <figure class="hardware-figure">
+        <svg viewBox="0 0 328 106" role="img" aria-label="二本の回線の合流後に共通ルータがある" font-size="18" text-anchor="middle" fill="currentColor">
+        <g transform="translate(0 0)">
+        <path d="M42 53H59V24H165V82H59V53M165 53H283" fill="none" stroke="currentColor" stroke-width="2"/>
+        <text x="19" y="59">入力</text><text x="308" y="59">出力</text>
+        <rect x="76" y="5" width="72" height="38" rx="4" stroke="var(--accent)" stroke-width="2" fill="var(--wash)"/><text x="112" y="30">回線A</text>
+        <rect x="76" y="63" width="72" height="38" rx="4" stroke="var(--accent)" stroke-width="2" fill="var(--wash)"/><text x="112" y="88">回線B</text>
+        <rect x="183" y="34" width="72" height="38" rx="4" stroke="var(--accent)" stroke-width="2" fill="var(--wash)"/><text x="219" y="59">ルータ</text>
+        </g></svg></figure>
         <p>上の回線に、稼働率99％の共通ルータを1台加えます。回線部分の99％とルータの99％の両方が必要なので、全体は 0.99 × 0.99 ＝ <strong>98.01％</strong>です。</p>
         <p>ルータが止まると両経路が同時に使えません。各経路に同じルータを入れてから経路同士を独立として計算すると、その共通の停止を正しく扱えません。</p>
         <h2>稼働率の数値がなくても比べる</h2>
@@ -9299,8 +9715,226 @@ IN ──┼─ [L2] ─┼─ <mark>[GW]</mark> ─ OUT
           <p><strong>3本の回線が合流した先で、必ずGWを通ります。</strong> 回線部分の稼働率を求め、共通のGWの稼働率 p を一度だけ掛けます。</p>
         </template>
         <footer class="sources">
+          <p>本文の例と確認問題は本サイト独自のものです。関連するIPAの過去問で練習できます。</p>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=9">IPA 令和7年度秋期・午前 問13</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf#page=1">問13の解答PDF</a></span>
           <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=9">IPA 令和6年度秋期・午前 問14</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_ans.pdf#page=1">問14の解答PDF</a></span>
           <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=10">IPA 令和7年度春期・午前 問13</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf#page=1">問13の解答PDF</a></span>
+        </footer>
+      </article>
+      <article id="parallel-speedup" data-lesson data-choice-score>
+        <p class="context">A-4　システム構成・性能・信頼性</p>
+        <h1 tabindex="-1">A-4-9　並列化で短くなる時間と限界</h1>
+        <p class="lead"><strong>1台で100秒かかる観測画像の解析を、4台に分ければ25秒で終わるでしょうか。</strong>1枚の中で同時に計算できる部分と、全体の結果を待つ部分を分けてみます。</p>
+        <h2>台数で割れるのはどの時間か</h2>
+        <p>1枚の画像を読み込むのに12秒、領域ごとに雲の面積を求めるのに80秒、全領域の結果を集計するのに8秒かかります。読込みが終わってから計算を始め、全ての計算が終わってから集計します。</p>
+        <p>各領域はほかの領域の答えを使わずに計算できます。計算量を同じ性能の<var>n</var>台に等分でき、データの受渡しにかかる時間を無視できるとします。読込みと集計は1台で行い、台数を増やしても短くなりません。</p>
+        <p><strong>所要時間は12＋80÷<var>n</var>＋8秒</strong>です。4台なら各台が20秒ずつ同時に計算するので、1枚の解析にかかる時間は12＋20＋8＝40秒です。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="台数による処理時間と速度向上比の比較"><table class="a4-numbers">
+        <caption>合計時間は読込み12秒と集計8秒を含みます。</caption>
+        <thead><tr><th scope="col">台数</th><th scope="col">計算</th><th scope="col">合計</th><th scope="col">速度向上比</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">1台</th><td>80秒</td><td>100秒</td><td>1倍</td></tr>
+        <tr><th scope="row">2台</th><td>40秒</td><td>60秒</td><td>約1.67倍</td></tr>
+        <tr><th scope="row">4台</th><td>20秒</td><td>40秒</td><td>2.5倍</td></tr>
+        <tr><th scope="row">8台</th><td>10秒</td><td>30秒</td><td>約3.33倍</td></tr>
+        </tbody>
+        </table></div>
+        <figure class="hardware-figure">
+        <figcaption>台数を増やすと、短くなるのはどこ？</figcaption>
+        <svg viewBox="0 0 354 162" role="img" aria-label="各行の左端は読込み12秒、右端は集計8秒で一定。間の計算時間だけが1台で80秒、2台で40秒、4台で20秒、8台で10秒と短くなる。" fill="currentColor" font-size="17">
+        <defs><pattern id="a4-parallel-part" width="8" height="8" patternUnits="userSpaceOnUse">
+        <rect width="8" height="8" fill="var(--wash)"/><path d="M-1 1L1 -1M0 8L8 0M7 9L9 7" stroke="var(--accent)"/>
+        </pattern></defs>
+        <g transform="translate(0 6)">
+        <text x="2" y="20">1台</text>
+        <rect x="42" width="30" height="28" fill="var(--accent)"/>
+        <rect x="72" width="200" height="28" fill="url(#a4-parallel-part)" stroke="var(--accent)" stroke-width="1"/>
+        <rect x="272" width="20" height="28" fill="var(--accent)"/>
+        <text x="299" y="20">100秒</text>
+        </g>
+        <g transform="translate(0 46)">
+        <text x="2" y="20">2台</text>
+        <rect x="42" width="30" height="28" fill="var(--accent)"/>
+        <rect x="72" width="100" height="28" fill="url(#a4-parallel-part)" stroke="var(--accent)" stroke-width="1"/>
+        <rect x="172" width="20" height="28" fill="var(--accent)"/>
+        <text x="199" y="20">60秒</text>
+        </g>
+        <g transform="translate(0 86)">
+        <text x="2" y="20">4台</text>
+        <rect x="42" width="30" height="28" fill="var(--accent)"/>
+        <rect x="72" width="50" height="28" fill="url(#a4-parallel-part)" stroke="var(--accent)" stroke-width="1"/>
+        <rect x="122" width="20" height="28" fill="var(--accent)"/>
+        <text x="149" y="20">40秒</text>
+        </g>
+        <g transform="translate(0 126)">
+        <text x="2" y="20">8台</text>
+        <rect x="42" width="30" height="28" fill="var(--accent)"/>
+        <rect x="72" width="25" height="28" fill="url(#a4-parallel-part)" stroke="var(--accent)" stroke-width="1"/>
+        <rect x="97" width="20" height="28" fill="var(--accent)"/>
+        <text x="124" y="20">30秒</text>
+        </g>
+        </svg>
+        <p class="note">斜線の部分が領域別の計算です。両端の読込み12秒と集計8秒は、どの行でも同じ長さです。</p>
+        </figure>
+        <p><strong>速度向上比</strong>は「1台の時間÷並列化後の時間」です。4台では100÷40＝2.5倍。これに対し、時間の短縮率は（100－40）÷100＝60％です。4枚を4台に1枚ずつ任せる方法なら、多くの画像を処理できますが、各画像の解析には100秒かかります。</p>
+        <h2>増設しても残る時間を調べる</h2>
+        <p>領域別計算の時間が限りなく0秒に近づいても、読込みと集計の20秒は残ります。速度向上比は100÷20＝5倍に近づき、有限の台数では5倍に届きません。仕事量を変えずに並列化したとき、こうして直列部分が高速化の限界を決める関係を<strong>アムダールの法則</strong>と呼びます。</p>
+        <p>1台の時間に占める直列部分の割合を<var>s</var>とすると、並列化後の時間は元の時間の［<var>s</var>＋（1－<var>s</var>）÷<var>n</var>］倍です。<var>s</var>が0より大きければ、速度向上比の上限は1÷<var>s</var>です。</p>
+        <details><summary>分配と回収に時間がかかると、8台の方が遅くなる？</summary>
+        <p>1台増やすごとに分配と回収で合計3秒余分にかかり、ほかの処理と重ねられないとします。4台なら40＋3×3＝49秒、8台なら30＋3×7＝51秒です。計算は10秒短くなっても、通信が12秒増えるので、8台の方が2秒遅くなります。</p>
+        </details>
+        <h2>計算資源をどのようにつなぐか</h2>
+        <p><strong>密結合</strong>の代表例は、複数のプロセッサが主記憶を共有する構成です。データを渡しやすい一方で、同じ集計値を同時に書き換える場合は競合に注意します。<strong>疎結合</strong>の代表例は、各計算機が自分の主記憶を持ち、通信で結果を渡す構成です。</p>
+        <p>複数の計算機をまとめて一つのシステムとして働かせるのが<strong>クラスタ</strong>です。別々の組織で管理する計算資源をネットワーク越しに融通し合うのが<strong>グリッドコンピューティング</strong>の一例です。</p>
+        <p>大規模な数値計算を高速に行う<strong>HPC</strong>では、1秒間にできる浮動小数点演算の回数を<strong>FLOPS</strong>で表します。理論上の最大値は、総コア数×毎秒のクロック数×1コアが1周期に行える最大演算数です。実際にはデータ待ちや通信もあるので、計算できる上限と実測値を区別します。<small class="term-name" lang="en">HPC — High Performance Computing<br>FLOPS — Floating Point Operations Per Second</small></p>
+        <div data-practice></div>
+        <footer class="sources">
+          <p>本文の例と確認問題は本サイト独自のものです。関連するIPAの過去問で練習できます。</p>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=8">IPA 令和7年度春期・午前 問11</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf#page=1">問11の解答PDF</a></span>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_am_qs.pdf#page=6">IPA 令和4年度春期・午前 問12</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt80000009sgk-att/2022r04h_ap_am_ans.pdf#page=1">問12の解答PDF</a></span>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=8">IPA 令和7年度秋期・午前 問11</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf#page=1">問11の解答PDF</a></span>
+        </footer>
+      </article>
+      <article id="capacity-planning" data-lesson data-choice-score>
+        <p class="context">A-4　システム構成・性能・信頼性</p>
+        <h1 tabindex="-1">A-4-10　負荷分散と必要なサーバ台数</h1>
+        <p class="lead"><strong>イベントの申込開始直後に、Webサーバが1台止まっても受付を続けられるでしょうか。</strong>残ったサーバが申込途中の情報を引き継げることと、集中する要求をさばけることの両方を確かめます。</p>
+        <h2>1台の能力を変えるか、台数を変えるか</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="処理能力の増減と拡張方法"><table>
+        <caption>申込開始前に能力を増やし、繁忙期が過ぎたら戻す例</caption>
+        <thead><tr><th scope="col">変えるもの</th><th scope="col">増やす</th><th scope="col">減らす</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">1台の性能</th><td>スケールアップ<br>4コアから8コアへ</td><td>スケールダウン<br>8コアから4コアへ</td></tr>
+        <tr><th scope="row">同じ性能のサーバの台数</th><td>スケールアウト<br>2台から5台へ</td><td>スケールイン<br>5台から2台へ</td></tr>
+        </tbody>
+        </table></div>
+        <p>例えば、各サーバに同じ会場案内を置けば、別々の人からの閲覧要求を並行して処理できます。一方、全員が同じ講演に申し込み、残席数の更新を1件ずつ行う場合、Webサーバを増やしても更新の順番待ちは残ります。台数を決める前に、どこで処理が滞っているかを調べます。</p>
+        <h2>次の要求が別のサーバに届いたら</h2>
+        <p>入口の<strong>負荷分散装置（ロードバランサ）</strong>が、処理できるWebサーバに要求を振り分けます。順番に割り当てる方式が<strong>ラウンドロビン</strong>です。件数が同じでも、処理の重い要求が偏れば各サーバの負荷は異なります。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="ログイン状態を保存する場所と要求の振分け"><table>
+        <caption>同じ利用者の要求をA、Bの順に振り分ける場合</caption>
+        <thead><tr><th scope="col">要求</th><th scope="col">担当</th><th scope="col">担当内だけに保存</th><th scope="col">共通の保存先を利用</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">ログイン</th><td>A</td><td>Aに状態を記録</td><td>共通の保存先に記録</td></tr>
+        <tr><th scope="row">申込画面を開く</th><td>B</td><td>Bは状態を確認できない</td><td>Bも状態を確認できる</td></tr>
+        </tbody>
+        </table></div>
+        <p>複数の要求にまたがってログイン状態などを管理するのが<strong>セッション</strong>です。ブラウザがセッションIDを送っても、BがそのIDに対応する記録を読めなければ引き継げません。同じ利用者を常にAへ送る方法も、Aが停止すると使えません。状態を共有する場合は、保存先自体が単一障害点にならないようにします。</p>
+        <h2>繁忙時に必要な台数を求める</h2>
+        <p>将来の負荷を予測して必要な処理能力や設備を見積もることを<strong>キャパシティプランニング</strong>といいます。今回は申込開始時のピークを基準にします。要求の処理量はどれも同じで、稼働中のWebサーバに均等に配分でき、利用率は処理件数に比例するとします。</p>
+        <ol>
+        <li><strong>将来のピーク</strong>　現在の毎秒420件から20％増えると、420×1.2＝毎秒504件です。</li>
+        <li><strong>1台の許容件数</strong>　最大毎秒200件のサーバを利用率75％以下で使うので、200×0.75＝毎秒150件までです。</li>
+        <li><strong>処理に必要な台数</strong>　504÷150＝3.36。端数を切り上げて4台が必要です。</li>
+        <li><strong>用意する台数</strong>　1台が故障しても4台残すので、4＋1＝<strong>5台</strong>です。</li>
+        </ol>
+        <details><summary>4台で運用すると、どの条件を満たせない？</summary>
+        <p>4台とも動いていれば、1台当たり毎秒504÷4＝126件で、利用率は126÷200＝63％です。1台が止まると毎秒504÷3＝168件、利用率は168÷200＝84％に上がります。処理能力の限界には達していませんが、75％以下という条件を満たせません。</p>
+        </details>
+        <h2>全ての要求が通る場所も調べる</h2>
+        <p>各要求が共有データベース（DB）を1回使うなら、DBにも毎秒504回の処理が必要です。DBの許容上限が毎秒550回なら足りますが、毎秒480回なら、Webサーバを5台にしてもDBが処理しきれません。負荷分散装置についても、必要な件数を処理できるか、故障時にも別の経路が残るかを確かめます。<small class="term-name" lang="en">DB — Database</small></p>
+        <div data-practice></div>
+        <footer class="sources">
+          <p>本文の例と確認問題は本サイト独自のものです。関連するIPAの過去問で練習できます。</p>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf#page=9">IPA 令和5年度秋期・午前 問13</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_ans.pdf#page=1">問13の解答PDF</a></span>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=8">IPA 令和6年度秋期・午前 問12</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_ans.pdf#page=1">問12の解答PDF</a></span>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_qs.pdf#page=10">IPA 令和7年度秋期・午前 問14</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07a_ap_am_ans.pdf#page=1">問14の解答PDF</a></span>
+        </footer>
+      </article>
+      <article id="system-tco" data-lesson data-choice-score>
+        <p class="context">A-4　システム構成・性能・信頼性</p>
+        <h1 tabindex="-1">A-4-11　導入から廃棄までの費用を比べる</h1>
+        <p class="lead"><strong>機器を買うと180万円、月額契約なら機器代は0円です。3年使う場合と4年使う場合で、安い方は変わるでしょうか。</strong>同じ業務を始め、続け、最後にデータを次のシステムへ引き渡すまでの費用を比べます。</p>
+        <h2>一度だけ払う費用と、毎月かかる費用を分ける</h2>
+        <p>受注システムを自社で運用する案と、事業者のサービスを月額で利用する案があります。処理できる件数と必要な機能は同じです。ここでは金額を万円、期間を月にそろえ、割引、税、機器の残存価値は考慮しません。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="受注システムの購入案と月額契約案の費用内訳"><table>
+        <caption>受注システムの費用（単位は万円）</caption>
+        <thead><tr><th scope="col">費目</th><th scope="col">計上する時期</th><th scope="col">購入</th><th scope="col">月額契約</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">機器の購入</th><td>導入時</td><td>180</td><td>0</td></tr>
+        <tr><th scope="row">初期設定・旧データ移行</th><td>導入時</td><td>24</td><td>12</td></tr>
+        <tr><th scope="row">機器保守・電気代またはサービス利用料</th><td>毎月</td><td>3</td><td>9（保守込み）</td></tr>
+        <tr><th scope="row">自社の運用作業</th><td>毎月</td><td>2</td><td>1</td></tr>
+        <tr><th scope="row">データの取出し・機器廃棄</th><td>終了時</td><td>12</td><td>4（取出しのみ）</td></tr>
+        </tbody>
+        </table></div>
+        <p>導入から利用を終えるまでにかかる費用の合計を<strong>総保有コスト（TCO）</strong>といいます。月額契約では事業者が機器を保守しますが、利用者の登録や権限変更は自社に残ります。保守費は利用料に含まれるので、自社で行う作業の費用だけを別に足します。<small class="term-name" lang="en">TCO — Total Cost of Ownership</small></p>
+        <h2>何か月使うと逆転するか</h2>
+        <p>利用期間を<var>n</var>か月とします。導入時と終了時の費用はそれぞれ1回だけ加え、毎月の費用にだけ月数を掛けます。例えば機器保守と電気代が合わせて年36万円なら、月割りで表に36÷12＝3万円と記入し、年額の方は合計に加えません。</p>
+        <ul>
+        <li><strong>購入</strong>　180＋24＋12＋（3＋2）×<var>n</var>＝216＋5<var>n</var> 万円</li>
+        <li><strong>月額契約</strong>　12＋4＋（9＋1）×<var>n</var>＝16＋10<var>n</var> 万円</li>
+        </ul>
+        <p>3年は36か月なので、購入は396万円、月額契約は376万円です。4年なら48か月で、購入は456万円、月額契約は496万円。購入案は一度だけ払う費用が200万円高く、毎月の費用が5万円安いため、200÷5＝<strong>40か月で同額、41か月から購入が割安</strong>です。</p>
+        <h2>利用者が作業できない時間も含める</h2>
+        <p>購入案では毎月、営業時間中の保守で20人がそれぞれ10分間、ほかの仕事もできずに待つとします。月額契約の保守は営業時間外です。待ち時間を1人1時間当たり3,000円で評価すると、購入案には毎月20人×（10÷60）時間×3,000円＝10,000円、つまり<strong>月1万円の損失</strong>が生じます。</p>
+        <p>この損失は請求書に載らない間接費です。比較に含めると、4年間の購入案は456＋1×48＝504万円になり、月額契約の496万円を8万円上回ります。待ち時間を減らす対策の効果は、実際に減った時間だけで見積もります。</p>
+        <details><summary>保守の停止時間を10分から5分に短縮したら？</summary>
+        <p>購入案の待ち時間の損失は月0.5万円になり、4年間で24万円です。対策費を除く総額は456＋24＝480万円。対策に追加で払える金額は、月額契約と同額になるまでなら496－480＝16万円です。</p>
+        <p>停止の短縮で減った損失24万円は、既に504万円から480万円への変化に表れています。ここから「稼働率改善の効果」として同じ24万円をもう一度引くと、効果を二重に数えてしまいます。</p>
+        </details>
+        <details class="a4-tco"><summary>利用月数と待ち時間を変えて比べる</summary>
+        <p>購入案で20人が毎月待つ時間を変えます。対策費は含めません。待ち時間を0分にすると、表の費用だけを比較できます。</p>
+        <label for="tco-months">利用期間　<strong id="tco-duration">48か月</strong></label>
+        <input type="range" min="12" max="60" step="1" value="48" id="tco-months">
+        <label for="tco-stop">1人当たりの毎月の待ち時間</label>
+        <select id="tco-stop">
+        <option value="0">0分</option>
+        <option value="5">5分</option>
+        <option value="10" selected>10分</option>
+        </select>
+        <output id="tco-result" for="tco-months tco-stop"></output>
+        </details>
+        <div data-practice></div>
+        <footer class="sources">
+          <p>本文の例と確認問題は本サイト独自のものです。関連するIPAの過去問で練習できます。</p>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000dict-att/2019r01a_ap_am_qs.pdf#page=30">IPA 令和元年度秋期・午前 問62</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000dict-att/2019r01a_ap_am_ans.pdf#page=1">問62の解答PDF</a></span>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_qs.pdf#page=30">IPA 令和7年度春期・午前 問56</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_am_ans.pdf#page=1">問56の解答PDF</a></span>
+        </footer>
+      </article>
+      <article id="system-selection" data-lesson data-choice-score>
+        <p class="context">A-4　システム構成・性能・信頼性</p>
+        <h1 tabindex="-1">A-4-12　総合演習　性能・可用性・費用から構成を選ぶ</h1>
+        <p class="lead"><strong>入場予約システムの見積りが3社から届きました。最も安い案で、予約開始直後の混雑にも対応できるでしょうか。</strong>まず、どの案が必須条件を満たすかを確認し、残った案の費用を比べます。</p>
+        <h2>処理能力と停止時間を別々に調べる</h2>
+        <p>施設では、受付サーバが1台停止してもピーク時の<strong>毎秒180件以上</strong>を処理できること、年間の提供予定時間1,000時間のうち、予約を受け付けられない時間が合計<strong>30分以内</strong>であることを求めています。両方を満たす案の中で、2年間の総費用が最も安いものを選びます。</p>
+        <p>各案とも要求を残りのサーバに均等に配分でき、ほかの装置の処理能力は十分です。表の1台当たりの件数は、利用率の上限を考慮した値です。サービスの稼働率は、切替えや共通装置の故障による停止も含めた年間の見積りです。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="入場予約システムの三つの候補"><table class="a4-numbers">
+        <caption>上限は1台当たりの件数（件/秒）、2年総額は万円で示します。</caption>
+        <thead><tr><th scope="col">案</th><th scope="col">台数</th><th scope="col">上限</th><th scope="col">稼働率</th><th scope="col">2年総額</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">A</th><td>3台</td><td>85</td><td>99.99％</td><td>132</td></tr>
+        <tr><th scope="row">B</th><td>4台</td><td>70</td><td>99.90％</td><td>156</td></tr>
+        <tr><th scope="row">C</th><td>4台</td><td>65</td><td>99.96％</td><td>192</td></tr>
+        </tbody>
+        </table></div>
+        <h2>1台停止時の処理能力と年間の停止時間を求める</h2>
+        <p>1台停止時の能力は、残る台数に1台の許容件数を掛けます。年間の停止時間は、提供予定の1,000×60＝60,000分に、100％から稼働率を引いた割合を掛けます。</p>
+        <ol>
+        <li><strong>A案</strong>　通常は3×85＝毎秒255件ですが、1台止まると2×85＝毎秒170件です。年間の停止は60,000×0.0001＝6分でも、障害時に毎秒10件足りません。</li>
+        <li><strong>B案</strong>　1台停止時も3×70＝毎秒210件です。停止の割合は100％－99.90％＝0.10％。年間では60,000×0.001＝60分となり、許容時間を30分超えます。</li>
+        <li><strong>C案</strong>　1台停止時に3×65＝毎秒195件、年間の停止は60,000×0.0004＝24分です。両方を満たすのはC案だけです。</li>
+        </ol>
+        <p>停止が年に何分あるかを見ても、残ったサーバがピーク時の要求を処理できるかは分かりません。逆に、1台停止時に処理能力が足りていても、切替えのたびに受付が長く止まれば年間の条件を満たせないことがあります。</p>
+        <details><summary>年間の停止を60分まで許せる場合、選ぶ案は変わる？</summary>
+        <p>B案の停止時間はちょうど60分なので、新しい条件ではB案とC案が残ります。A案は毎秒180件という条件を満たせないままです。2年間の総費用を比べると、B案はC案より192－156＝36万円安く、<strong>B案</strong>を選びます。</p>
+        </details>
+        <template id="a4-selection-options"><div class="table-wrap" tabindex="0" role="region" aria-label="四つの構成案の性能と費用"><table class="a4-numbers">
+        <caption>上限は1台当たりの件数（件/秒）、初期費用と月額費用は万円で示します。</caption>
+        <thead><tr><th scope="col">案</th><th scope="col">台数</th><th scope="col">上限</th><th scope="col">稼働率</th><th scope="col">初期</th><th scope="col">月額</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">甲</th><td>3台</td><td>125</td><td>99.99％</td><td>10</td><td>4</td></tr>
+        <tr><th scope="row">乙</th><td>4台</td><td>95</td><td>99.88％</td><td>20</td><td>4</td></tr>
+        <tr><th scope="row">丙</th><td>5台</td><td>65</td><td>99.90％</td><td>92</td><td>3</td></tr>
+        <tr><th scope="row">丁</th><td>4台</td><td>90</td><td>99.97％</td><td>25</td><td>5</td></tr>
+        </tbody>
+        </table></div></template>
+        <div data-practice></div>
+        <footer class="sources">
+          <p>本文の例と確認問題は本サイト独自のものです。関連するIPAの過去問で練習できます。</p>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_qs.pdf#page=10">IPA 令和6年度秋期・午前 問15</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/m42obm000000afqx-att/2024r06a_ap_am_ans.pdf#page=1">問15の解答PDF</a></span>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_qs.pdf#page=10">IPA 令和5年度秋期・午前 問15</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/ps6vr70000010d6y-att/2023r05a_ap_am_ans.pdf#page=1">問15の解答PDF</a></span>
+          <span class="exam-reference"><a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000dict-att/2019r01a_ap_am_qs.pdf#page=30">IPA 令和元年度秋期・午前 問62</a> <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/gmcbt8000000dict-att/2019r01a_ap_am_ans.pdf#page=1">問62の解答PDF</a></span>
         </footer>
       </article>
       <article id="service-level" data-lesson>
@@ -15082,6 +15716,49 @@ WHERE p.点検月 = :対象月</code></pre></div>
       structureStep += 1;
       showStructureStep();
     });
+
+    {
+      const load = byId("queue-load");
+      const waitMinutes = percent => 2 * percent / (100 - percent);
+      const x = percent => 34 + 2.6 * percent;
+      const y = percent => 156 - 3.2 * waitMinutes(percent);
+      const formatMinutes = new Intl.NumberFormat("ja-JP", { maximumFractionDigits: 2 });
+      const drawQueue = () => {
+        const p = load.valueAsNumber;
+        const wait = waitMinutes(p);
+        const percent = p + "％";
+        load.setAttribute("aria-valuetext", percent);
+        byId("queue-percent").textContent = percent;
+        byId("queue-guide").setAttribute("d", "M34 " + y(p) + "H" + x(p) + "V156");
+        byId("queue-point").setAttribute("cx", x(p));
+        byId("queue-point").setAttribute("cy", y(p));
+        byId("queue-readout").textContent = "平均待ち時間 " + formatMinutes.format(wait) + "分\n処理を含めて平均" + formatMinutes.format(wait + 2) + "分";
+      };
+      const points = Array.from({ length: 191 }, (_, i) => x(i / 2) + "," + y(i / 2));
+      byId("queue-curve").setAttribute("points", points.join(" "));
+      load.addEventListener("input", drawQueue);
+      drawQueue();
+    }
+
+    {
+      const months = byId("tco-months");
+      const stop = byId("tco-stop");
+      const compareCosts = () => {
+        const n = months.valueAsNumber;
+        const loss = 20 * Number(stop.value) * 3000 / 60 / 10000;
+        const purchase = 216 + (5 + loss) * n;
+        const subscription = 16 + 10 * n;
+        const gap = Math.abs(purchase - subscription);
+        const cheaper = purchase < subscription ? "購入" : "月額契約";
+        const result = gap === 0 ? "両案は同額です。" : cheaper + "が" + gap + "万円安くなります。";
+        months.setAttribute("aria-valuetext", n + "か月");
+        byId("tco-duration").textContent = n + "か月";
+        byId("tco-result").textContent = "購入　" + purchase + "万円（うち待ち時間の損失" + loss * n + "万円）\n月額契約　" + subscription + "万円\n" + result;
+      };
+      months.addEventListener("input", compareCosts);
+      stop.addEventListener("change", compareCosts);
+      compareCosts();
+    }
 
     const questionSets = {
       "b-8-1": [
@@ -27467,7 +28144,481 @@ WHERE p.点検月 = :対象月</code></pre></div>
           optionFeedback: ["", "遅延日数は今回の実績です。索引の担当・期限は今回の未完作業なので、残件台帳に残します。", "残件台帳の内容は合っています。今回遅れた日数に加え、原因に対して何を変えるかまで教訓に書きます。", "教訓は合っています。残件台帳には、運用班が引き受けた索引作業と期限が必要です。"]
         }
       ],
+      "processing-modes": [
+        {
+          context: "バス会社では、窓口の係員が本部に空席数を問い合わせるたびに、確定済みの予約を反映した結果が必要です。一方、運賃の精算は全営業所の当日分がそろった後に、全件をまとめて1回だけ行います。",
+          prompt: "空席照会と運賃精算には、それぞれどの処理方式を使いますか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "要求ごとに結果を返す処理と、まとめて処理する範囲が決まっている処理を区別しましょう。",
+          options: ["空席照会も運賃精算もバッチ処理","空席照会はオンライン処理、運賃精算はバッチ処理","空席照会はバッチ処理、運賃精算はオンライン処理","空席照会も運賃精算もオンライン処理"],
+          answer: 1,
+          explanation: "空席数は窓口からの要求ごとに本部で調べて返すのでオンライン処理です。運賃精算は当日分の全件がそろうのを待って一括処理するのでバッチ処理です。営業所からデータが通信回線で届いても、精算そのものを1件ごとに行うわけではありません。",
+          optionFeedback: ["直前に別の窓口で売れた席も、照会に反映する必要があります。","","要求のたびに結果を返すのは空席照会の方です。","精算に必要な情報は、最後の営業所の当日分が届いてからそろいます。"]
+        },
+        {
+          context: "検品装置では、画像を受け取ってから40ミリ秒以内に、必ず判定結果を返す必要があります。方式Xは本部に問い合わせ、過去1万件の平均応答時間は12ミリ秒でした。方式Yは装置内で判定し、想定する全ての条件で応答時間の上限が38ミリ秒と保証されています。",
+          prompt: "示された情報だけで、全件が期限を守れると判断できるのはどの方式ですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "遅い処理が1件だけ混ざった場合も、示された数値と矛盾しないか考えましょう。",
+          options: ["方式Xだけ","どちらの方式も判断できない","方式Xと方式Yの両方","方式Yだけ"],
+          answer: 3,
+          explanation: "方式Yは上限の38ミリ秒でも期限まで2ミリ秒残ります。方式Xの平均が12ミリ秒でも、一部が40ミリ秒を超え、ほかの処理が短ければその平均になり得ます。オンラインで応答することも、毎回の所要時間の保証にはなりません。",
+          optionFeedback: ["過去の実績で、しかも上限ではなく平均です。","方式Yの上限は、設問で想定した全ての条件を含みます。","方式Xで例えば1件が50ミリ秒でも、他が十分速ければ平均12ミリ秒は成立します。",""]
+        },
+        {
+          context: "印刷会社の案甲は、東西の拠点に同じ画像変換プログラムを置き、処理待ちが少ない方へ注文ごとに振り分けます。案乙は、どの注文も東で画像変換を行い、変換後のデータを西へ渡して印刷用の配置を決めます。",
+          prompt: "案甲と案乙で、拠点間の仕事の分け方をそれぞれ何と呼びますか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "同じ画像変換を東西どちらの拠点でも処理できるのか、両拠点が順に担当するのかを追いましょう。",
+          options: ["甲は負荷分散、乙は機能分散","甲は機能分散、乙は負荷分散","甲も乙も負荷分散","甲も乙も機能分散"],
+          answer: 0,
+          explanation: "甲は同じ変換処理を担当できる拠点の間で注文を振り分け、片方への集中を避ける負荷分散です。乙は変換と配置という別々の機能を分担する機能分散です。拠点の数は同じでも、乙では東が混んだときに変換を西へ回せません。",
+          optionFeedback: ["","甲で変わるのは注文の担当先、乙で変わるのは拠点ごとの処理内容です。","乙の西拠点には画像変換の役割がありません。","甲の二つの拠点で実行する画像変換は同じです。"]
+        },
+        {
+          context: "倉庫の仕分け機は、荷物の番号を読み終えてから60ミリ秒以内に行先を表示する必要があります。本部に問い合わせる場合、番号の送信、行先の検索、結果の返信、表示をこの順に行い、処理は重なりません。所要時間の上限は順に18、9、24、6ミリ秒で、全ての上限が同時に生じ得ます。これ以外の遅れはありません。",
+          prompt: "最も時間がかかる場合に、表示は期限に何ミリ秒余裕をもって間に合うか、又は何ミリ秒遅れますか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "計測の始点と終点を確認し、往路と復路を分けて上限を合計しましょう。",
+          options: ["51ミリ秒の余裕","9ミリ秒の余裕","3ミリ秒の余裕","3ミリ秒の遅れ"],
+          answer: 2,
+          explanation: "送信から表示までの合計は18＋9＋24＋6＝57ミリ秒です。期限の60ミリ秒から57ミリ秒を引くと、3ミリ秒の余裕があります。検索だけを引くと51ミリ秒、返信までで計算を止めると9ミリ秒となり、必要な工程が抜けます。",
+          optionFeedback: ["60から検索の9だけを引くと、送受信と表示にかかる時間が抜けます。","結果が戻った後の表示に、さらに6ミリ秒必要です。","","57ミリ秒は期限の60ミリ秒より短くなっています。"]
+        },
+        {
+          context: "各売店は本部との通信が切れても、店内の価格表で会計し、売上明細を失わずに営業します。価格表は開店前に各店へ配布済みで、当日は変わりません。全店集計は回線の復旧後でよく、本部では商品別の販売数を集計します。",
+          prompt: "通信断でも必要な処理を続け、売店の役割を最小限にするには、どの仕事を売店に残しますか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "通信断の間に必要な結果と、復旧後の集計に必要な記録をそれぞれ挙げましょう。",
+          options: ["商品の読取りだけを行い、会計と明細保存は本部に任せる","会計して商品別の数量を含む明細を保存し、復旧後に送る","会計して売上金額の合計だけを保存し、復旧後に送る","会計と明細保存に加え、通信断の間も全店の最新明細を集めて集計する"],
+          answer: 1,
+          explanation: "配布済みの価格表で会計し、明細を各店に保存しておけば、通信断でも販売でき、復旧後に本部で集計できます。会計を本部に頼ると販売が止まり、合計金額だけでは商品別の販売数を復元できません。全店集計まで各店に持たせる必要もありません。",
+          optionFeedback: ["通信断の間、本部の会計を呼び出せません。","","同額でも売れた商品の組合せが異なる場合があります。","全店の集計は復旧後でよいため、各店に置く仕事が増え過ぎます。"]
+        },
+        {
+          context: "店舗の冷蔵庫は1秒ごとに温度を測り、店内の装置ですぐに異常を判定します。判定が終わってから測定値を本部に送っており、送信は次の判定に影響しません。本部で必要なのは冷蔵庫ごとの5分間の最高温度と、設定温度を超えた測定回数だけです。送信する各レコードは同じ長さで、集計作業は判定と独立して行えます。",
+          prompt: "判定の速さと頻度、本部で得られる必要な情報を保ち、送信量を減らせる変更はどれですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "判定の前後で何が行われるかを追い、測定値を全件送らずに残せる情報を考えましょう。",
+          options: ["店内の判定を高速化し、引き続き測定値を全件送る","測定と判定を5分に1回に減らし、その測定値だけを送る","店内で5分ごとの平均温度を求め、平均値だけを1件送る","店内で5分ごとの最高温度と超過回数を求め、まとめて1件送る"],
+          answer: 3,
+          explanation: "1秒ごとの判定を続け、その後で最高温度と超過回数を集計すれば、本部が必要とする両方の値を5分間で300件から1件にまとめられます。平均値では最高温度も超過回数も分かりません。判定を高速化するだけでは送信件数は変わらず、測定間隔を延ばすと途中の異常を見逃します。",
+          optionFeedback: ["1件の長さも送る件数も変わっていません。","5分間の途中だけ温度が上がった場合に検出できません。","同じ平均温度でも、一時的な上昇の大きさや回数は異なります。",""]
+        }
+      ],
+      "client-server-layers": [
+        {
+          context: "通販サイトで、配送予定日の表示を「2027-04-08」から「4月8日」に変えます。DBが保存する日付も、業務サーバが返す日付も変更しません。Webサーバは応答をそのまま中継し、ブラウザのプログラムが日付を画面用に整えています。",
+          prompt: "表示の変更に必要な修正箇所はどこですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "日付の値を決める処理と、画面に表示する文字を組み立てる処理を分けましょう。",
+          options: ["DBの日付の保存処理","ブラウザの日付の書式設定処理","業務サーバの配送予定日の計算処理","Webサーバの応答の中継処理"],
+          answer: 1,
+          explanation: "月と日の見せ方を決めるのは、この構成ではブラウザです。日付の保存値と計算結果は同じで、Webサーバも文字列を整形しないため、これらの処理を変更する必要はありません。",
+          optionFeedback: ["保存する日付は変更しません。","","配送日を計算し直す要件はありません。","このWebサーバは日付の書式を変えずに転送します。"]
+        },
+        {
+          context: "入場券の窓口端末とスマホアプリが、それぞれ割引料金を計算し、共通の販売サーバへ金額を送っています。今後は料金改定のたびに端末を更新せず、旧版の端末からでも、販売時に必ず最新の規則で金額を確定したいと考えています。販売サーバは全ての購入要求を受け、割引条件の確認に必要な情報を取得できます。",
+          prompt: "料金規則の適用を1か所に集め、両方の販売経路で要件を満たすには、どのように変更しますか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "旧版の端末が古い金額を送った場合に、最終的な金額をどこで決めるか考えましょう。",
+          options: ["各端末の起動時に料金表を取得し、起動中は端末の計算額を採用する","窓口端末だけで金額を再計算し、スマホからは送られた金額を採用する","共通DBに最新の料金表を置き、各端末が独自の割引規則で計算した金額を採用する","共通の販売サーバが購入の都度、最新の規則で金額を計算して確定する"],
+          answer: 3,
+          explanation: "必ず通る販売サーバで金額を決めれば、どちらの端末が古い金額を送っても最新の規則を適用できます。料金表だけを共有しても、端末に残った割引規則は更新されません。起動時だけの取得では、起動後の改定にも対応できません。",
+          optionFeedback: ["起動したままの端末に、改定後の規則が反映されません。","スマホから送られた古い金額を検証できません。","料金表が最新でも、割引規則が端末ごとに違う可能性が残ります。",""]
+        },
+        {
+          context: "ある受注システムでは、表示・業務処理・データ管理を独立した三つの論理層として設計しています。表示を担うWebプログラムと業務プログラムを物理サーバ1台に同居させ、同じ構成の物理サーバをもう1台置きます。データ管理には現用と待機の物理DBサーバを各1台置きます。",
+          prompt: "論理層の数と、待機用を含む物理サーバの総台数の組合せはどれですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "異なる役割の同居と、同じ役割の複製をそれぞれどちらの数に反映するか考えましょう。",
+          options: ["3層・4台","2層・4台","3層・3台","4層・4台"],
+          answer: 0,
+          explanation: "表示と業務処理が同居しても役割は分かれているため、データ管理を加えて3層です。物理サーバは同居用2台、現用DB1台、待機DB1台の計4台です。待機用は台数に含めますが、新しい論理層にはなりません。",
+          optionFeedback: ["","同じ1台に置いても、表示と業務処理は別の役割です。","待機DBも稼働に備えて設置する物理サーバです。","待機用を増やしても、データ管理という役割は増えません。"]
+        },
+        {
+          context: "利用者がイベントに申し込みます。ブラウザはWebサーバにだけ接続し、Webサーバは業務サーバに登録を依頼します。業務サーバだけがDBに接続できます。登録に成功した場合だけ、業務サーバが受付番号をWebサーバに返し、Webサーバが完了画面をブラウザに返します。",
+          prompt: "Webサーバが申込みを受けた後、登録に成功して完了画面を返すまでの順序はどれですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "DBの登録結果を最初に受け取る相手と、受付番号を返せる時点を確認しましょう。",
+          options: ["WebがDBに登録を依頼 → DBが業務に成功を通知 → 業務がWebに受付番号を返す → Webが完了画面を返す","Webが業務に登録を依頼 → 業務がWebに受付番号を返す → 業務がDBの更新成功を確認 → Webが完了画面を返す","Webが業務に登録を依頼 → 業務がDBの更新成功を確認 → 業務がWebに受付番号を返す → Webが完了画面を返す","Webが業務に登録を依頼 → 業務がDBの更新成功を確認 → 業務がブラウザに受付番号を返す → Webが完了画面を返す"],
+          answer: 2,
+          explanation: "業務サーバがDBの更新成功を確認してから、Webサーバに受付番号を返します。そこで初めてWebサーバが完了画面を返せます。WebサーバからDBへ直接依頼する経路も、業務サーバからブラウザへ直接返す経路もありません。",
+          optionFeedback: ["DBへ登録を依頼できるのは業務サーバだけです。","この順序だと、登録の成否が分かる前に受付番号を返しています。","","ブラウザと直接通信するのはWebサーバです。"]
+        },
+        {
+          context: "業務サーバは伝票1件ごとに、DBに対して在庫確認、在庫更新、履歴登録を順に依頼し、毎回その結果を待ちます。変更後は、この3操作をまとめたストアドプロシージャを伝票1件につき1回呼び出します。伝票8件は全て正常に処理され、各依頼の通信にかかる時間は1往復6msです。通信は重ならず、その他の所要時間は変わりません。",
+          prompt: "8件全体で、業務サーバとDBの間の通信時間は何ms短くなりますか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "変更前と変更後で、伝票1件当たりの通信の往復回数を数えましょう。",
+          options: ["12ms","96ms","48ms","144ms"],
+          answer: 1,
+          explanation: "1件当たり3往復から1往復に減るので、8件では（3－1）×8＝16往復、16×6＝96ms短縮されます。144msは変更前、48msは変更後の通信時間です。DB内の操作が3個あっても、まとめて呼べば通信は1往復です。",
+          optionFeedback: ["12msは伝票1件の短縮時間です。","","48msは変更後に残る通信時間です。","144msは変更前の通信時間です。変更後も1件につき1往復は残ります。"]
+        },
+        {
+          context: "窓口のシンクライアントは、VDIの仮想デスクトップに操作を送り、画面を受け取ります。業務アプリと作業ファイルは全てセンターにあります。集計を開始した直後に窓口とセンターの回線だけが切れました。センターは切断中も仮想デスクトップを維持し、開始済みの集計は利用者の追加操作なしで進みます。",
+          prompt: "回線の復旧まで、開始済みの集計と窓口での新たな検索操作はそれぞれどうなりますか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "集計を実行する場所と、新しい操作がそこへ届くまでの経路を分けましょう。",
+          options: ["集計は止まり、検索は端末にある作業ファイルで続けられる","集計は止まり、新たな検索も実行できない","集計は続き、検索は端末にある作業ファイルで続けられる","集計は続き、新たな検索は実行できない"],
+          answer: 3,
+          explanation: "開始済みの集計はセンターで実行され、切断時も維持されるので続きます。一方、窓口からの新しい入力はセンターに届きません。端末に表示されていたのは転送された画面で、業務アプリや作業ファイルの複製はありません。",
+          optionFeedback: ["集計もファイルの保存もセンター側で行います。","回線が切れてもセンターの処理は維持されます。","画面を受信しても、作業ファイルが端末に保存されるわけではありません。",""]
+        }
+      ],
+      "virtual-cloud": [
+        {
+          context: "工場の検査アプリにはOS甲のカーネル、帳票アプリにはOS乙のカーネルが必須です。二つのカーネルは互いに代用できません。両アプリを変更せずに、1台の物理サーバで同時に動かします。仮想化ソフトは両OSに対応し、コンテナはホストのカーネルを共有する方式です。",
+          prompt: "二つのアプリの実行環境をどのように構成すればよいですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "二つのカーネルを同時に動かせるか、OSを導入する単位に注目しましょう。",
+          options: ["OS甲にコンテナを二つ作り、帳票用にOS乙のライブラリを入れる","起動時にOS甲かOS乙を選択し、処理の種類ごとに切り替える","VMを二つ作り、片方にOS甲、もう片方にOS乙を導入する","OS乙の一つのVMに利用者を二人登録し、アプリごとに使い分ける"],
+          answer: 2,
+          explanation: "VMごとにゲストOSを起動すれば、同じ物理サーバ上でも二つのアプリがそれぞれ必要なカーネルを同時に使えます。",
+          optionFeedback: ["ライブラリを替えても、両方のコンテナが使うカーネルはOS甲のものです。","起動するOSを選ぶ方式では、両方を同時に稼働させられません。","","利用者を分けても、そのVMで動くカーネルはOS乙のものだけです。"]
+        },
+        {
+          context: "1台のLinuxサーバで二つのコンテナを動かします。コンテナごとにアプリ、ライブラリ、設定ファイルを用意し、両者に別々の版を使えます。コンテナごとの仮想マシンは設けず、ホストOSの機能でプロセスを分離します。",
+          prompt: "この構成で二つのコンテナが共通に使い、一方だけ異なる版に切り替えられないものはどれですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "アプリと一緒に用意するファイルと、両方のプロセスを管理する部分を区別しましょう。",
+          options: ["Linuxのカーネル","画像処理ライブラリ","アプリの実行ファイル","アプリの設定ファイル"],
+          answer: 0,
+          explanation: "この方式では、ホストOSの一つのカーネルが両コンテナのプロセスやメモリを管理します。アプリの実行に必要なファイルはコンテナごとに分けられます。",
+          optionFeedback: ["","ライブラリは各コンテナに異なる版を用意できます。","アプリの実行ファイルはコンテナごとに入れ替えられます。","設定ファイルはこの構成では共有せず、それぞれに用意します。"]
+        },
+        {
+          context: "物理サーバ甲でVMのAとB、物理サーバ乙でVMのCが稼働中です。甲の計画停止に先立ち、Aだけをライブマイグレーションで乙へ移し、移動の完了を確認しました。乙には十分な余力があり、甲を停止しても乙と共有ストレージは稼働します。自動切替えや自動再起動はありません。",
+          prompt: "この後に甲の電源を切ると、どのVMが停止しますか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "移動が終わった時点で、A、B、Cがどちらの物理サーバ上にいるかを書き出しましょう。",
+          options: ["AとB","Aだけ","どれも停止しない","Bだけ"],
+          answer: 3,
+          explanation: "移動後は甲にB、乙にAとCが配置されています。甲を止めると、そこでCPUやメモリを使い続けていたBだけが停止します。",
+          optionFeedback: ["Aは電源を切る前に乙へ移動済みです。","Aは乙で稼働し、Bが甲に残っています。","共有ストレージが動いていても、甲に残るBの処理を引き継ぐ仕組みはありません。",""]
+        },
+        {
+          context: "自社開発の申請アプリをIaaSからPaaSへ移します。移行前は仮想サーバ内のOSから上を自社が管理しました。移行後、提供者はOSと言語の実行環境を更新し、自作アプリと利用者設定は引き続き自社が管理します。作業は①OSの修正適用、②言語の実行環境の更新、③申請上限額を判定する自作コードの修正、④異動者の承認権限の変更です。",
+          prompt: "移行後に自社が担当する作業を全て挙げた組合せはどれですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "四つの作業がどの管理対象を変更するか、一つずつ契約と照らし合わせましょう。",
+          options: ["①、②","③、④","②、③、④","④だけ"],
+          answer: 1,
+          explanation: "上限額の判定は自作アプリの処理、承認権限は利用者設定です。どちらも自社に残ります。OSと言語の実行環境の更新は今回の契約で提供者に移ります。",
+          optionFeedback: ["①と②は移行後に提供者が担当する作業です。","","②の言語の実行環境は、自作コードとは分けて提供者が更新します。","③の業務規則を実装したコードも自社の管理範囲です。"]
+        },
+        {
+          context: "営業部は、提供者が開発・保守する完成済みの勤怠アプリを、設定だけ変えて使います。一方、開発部は、ファイルの到着を契機に自社の変換関数を実行したいと考えています。関数を登録すれば、実行に必要なサーバの起動や台数調整は提供者が行うサービスを選びます。",
+          prompt: "営業部、開発部の順に、それぞれの利用形態を最も具体的に表す組合せはどれですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "完成した業務機能を使うのか、実行する処理を自社で渡すのかを整理しましょう。",
+          options: ["SaaS、FaaS","FaaS、SaaS","IaaS、FaaS","SaaS、IaaS"],
+          answer: 0,
+          explanation: "完成した勤怠アプリをサービスとして使うのがSaaS、イベントに応じて自社の関数を実行してもらうのがFaaSです。どちらも自社でサーバを保守しませんが、自社で作る処理の有無が違います。",
+          optionFeedback: ["","関数を用意するのは開発部で、営業部は完成したアプリを使います。","営業部は業務アプリを利用するだけで、仮想サーバのOSを管理しません。","開発部は仮想サーバを借りて構築する作業をせず、関数を登録します。"]
+        },
+        {
+          context: "検証用の環境とDBを誤って削除しました。別の場所には、サーバ構成、ネットワーク設定、空のDBを作るIaCの定義と、昨日の業務終了時に保存したDBのバックアップがあります。定義に業務データは含まれず、バックアップにはサーバ構成やネットワーク設定は含まれません。",
+          prompt: "同じ構成の環境を作り直し、昨日の業務終了時の記録を使えるようにする手順はどれですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "新しい環境を用意するための情報と、昨日の記録を取り戻すための情報を分けましょう。",
+          options: ["IaCの定義を適用し、作成されたDBをそのまま使う","DBのバックアップだけでネットワークとサーバも含めて復元する","IaCの定義で環境を作り、作成したDBにバックアップの内容を復元する","IaCの定義で環境を作り、その直後のDBをバックアップして復元する"],
+          answer: 2,
+          explanation: "IaCで再現できるのは定義された構成です。まず復元先を作り、別に保存していた昨日のバックアップから業務データを戻すと、構成と記録の両方がそろいます。",
+          optionFeedback: ["定義どおりに作った直後のDBは空です。","このバックアップにはネットワークやサーバの構成がありません。","","作り直した直後の空のDBを保存しても、昨日の記録は含まれません。"]
+        }
+      ],
+      "storage-raid": [
+        {
+          context: "設計事務所の装置甲は、社内ネットワークに共有フォルダを公開し、各端末からファイル名を指定して図面を開けます。装置乙はストレージ専用のネットワークを介してサーバにディスク領域を提供し、サーバはブロック番号でその領域を読み書きします。",
+          prompt: "甲と乙の接続方式はそれぞれ何ですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "端末やサーバが装置に対し、ファイルを指定するか、ディスク上の位置を指定するかを確認しましょう。",
+          options: ["甲はSAN、乙はNAS","甲はNAS、乙はDAS","甲はNAS、乙はSAN","甲はDAS、乙はSAN"],
+          answer: 2,
+          explanation: "甲はネットワーク越しにファイルを共有するNASです。乙はストレージ用のネットワークを通じて、サーバからブロック単位で読み書きできる領域を提供するSANです。",
+          optionFeedback: ["ファイルを扱う甲と、ブロックを扱う乙の対応が逆です。","乙は専用ネットワークを介しており、サーバへの直接接続ではありません。","","甲は各端末に直接接続せず、共有フォルダをネットワークに公開しています。"]
+        },
+        {
+          context: "調査船で採取した音声を保存します。保存先は、音声本体と、採取日時・水深などのメタデータを一つのまとまりとして扱います。同名の音声が複数あり、取り出すときは各まとまりに割り当てた固有の識別子だけを指定します。ディレクトリやブロック番号は利用者に公開しません。",
+          prompt: "この保存先が利用者に提供するデータの扱い方を何と呼びますか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "何を一つの単位として保存し、その単位をどう指定するかに注目しましょう。",
+          options: ["オブジェクトストレージ","ファイルストレージ","ブロックストレージ","ミラーリング"],
+          answer: 0,
+          explanation: "音声本体とメタデータを一つのオブジェクトとして保存し、固有の識別子を使って取得しています。採取日時などの属性があることだけでなく、取得時に何を指定するかが判断の決め手です。",
+          optionFeedback: ["","共有フォルダ内のパスを使ってファイルを開く方式ではありません。","ブロック番号を指定して記録領域を読み書きする方式ではありません。","ミラーリングは同じ内容を複製する方法で、利用者がデータを指定する方法とは別です。"]
+        },
+        {
+          context: "容量6TBのディスクを全部で6台購入しました。このうち1台をホットスペアとし、残り全てで一つのRAID5を構成します。管理領域と単位換算は無視します。",
+          prompt: "正常時に利用者のデータを保存できる実効容量は何TBですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "RAIDに参加する台数を求めてから、復元用の情報が何台分を占めるかを考えましょう。",
+          options: ["18TB","24TB","30TB","36TB"],
+          answer: 1,
+          explanation: "予備1台を除くとRAID5に参加するのは5台です。パリティは各ディスクに分散しますが、合計で1台分を使います。実効容量は（5－1）×6＝24TBです。",
+          optionFeedback: ["予備を除いた後、パリティとして2台分を引くのはRAID6の場合です。","","1台分しか引いていません。予備とパリティは別々に容量を使います。","6台の公称容量の合計には、予備とパリティの分も含まれています。"]
+        },
+        {
+          context: "保存領域に30TB以上の実効容量が必要です。1台8TBのディスクで一つのRAID6を構成し、これに加えて同じ容量のホットスペアを1台用意します。管理領域と単位換算は無視します。",
+          prompt: "ホットスペアを含めて、最低何台購入する必要がありますか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "必要なデータ容量を何台分で確保できるかを求め、パリティと予備を順に加えましょう。",
+          options: ["5台","6台","8台","7台"],
+          answer: 3,
+          explanation: "30÷8＝3.75なのでデータ用に4台分が必要です。RAID6のパリティ2台分を加えた6台で実効容量は32TBです。さらに予備1台を加え、購入するのは計7台です。",
+          optionFeedback: ["5台から予備1台とパリティ2台分を引くと、データ用は16TBです。","6台のうち1台を予備にすると、実効容量は（5－2）×8＝24TBです。","8台で条件は満たせますが、1台減らしても32TBを確保できます。",""]
+        },
+        {
+          context: "RAID10を構成するディスクは6台です。AとB、CとD、EとFがそれぞれ同じ内容を持つミラーの組で、三つの組にデータを分割して書き込みます。Aが故障し、まだ復元は始まっていません。他の装置は正常です。",
+          prompt: "さらにどの1台が故障すると、残ったディスクだけでは元のデータを全て復元できなくなりますか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "Aに書かれていたデータと同じ内容がどこに残っているかを確かめましょう。",
+          options: ["B","C","D","F"],
+          answer: 0,
+          explanation: "Aにあったデータの複製はBにだけ残っています。Bも故障するとこの組のデータが失われ、全体を復元できません。別の組から1台が故障した場合は、各組に少なくとも1台ずつ残ります。",
+          optionFeedback: ["","Cの内容はDに残り、Aの内容もBに残っています。","Dの内容はCに残るため、同じ組の2台は失われません。","Fが故障しても、Eからその組のデータを読めます。"]
+        },
+        {
+          context: "1台4TBのディスク8台を使い、一つのRAIDを構成します。予備はこの8台の中から確保します。実効容量は20TB以上、RAIDに参加する任意の2台が同時に故障しても読取りを継続でき、さらに今日の誤削除時には昨夜の状態へ戻せることが条件です。外部バックアップは別の装置で保持でき、他に過去の版を残す仕組みはありません。管理領域と単位換算は無視します。",
+          prompt: "三つの条件を全て満たす構成と保管方法の組合せはどれですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "予備を除いて実効容量を計算し、ディスクの同時故障とデータの誤削除を別々に判定しましょう。",
+          options: ["予備1台、RAID5、毎晩外部にバックアップ","予備2台、RAID6、毎晩外部にバックアップ","予備1台、RAID6、毎晩外部にバックアップ","予備1台、RAID6、外部バックアップなし"],
+          answer: 2,
+          explanation: "予備1台を除く7台でRAID6を構成すると、実効容量は（7－2）×4＝20TBで、任意の2台の同時故障に耐えられます。誤削除前のデータは昨夜の外部バックアップから戻せます。",
+          optionFeedback: ["RAID5は予備を用意しても、復元前に参加ディスク2台が同時に故障すると読取りを継続できません。","予備2台を除くと参加するのは6台で、実効容量は（6－2）×4＝16TBです。","","RAID6のパリティは、削除操作の前の版を保存する機能ではありません。"]
+        }
+      ],
+      "system-performance": [
+        {
+          context: "座席照会の記録で、操作を始めた時刻を0ミリ秒とします。検索条件の入力完了は100ミリ秒、サーバでの検索終了は240ミリ秒、端末で最初の座席が表示されたのは280ミリ秒、全座席の表示完了は400ミリ秒でした。この測定では、入力完了から結果の表示開始までを応答時間とします。",
+          prompt: "この照会の応答時間は何ミリ秒ですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "記録から、測定を始める時刻と終える時刻を一つずつ選びましょう。",
+          options: ["140ミリ秒","180ミリ秒","280ミリ秒","300ミリ秒"],
+          answer: 1,
+          explanation: "入力完了は100ミリ秒、利用者に結果が見え始めるのは280ミリ秒です。差を取ると280－100＝180ミリ秒です。",
+          optionFeedback: ["240－100ではサーバの検索終了で計測を止めており、端末に表示されるまでが抜けています。","","操作開始から測ると、検索条件の入力にかかった100ミリ秒も含まれます。","400－100は全座席の表示が終わるまでの時間です。"]
+        },
+        {
+          context: "印刷サービスを4分間観測したところ、4,200件の依頼を受け付け、3,600件の印刷が完了しました。装置の仕様上の処理能力は毎秒20件です。",
+          prompt: "この4分間に実測した印刷のスループットは、毎秒何件ですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "受け付けた件数と完了した件数を区別し、時間の単位を秒にそろえましょう。",
+          options: ["17.5件/秒","20件/秒","900件/秒","15件/秒"],
+          answer: 3,
+          explanation: "4分は4×60＝240秒です。この間に完了した3,600件を使い、3,600÷240＝15件/秒と求めます。",
+          optionFeedback: ["4,200÷240は毎秒の受付件数です。印刷が完了していない依頼も含みます。","20件/秒は仕様上の処理能力です。観測中の実績は完了件数から求めます。","3,600÷4＝900の単位は件/分です。",""]
+        },
+        {
+          context: "画像5枚を、読込み10ミリ秒、補正30ミリ秒、保存20ミリ秒の順に処理します。各工程は専用装置1台で1枚ずつ処理し、異なる装置は別の画像を同時に処理できます。工程間で画像を待たせることができ、受渡し時間は無視します。最初は全装置が空いており、各工程は処理できる画像があれば直ちに開始します。",
+          prompt: "1枚目の読込み開始から全5枚の保存完了まで、何ミリ秒かかりますか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "1枚目の保存完了時刻を出し、そこから次の画像が何ミリ秒ごとに完成するかを考えましょう。",
+          options: ["180ミリ秒","150ミリ秒","210ミリ秒","300ミリ秒"],
+          answer: 0,
+          explanation: "1枚目は10＋30＋20＝60ミリ秒で完成します。以後は最も遅い補正に合わせて30ミリ秒ごとに完成するので、全5枚の完了は60＋30×4＝180ミリ秒です。",
+          optionFeedback: ["","30×5は補正装置が動く時間だけです。最初の読込みと最後の保存が抜けています。","1枚目が完成した後に残るのは4枚です。間隔を5回足すと6枚目の完了時刻になります。","60×5は複数枚の処理を全く重ねない場合の時間です。"]
+        },
+        {
+          context: "1コアのCPUを使う販売システムで、1時間の販売件数は30,000件です。このうち30％を最も混雑する5分間に処理しました。販売1件のCPU使用時間は20ミリ秒です。同じ5分間に、販売以外の処理も合計60秒のCPU時間を使いました。ほかにCPUを使う処理はありません。",
+          prompt: "最も混雑する5分間のCPU使用率は何％ですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "ピークの5分間だけを取り出し、その間に全処理がCPUを使った秒数を求めましょう。",
+          options: ["20％","60％","80％","6.7％"],
+          answer: 2,
+          explanation: "ピーク時の販売は30,000×0.3＝9,000件で、CPU時間は9,000×0.020＝180秒です。ほかの処理も足して240秒。1コアの5分間は300秒なので、240÷300×100＝80％です。",
+          optionFeedback: ["60÷300は販売以外の処理だけの使用率です。","販売の180秒に、ほかの処理の60秒を加える必要があります。","","240秒を1時間で割っています。分母も同じ5分間にそろえます。"]
+        },
+        {
+          context: "通販サイトの新しいDBサーバを2機種から選びます。実際の繁忙時には100人が同時に利用し、在庫照会と注文登録の件数比は4対1です。導入前に両機種を試せます。繁忙時に近い条件で、処理できる注文登録の件数と応答時間を比較したいと考えています。",
+          prompt: "比較のために両機種で行う試験として、最も適切なものはどれですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "処理の種類、混み具合、比較したい指標の三つを確認しましょう。",
+          options: ["同じ計算用ベンチマークを使い、CPUの計算性能を測る","同じ初期データで100人分の負荷をかけ、照会と登録を4対1で混ぜて登録の完了件数と応答時間を測る","100人分の在庫照会だけを繰り返し、照会の平均応答時間を測る","照会と登録を4対1で混ぜ、1人が一つずつ操作したときの登録の完了件数と応答時間を測る"],
+          answer: 1,
+          explanation: "同じデータ量、処理の比率、同時利用者数で負荷をかけると、照会と登録が競合する状況で両機種を比較できます。登録の完了件数は同じ測定時間で数え、応答時間の始点と終点もそろえます。",
+          optionFeedback: ["計算性能だけでは、注文の登録に伴うDBの更新や待ちの影響を評価できません。","","照会だけでは、調べたい注文登録の処理が試験に含まれません。","1人ずつの操作では、100人が同時に使うときの待ちを再現できません。"]
+        },
+        {
+          context: "配信サーバのCPUは毎秒5億命令を実行でき、1件の処理に200万命令を使います。各件はCPU処理の後、毎秒160Mビットの回線で100kバイトを送ります。CPUと回線は別の件を同時に処理でき、要求は途切れません。1k＝1,000、1M＝1,000,000とし、通信の付加情報やその他の処理は無視します。",
+          prompt: "連続運転時のスループットの理論上限は毎秒何件で、どちらが制約になりますか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "命令数と通信量をそれぞれ1件分で割り、両方を件/秒で比べましょう。",
+          options: ["250件/秒、CPU","1,600件/秒、回線","約111件/秒、CPUと回線の合計時間","200件/秒、回線"],
+          answer: 3,
+          explanation: "CPUは5億÷200万＝250件/秒です。1件は100,000×8＝800,000ビットなので、回線は160,000,000÷800,000＝200件/秒です。全件が両方を通るため、処理能力が小さい回線が全体の上限を決めます。",
+          optionFeedback: ["CPUだけなら250件/秒ですが、その件数のデータを回線が送り切れません。","転送量をバイトからビットへ換算するには8倍します。さらにCPUの上限も超えています。","1件のCPU時間4ミリ秒と送信時間5ミリ秒を足すと、異なる件を同時に処理できる条件が反映されません。",""]
+        }
+      ],
+      "queue-wait": [
+        {
+          context: "検査室で依頼を受け付け、到着順に検査します。待ち件数に上限はなく、依頼の取消しもありません。到着間隔は互いに独立で同じ指数分布に従います。検査時間は依頼ごとに独立で、到着の仕方にも左右されません。各検査機は一度に1件を処理します。",
+          prompt: "この検査室をM/M/1として扱えるのは、検査時間と稼働する検査機の台数がどのような場合ですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "M/M/1の二つ目のMと最後の1がそれぞれ何を表すか、言葉にしてみましょう。",
+          options: ["毎回ちょうど2分で、検査機は1台","平均2分の指数分布に従い、検査機は2台で並行処理","平均2分の指数分布に従い、検査機は1台","毎回ちょうど2分で、検査機は2台で並行処理"],
+          answer: 2,
+          explanation: "到着間隔の条件で最初のMを満たしています。二つ目のMは検査時間が指数分布に従うこと、最後の1は同時に処理できる窓口が一つであることを表します。平均が同じ2分でも、毎回2分で終わる場合とは待ち時間が変わります。",
+          optionFeedback: ["台数は合いますが、一定の検査時間は指数分布に従いません。","検査時間の条件は合いますが、2台で同時に処理する場合はM/M/2です。","","一定の検査時間と、同時に2件処理できる点の両方が条件から外れます。"]
+        },
+        {
+          context: "印刷依頼が1時間に平均54件到着します。プリンタは1台で、一度に1件ずつ処理し、1件を印刷する時間は平均50秒です。待ち行列はM/M/1に従い、安定しています。",
+          prompt: "プリンタが印刷中である時間の割合は何％ですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "1時間分の依頼を印刷するのに必要な秒数を求め、1時間の秒数と比べましょう。",
+          options: ["25％","75％","90％","約133％"],
+          answer: 1,
+          explanation: "1時間当たりの印刷時間は平均54×50＝2,700秒です。1時間は3,600秒なので、利用率は2,700÷3,600＝0.75、つまり75％です。毎秒の到着率から求めても54÷3,600×50＝0.75です。",
+          optionFeedback: ["25％は印刷していない時間の割合です。","","54÷60＝0.9の単位は件/分です。利用率を求めるには1件の印刷時間を分に直して掛けます。","1時間の秒数と印刷に必要な秒数の割り算が逆です。"]
+        },
+        {
+          context: "画像を変換するサーバをM/M/1でモデル化します。平均サービス時間は4秒、利用率は60％です。通信にかかる時間は無視します。",
+          prompt: "画像が到着してから変換を開始するまでと、到着してから変換を完了するまでの平均時間は、それぞれ何秒ですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "時間の終点を変換開始と変換完了に分け、二つの時間の差が何秒になるか考えましょう。",
+          options: ["開始まで2.4秒、完了まで6.4秒","開始まで6秒、完了まで6秒","開始まで10秒、完了まで14秒","開始まで6秒、完了まで10秒"],
+          answer: 3,
+          explanation: "分母は1－0.6＝0.4です。到着から変換開始までの平均待ち時間は4×0.6÷0.4＝6秒です。変換自体に平均4秒かかるため、到着から完了までは平均6＋4＝10秒です。",
+          optionFeedback: ["4×0.6だけで計算しています。平均待ち時間を求めるには、さらに1－0.6で割ります。","待ち時間は合っています。完了までには変換にかかる4秒も含めます。","10秒には既に変換時間が含まれています。さらに4秒を足すと二重に数えます。",""]
+        },
+        {
+          context: "利用者からの照会を1件ずつ処理するサーバの待ち行列はM/M/1に従います。平均サービス時間は3秒のままで、利用率が通常時の40％から繁忙時の80％に上がります。どちらの時間帯も定常状態として比較します。",
+          prompt: "繁忙時の平均待ち時間は、通常時の何倍ですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "二つの利用率それぞれで、照会の処理が始まるまでの平均時間を求めましょう。",
+          options: ["6倍","2倍","3倍","4倍"],
+          answer: 0,
+          explanation: "通常時の平均待ち時間は3×0.4÷0.6＝2秒、繁忙時は3×0.8÷0.2＝12秒です。倍率は12÷2＝6倍です。利用率が2倍になると同時に、分母の1－ρが3分の1になるためです。",
+          optionFeedback: ["","利用率の比だけを使っています。待ち時間の式は分母も変化します。","3倍は処理時間を含む平均滞在時間の比（15秒÷5秒）です。","12秒をサービス時間の3秒で割っています。比較対象は通常時の待ち時間2秒です。"]
+        },
+        {
+          context: "貸出窓口をM/M/1でモデル化します。1人当たりの平均サービス時間は3分です。到着から貸出手続を始めるまでの平均待ち時間を12分以内に抑えることを運用目標とします。",
+          prompt: "目標を満たす利用率の上限は何％ですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "利用率をρとして待ち時間の不等式を立て、1－ρが正の範囲で解きましょう。",
+          options: ["20％","75％","80％","100％"],
+          answer: 2,
+          explanation: "3ρ÷（1－ρ）≦12 です。ρが1未満なら両辺に1－ρを掛けて、3ρ≦12－12ρ。整理すると15ρ≦12なので、上限は12÷15＝0.8です。実際に3×0.8÷0.2＝12分となり、目標の境界に一致します。",
+          optionFeedback: ["20％は上限で運用したときに窓口が空いている時間の割合です。","75％では待ちが9分、手続込みで12分です。目標の12分は待ち時間だけに対する値です。","","利用率が1になると、平均待ち時間は有限の値に落ち着きません。"]
+        },
+        {
+          context: "東と西の事業所からの依頼を、共通の窓口1か所で先着順に処理します。到着は互いに独立なポアソン過程で、東は毎時平均8件、西は毎時平均12件です。窓口では1件ずつ処理します。処理時間は互いに独立で平均2分の指数分布に従い、到着とも独立です。待ち件数に上限はなく、取消しもありません。窓口はそのままで、西の平均到着率だけが毎時22件になる場合も検討します。",
+          prompt: "現在の定常状態での平均待ち時間は何分ですか。また、西の依頼が増えた後も平均待ち時間は有限の値に落ち着きますか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "現在と増加後で東西の到着率を合計し、窓口が1時間に処理できる平均件数と比較しましょう。",
+          options: ["現在は1分で、増加後も落ち着く","現在は4分で、増加後は落ち着かない","現在は6分で、増加後は落ち着かない","現在は4分で、増加後も落ち着く"],
+          answer: 1,
+          explanation: "窓口の処理能力は毎時60÷2＝30件です。独立なポアソン到着を合わせると毎時8＋12＝20件のポアソン到着となり、利用率は20÷30＝2/3です。待ちは平均2×（2/3）÷（1/3）＝4分です。増加後は毎時8＋22＝30件で利用率が1に達し、有限の平均待ち時間は求まりません。",
+          optionFeedback: ["依頼元が二つでも窓口は一つです。処理能力を毎時60件として利用率を計算することはできません。","","6分は待ち時間4分に処理時間2分を足した平均滞在時間です。","処理能力と平均到着率がちょうど等しい場合も、到着や処理のばらつきにより平均待ち時間が安定しません。"]
+        }
+      ],
+      "fault-design": [
+        {
+          context: "配送センターで、対策①として故障率の低い電源部品を採用し、受入試験で不良品を取り除きます。対策②として電源ユニットを2台設け、片方が故障しても残る1台で全負荷に給電できるようにします。",
+          prompt: "対策①、対策②の主な考え方を順に示した組合せはどれですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "故障が起きる可能性を下げる対策と、起きたときの影響を抑える対策に分けましょう。",
+          options: ["両方ともフォールトアボイダンス","フォールトトレランス、フォールトアボイダンス","フォールトアボイダンス、フォールトトレランス","両方ともフォールトトレランス"],
+          answer: 2,
+          explanation: "①は品質の高い部品を選んで故障自体を減らします。②はユニットの故障を想定し、別のユニットで給電を続けます。対策の目的を、故障の発生前と発生後に分けると区別できます。",
+          optionFeedback: ["②で増やした電源は、1台が既に故障したときに役立ちます。","①が故障の予防、②が故障後の継続に対応します。","","①の受入試験は、故障につながる不良品を使用前に取り除く対策です。"]
+        },
+        {
+          context: "荷物用リフトに二つの仕組みを設けます。①操作員が現在の階と同じ階を誤って指定しようとしても、行き先として選べません。②扉の閉鎖を確認するセンサーが故障し、閉鎖を確認できないときは、安全のため発進を禁止します。",
+          prompt: "①と②の設計の考え方を順に示した組合せはどれですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "きっかけが人の操作か機器の故障かを確認し、その後の動作を考えましょう。",
+          options: ["フールプルーフ、フェールセーフ","フェールセーフ、フールプルーフ","フールプルーフ、フェールソフト","フォールトアボイダンス、フェールセーフ"],
+          answer: 0,
+          explanation: "①は人の誤操作を受け付けないフールプルーフです。②は故障時に発進を禁止し、安全な状態を保つフェールセーフです。",
+          optionFeedback: ["","①は正常な機器への操作、②はセンサーの故障がきっかけです。","②では機能を絞って運搬を続けることより、安全を優先して発進を止めています。","①の目的は操作員による無意味な指定を防ぐことです。機器の故障率は変わりません。"]
+        },
+        {
+          context: "図書館の貸出システムで、貸出記録を更新する装置が故障しました。貸出・返却の確定には必ず記録の更新が必要です。別の装置で書名と著者の検索はできますが、貸出中かどうかを示す情報は古い可能性があります。障害中も、正しい情報を提供できる機能は全て残す方針です。",
+          prompt: "この方針に合う縮退運転はどれですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "記録の更新が必要な操作と、最新の貸出状況がなくてもできる操作を分けましょう。",
+          options: ["検索を含めて全機能を一時停止する","検索と返却の確定を残し、貸出の確定だけを止める","検索と現在の貸出状況の表示を残し、貸出・返却の確定を止める","書名と著者の検索を残し、現在の貸出状況の表示と貸出・返却の確定を止める"],
+          answer: 3,
+          explanation: "書名と著者は別の装置から正しく検索できます。更新が必要な貸出・返却の確定と、最新性を保証できない貸出状況の表示を切り離すことで、利用可能な検索機能を残せます。",
+          optionFeedback: ["障害の影響を受けない書名と著者の検索まで止めています。","返却の確定にも貸出記録の更新が必要です。","古い可能性のある情報を現在の貸出状況としては表示できません。",""]
+        },
+        {
+          context: "構成甲では、2系が同じ伝票をそれぞれ計算し、結果を照合してから出力します。結果が一致しないときに正誤を確かめる第三の情報はありません。構成乙では、一方だけが伝票を処理し、故障時にもう一方が処理を引き継ぎます。",
+          prompt: "両構成の名称と、甲で結果が一致しないときに分かることを正しく述べたものはどれですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "同じ伝票を何系で処理するか、異なる二つの結果だけで正しい方を選べるかを考えましょう。",
+          options: ["甲はデュプレックス、乙はデュアル。甲では不一致を検出できる","甲はデュアル、乙はデュプレックス。甲では不一致を検出できるが、正しい方は特定できない","甲はデュアル、乙はデュプレックス。甲では多数決で正しい方を特定できる","甲は負荷分散、乙はデュプレックス。甲では不一致を検出できる"],
+          answer: 1,
+          explanation: "同じ伝票を両系で計算して照合する甲はデュアル、現用系と待機系を切り替える乙はデュプレックスです。甲で結果が割れると各結果は1票ずつで、どちらを採用すべきか判断できません。",
+          optionFeedback: ["同じ処理を照合するのがデュアル、故障時に引き継ぐのがデュプレックスです。","","結果が異なると1対1になり、多数決が成立しません。","甲の両系は異なる伝票を分担せず、同じ伝票を処理して照合します。"]
+        },
+        {
+          context: "予約システムの待機系はOSだけが起動済みです。現用系が故障してから検出まで12秒かかります。検出後、旧現用系の書込みの遮断に8秒、待機系のアプリ起動に35秒、未反映の更新の適用に20秒、接続先の切替えに5秒かかります。全てこの順に行い、作業は重ねられません。切替え完了と同時に予約を再開できます。",
+          prompt: "故障が発生してから予約を再開できるまで、何秒かかりますか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "故障発生と検出のどちらから測るかと、待機系で既に済んでいる作業を確認しましょう。",
+          options: ["25秒","60秒","68秒","80秒"],
+          answer: 3,
+          explanation: "起動済みなのはOSだけです。故障発生から検出までの時間と、検出後の四つの作業時間を順に足すと、12＋8＋35＋20＋5＝80秒です。",
+          optionFeedback: ["アプリ起動と更新の適用を省いています。どちらも故障の検出後に行う作業です。","アプリが起動しても、未反映の更新を適用する20秒が必要です。","68秒は検出後の作業時間です。故障の発生から検出までの12秒を加えます。",""]
+        },
+        {
+          context: "座席予約の現用系と待機系は、監視専用の回線で生存通知をやり取りしています。両系にはそれぞれ利用者からの接続経路があり、両方が同時に予約を確定すると二重予約が起こり得ます。生存通知が途絶えました。独立した管理装置を使えば、現用系からの予約の書込みを遮断し、遮断の完了を確認できます。現用系で確定した予約は、切替えの直前の分も含めて待機系に反映されます。",
+          prompt: "同時に予約を確定できる系を一つに限定し、待機系での予約受付を再開する手順はどれですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "監視回線だけが切れて現用系が動き続けている場合にも、二重予約を防げるか確かめましょう。",
+          options: ["現用系の書込みを遮断し、完了を確認してから待機系の更新を許可する","生存通知が3回連続で届かなければ、現用系は停止したとみなして待機系の更新を許可する","待機系の更新を先に許可し、その直後に現用系の書込みを遮断する","両系で予約を受け付け、監視回線の復旧後に重複した予約を取り消す"],
+          answer: 0,
+          explanation: "監視回線の断線だけでも通知は途絶えます。現用系が稼働中でも書き込めないことを管理装置で確認してから待機系の更新を許可すれば、両系が同時に予約を確定する時間が生じません。",
+          optionFeedback: ["","何回通知が欠けても、監視回線だけが切れた可能性は残ります。","待機系の更新許可から現用系の遮断完了まで、両系が書き込める時間が生じます。","事後の取消しでは、同じ座席を二人に確約することを防げません。"]
+        }
+      ],
       availability: [
+        {
+          context: "倉庫の出荷システムに二つの改善を施します。改善①では、故障した部品の位置と交換手順を画面に表示し、修理作業を短縮します。改善②では、出荷記録だけが残って在庫数が減らない事態を防ぐため、二つの更新が両方成功したときだけ変更を確定します。",
+          prompt: "改善①と改善②がそれぞれ直接高めるRASISの特性は何ですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "修理作業のしやすさと、出荷記録と在庫数が矛盾しないことを、それぞれどの特性で評価するか考えましょう。",
+          options: ["①信頼性、②完全性","①保守性、②安全性","①可用性、②安全性","①保守性、②完全性"],
+          answer: 3,
+          explanation: "①は故障箇所の特定と交換を容易にするので保守性が向上します。②は一部だけ更新された矛盾のある状態を防ぎ、データの正しさを保つので完全性が向上します。",
+          optionFeedback: ["①は故障が起きてからの修理を早める対策です。故障自体を起こりにくくする効果は示されていません。","②の目的は出荷と在庫の整合性を保つことです。不正な利用を防ぐための権限管理などは行っていません。","①は修理を早め、停止時間の短縮にもつながり得ます。直接改善するのは保守性です。②はデータの矛盾を防ぎます。",""]
+        },
+        {
+          context: "同じ型の部品を多数使い始め、使用時間ごとに故障率を調べました。故障率は、期間甲では次第に低下し、続く期間乙では低い値でほぼ一定となり、その後の期間丙では上昇しました。乙の期間にも新たな故障が記録されています。",
+          prompt: "バスタブ曲線の初期故障期と摩耗故障期はそれぞれどの期間ですか。また、乙の間に使用開始からの累積故障件数はどう変化しましたか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "故障率が低下する時期と上昇する時期を見分け、故障が新たに1件起きたときの累計も考えてみましょう。",
+          options: ["初期は甲、摩耗は丙。乙の累計は増加","初期は甲、摩耗は丙。乙の累計は一定","初期は乙、摩耗は丙。乙の累計は増加","初期は甲、摩耗は乙。乙の累計は一定"],
+          answer: 0,
+          explanation: "初期不良を抱えた部品が早く故障し、故障率が下がる甲が初期故障期です。劣化が進んで故障率が上がる丙が摩耗故障期です。乙は偶発故障期で、故障率がほぼ一定でも、新たな故障が起きるたびに累積件数は増えます。",
+          optionFeedback: ["","故障率が一定でも、故障件数が0とは限りません。乙にも新たな故障があったので累計は増えました。","乙は故障率がほぼ一定の偶発故障期です。初期故障期は故障率が下がる甲です。","摩耗が進んで故障率が上がるのは丙です。乙にも故障が起きており、累計は増えます。"]
+        },
+        {
+          context: "修理可能な装置1台を運転開始から3回目の修理完了まで観測しました。順に、32時間運転して1時間修理、48時間運転して3時間修理、34時間運転して2時間修理しました。故障するとすぐに修理を始め、修理以外の停止はありません。",
+          prompt: "この記録から求めたMTBF、MTTR、稼働率の組合せはどれですか。稼働率は必要に応じて小数第2位を四捨五入し、小数第1位までの百分率で答えてください。",
+          thinkFirst: true,
+          thinkFirstPrompt: "運転時間と修理時間を別々に合計してから各平均を求め、観測時間全体のうち運転していた割合も確かめましょう。",
+          options: ["MTBF 40時間、MTTR 2時間、稼働率95.2％","MTBF 38時間、MTTR 2時間、稼働率95％","MTBF 38時間、MTTR 6時間、稼働率86.4％","MTBF 114時間、MTTR 6時間、稼働率95％"],
+          answer: 1,
+          explanation: "運転は32＋48＋34＝114時間、修理は1＋3＋2＝6時間で、どちらも3回分です。MTBFは114÷3＝38時間、MTTRは6÷3＝2時間。稼働率は38÷（38＋2）＝0.95です。記録全体でも114÷120＝95％になります。",
+          optionFeedback: ["観測時間120時間を3で割ると、修理時間もMTBFに含めてしまいます。運転時間だけを合計します。","","6時間は3回分の修理時間の合計です。MTTRには1回当たりの平均を使います。","稼働率は合っていますが、114時間と6時間は合計です。各合計を3で割って平均を求めます。"]
+        },
+        {
+          context: "サービスの提供予定時間は100時間です。この間に現用系が1回故障し、故障から12分後に待機系でサービスを再開しました。現用系の修理は故障から120分後に完了し、その直後に待機系から現用系へ戻すため再び6分間停止しました。切戻しまでの全作業はこの100時間内に完了し、ほかにサービスの停止はありません。",
+          prompt: "利用者から見た、この100時間のサービスの実測稼働率は何％ですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "故障、待機系での再開、修理完了、切戻し完了を時間順に並べ、利用者がサービスを使えない区間だけを合計しましょう。",
+          options: ["97.9％","99.8％","99.7％","100％"],
+          answer: 2,
+          explanation: "利用者が使えない時間は、待機系に切り替える12分と、現用系に戻す6分の合計18分です。待機系で再開してから修理が終わるまでの120－12＝108分は利用できます。提供予定時間は100×60＝6,000分なので、実測稼働率は（6,000－18）÷6,000＝99.7％です。",
+          optionFeedback: ["修理完了までの120分に切戻しの6分を加えると、待機系がサービスを提供した108分まで停止に含めてしまいます。","待機系への切替え12分に加え、現用系へ戻すときの停止6分も数えます。","","待機系があっても、切替えと切戻しの作業中にはサービスが停止しています。"]
+        },
         {
           context: "経路Aは稼働率80％と90％の装置が直列につながり、経路Bは稼働率75％の装置1台です。装置は互いに独立で、どちらかの経路が使えればサービスは続きます。",
           prompt: "システム全体の稼働率は何％ですか。",
@@ -27503,6 +28654,283 @@ WHERE p.点検月 = :対象月</code></pre></div>
           options: ["グラフA", "グラフB", "グラフC", "グラフD"],
           answer: 2,
           explanation: "回線部分は1−(1−p)³、共通ゲートウェイも必要なので全体は p[1−(1−p)³]。グラフCです。p＝0.5なら0.4375で、直列4台のグラフDは0.0625。共通装置が必須なので、0＜p＜1で全体は対角線より下です。"
+        }
+      ],
+      "parallel-speedup": [
+        {
+          context: "二つのプロセッサが同じ主記憶を共有しています。各プロセッサは共有変数の値を読み、1を足し、結果を書き戻します。初期値は10で、どちらも相手が書き戻す前に10を読みました。各プロセッサはこの操作を1回だけ行い、途中で互いを待たせる仕組みはありません。",
+          prompt: "この構成と、両方の書戻しが終わった後の共有変数の値の組合せはどれですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "主記憶を共有する構成の名前と、各プロセッサが実際に書き戻す値を考えましょう。",
+          options: ["密結合、12","疎結合、11","密結合、11","疎結合、12"],
+          answer: 2,
+          explanation: "主記憶を共有する密結合の構成です。両方とも10を読んで11を計算するため、後から書き戻す値も11です。12にするには、読取りから書戻しまでを一度に一方だけが行うようにするなど、更新の競合を防ぐ必要があります。",
+          optionFeedback: ["両方のプロセッサが、書戻し前の10を1回だけ読み、11を書き戻します。","結果は11ですが、ここでは各計算機が主記憶を別々に持つ構成ではありません。","","主記憶は共通で、両方のプロセッサが書き戻す値は同じ11です。"]
+        },
+        {
+          context: "複数の大学が、各大学で管理を続ける計算機の空き時間を互いに提供します。研究者は多数の気象条件を登録し、条件ごとに独立した計算を空いている大学の計算機に割り当てます。途中で他の計算結果を参照する必要はなく、最後に結果だけを回収します。",
+          prompt: "このように組織の境界を越えて計算資源を融通する方式はどれですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "計算機を誰が管理し、仕事をどの範囲に分けているか確認しましょう。",
+          options: ["グリッドコンピューティング","主記憶共有型のマルチプロセッサ","デュアルシステム","デスクトップ仮想化"],
+          answer: 0,
+          explanation: "各大学が個別に管理する計算機をネットワークで結び、空き資源を共同利用するグリッドコンピューティングです。条件ごとの計算が独立しているので、離れた拠点との間で途中結果を頻繁にやり取りせずに済みます。",
+          optionFeedback: ["","各大学の計算機が同じ主記憶を共有するとは示されていません。","同じ仕事を二重に実行して照合する仕組みではなく、異なる条件の計算を分担しています。","遠隔のデスクトップ画面を利用者の端末に転送する用途とは異なります。"]
+        },
+        {
+          context: "1台で108秒かかる解析のうち、最初の準備に24秒、最後の集計に12秒かかります。この二つは短縮できません。残りの計算だけを同じ性能の6台に等分します。準備、計算、集計は順番に実行し、分配や回収の時間は無視します。",
+          prompt: "6台で1件の解析を終えるまでに何秒かかりますか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "全体の108秒から台数で割れる部分だけを取り出してみましょう。",
+          options: ["18秒","12秒","54秒","48秒"],
+          answer: 3,
+          explanation: "分けられる計算は108－24－12＝72秒です。6台なら72÷6＝12秒で計算できるので、準備と集計を足して24＋12＋12＝48秒です。",
+          optionFeedback: ["108÷6では短縮できない準備と集計まで分けています。","12秒は並列化後の計算部分だけです。","36＋108÷6では、準備と集計を計算部分にも含めて二重に数えています。",""]
+        },
+        {
+          context: "ある処理を1台で行うとき、全時間の75％は同じ性能の任意の台数に等分でき、残りの25％は必ず1台で順に実行します。仕事量は一定で、二つの部分は同時に実行できません。台数を増やすことによる追加時間はありません。",
+          prompt: "台数を限りなく増やしたとき、1台に対する速度向上比は何倍に近づきますか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "1台の時間を100秒と置き、どれだけ台数を増やしても残る時間を求めましょう。",
+          options: ["約1.33倍","4倍","3倍","上限なく大きくなる"],
+          answer: 1,
+          explanation: "100秒のうち75秒を分割して計算時間を限りなく0秒に近づけても、25秒は残ります。速度向上比は元の時間を短縮後の時間で割るので、100÷25＝4倍に近づきます。",
+          optionFeedback: ["1÷0.75は分割できる割合の逆数です。最後まで残る割合は0.25です。","","75÷25は短縮できる時間と残る時間の比です。速度向上比の分子は元の全時間です。","全時間の25％に当たる処理が残るため、所要時間は0秒に近づきません。"]
+        },
+        {
+          context: "シミュレーション1回に、必ず1台で行う前後処理が合計18秒、台数に応じて等分できる計算が1台の場合に112秒かかります。2台目以降は、1台増やすごとに、データの分配と回収の合計時間が5秒ずつ加わります。1台のとき通信時間は0秒です。前後処理、計算、通信は互いに重なりません。",
+          prompt: "1台、2台、4台、8台のうち、シミュレーション全体が最も早く終わるのはどれですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "各台数で計算時間と通信時間を別々に求め、前後処理を加えて比べましょう。",
+          options: ["1台","2台","4台","8台"],
+          answer: 2,
+          explanation: "n台の所要時間は18＋112÷n＋5×（n－1）秒です。1台は130秒、2台は79秒、4台は61秒、8台は67秒です。4台から8台に増やすと計算は14秒短くなりますが、通信が20秒増えます。",
+          optionFeedback: ["1台では通信はありませんが、計算だけで112秒かかります。","2台から4台にすると、通信が10秒増えても計算は28秒短くなります。","","8台の計算は14秒で済みますが、通信に5×7＝35秒かかります。"]
+        },
+        {
+          context: "計算機クラスタは20台の計算機（ノード）で構成されます。各ノードには16コアがあり、全コアは2.5GHzで動作します。1コアは1クロック周期に最大8回の浮動小数点演算を実行できます。全コアが同時に最大性能を発揮できるとし、1GHz＝毎秒10億周期、1GFLOPS＝毎秒10億回の浮動小数点演算、1TFLOPS＝1,000GFLOPSとします。",
+          prompt: "クラスタ全体の理論上の最大演算性能は何TFLOPSですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "1コアの毎秒の演算数を求め、全ノードの総コア数を掛けてから単位をそろえましょう。",
+          options: ["6.4TFLOPS","0.32TFLOPS","0.8TFLOPS","6,400TFLOPS"],
+          answer: 0,
+          explanation: "2.5GHzは毎秒25億周期です。1コアは毎秒25億×8＝200億回の演算ができるので、20GFLOPSです。総コア数は20×16＝320なので、全体は20×320＝6,400GFLOPS＝6.4TFLOPSです。実際のプログラムでは、通信や待ちによってこの値を下回ることがあります。",
+          optionFeedback: ["","0.32TFLOPSは1ノードの16コア分です。ノードは20台あります。","総コア数とクロック周波数だけを掛けています。各周期に最大8回演算できます。","6,400の単位はGFLOPSです。TFLOPSに換算するときは1,000で割ります。"]
+        }
+      ],
+      "capacity-planning": [
+        {
+          context: "動画配信会社が繁忙期に備え、①変換サーバは1台のまま割り当てるCPUコアを4個から8個に増やし、②配信サーバは1台の性能を変えずに3台から6台に増やしました。繁忙期の終了後、③変換サーバを4コアに戻し、④配信サーバを3台に戻しました。",
+          prompt: "①から④の変更を、それぞれ何と呼びますか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "変更ごとに、1台の性能と台数のどちらを変えたか、増やしたか減らしたかを整理しましょう。",
+          options: ["①スケールアウト、②スケールアップ、③スケールイン、④スケールダウン","①スケールアップ、②スケールアウト、③スケールダウン、④スケールイン","①スケールアップ、②スケールアウト、③スケールイン、④スケールダウン","①スケールアウト、②スケールアップ、③スケールダウン、④スケールイン"],
+          answer: 1,
+          explanation: "変換サーバは台数を変えず、1台の性能を上げる①がスケールアップ、下げる③がスケールダウンです。配信サーバは同じ性能の機器を増やす②がスケールアウト、減らす④がスケールインです。",
+          optionFeedback: ["1台の性能の変更と、サーバ台数の変更が四つとも逆です。コアを増やしてもサーバは1台です。","","元に戻す操作が逆です。③は1台の性能を下げ、④は台数を減らしています。","増強時の用語が逆です。①では1台の性能を上げ、②ではサーバを追加しています。"]
+        },
+        {
+          context: "商品サイトで、同じ性能のWebサーバを増やして要求を均等に分けます。商品説明は各サーバが自分のメモリに保持し、互いに独立に表示できます。一方、限定品の注文は全て同じ在庫記録を更新し、共有DBが更新を1件ずつ順番に行います。現在、商品説明の表示ではWebサーバの処理能力が、注文の受付ではDBの在庫更新がそれぞれ上限に達しています。ほかの処理には余裕があります。",
+          prompt: "Webサーバだけを2倍にした直後、単位時間当たりの処理件数の上限は、二つの処理でそれぞれどう変わると考えられますか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "商品説明の表示と注文の受付で、現在上限に達している装置が今回の増設で増えるかを確かめましょう。",
+          options: ["商品説明も注文も、上限が上がる","商品説明の上限は変わらず、注文の上限が上がる","商品説明も注文も、上限は変わらない","商品説明の上限が上がり、注文の上限は変わらない"],
+          answer: 3,
+          explanation: "商品説明は各Webサーバのメモリから独立に読み出せるため、増設したサーバも並行して要求を処理できます。注文の上限を決めるのは、同じ在庫を順に更新するDBです。Webサーバを増やしても、この更新を1秒間に完了できる件数は増えません。",
+          optionFeedback: ["注文は増設後も同じDBの在庫更新を通るため、注文の上限は上がりません。","増やすのは商品説明の表示で上限に達したWebサーバです。在庫を更新するDBの能力は変わりません。","商品説明は共有DBにアクセスせず、追加したWebサーバでも独立に処理できます。",""]
+        },
+        {
+          context: "旅行サイトでは、利用者が入力した旅程の下書きを、担当Webサーバのメモリ内にあるセッションだけに保存しています。ブラウザはセッションIDだけを保持します。WebサーバAが下書きの保存完了を返した直後に停止し、そのメモリは読めません。負荷分散装置は次の要求を正常なBへ送ります。",
+          prompt: "この障害が起きても、利用者がBで保存済みの下書きの編集を続けられるようにするには、どの変更が必要ですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "Bが受け取るIDと、そのIDに対応する下書きの実体が、それぞれどこにあるかを考えましょう。",
+          options: ["保存完了を返す前に、Aの停止後もBが使える共通の保存先へ、IDと下書きを対応付けて記録する","通常は同じ利用者をAへ送り、Aが停止したときだけBへ送る","Aが下書きを保存した後、負荷分散装置にAの稼働状態を短い間隔で確認させる","Aのメモリに下書きを置いたまま、セッションIDの有効期間を延ばす"],
+          answer: 0,
+          explanation: "Bが編集を再開するには、ブラウザから届くIDを使って保存済みの下書きを読める必要があります。保存完了を通知する前に共通の保存先への書込みを済ませれば、直後にAが停止してもBが同じ下書きを取得できます。",
+          optionFeedback: ["","通常時の担当を固定しても、Aが停止するとBはAのメモリを読めません。","停止の検知を早めれば転送先は早く変えられますが、下書きの内容はBに渡りません。","有効なIDがあっても、そのIDに対応する下書きがAとともに失われます。"]
+        },
+        {
+          context: "オンライン講座の受講申込サイトでは、現在の要求件数は平均で毎分12,000件、最も混雑する時間帯は毎分18,000件です。次回はピーク時の利用者数が25％増え、その時間帯に1人が1分間に送る平均要求件数も20％増えると予測しています。",
+          prompt: "次回のピーク時に見込む要求件数は、1秒当たり平均何件ですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "現在のどの値を出発点にするかを決め、利用者数と1人当たりの要求件数の変化を順に反映しましょう。",
+          options: ["毎秒300件","毎秒375件","毎秒450件","毎秒435件"],
+          answer: 2,
+          explanation: "現在のピークは毎秒18,000÷60＝300件です。利用者数の増加で300×1.25＝375件、さらに1人当たりの要求件数も増えるので375×1.2＝450件です。利用者が増えた分にも1人当たりの増加が適用されます。",
+          optionFeedback: ["毎秒300件は現在のピークです。平均の毎分12,000件を基準に両方の増加を反映しても、次回のピークは見積もれません。","利用者数の25％増だけを反映しています。増加後の利用者全員について1人当たりの件数も20％増えます。","","25％と20％を足すと、増えた利用者の1人当たりの要求も増える分を数え落とします。"]
+        },
+        {
+          context: "配送状況を照会するサイトに、ピーク時は毎秒325件の要求が届きます。同じ性能のサーバを使い、1台当たり最大毎秒100件を処理できます。利用率は処理件数に比例し、要求を稼働中のサーバに均等に配分できます。1台が停止しても、残る各サーバの利用率を80％以下に保つことが条件です。ほかの装置には十分な余裕があります。",
+          prompt: "停止する可能性のある1台を含めて、合計で最低何台のサーバが必要ですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "利用率80％のときの1台の許容件数を出し、障害後に動いている必要がある台数を先に求めましょう。",
+          options: ["4台","5台","7台","6台"],
+          answer: 3,
+          explanation: "利用率80％では1台当たり毎秒100×0.8＝80件までです。325÷80＝4.0625なので、稼働中のサーバは5台必要です。1台が停止しても5台残すには合計6台です。合計5台では停止後に4台しか残らず、許容件数は毎秒320件で5件不足します。",
+          optionFeedback: ["4台のうち1台が停止すると、利用率80％以下で処理できるのは毎秒3×80＝240件までです。","5台は停止後に必要な台数です。要求数に20％を加えて最大能力で割る方法では、利用率80％以下を保証できません。","稼働する5台で利用率の上限は守れます。想定する同時停止は1台だけなので、追加は1台で足ります。",""]
+        },
+        {
+          context: "座席検索サービスのピークは毎秒340件です。Webサーバは3台で、各サーバの許容上限は毎秒140件です。要求は動作中のサーバに均等に分配します。検索1件につき共有DBで必ず2回の処理が必要で、DB全体の許容上限は毎秒600回です。Webサーバ1台が停止しても、全件を両方の許容上限内で処理したいと考えています。DBは稼働を続け、ほかの装置には余裕があります。",
+          prompt: "増設するWebサーバを既存と同じ性能とすると、条件を満たす変更案はどれですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "Webサーバが1台減った後の合計件数と、検索に必要な毎秒のDB処理回数を別々に計算しましょう。",
+          options: ["Webサーバを2台追加し、DBは現状のままにする","Webサーバを1台追加し、DBの上限を毎秒700回にする","Webサーバは現状のまま、DBの上限を毎秒800回にする","Webサーバを1台追加し、DBの上限を毎秒650回にする"],
+          answer: 1,
+          explanation: "1台停止後も毎秒340件を処理するには、340÷140を切り上げて3台の稼働が必要です。合計4台なら1台停止しても毎秒420件まで処理できます。DBには毎秒340×2＝680回の処理が必要です。Webサーバを1台追加し、DBの上限を毎秒700回にすれば両方を満たします。",
+          optionFeedback: ["Webサーバを増やしてもDBは毎秒600回のままです。検索に換算すると毎秒300件までです。","","DBには余裕ができますが、Webサーバは1台停止すると2台しか残らず、毎秒280件までです。","Webサーバの能力は足りますが、DBは毎秒680回必要なので毎秒30回分不足します。"]
+        }
+      ],
+      "system-tco": [
+        {
+          context: "受付システムの導入後に生じた費用を調べます。機器やサービスへの支払額、情報システム部門の運用作業費は既に集計しました。利用部門で通常業務ができなかった時間も、間接費として金額に換算する方針です。",
+          prompt: "総保有コストを求めるとき、未集計の間接費として追加するのはどれですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "誰の作業が止まり、その時間がどの費目に含まれているかを考えましょう。",
+          options: ["毎年、受付端末の保守会社に支払う契約料","障害の復旧を待つ間、別の業務もできなかった受付担当者の時間に相当する人件費","情報システム部門の担当者が通常の運用作業として障害対応に費やした人件費","利用件数に応じて事業者に支払うサービスの追加料金"],
+          answer: 1,
+          explanation: "受付担当者が復旧を待つ間に失った業務時間は、機器の保守料にも情報システム部門の作業費にも含まれていません。今回の方針では、受付担当者の待ち時間を合計して時間単価を掛け、間接費として加えます。同じ障害でも、復旧させる人の作業時間と、復旧を待つ人の時間は別に生じます。",
+          optionFeedback: ["保守会社への契約料は、集計済みのサービスへの支払額に含まれます。","","障害対応に当たった担当者の人件費は、情報システム部門の運用作業費に含まれています。","従量制の追加料金も、集計済みのサービスへの支払額です。"]
+        },
+        {
+          context: "工場の監視システムを3年間使って廃棄します。導入費は90万円、保守料は年18万円、回線料は月2万円です。保守契約とは別に、自社の担当者が毎月5時間作業します。作業単価は1時間4,000円で、最後に廃棄費6万円がかかります。これ以外の費用はありません。",
+          prompt: "3年間の総保有コストは何万円ですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "毎月の作業費を万円に直し、各費目を何回分（1回・3回・36回）計上するか決めましょう。",
+          options: ["222万円","288万円","384万円","294万円"],
+          answer: 3,
+          explanation: "自社作業は毎月5×4,000＝20,000円で、月2万円です。3年間に保守料は18×3＝54万円、回線料と作業費は（2＋2）×36＝144万円かかります。導入費と廃棄費はそれぞれ1回なので、90＋54＋144＋6＝294万円です。",
+          optionFeedback: ["月2万円の回線料と月2万円の自社作業費は別々に発生します。どちらか一方が36か月分抜けています。","運用が終わった後の廃棄費6万円も含めます。","導入費90万円が2回分含まれています。機器の導入は最初の1回です。",""]
+        },
+        {
+          context: "月に1回発生するシステム停止を、対策によって毎回36分から12分に短縮できます。停止中は15人全員がほかの業務もできません。業務時間の価値は1人1時間当たり3,000円とし、対策の前後で停止の回数も利用人数も変わりません。",
+          prompt: "対策によって1年間に減らせる利用者の待ち時間の損失は、合計何万円ですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "1回に何分短くなるかを求め、年間で何人分、何時間の業務ができるようになるか計算しましょう。",
+          options: ["21.6万円","10.8万円","32.4万円","1,296万円"],
+          answer: 0,
+          explanation: "1回当たりの短縮は36－12＝24分、時間に直すと24÷60＝0.4時間です。15人が年12回、それぞれ0.4時間ずつ作業できるので、合計72人時を取り戻せます。72×3,000＝216,000円、つまり21.6万円の削減です。",
+          optionFeedback: ["","10.8万円は対策後にも残る12分間の停止による年間損失です。","32.4万円は対策前の年間損失です。対策後にも毎月12分の停止が残ります。","24分に時間単価をそのまま掛けると60倍になります。24を60で割って時間に直します。"]
+        },
+        {
+          context: "1年間のサービス利用料は月10万円です。月額には事業者が毎月5時間かけて行うバックアップ作業が含まれます。復元テストは契約外なので、自社で毎月2時間行います。自社の作業単価は1時間5,000円です。初回にだけ利用者研修費6万円がかかり、これ以外の費用はありません。",
+          prompt: "初年度に計上する総額は何万円ですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "バックアップと復元テストを誰が担当し、どちらの作業費が請求額に含まれているかを整理しましょう。",
+          options: ["126万円","132万円","138万円","168万円"],
+          answer: 2,
+          explanation: "事業者のバックアップ作業は月額で支払うため、別に見積もるのは自社で行う復元テストです。毎月2×5,000＝10,000円で月1万円です。利用料と合わせた12か月分に初回の研修費を加え、（10＋1）×12＋6＝138万円となります。",
+          optionFeedback: ["利用料と研修費に加え、自社で行う復元テストに年12万円かかります。","月々の費用に加え、初年度には研修費6万円が1回かかります。","","事業者の作業5時間に自社の単価を掛けた年30万円が余分です。バックアップは月額料金に含まれます。"]
+        },
+        {
+          context: "同じ業務を行う購入案とレンタル案を比較します。導入時と終了時に一度ずつ支払う費用の合計は、購入案が153万円、レンタル案が45万円です。毎月の運用費は購入案が6万円、レンタル案が10万円です。利用期間は1か月単位で、どの月に終了しても各費用の単価は変わりません。",
+          prompt: "両案の総額が等しくなる利用期間と、購入案の総額が初めてレンタル案を下回る利用期間の組合せはどれですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "導入時と終了時の費用の合計額の差が毎月いくらずつ縮まるかを求め、差が0になる月と符号が変わる月を分けましょう。",
+          options: ["同額は26か月、購入案が下回るのは27か月","同額は27か月、購入案が下回るのは28か月","同額は27か月、購入案が下回るのも27か月","同額は28か月、購入案が下回るのは29か月"],
+          answer: 1,
+          explanation: "購入案は一度だけかかる費用が153－45＝108万円高く、毎月の運用費が10－6＝4万円安くなります。108÷4＝27か月ではどちらも315万円です。28か月になると購入案321万円、レンタル案325万円となり、初めて購入案の方が安くなります。",
+          optionFeedback: ["26か月では108－4×26＝4万円だけ購入案が高いままです。","","27か月では費用差がちょうど0円です。下回るにはもう1か月必要です。","28か月では既に購入案の方が4万円安くなっています。"]
+        },
+        {
+          context: "社内サービスを12か月利用します。最初の9か月は毎月100人、残り3か月は毎月160人が利用します。甲案は月8万円で100人まで利用でき、超過分は1人につき月500円です。バックアップは料金に含まれます。乙案は人数にかかわらず月7万円ですが、同じバックアップを自社で毎月5時間かけて行います。自社作業の単価は1時間4,000円で、ほかの費用は両案で同額です。",
+          prompt: "同じ範囲の業務を行うために必要な年間費用は、どちらが何万円安くなりますか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "人数が変わる前後で甲案の月額を分け、乙案には同じ業務を行うための自社作業費を足しましょう。",
+          options: ["甲案が12万円安い","乙案が21万円安い","乙案が24万円安い","甲案が3万円安い"],
+          answer: 3,
+          explanation: "甲案の超過料金は160人の月だけ（160－100）×500＝30,000円、つまり月3万円です。年間では8×9＋11×3＝105万円です。乙案は毎月5×4,000＝20,000円の自社作業があるので、年間で（7＋2）×12＝108万円です。共通費用を除いた差は108－105＝3万円で、甲案が安くなります。",
+          optionFeedback: ["甲案の基本料金だけなら年96万円ですが、最後の3か月に合計9万円の超過料金がかかります。","乙案の年84万円は利用料だけです。自社で行うバックアップが年24万円かかります。","甲案を毎月160人で計算すると年132万円になります。超過料金がかかるのは最後の3か月だけです。",""]
+        }
+      ],
+      "system-selection": [
+        {
+          reviewLesson: "processing-modes",
+          context: "博物館では、入場券ごとに利用できる読取機を1台に限定し、開館前にその日の有効な券の一覧を各読取機に配ります。開館中に一覧は変わりません。同じ券の2回目の利用は断り、本部との回線が切れても、読取りから250ミリ秒以内に毎回結果を表示します。本部への入場記録の送信は回線復旧後で構いません。",
+          prompt: "各工程の時間は最長値で、順に実行し、全てが最長になる場合があるとします。どの方法なら全ての条件を満たしますか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "回線が切れている間にどこで利用済みと判断できるか、表示までにどれだけかかるかを確かめましょう。",
+          options: ["本部で有効性と利用履歴を確認し、応答後に表示する。回線が正常なら合計180ミリ秒","現地で有効性だけを確認して100ミリ秒で表示し、重複は復旧後に本部で調べる","現地で有効性と利用履歴を調べるのに90ミリ秒、利用履歴の更新に60ミリ秒、表示に50ミリ秒を使い、未送信の記録は現地に残す","本部に80ミリ秒間問い合わせ、応答がなければ現地で有効性と利用履歴の確認・記録に130ミリ秒、表示に60ミリ秒を使う"],
+          answer: 2,
+          explanation: "同じ券は決まった読取機でしか使えず、当日の有効な券も現地で分かります。現地の履歴を更新してから結果を表示すれば、通信断の間も再利用を断れます。最長時間は90＋60＋50＝200ミリ秒で、250ミリ秒以内です。入場記録は復旧後に本部へ送れます。",
+          optionFeedback: ["回線断の間は本部からの応答を受け取れないため、表示の期限を守れません。","有効な券でも利用済みの可能性があります。後から重複を調べても2回目の入場を防げません。","","応答を待つ時間も含めると、通信断の際に80＋130＋60＝270ミリ秒かかる場合があります。"]
+        },
+        {
+          reviewLesson: "storage-raid",
+          context: "映像資料の原本を18TB保存しており、さらに5TB増える予定です。主装置は1台6TBのディスクを合計7台備え、うち1台を必ずホットスペアにします。残るディスクで一つのRAIDを構成し、参加する任意の2台が同時に故障しても主装置から読み出せること、誤削除時には前日終了時の原本を取り戻せることが条件です。管理領域と単位換算は無視します。",
+          prompt: "増加後の原本を全て保存でき、故障と誤削除の両方に備えられる案はどれですか。別装置を使う案では、別装置の容量は十分とします。",
+          thinkFirst: true,
+          thinkFirstPrompt: "予備を除いた台数で実効容量を求め、故障する2台の組合せと、削除前の版が残るかを確かめましょう。",
+          options: ["RAID6を構成し、毎日終了時の原本を別装置に退避して過去の版を残す","RAID5を構成し、毎日終了時の原本を別装置に退避して過去の版を残す","RAID10を構成し、毎日終了時の原本を別装置に退避して過去の版を残す","RAID6を構成し、別装置へ削除も即時に反映する複製だけを置く"],
+          answer: 0,
+          explanation: "必要容量は18＋5＝23TBです。予備を除く6台でRAID6を構成すると、実効容量は（6－2）×6＝24TBで、任意の2台が故障しても読み出せます。誤削除はRAIDにも反映されるので、前日終了時の版を別装置から戻します。",
+          optionFeedback: ["","容量は30TBありますが、RAID5で耐えられる参加ディスクの故障は1台までです。予備への復元前に2台を失うと読めません。","実効容量は6÷2×6＝18TBです。さらに、同じミラーの2台が同時に故障すると必要なデータを失います。","容量と故障耐性は足りますが、別装置にも削除が反映され、前日終了時の版を取り戻せません。"]
+        },
+        {
+          reviewLesson: "parallel-speedup",
+          context: "来場者数の予測計算を60秒以内に終えたいと考えています。最初に12秒の前処理を行い、次に1台なら108秒かかる計算を同じ性能の複数台に等分し、最後に6秒で結果をまとめます。前処理と集計は台数を増やしても短縮できません。1台のときはデータの受渡しは不要で、計算機を1台追加するごとに受渡し時間が4秒ずつ増えます。各工程と受渡しの時間は重なりません。",
+          prompt: "期限を満たすために使う計算機は、合計で最低何台ですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "台数で割る時間、台数に関係なく掛かる時間、追加した台数に応じて増える時間に分けましょう。",
+          options: ["2台","3台","5台","4台"],
+          answer: 3,
+          explanation: "n台での所要時間は、前処理と集計の18秒に、108÷n秒と4×（n－1）秒を足した値です。1台で126秒、2台で18＋54＋4＝76秒、3台で18＋36＋8＝62秒です。4台なら18＋27＋12＝57秒で初めて60秒以内になります。",
+          optionFeedback: ["並列計算だけなら54秒ですが、前処理・集計と受渡しにさらに22秒かかります。","前処理・計算・集計の合計は54秒ですが、受渡しの8秒を加えると62秒です。","5台なら55.6秒で期限を守れますが、4台でも57秒で間に合います。",""]
+        },
+        {
+          reviewLesson: "queue-wait",
+          context: "案内端末からの要求が、処理窓口が一つのサーバに毎秒平均10件到着します。待ち行列は定常状態のM/M/1に従い、平均サービス時間は80ミリ秒です。要求の送信と結果の受信に合わせて120ミリ秒かかります。通信とサーバでの待ち・処理は順に進み、ほかの時間は無視します。",
+          prompt: "端末が要求を送信し始めてから結果を受け取り終えるまでの平均応答時間は何ミリ秒ですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "到着率に合わせてサービス時間を秒に直して利用率を求め、サーバに滞在する時間と往復の通信時間を合計しましょう。",
+          options: ["320ミリ秒","520ミリ秒","400ミリ秒","440ミリ秒"],
+          answer: 1,
+          explanation: "80ミリ秒は0.08秒なので、利用率は10×0.08＝0.8です。1－0.8＝0.2を先に求めると、平均待ち時間は80×0.8÷0.2＝320ミリ秒です。処理の80ミリ秒と往復の120ミリ秒を加えると、320＋80＋120＝520ミリ秒です。",
+          optionFeedback: ["320ミリ秒は処理が始まるまでの待ち時間だけです。処理と通信の時間も必要です。","","400ミリ秒はサーバでの待ちと処理の合計です。端末までの往復の通信時間を加えます。","待ち時間と通信時間だけを足しています。待った後にサーバが処理する80ミリ秒も含めます。"]
+        },
+        {
+          reviewLesson: "capacity-planning",
+          context: "入場枠の検索がピーク時に毎秒410件あります。Webサーバは1台当たり最大毎秒240件で、1台が停止しても残る各台の利用率を80％以下に保ちます。要求は均等に分かれ、利用率は件数に比例します。共有DBでは検索1件につき3回の処理に加え、検索以外の業務で毎秒100回の処理が必要です。DBの現在の許容上限は毎秒1,200回で、ほかの装置には余裕があります。",
+          prompt: "Webサーバは合計で最低何台必要ですか。また、DBの許容上限を最低でも毎秒何回分引き上げる必要がありますか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "Webは1台が停止した後の許容件数を、DBは二つの業務が同時に必要とする処理回数を求めましょう。",
+          options: ["Webは3台、DBは毎秒130回増","Webは4台、DBは毎秒30回増","Webは4台、DBは毎秒130回増","Webは4台、DBは毎秒1,330回増"],
+          answer: 2,
+          explanation: "Webの1台の許容件数は毎秒240×0.8＝192件です。2台では384件、3台では576件なので、1台停止後に3台を残すには合計4台が必要です。DBは検索だけで毎秒410×3＝1,230回、ほかの業務を加えると1,330回です。現在の上限との差は1,330－1,200＝毎秒130回です。",
+          optionFeedback: ["3台用意しても1台が止まると残りは2台です。利用率80％以下では毎秒384件までとなり、26件不足します。","検索だけなら毎秒30回の増強で足りますが、ほかの業務の毎秒100回も同時に必要です。","","毎秒1,330回は増強後に必要な上限です。追加量は現在の毎秒1,200回を引いた分です。"]
+        },
+        {
+          reviewLesson: "availability",
+          context: "券売所から本部への通信には、稼働率がそれぞれ80％の回線2本のうち、少なくとも1本が必要です。どちらの回線を使っても、同じ中継装置1台を必ず通ります。中継装置の稼働率は95％です。回線2本と中継装置の稼働・停止は互いに独立で、経路の切替えは即時です。ほかに通信を止める要因はありません。",
+          prompt: "通信全体の稼働率は何％ですか。稼働率92％以上という基準を満たしますか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "回線2本だけで通信できない確率と、どちらの回線にも必要な中継装置の稼働率を分けて考えましょう。",
+          options: ["91.2％で、満たさない","94.24％で、満たす","96％で、満たす","60.8％で、満たさない"],
+          answer: 0,
+          explanation: "回線が2本とも停止する確率は0.2×0.2＝0.04です。少なくとも1本が使える確率は1－0.04＝0.96です。さらに共通の中継装置が必要なので、全体は0.96×0.95＝0.912、つまり91.2％です。基準に0.8ポイント届きません。",
+          optionFeedback: ["","各回線と中継装置を組にして2経路を独立と扱っています。中継装置は同じ1台で、止まると両方の経路が同時に使えません。","96％は回線部分だけの稼働率です。通信には中継装置の稼働も必要です。","0.8×0.8×0.95は回線2本とも稼働が必要な場合の値です。今回は1本あれば足ります。"]
+        },
+        {
+          reviewLesson: "system-tco",
+          context: "窓口システムでは年4回、故障時に待機系へ切り替えます。現状は1回15分、改善後は1回3分だけ業務が止まり、切替え後は修理中も業務ができます。停止中は職員50人全員がほかの仕事もできず、時間損失を1人1時間当たり4,000円で評価します。改善には初期費用15万円と月額1万円が追加で必要です。3年間、故障回数は変わらず、ほかの費用の差や割引、税は考慮しません。",
+          prompt: "職員の時間損失も含めた3年間の総費用は、改善によって現状よりいくら増減しますか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "切替え1回で短縮できる時間を金額に直し、3年分の節約額と追加費用を比べましょう。",
+          options: ["9万円減る","21万円減る","48万円減る","3万円増える"],
+          answer: 3,
+          explanation: "1回に短縮するのは15－3＝12分です。3年間で4×3＝12回なので、1人当たり12×12÷60＝2.4時間を取り戻せます。節約額は2.4×50×4,000＝480,000円、つまり48万円です。追加費用は1×36＋15＝51万円なので、総費用は51－48＝3万円増えます。",
+          optionFeedback: ["現状の時間損失60万円が全てなくなると計算しています。改善後にも毎回3分、3年間で12万円の損失が残ります。","月額費用を12か月分だけにすると追加費用は27万円になります。3年間の比較では36か月分を含めます。","48万円は職員の時間損失の削減額です。改善のために支払う初期費用と月額費用も加えます。",""]
+        },
+        {
+          reviewLesson: "capacity-planning",
+          contextId: "a4-selection-options",
+          context: "座席予約サービスの構成を選びます。受付サーバが1台停止しても毎秒260件以上を処理でき、同じ条件で測定したサービス全体の稼働率が99.90％以上であることが必須です。要求は稼働中のサーバに均等に分配でき、ほかの装置の処理能力は十分です。表の費用は各案の構成全体に対する金額で、初期費用1回と月額費用のほかに支払いはありません。割引や税は考慮しません。",
+          prompt: "必須条件を両方とも満たし、36か月間の総費用が最も安いのはどの案ですか。",
+          thinkFirst: true,
+          thinkFirstPrompt: "各案の総台数から1台を引いて障害時の能力を求め、実測稼働率も確認します。残った案の初期費用と36か月分の月額費用を合計しましょう。",
+          options: ["甲案","乙案","丙案","丁案"],
+          answer: 2,
+          explanation: "1台停止時の能力は、甲が2×125＝毎秒250件、乙が3×95＝毎秒285件、丙が4×65＝毎秒260件、丁が3×90＝毎秒270件です。甲は能力不足、乙は稼働率が99.88％で基準未満です。丙は両方の下限に一致し、丁も通ります。丙は3×36＋92＝200万円、丁は5×36＋25＝205万円なので、丙が5万円安くなります。",
+          optionFeedback: ["総費用は154万円で最安ですが、1台停止すると毎秒250件までとなり、毎秒10件不足します。","1台停止時の能力は十分ですが、実測稼働率99.88％は必要な99.90％に0.02ポイント届きません。","","必須条件は両方満たしますが、初期費用の低さだけでは決まりません。36か月では丙案より5万円高くなります。"]
         }
       ],
       "organization-decisions": [
