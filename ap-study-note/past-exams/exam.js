@@ -428,51 +428,91 @@
     setScope(scope);
     $("result-title").focus({preventScroll:true});
   }
+  // A single tool floats. With both open, reserve space beside or below the question.
+  let lastTool = "calculator";
+  function layoutTools() {
+    const panels = [$("calculator"), $("scratch")].filter(panel => !panel.hidden);
+    const paired = panels.length === 2;
+    const wasPaired = $("workspace").classList.contains("paired");
+    $("workspace").classList.toggle("paired", paired);
+    $("append-value").hidden = !paired || $("notes").readOnly;
+    $("note-status").textContent = "";
+    if (panels.length === 1) position(panels[0]);
+    if (paired !== wasPaired) revealCurrent();
+  }
   function closeTool(id, focus = false) {
+    if ($(id).hidden) return;
     const toggle = $(id === "calculator" ? "calc-toggle" : "note-toggle");
     $(id).hidden = true;
     toggle.setAttribute("aria-expanded","false");
-    if (focus) toggle.focus();
+    layoutTools();
+    const remaining = $(id === "calculator" ? "scratch" : "calculator");
+    if (!remaining.hidden) remaining.focus({preventScroll:true});
+    else if (focus) toggle.focus();
   }
   function closeTools() { closeTool("calculator"); closeTool("scratch"); }
   const resetCalc = window.attachAPCalculator?.($("calculator"), () => closeTool("calculator", true));
   if (!resetCalc) $("calc-toggle").hidden = true;
   function position(panel, x, y) {
-    panel.style.left = Math.max(0, Math.min(x, innerWidth - panel.offsetWidth)) + "px";
-    panel.style.top = Math.max(0, Math.min(y, innerHeight - panel.offsetHeight)) + "px";
+    const box = panel.getBoundingClientRect();
+    panel.style.left = Math.max(0, Math.min(x ?? box.left, innerWidth - box.width)) + "px";
+    panel.style.top = Math.max(0, Math.min(y ?? box.top, innerHeight - box.height)) + "px";
     panel.style.right = "auto";
   }
   for (const [id, key] of [["calculator","calc"],["scratch","note"]]) {
     const toggle = $(key+"-toggle"), panel = $(id), handle = panel.querySelector(".float-head");
     $(key+"-close").onclick = () => closeTool(id, true);
-    toggle.onclick = () => {
-      const open = panel.hidden;
-      closeTools();
-      if (!open) return;
+    toggle.onclick = event => {
+      if (!panel.hidden) return closeTool(id);
       panel.hidden = false;
       toggle.setAttribute("aria-expanded","true");
-      position(panel, panel.offsetLeft, panel.offsetTop);
-      (id === "scratch" ? $("notes") : panel).focus({preventScroll:true});
+      layoutTools();
+      // On touch, leave both panels visible until the learner taps the text area.
+      const edit = id === "scratch" && (event.pointerType !== "touch" || $("calculator").hidden);
+      (edit ? $("notes") : panel).focus({preventScroll:true});
     };
+    panel.addEventListener("focusin", () => { lastTool = id; });
     handle.onpointerdown = e => {
-      if (e.target.closest("button") || e.button) return;
+      if ($("workspace").classList.contains("paired") || e.target.closest("button") || e.button) return;
       handle.setPointerCapture(e.pointerId);
-      const dx = e.clientX - panel.offsetLeft, dy = e.clientY - panel.offsetTop;
+      const box = panel.getBoundingClientRect();
+      const dx = e.clientX - box.left, dy = e.clientY - box.top;
       handle.onpointermove = ev => position(panel, ev.clientX-dx, ev.clientY-dy);
       handle.onlostpointercapture = () => { handle.onpointermove = null; };
     };
     window.addEventListener("resize", () => {
-      if (!panel.hidden) position(panel, panel.offsetLeft, panel.offsetTop);
+      if (!panel.hidden && !$("workspace").classList.contains("paired")) position(panel);
     });
   }
   $("notes").oninput = () => {
+    $("note-status").textContent = "";
     const memo = $("notes").value;
     change(a => { a.memo = memo; });
+  };
+  $("append-value").onclick = () => {
+    const notes = $("notes"), value = $("calc-value").textContent;
+    if (!active() || notes.readOnly || $("append-value").hidden) return;
+    if (!value || !Number.isFinite(Number(value))) {
+      $("note-status").textContent = "計算エラーのため、追記できません。";
+      return;
+    }
+    const separator = notes.value && !notes.value.endsWith("\n") ? "\n" : "";
+    const memo = notes.value + separator + value;
+    if (memo.length > notes.maxLength) {
+      $("note-status").textContent = "メモの上限（1万字）を超えるため、追記できません。";
+      return;
+    }
+    if (!change(a => { a.memo = memo; })) return;
+    notes.value = memo;
+    notes.scrollTop = notes.scrollHeight;
+    $("note-status").textContent = "";
+    $("calculator").focus({preventScroll:true});
   };
   document.addEventListener("keydown", e => {
     if ($("workspace").hidden || $("confirm").open || e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "Escape") {
-      if (!$("scratch").hidden) closeTool("scratch", true);
+      if (!$(lastTool).hidden) closeTool(lastTool, true);
+      else if (!$("scratch").hidden) closeTool("scratch", true);
       else if (!$("calculator").hidden) closeTool("calculator", true);
       else if (compact.matches && !$("navigator").hidden) $("collapse").click();
       return;

@@ -10,10 +10,10 @@
       document.documentElement.dataset.theme = theme?.poison ? "poison" : theme?.standard;
     } catch {}
   </script>
-  <link rel="stylesheet" href="exam.css">
+  <link rel="stylesheet" href="exam.css?v=paired1">
   <script defer src="../calculator.js"></script>
   <script defer src="papers.js"></script>
-  <script defer src="exam.js"></script>
+  <script defer src="exam.js?v=paired1"></script>
 </head>
 <body>
   <div id="warning" role="alert" hidden></div>
@@ -106,6 +106,19 @@
           <button id="next">次の問</button>
         </div>
       </section>
+      <div id="exam-aids">
+        <section id="calculator" class="floating" aria-label="電卓" tabindex="-1" hidden>
+          <div class="float-head"><b>電卓</b><small>入力順<span>で計算</span></small><button id="calc-close" aria-label="電卓を閉じる">閉じる</button></div>
+          <div class="calc-display"><span id="calc-operation"></span><output id="calc-value" aria-label="電卓の表示">0</output></div>
+          <div class="calc-keys"></div>
+        </section>
+        <section id="scratch" class="floating" aria-label="メモ" tabindex="-1" hidden>
+          <div class="float-head"><label for="notes"><span>この試験の</span>メモ</label><button id="note-close" aria-label="メモを閉じる">閉じる</button></div>
+          <textarea id="notes" rows="10" maxlength="10000" spellcheck="false" aria-label="この試験のメモ"></textarea>
+          <button id="append-value" hidden>電卓の値を追記</button>
+          <p id="note-status" role="status"></p>
+        </section>
+      </div>
       <aside id="navigator" aria-labelledby="status-title">
         <div class="nav-head"><h2 id="status-title">解答状況</h2><button id="collapse">閉じる</button></div>
         <div id="counts"></div>
@@ -123,16 +136,6 @@
       <button id="show-map" aria-controls="navigator" aria-expanded="false">解答状況</button>
       <span id="compact-counts"></span>
     </div>
-    <section id="calculator" class="floating" aria-label="電卓" tabindex="-1" hidden>
-      <div class="float-head"><b>電卓</b><button id="calc-close">閉じる</button></div>
-      <div class="calc-display"><span id="calc-operation"></span><output id="calc-value" aria-label="電卓の表示">0</output></div>
-      <small>入力順で計算</small>
-      <div class="calc-keys"></div>
-    </section>
-    <section id="scratch" class="floating" aria-label="メモ" hidden>
-      <div class="float-head"><label for="notes">この試験のメモ</label><button id="note-close">閉じる</button></div>
-      <textarea id="notes" rows="10" maxlength="10000" spellcheck="false"></textarea>
-    </section>
   </main>
 
   <main id="results" class="wrap shelf" hidden>
