@@ -10,10 +10,11 @@
       document.documentElement.dataset.theme = theme?.poison ? "poison" : theme?.standard;
     } catch {}
   </script>
-  <link rel="stylesheet" href="exam.css?v=paired1">
+  <link rel="stylesheet" href="exam.css?v=results1">
   <script defer src="../calculator.js"></script>
   <script defer src="papers.js"></script>
-  <script defer src="exam.js?v=paired1"></script>
+  <script defer src="topics.js?v=1"></script>
+  <script defer src="exam.js?v=results1"></script>
 </head>
 <body>
   <div id="warning" role="alert" hidden></div>
@@ -88,6 +89,7 @@
             <p id="answer-judgement"></p>
             <h3>解説</h3>
             <p id="reason"></p>
+            <a id="review-lesson" target="_blank" rel="noopener" hidden></a>
             <p id="review-note"></p>
           </div>
           <div class="credit">
@@ -151,8 +153,27 @@
         <div><dt>全問解答後の見直し</dt><dd id="review-time"></dd></div>
       </dl>
     </section>
+    <section id="breakdown" aria-labelledby="breakdown-title" hidden>
+      <div class="breakdown-head">
+        <h2 id="breakdown-title">成績の内訳</h2>
+        <div class="filters" role="group" aria-label="集計方法">
+          <button id="by-field" aria-pressed="true">分野別</button>
+          <button id="by-chapter" aria-pressed="false">章・単元別</button>
+        </div>
+      </div>
+      <p id="breakdown-info" class="subtle"></p>
+      <p class="subtle">正答率には未解答も含みます。正答率を押すと問題一覧が開き、不正解・未解答の件数からは該当する問題だけを復習できます。</p>
+      <div id="breakdown-rows" class="panel"></div>
+    </section>
     <section>
-      <h2>解答と解説</h2>
+      <h2 id="solutions" tabindex="-1">解答と解説</h2>
+      <div id="group-filter" hidden>
+        <strong id="group-label"></strong>
+        <div class="group-controls">
+          <button id="back-to-group">内訳に戻る</button>
+          <button id="clear-group">全80問に戻す</button>
+        </div>
+      </div>
       <div class="filters" role="group" aria-label="問題の絞り込み">
         <button data-scope="all">すべて</button>
         <button data-scope="wrong">不正解</button>

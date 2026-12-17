@@ -10,6 +10,9 @@
   const temporary = new Map(), explanations = new Map();
   const choices = [...$("choices").children];
   const filters = [...document.querySelectorAll("[data-scope]")];
+  const topics = window.APExamTopics;
+  const groups = new Map(), expanded = new Set();
+  let group, breakdownPath, byChapter = false;
   let attempt, index = 0, scope = "all", zoom = 100, confirmAction;
   let desktopMap = true, nextDeadline = Infinity;
   const element = (tag, text, cls = "") => {
@@ -205,7 +208,7 @@
     revealCurrent();
   }
   function revealCurrent() {
-    if (!$("navigator").hidden) $("numbers").children[index]?.scrollIntoView({block:"nearest"});
+    if (!$("navigator").hidden) $("numbers").querySelector("[aria-current]")?.scrollIntoView({block:"nearest"});
   }
   $("show-map").onclick = () => setMap(true);
   $("collapse").onclick = () => { setMap(false); $("show-map").focus(); };
@@ -237,7 +240,14 @@
     const a = attempt;
     choices.forEach(btn => btn.setAttribute("aria-pressed", a.answers[index] === btn.textContent));
     $("flag").setAttribute("aria-pressed", a.flags[index]);
-    $("numbers").replaceChildren(...indices.map(i => overviewButton(i, false)));
+    const order = group ? steps() : indices;
+    $("numbers").replaceChildren(...order.map(i => overviewButton(i, false)));
+    $("meter").hidden = $("milestone").hidden = $("next-blank").parentElement.hidden = !!group;
+    if (group) {
+      $("counts").textContent = group.name + "　" + scopeName[scope] + " " + order.length + "問";
+      $("compact-counts").textContent = scopeName[scope] + "の復習　" + (order.indexOf(index)+1) + " / " + order.length;
+      return;
+    }
     $("counts").textContent = countText(a);
     $("compact-counts").textContent = answered(a) + "/80　未解答 " + (size - answered(a)) + "　⚑ " + marked(a);
     if (a.first) $("compact-counts").append(element("small", "初回完答 " + firstTime(a)));
@@ -255,8 +265,8 @@
   $("next-blank").onclick = () => findNext(i => !attempt.answers[i]);
   $("next-marked").onclick = () => findNext(i => attempt.flags[i]);
 
-  function filtered(which) {
-    return indices.filter(i => {
+  function filtered(which, source = group?.ids || indices) {
+    return source.filter(i => {
       if (which === "wrong") return attempt.answers[i] && !correct(attempt,i);
       if (which === "blank") return !attempt.answers[i];
       if (which === "flag") return attempt.flags[i];
@@ -269,8 +279,9 @@
     if (active()) {
       if (!change(a => { a.cursor = i; })) return;
     } else {
+      if (group && !group.ids.includes(i)) return;
       if (!filtered(scope).includes(i)) scope = "all";
-      history.replaceState(null, "", "#" + pathOf(attempt) + "/" + scope + "/" + (i+1));
+      history.replaceState(null, "", "#" + resultPath() + "/" + (i+1));
     }
     index = i;
     if (compact.matches) setMap(false);
@@ -371,11 +382,18 @@
       $("answer-judgement").textContent = status + "　｜　" + label;
       $("answer-judgement").className = correct(a,index) ? "right" : "wrong";
       $("review-value").textContent = (a.flags[index] ? "⚑ " : "") + "解答 " + value + "　正解 " + key;
-      $("review-note").textContent = scope === "all" ? "" : scopeName[scope] + "の復習　" + (order.indexOf(index)+1) + " / " + order.length;
+      $("review-note").textContent = !group && scope === "all" ? "" :
+        (group ? group.name + "　" : "") + scopeName[scope] + "の復習　" + (order.indexOf(index)+1) + " / " + order.length;
+      const unit = groups.get("u" + topics?.questions?.[a.paper]?.[index]);
+      $("review-lesson").hidden = !unit;
+      if (unit) lessonLink($("review-lesson"), unit, "教材で復習　");
       $("answer-pdf").href = paper.answerUrl;
       showExplanation(a, index);
     } else {
       $("answer-pdf").removeAttribute("href");
+      $("review-lesson").hidden = true;
+      $("review-lesson").removeAttribute("href");
+      $("review-lesson").replaceChildren();
       for (const id of ["answer-judgement","reason","review-value","review-note"]) $(id).replaceChildren();
     }
     loadImage();
@@ -386,8 +404,148 @@
     tick();
   }
   const scopeName = {all:"すべて", wrong:"不正解", blank:"未解答", flag:"見直し"};
+  // Keep the original /scope/question links valid. An optional ~key narrows the scope.
+  const resultPath = () => pathOf(attempt) + "/" + scope + (group ? "~" + group.key : "");
+  function prepareGroups(path, key) {
+    groups.clear();
+    group = null;
+    if (breakdownPath !== path) {
+      breakdownPath = path;
+      byChapter = false;
+      expanded.clear();
+    }
+    if (!attempt?.ended) return;
+    function add(key, name, i, chapter) {
+      if (!groups.has(key)) groups.set(key, {key, name, ids: [], chapter});
+      groups.get(key).ids.push(i);
+    }
+    // IPAの解答例のT/M/S区分。教材の章番号から試験分野を推定しない。
+    const fields = ["テクノロジ系", "マネジメント系", "ストラテジ系"];
+    const codes = topics?.questions?.[attempt.paper];
+    const mapped = codes?.length === size && codes.every(code =>
+      topics.units?.[code]?.[0] && topics.chapters?.[code.split("-")[0]]);
+    $("by-chapter").disabled = !mapped;
+    for (const i of indices) {
+      const field = i < 50 ? 0 : i < 60 ? 1 : 2;
+      add("f" + field, fields[field], i);
+      if (!mapped) continue;
+      const code = codes[i], chapter = code.split("-")[0];
+      add("c" + chapter, "A-" + chapter + "　" + topics.chapters[chapter], i, chapter);
+      add("u" + code, "A-" + code + "　" + topics.units[code][1], i, chapter);
+    }
+    group = groups.get(key);
+    if (group) {
+      byChapter = !!group.chapter;
+      if (group.key.startsWith("u")) expanded.add(group.chapter);
+    }
+    if (!mapped) byChapter = false;
+  }
+  function lessonLink(link, unit, prefix = "") {
+    link.textContent = prefix + unit.name + " ↗";
+    link.href = "../#" + topics.units[unit.key.slice(1)][0];
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.setAttribute("aria-label", unit.name + "の教材を新しいタブで開く");
+  }
+  function groupRow(item, label) {
+    const row = element("div", "", "group-row");
+    row.dataset.group = item.key;
+    const total = item.ids.length, right = item.ids.filter(i => correct(attempt,i)).length;
+    const rate = element("button", "", "group-rate");
+    const percent = Math.round(1000 * right / total) / 10 + "%";
+    rate.setAttribute("aria-label", item.name + "　" + total + "問中" + right + "問正解　正答率" + percent + "　問題一覧を表示");
+    rate.append(element("span", right + " / " + total + "問正解"), element("strong", percent));
+    const bar = element("span", "", "rate-track");
+    bar.setAttribute("aria-hidden", "true");
+    const fill = element("span", "");
+    fill.style.width = 100 * right / total + "%";
+    bar.append(fill);
+    rate.append(bar);
+    rate.onclick = () => selectGroup(item, "all");
+    row.append(label, rate);
+    const actions = element("div", "", "group-actions");
+    for (const which of ["wrong","blank"]) {
+      const count = filtered(which, item.ids).length;
+      const text = scopeName[which] + " " + count;
+      const action = element(count ? "button" : "span", text, which);
+      if (count) {
+        action.setAttribute("aria-label", item.name + "　" + text + "問を復習");
+        action.onclick = () => selectGroup(item, which);
+      }
+      actions.append(action);
+    }
+    row.append(actions);
+    return row;
+  }
+  function showBreakdown(chapters) {
+    byChapter = chapters;
+    $("breakdown").hidden = false;
+    $("by-field").setAttribute("aria-pressed", !chapters);
+    $("by-chapter").setAttribute("aria-pressed", chapters);
+    $("breakdown-info").textContent = chapters
+      ? "各問を最も関連の深い1単元に分類しました（本サイト独自）。章名を押すと単元別の成績と教材へのリンクが開きます。"
+      : $("by-chapter").disabled ? "教材の分類を読み込めませんでした。ページを再読み込みしてください。"
+      : "IPAの解答例にある3分野で集計しています。";
+    const list = $("breakdown-rows");
+    list.replaceChildren();
+    if (!chapters) {
+      for (const item of groups.values()) {
+        if (!item.chapter) list.append(groupRow(item, element("strong", item.name)));
+      }
+      return;
+    }
+    // Iterate in textbook order, leaving out units with no questions in this paper.
+    for (const chapter of Object.keys(topics.chapters)) {
+      const item = groups.get("c" + chapter);
+      if (!item) continue;
+      const toggle = element("button", item.name, "chapter-toggle");
+      const units = element("div", "", "unit-rows");
+      units.id = "units-" + chapter;
+      toggle.setAttribute("aria-controls", units.id);
+      function setOpen(open) {
+        if (open) expanded.add(chapter);
+        else expanded.delete(chapter);
+        toggle.setAttribute("aria-expanded", open);
+        units.hidden = !open;
+        if (!open || units.childElementCount) return;
+        for (const code of Object.keys(topics.units)) {
+          const unit = groups.get("u" + code);
+          if (unit?.chapter !== chapter) continue;
+          const link = element("a", "");
+          lessonLink(link, unit);
+          units.append(groupRow(unit, link));
+        }
+      }
+      setOpen(expanded.has(chapter));
+      toggle.onclick = () => setOpen(units.hidden);
+      list.append(groupRow(item, toggle), units);
+    }
+  }
+  $("by-field").onclick = () => showBreakdown(false);
+  $("by-chapter").onclick = () => showBreakdown(true);
+  function focusSolutions() {
+    $("solutions").focus({preventScroll:true});
+    $("solutions").scrollIntoView({block:"start"});
+  }
+  function selectGroup(item, which) {
+    group = item;
+    setScope(which);
+    history.replaceState(null, "", "#" + resultPath());
+    if (which === "all") focusSolutions();
+    else openReview(filtered(which)[0]);
+  }
+  $("clear-group").onclick = () => selectGroup(null, "all");
+  $("back-to-group").onclick = () => {
+    if (group.key.startsWith("u")) expanded.add(group.chapter);
+    showBreakdown(!!group.chapter);
+    const row = $("breakdown-rows").querySelector('[data-group="' + group.key + '"]');
+    row.scrollIntoView({block:"center"});
+    row.querySelector(".group-rate").focus({preventScroll:true});
+  };
   function setScope(which) {
     scope = filtered(which).length ? which : "all";
+    $("group-filter").hidden = !group;
+    $("group-label").textContent = group?.name || "";
     for (const button of filters) {
       const name = button.dataset.scope, count = filtered(name).length;
       button.textContent = scopeName[name] + " " + count;
@@ -399,14 +557,14 @@
   filters.forEach(button => {
     button.onclick = () => {
       setScope(button.dataset.scope);
-      history.replaceState(null, "", "#" + pathOf(attempt) + "/" + scope);
+      history.replaceState(null, "", "#" + resultPath());
     };
   });
   function openReview(i) {
-    location.hash = pathOf(attempt) + "/" + scope + "/" + (i+1);
+    location.hash = resultPath() + "/" + (i+1);
   }
   $("to-score").onclick = () => {
-    history.replaceState(null, "", "#" + pathOf(attempt) + "/" + scope);
+    history.replaceState(null, "", "#" + resultPath());
     route();
   };
   function showResults() {
@@ -425,8 +583,10 @@
     $("result-memo").hidden = !a.memo;
     $("result-memo").open = false;
     $("result-memo").querySelector("p").textContent = a.memo;
+    showBreakdown(byChapter);
     setScope(scope);
-    $("result-title").focus({preventScroll:true});
+    if (group) focusSolutions();
+    else $("result-title").focus({preventScroll:true});
   }
   // A single tool floats. With both open, reserve space beside or below the question.
   let lastTool = "calculator";
@@ -570,6 +730,8 @@
       $("calc-operation").textContent = "";
     }
     attempt = saved ? expire(saved) : null;
+    const [status, key] = (filter || "").split("~");
+    prepareGroups(path, key);
     const review = attempt?.ended && indices.includes(Number(question)-1);
     $("library").hidden = !!attempt;
     $("workspace").hidden = !attempt || (!!attempt.ended && !review);
@@ -581,9 +743,10 @@
       library();
       return;
     }
-    scope = attempt.ended && Object.hasOwn(scopeName,filter) ? filter : "all";
+    scope = attempt.ended && Object.hasOwn(scopeName,status) ? status : "all";
     if (attempt.ended && !review) return showResults();
     index = review ? Number(question) - 1 : attempt.cursor;
+    if (review && group && !group.ids.includes(index)) group = null;
     if (review && !filtered(scope).includes(index)) scope = "all";
     setMap(!compact.matches && desktopMap);
     showQuestion();
