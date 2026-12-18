@@ -2,6 +2,14 @@
   "timezone": "Asia/Tokyo",
   "updates": [
     {
+      "id": "20261218-abc-patterns",
+      "at": "2026-12-18 19:44",
+      "title": "ABCの過去問からアルゴリズムの使い方を187例追加しました",
+      "category": "アルゴリズム・AtCoder Library",
+      "text": "問題の見分け方、時間とメモリ、入力例と出力例、実行できるC++23のコードを追加しました。検索欄に「ABC211 D」「最短経路の本数」などを入れると、関連する例から過去問を開けます。AtCoder Libraryの目次では、Union-Find・Fenwick Tree・セグメント木の基本操作も読めます。",
+      "published": true
+    },
+    {
       "id": "20261215-integer-choice",
       "at": "2026-12-15 12:12",
       "title": "累積和などで long long と __int128 を選べるようにしました",

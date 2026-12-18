@@ -9,6 +9,7 @@ import re
 import textwrap
 import unicodedata
 from algorithm_patterns import add_patterns
+from abc_patterns import add_abc_patterns
 from operation_metadata import enrich
 from license_bundle import with_bundled_licenses
 from security_policy import with_security_policy
@@ -16,7 +17,6 @@ from security_policy import with_security_policy
 ROOT = pathlib.Path(__file__).resolve().parent
 PUBLIC = "https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference"
 GROUPS = []
-HIDDEN_GROUPS = {"dsu", "fenwick", "segtree"}
 
 
 WIDE_DECIMAL = """// 128ビット整数を10進数で出力するための変換
@@ -310,7 +310,10 @@ for desc, code, cost, note in [
     ("頂点aのグループの代表頂点を求める", "int root = D.leader(a);", "ならし O(α(N))", "代表は最小頂点とは限らず、結合で変わる"),
     ("全グループの頂点一覧を得る", "vector<vector<int>> groups = D.groups();", "O(N)", ""),
 ]:
-    add(g, desc, code, cost, "int N = 5;" if code.startswith("atcoder") else "atcoder::dsu D(5); int a = 0, b = 1; D.merge(0, 1);", note, includes="#include <atcoder/dsu>\n")
+    setup = "int N = 5;" if code.startswith("atcoder") else "atcoder::dsu D(5); int a = 0, b = 1;"
+    if not code.startswith(("atcoder", "D.merge")):
+        setup += " D.merge(a, b);"
+    add(g, desc, code, cost, setup, note, includes="#include <atcoder/dsu>\n")
 
 g = group("acl", "fenwick", "fenwick_tree：1点加算・区間和", "BITとも呼ぶ。0始まり、区間の右端は含まない。初期値はすべて0。sumはlong long内に収まるようにする。")
 for desc, code, cost, setup, note in [
@@ -1129,7 +1132,7 @@ def compact_highlighting(packed):
 
 
 def generate():
-    groups = [g for g in display_groups() if g["key"] not in HIDDEN_GROUPS]
+    groups = display_groups()
     for g in groups:
         for item in g["items"]:
             if "// Reference:" not in item["full"]:
@@ -1139,6 +1142,7 @@ def generate():
         elif g["key"] == "scc":
             g["keywords"] = "強連結成分 strongly connected components Kosaraju"
     add_patterns(groups, program, PUBLIC, WIDE_DECIMAL)
+    add_abc_patterns(groups, PUBLIC, gojuon_key)
     enrich(groups)
     limits = limits_sections()
     limits.insert(2, dict(key="memory-calculator", title="メモリ計算機", tool="memory", content="<p>コンテナを選択してメモリ容量を計算する。配列（vector）は一次元／二次元を切り替えられる。set・multiset・map・unordered_set・unordered_mapにも対応し、管理領域込みの推定容量を選択式のメモリ制限と比較する。</p>"))
@@ -1191,6 +1195,8 @@ def generate():
         else:
             if page == "std":
                 lines += ["**コンテナ**：vector・string・set・map・queue・stack・deque・priority_queue・pair・tuple", "", "**操作関数**：sort・reverse・rotate・fill・unique・二分探索・集計・数値計算・入出力", ""]
+            if page == "algo":
+                lines += ["関連問題のある例は手法を試せるように入出力を簡略化しています。各問題の提出形式はリンク先で確認してください。", ""]
             if page == "acl":
                 lines += ["**ACLのヘッダが必要です。** ローカルでは `atcoder` フォルダの親を `-I` に指定します。", "", "[公式ドキュメント](https://atcoder.github.io/ac-library/production/document_ja/index.html)", ""]
             for g in groups:
@@ -1203,8 +1209,18 @@ def generate():
                         for case in (item, *item.get("extras", [])):
                             definition = "（"+case["cost_definition"]+"）" if case.get("cost_definition") else ""
                             lines += ["### "+case["title"], "", case.get("cue", case["desc"]), "",
-                                      "**例**　"+case["example"], "",
+                                      ("**入出力**　" if case.get("problems") else "**例**　")+case["example"], "",
                                       "計算量 "+case["time"]+"　メモリ "+case["memory"]+definition, ""]
+                            if case.get("problems"):
+                                lines += ["**入力例**", "", "```text", case["input"].rstrip(), "```", "",
+                                          "**出力例**", "", "```text", case["expected"].rstrip(), "```", ""]
+                                links = []
+                                for task in case["problems"]:
+                                    link = f'[{task["label"]}]({task["url"]})'
+                                    if task["editorial"]:
+                                        link += f'（[解説]({task["editorial"]})）'
+                                    links.append(link)
+                                lines += ["**関連問題**　"+" ・ ".join(links), ""]
                             if case["note"]:
                                 lines += [case["note"], ""]
                             if "wide" in case:

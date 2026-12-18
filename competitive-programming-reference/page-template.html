@@ -74,6 +74,22 @@ main>.section>h2{display:flex;align-items:center;justify-content:space-between;g
 .algorithm-group>summary .algorithm-level{float:right;margin-left:10px}
 .algorithm-group>summary:hover,.algorithm-group[open]>summary{background:var(--tint);color:var(--accent)}
 .algorithm-group .side-link{margin-left:15px;border-left:1px solid var(--line);border-radius:0 5px 5px 0}
+.case-switch{margin:14px 0}
+.case-switch>summary{cursor:pointer;padding:8px 10px;border-radius:5px;color:var(--accent);background:var(--tint);font-size:14px;overflow-wrap:anywhere}
+.case-switch>summary small{display:inline-block;margin-inline-start:8px;font-size:12px}
+.case-switch[open]>.problem-types{margin-top:6px}
+.practice{margin:12px 0;font-size:13px;overflow-wrap:anywhere}
+.practice p{margin:6px 0}
+.practice summary{cursor:pointer;color:var(--accent);padding:6px 0}
+.practice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.practice-grid pre{font-size:13px;line-height:1.5;max-height:220px;margin:0;padding:10px;overflow:auto;white-space:pre;background:var(--code);color:var(--ink)}
+.practice-grid figure{min-width:0;margin:0}
+.practice-grid figcaption{color:var(--muted);margin-bottom:4px}
+.practice-links{display:flex;align-items:baseline;gap:2px 14px;flex-wrap:wrap;margin:10px 0 4px;font-size:13px}
+.practice-links span{display:inline-flex;gap:8px;align-items:baseline}
+.practice-links a{display:inline-block;padding:6px 0;color:var(--accent);text-underline-offset:3px}
+.practice-links a+a{font-size:12px}
+.practice-hint{color:var(--muted);font-size:12px}
 .problem-types{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
 .problem-types a{padding:6px 10px;border:1px solid var(--line);border-radius:5px;color:var(--ink);text-decoration:none;font-size:13px}
 .problem-types a:hover,.problem-types a[aria-current]{border-color:var(--accent);color:var(--accent);background:var(--tint)}
@@ -98,7 +114,7 @@ footer .code-permission pre{white-space:pre-wrap;overflow-wrap:anywhere}
 </head>
 <body>
 <header>
-<div class="topbar"><a class="brand" href="index.html" style="color:inherit;text-decoration:none">ネジキチートシート</a><div class="search-wrap"><input id="search" type="search" autocomplete="off" spellcheck="false" aria-label="全カテゴリから検索" placeholder="ダイクストラ法…"><button type="button" class="clear" id="clear" aria-label="検索を消す">Esc</button><p class="search-help">関数名でも、日本語でも検索できます。例：reverse／逆順</p></div><a class="source-link" id="source" href="https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference" target="_blank" rel="noopener">GitHub ↗</a><div class="theme-controls"><button type="button" class="theme" id="theme" aria-label="配色を切り替える">明 / 暗</button><button type="button" class="theme" id="poison" aria-label="毒の配色を切り替える" aria-pressed="false">毒</button></div></div>
+<div class="topbar"><a class="brand" href="index.html" style="color:inherit;text-decoration:none">ネジキチートシート</a><div class="search-wrap"><input id="search" type="search" autocomplete="off" spellcheck="false" aria-label="全カテゴリから検索" placeholder="ダイクストラ法、ABC211 D…"><button type="button" class="clear" id="clear" aria-label="検索を消す">Esc</button><p class="search-help">関数名・日本語・ABCの問題番号で検索できます。</p></div><a class="source-link" id="source" href="https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference" target="_blank" rel="noopener">GitHub ↗</a><div class="theme-controls"><button type="button" class="theme" id="theme" aria-label="配色を切り替える">明 / 暗</button><button type="button" class="theme" id="poison" aria-label="毒の配色を切り替える" aria-pressed="false">毒</button></div></div>
 <nav class="tabs" aria-label="カテゴリ"><a class="tab" data-page="std" href="index.html#std">標準ライブラリ</a><a class="tab" data-page="acl" href="index.html#acl">AtCoder Library</a><a class="tab" data-page="algo" href="index.html#algo">アルゴリズム</a><a class="tab" data-page="limits" href="index.html#limits">計算量・メモリ</a><a class="mobile-editor-link" href="mobile-editor.html">スマホ用エディタ</a><a class="tab" data-page="notes" href="index.html#notes">更新履歴・メモ</a></nav>
 </header>
 <div class="layout"><aside id="sidebar" aria-label="目次"></aside><main id="main"></main></div>
@@ -180,18 +196,33 @@ function algorithmKey(g,item){
     // 既存の代表例の URL は変えず、追加例には個別のリンクを付ける。
     return item===g.items[0]?g.key:item.id;
 }
+function practiceExample(item){
+    if(!item.problems)return '<p class="algorithm-example"><span>例</span>'+esc(item.example)+'</p>';
+    const sample=(label,text)=>'<figure><figcaption>'+label+'</figcaption><pre>'+esc(text.trimEnd())+'</pre></figure>';
+    const link=(url,text,title)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'" title="'+esc(title)+'">'+esc(text)+'</a>';
+    const links=item.problems.map(p=>'<span>'+link(p.url,p.label,p.title)+
+        (p.editorial?link(p.editorial,'解説',p.label+' の解説'):'')+'</span>').join('');
+    return '<div class="practice"><p>'+esc(item.example)+'</p>'+
+        '<details><summary>入力例・出力例</summary><div class="practice-grid">'+
+        sample('入力例',item.input)+sample('出力例',item.expected)+'</div></details>'+
+        '<nav class="practice-links" aria-label="関連するABCの問題">関連問題'+links+'</nav>'+
+        '<p class="practice-hint">コードは練習用です。リンク先の問題とは入出力や条件が異なる場合があります。</p></div>';
+}
 function algorithmSection(g,item){
     const base=g.items[0],key=algorithmKey(g,item);
-    const choices=base.extras?'<nav class="problem-types" aria-label="問題の形">'+[base,...base.extras].map(option=>{
+    let choices=base.extras?'<nav class="problem-types" aria-label="問題の形">'+[base,...base.extras].map(option=>{
         const current=option===item?' aria-current="page"':'';
         return '<a href="#algo/'+algorithmKey(g,option)+'"'+current+'>'+esc(option.title)+'</a>';
     }).join('')+'</nav>':'<p class="algorithm-objective">'+esc(item.title)+'</p>';
+    if(base.extras?.length>=5){
+        choices='<details class="case-switch"><summary>'+esc(item.title)+'<small>他の使い方を選ぶ</small></summary>'+choices+'</details>';
+    }
     const definition=item.cost_definition?'　（'+esc(item.cost_definition)+'）':'';
     return '<section class="section algo" id="'+g.key+'"><h2>'+esc(g.title)+
         '<a href="#algo/'+key+'" aria-label="この項目のリンク">#</a></h2>'+choices+
         '<article class="algorithm-entry" id="'+item.id+'">'+
         '<p class="algorithm-purpose">'+esc(item.cue||item.desc)+'</p>'+
-        '<p class="algorithm-example"><span>例</span>'+esc(item.example)+'</p>'+
+        practiceExample(item)+
         '<p class="algorithm-cost">計算量 '+esc(item.time)+'　 /　 メモリ '+esc(item.memory)+definition+'</p>'+
         (item.note?'<p class="section-note">'+esc(item.note)+'</p>':'')+integerChoice(item)+fullCode(item)+'</article></section>';
 }
@@ -335,10 +366,16 @@ let algorithmLevel='';
 let openGroup=null;
 let mobileIndexOpen=true;
 const isMobile=()=>matchMedia("(max-width:750px)").matches;
-function librarySection(g,i){return '<section class="section" id="'+i.id+'"><h2>'+esc(i.desc)+'</h2>'+operation(i)+'</section>';}
+const aclExamples={dsu:'union-find',fenwick:'fenwick-tree',segtree:'segment-tree'};
+function librarySection(g,i){
+    const intro=aclExamples[g.key]?'<p class="section-note">'+esc(g.note)+
+        ' <a class="related-example" href="#algo/'+aclExamples[g.key]+'">問題での使い方を見る</a></p>':'';
+    return '<section class="section" id="'+i.id+'"><h2>'+esc(i.desc)+'</h2>'+intro+operation(i)+'</section>';
+}
 function limitSection(s){return '<section class="section limits'+(s.tool?' calculator-section':'')+'" id="'+s.key+'"><h2>'+esc(s.title)+'</h2>'+ (s.tool==='time'?timeTool():s.tool==='memory'?memoryTool():s.content)+'</section>';}
-const algorithmAliases={bfs:['BFS'],dfs:['DFS'],knapsack:['ナップサック'], 'bit-enumeration':['bit全探索']};
+const algorithmAliases={'union-find':['DSU','UnionFind','Union-Find'],'fenwick-tree':['BIT','Fenwick Tree'],'zero-one-bfs':['01BFS'],'segment-tree':['segtree','セグ木'],bfs:['BFS'],dfs:['DFS'],knapsack:['ナップサック'], 'bit-enumeration':['bit全探索']};
 const algorithmLevels={"factorial":"B","dfs":"C","connected-components":"C","bipartite":"D","floyd-warshall":"D","run-length":"C","imos": "C", "sieve": "C", "scc": "E", "grid-bfs": "C", "answer-binary-search": "D", "lis-quadratic": "C", "lis-binary-search": "E", "coordinate-compression": "C", "two-pointers": "C", "permutation-enumeration": "C", "prime-factorization": "C", "primality-trial": "B", "dijkstra": "D", "doubling": "E", "stair-dp": "C", "knapsack": "D", "topological-sort": "D", "prefix-sum-2d": "C", "bfs": "C", "bit-enumeration": "C", "equal-pair-count": "C", "divisors": "B", "prefix-sum": "C"};
+for(const g of DATA.groups)if(g.level)algorithmLevels[g.key]=g.level;
 function algorithmRows(g,searching){
     const base=g.items[0],aliases=algorithmAliases[g.key]||[];
     const name=[g.title,g.reading,...aliases,g.keywords].join(' ');
@@ -359,7 +396,7 @@ function algorithmRows(g,searching){
             }
         }
         const key=algorithmKey(g,item);
-        const title=grouped?item.title:searching&&!byName&&base.extras?g.title+' ／ '+item.title:g.title;
+        const title=grouped?item.title:searching&&!byName&&(base.extras||item.problems)?g.title+' ／ '+item.title:g.title;
         rows.push({page:'algo',key,parent:g.key,title,rank,label:searching?'アルゴリズム':'五十音順',
             group:grouped?g.key:'',groupTitle:g.title,viewTitle:item===base?g.title:item.title+' | '+g.title,
             renderBody:()=>algorithmSection(g,item)});
@@ -372,8 +409,8 @@ function levelMark(level){
 function homeLinks(){
     const hints={
         std:'vector・文字列・ソート・二分探索',
-        acl:'modint・累乗・文字列の照合',
-        algo:'累積和・グラフ・動的計画法',
+        acl:'Union-Find・区間集計・modint',
+        algo:'累積和・グラフ・DP・ABCの活用例',
         limits:'実行回数とメモリ使用量の計算機',
         editor:'C++の入力・下書き・コピー',
         notes:'変更点と制作者のメモ'
@@ -397,6 +434,7 @@ function cppSearch(text){
         ['vector','vector'],['string','string'],['set','set'],['multiset','set'],
         ['map','map'],['unordered_map','map'],['priority_queue','priority-queue'],
         ['queue','queue'],['stack','queue'],['deque','queue'],['pair','pair'],
+        ['dsu','dsu'],['fenwick_tree','fenwick'],['segtree','segtree'],
         ['modint','modint'],['modint998244353','modint'],['modint1000000007','modint']
     ]);
     const group=containers.get(type);
@@ -412,7 +450,8 @@ function cppSearch(text){
 function render(){
     query=$('#search').value.trim();const searching=!!query;
     const api=cppSearch(searchText(query));
-    normalizedQuery=api.term;
+    normalizedQuery=api.term.replace(/\babc[\s_-]*(\d{1,3})[\s_-]*(ex|[a-h])\b/g,
+        (_,n,letter)=>'abc'+n.padStart(3,'0')+letter);
     searchWords=normalizedQuery.split(/\s+/);
     document.querySelectorAll('.tab').forEach(b=>{b.classList.toggle('active',b.dataset.page===page);b.setAttribute('aria-current',b.dataset.page===page?'page':'false');});
     revealActiveCategory();
@@ -450,7 +489,7 @@ function render(){
     let sideHTML=tools.length?'<div class="toc-tools" aria-label="計算機">'+tools.sort((a,b)=>a.key==='memory-calculator'?-1:b.key==='memory-calculator'?1:0).map(r=>'<a class="side-link" href="#'+r.page+'/'+r.key+'">'+esc(r.title)+'</a>').join('')+'</div>':'',label='',currentGroup='';
     const groupEnd=searching?'</div>':'</details>';
     for(const r of rows.filter(r=>searching||!r.tool)){
-        if(r.label!==label){if(currentGroup){sideHTML+=groupEnd;currentGroup='';}sideHTML+='<div class="side-label'+(r.label==='五十音順'?' algorithm-label':'')+'"><span>'+esc(r.label)+'</span>'+(r.label==='五十音順'&&!searching?'<span class="algorithm-filter"><span>登場目安</span><select class="algorithm-level-select" aria-label="登場目安で絞り込み">'+['','B','C','D','E'].map(level=>'<option value="'+level+'"'+(algorithmLevel===level?' selected':'')+'>'+(level||'全て')+'</option>').join('')+'</select></span>':'')+'</div>';label=r.label;}
+        if(r.label!==label){if(currentGroup){sideHTML+=groupEnd;currentGroup='';}sideHTML+='<div class="side-label'+(r.label==='五十音順'?' algorithm-label':'')+'"><span>'+esc(r.label)+'</span>'+(r.label==='五十音順'&&!searching?'<span class="algorithm-filter"><span>登場目安</span><select class="algorithm-level-select" aria-label="登場目安で絞り込み">'+['','B','C','D','E','F'].map(level=>'<option value="'+level+'"'+(algorithmLevel===level?' selected':'')+'>'+(level||'全て')+'</option>').join('')+'</select></span>':'')+'</div>';label=r.label;}
         if(!matchesLevel(r))continue;
         if((r.group||'')!==currentGroup){
             if(currentGroup)sideHTML+=groupEnd;
@@ -555,7 +594,7 @@ document.addEventListener('click',e=>{
         else $('#sidebar').scrollTop+=delta;
         return;
     }
-    const link=e.target.closest('.side-link,.problem-types a');
+    const link=e.target.closest('.side-link,.problem-types a,.related-example');
     if(!link||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey){return;}
     e.preventDefault();
     const href=link.getAttribute('href');
@@ -568,12 +607,12 @@ document.addEventListener('click',e=>{
     if(!setReferenceLocation(selectedTocHref))return;
     const fromSearch=!!query;
     if(fromSearch)$('#search').value='';
-    jumpFromHash(!fromSearch);
+    jumpFromHash(!fromSearch&&!link.matches('.related-example'));
     if(!isMobile()&&page==='algo')revealSelectedLink();
 });
 document.addEventListener('change',e=>{
     if(!e.target.matches('.algorithm-level-select'))return;
-    algorithmLevel=['B','C','D','E'].includes(e.target.value)?e.target.value:'';
+    algorithmLevel=['B','C','D','E','F'].includes(e.target.value)?e.target.value:'';
     const scope=e.target.closest('.mobile-index')?'.mobile-index':'#sidebar';
     const scroll=$('#sidebar').scrollTop;
     render();

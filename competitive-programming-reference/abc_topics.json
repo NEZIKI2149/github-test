@@ -1,0 +1,3507 @@
+{
+  "p0": {
+    "title": "Union-Findで辺追加と連結性を扱う",
+    "cue": "辺の追加後に2頂点が同じ組か、組に何人いるかを調べる。異なる組を merge したときだけ成分数が1減る。辺の削除しかない場合は逆順に追加する。α(N) は逆アッカーマン関数で、実用上は非常に小さい。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC177 D",
+        "abc177_d",
+        "Friends",
+        ""
+      ],
+      [
+        "ABC097 D",
+        "arc097_b",
+        "Equals",
+        ""
+      ],
+      [
+        "ABC157 D",
+        "abc157_d",
+        "Friend Suggestions",
+        ""
+      ],
+      [
+        "ABC120 D",
+        "abc120_d",
+        "Decayed Bridges",
+        ""
+      ]
+    ]
+  },
+  "p1": {
+    "title": "Fenwick Treeで更新を含む区間和を求める",
+    "cue": "配列の1点が何度も変わると累積和の作り直しは重い。差をaddし、半開区間の和をsum(l,r)で取る。値を添字にすると、直前までに見た自分より大きい値の個数を数えて転倒数を計算できる。",
+    "keywords": "BIT 一点更新 区間和 一点加算 フェニックツリー",
+    "problems": [
+      [
+        "ABC190 F",
+        "abc190_f",
+        "Shift and Inversions",
+        ""
+      ],
+      [
+        "ABC174 F",
+        "abc174_f",
+        "Range Set Query",
+        ""
+      ],
+      [
+        "ABC452 F",
+        "abc452_f",
+        "Interval Inversion Count",
+        ""
+      ]
+    ]
+  },
+  "p2": {
+    "title": "セグメント木で更新と区間集計を両立する",
+    "cue": "結合演算と空区間の値を決め、1点を変更しながら区間を集計する。ABC157 Eなら文字をビットに変え、ORと1のビット数で種類数を求める。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC157 E",
+        "abc157_e",
+        "Simple String Queries",
+        ""
+      ],
+      [
+        "ABC185 F",
+        "abc185_f",
+        "Range Xor Query",
+        ""
+      ],
+      [
+        "ABC339 E",
+        "abc339_e",
+        "Smooth Subsequence",
+        ""
+      ],
+      [
+        "ABC476 E",
+        "abc476_e",
+        "Min-Max Swap",
+        ""
+      ]
+    ]
+  },
+  "p3": {
+    "title": "組合せ nCr と重複組合せを何度も求める",
+    "cue": "法 P が素数で、階乗が必要な最大の添字が P 未満なら、階乗と逆階乗を前計算できる。重複組合せ nHr は n+r−1 個の位置から r 個を選ぶため、n+r−1 まで必要。",
+    "keywords": "modint 逆元 逆階乗 組み合わせ nHr",
+    "problems": [
+      [
+        "ABC034 C",
+        "abc034_c",
+        "経路",
+        ""
+      ],
+      [
+        "ABC021 D",
+        "abc021_d",
+        "多重ループ",
+        ""
+      ],
+      [
+        "ABC110 D",
+        "abc110_d",
+        "Factorization",
+        ""
+      ],
+      [
+        "ABC145 D",
+        "abc145_d",
+        "Knight",
+        ""
+      ]
+    ]
+  },
+  "p4": {
+    "title": "BFSで最短距離と一緒に最短経路の本数を数える",
+    "cue": "始点の通り数を1にする。初めて距離が決まったら親の通り数を入れ、同じ最短距離で来たときも加算する。キューに入れるのは初回だけ。",
+    "keywords": "経路数 通り数 最短路数",
+    "problems": [
+      [
+        "ABC021 C",
+        "abc021_c",
+        "正直者の高橋くん",
+        ""
+      ],
+      [
+        "ABC211 D",
+        "abc211_d",
+        "Number of Shortest paths",
+        ""
+      ]
+    ]
+  },
+  "p5": {
+    "title": "部分和が作れるか判定し、選び方も復元する",
+    "cue": "和sを作れるかを真偽値で持つ。ABC271 Dでは各カードから表か裏を必ず一つ選び、最後に目標値から前の行を逆にたどって選択を復元する。枚数制限がある場合は残枚数も管理する。",
+    "keywords": "復元 経路復元 部分和問題",
+    "problems": [
+      [
+        "ABC204 D",
+        "abc204_d",
+        "Cooking",
+        ""
+      ],
+      [
+        "ABC271 D",
+        "abc271_d",
+        "Flip and Adjust",
+        ""
+      ],
+      [
+        "ABC286 D",
+        "abc286_d",
+        "Money in Hand",
+        ""
+      ]
+    ]
+  },
+  "p6": {
+    "title": "DFSの帰りに訪問印や個数を元に戻す",
+    "cue": "経路に入った頂点に印を付け、戻るときに外す。別の枝では同じ頂点を再び使える。全頂点を始点に試すと、完全グラフでは単純パスの数が N! の規模になる。",
+    "keywords": "バックトラック rollback",
+    "problems": [
+      [
+        "ABC317 C",
+        "abc317_c",
+        "Remembering the Days",
+        ""
+      ],
+      [
+        "ABC198 E",
+        "abc198_e",
+        "Unique Color",
+        ""
+      ],
+      [
+        "ABC448 D",
+        "abc448_d",
+        "Integer-duplicated Path",
+        ""
+      ]
+    ]
+  },
+  "p7": {
+    "title": "累積和の余りが等しい端点を数える",
+    "cue": "区間和がMの倍数なら両端の累積和の余りが等しい。最初に余り0を1件登録し、今の余りの件数を答えに足してから登録する。ABC146 Eでは各項から1を引き、長さがK未満の区間に絞る。ABC200 Cでは元の値を余りで分類する。",
+    "keywords": "合同式 余り部分和 mod",
+    "problems": [
+      [
+        "ABC105 D",
+        "abc105_d",
+        "Candy Distribution",
+        ""
+      ],
+      [
+        "ABC146 E",
+        "abc146_e",
+        "Rem of Sum is Num",
+        ""
+      ],
+      [
+        "ABC200 C",
+        "abc200_c",
+        "Ringo's Favorite Numbers 2",
+        ""
+      ]
+    ]
+  },
+  "c7": {
+    "title": "重なった区間と接する区間をまとめる",
+    "cue": "左端でソートし、次の左端が現在の右端以下なら右端を大きい方に延ばし、離れていれば現在の区間を確定する。半開区間の和集合は端が一致しても併合でき、雨量記録では時刻を先に 5 分単位で外側に丸める。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC256 D",
+        "abc256_d",
+        "Union of Interval",
+        ""
+      ],
+      [
+        "ABC001 D",
+        "abc001_4",
+        "感雨時刻の整理",
+        ""
+      ]
+    ]
+  },
+  "p9": {
+    "title": "開始時刻と締切を持つ仕事をできるだけ多く選ぶ",
+    "cue": "処理時間が1の仕事を開始順に見て、開始済みのものを締切の早い順に選ぶ。期限切れは捨て、候補が空なら次の開始時刻へ飛ぶ。全件を処理できるか聞かれた場合は期限切れが一つでもあれば失敗。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC325 D",
+        "abc325_d",
+        "Printing Machine",
+        ""
+      ],
+      [
+        "ABC214 E",
+        "abc214_e",
+        "Packing Under Range Regulations",
+        ""
+      ]
+    ]
+  },
+  "a20": {
+    "title": "コストが0か1の辺で最短距離を求める",
+    "cue": "辺の重みが 0 または 1 のとき、距離が改善した頂点を重み 0 なら deque の先頭、1 なら末尾に入れる。無料移動と壁破壊の最小回数に使う。",
+    "keywords": "01 BFS 0–1 BFS 0-1BFS",
+    "problems": [
+      [
+        "ABC400 D",
+        "abc400_d",
+        "Takahashi the Wall Breaker",
+        "https://atcoder.jp/contests/abc400/editorial/12668"
+      ],
+      [
+        "ABC213 E",
+        "abc213_e",
+        "Stronger Takahashi",
+        "https://atcoder.jp/contests/abc213/editorial/2397"
+      ],
+      [
+        "ABC176 D",
+        "abc176_d",
+        "Wizard in Maze",
+        ""
+      ],
+      [
+        "ABC481 D",
+        "abc481_d",
+        "Autopilot",
+        ""
+      ]
+    ]
+  },
+  "a42": {
+    "title": "bit DP で巡回費用を最小化",
+    "cue": "ABC180 E は訪問済み集合と最後の都市ごとに最小費用を持ち、全都市を訪れて出発点に戻る。ABC274 E は任意で寄れる加速地点も集合に含め、現在の速度を求める。 順列全探索のO(N!)から、代表的な巡回型ではO(N²·2^N)に減らせる。",
+    "keywords": "TSP 巡回セールスマン 最短ハミルトン閉路",
+    "problems": [
+      [
+        "ABC180 E",
+        "abc180_e",
+        "Traveling Salesman among Aerial Cities",
+        "https://atcoder.jp/contests/abc180/editorial/249"
+      ],
+      [
+        "ABC274 E",
+        "abc274_e",
+        "Booster",
+        "https://atcoder.jp/contests/abc274/editorial/5020"
+      ]
+    ]
+  },
+  "p24": {
+    "title": "グリッドの島・穴を数え、盤面外との連結を調べる",
+    "cue": "未訪問の対象マスから探索するたびに島が一つ増える。穴を判定する場合は盤面を一周広げ、外側から届かない空白を探す。4近傍と8近傍を分ける。",
+    "keywords": " 洪水塗りつぶし flood fill",
+    "problems": [
+      [
+        "ABC325 C",
+        "abc325_c",
+        "Sensors",
+        ""
+      ],
+      [
+        "ABC219 E",
+        "abc219_e",
+        "Moat",
+        ""
+      ]
+    ]
+  },
+  "p33": {
+    "title": "同じ組の人への移動を仮想頂点で表す",
+    "cue": "組ごとに仮想頂点を作り、メンバー全員と結ぶ。人→組→人の2辺で1手なので、BFS の距離を2で割る。必要な辺は延べ人数分で済む。",
+    "keywords": "超頂点 ハブ",
+    "problems": [
+      [
+        "ABC302 F",
+        "abc302_f",
+        "Merge Set",
+        ""
+      ],
+      [
+        "ABC463 E",
+        "abc463_e",
+        "Roads and Gates",
+        ""
+      ]
+    ]
+  },
+  "a25": {
+    "title": "各頂点から出る辺が1本のときに閉路と到達数を求める",
+    "cue": "ABC296 E は入次数 0 の頂点を繰り返し除き、閉路上の頂点数を数える。ABC357 E は各閉路の長さを初期値にし、除去の逆順に到達可能な頂点数を求めて合計する。",
+    "keywords": "入次数 枝刈り 閉路検出",
+    "problems": [
+      [
+        "ABC296 E",
+        "abc296_e",
+        "Transition Game",
+        "https://atcoder.jp/contests/abc296/editorial/6116"
+      ],
+      [
+        "ABC357 E",
+        "abc357_e",
+        "Reachability in Functional Graph",
+        "https://atcoder.jp/contests/abc357/editorial/10185"
+      ]
+    ]
+  },
+  "p17": {
+    "title": "同じ記号へ飛べるワープを1回だけ展開する",
+    "cue": "記号ごとに移動先をまとめる。同じ費用で全候補へ行けるなら、その記号の最短距離が初めて確定したときに一覧を使い切る。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC184 E",
+        "abc184_e",
+        "Third Avenue",
+        ""
+      ],
+      [
+        "ABC436 D",
+        "abc436_d",
+        "Teleport Maze",
+        ""
+      ]
+    ]
+  },
+  "p20": {
+    "title": "周期検出で移動の前半と繰り返しを分ける",
+    "cue": "各状態を初めて訪れた手数と、そこまでの合計を記録する。2度目に同じ状態に来たら、残りを周期の商と余りに分ける。始点が一つなら表が小さく済む。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC167 D",
+        "abc167_d",
+        "Teleporter",
+        ""
+      ],
+      [
+        "ABC179 E",
+        "abc179_e",
+        "Sequence Sum",
+        ""
+      ],
+      [
+        "ABC241 E",
+        "abc241_e",
+        "Putting Candies",
+        ""
+      ],
+      [
+        "ABC258 E",
+        "abc258_e",
+        "Packing Potatoes",
+        ""
+      ]
+    ]
+  },
+  "p12": {
+    "title": "最小全域木を作るKruskal法",
+    "cue": "費用の小さい順に、異なる成分を結ぶ辺だけを採用する。空港や港の利用が任意なら、使う交通手段の組合せごとに対応する仮想頂点を加えて最小費用を比較する。",
+    "keywords": "最小全域樹",
+    "problems": [
+      [
+        "ABC218 E",
+        "abc218_e",
+        "Destruction",
+        ""
+      ],
+      [
+        "ABC270 F",
+        "abc270_f",
+        "Transportation",
+        ""
+      ],
+      [
+        "ABC065 D",
+        "arc076_b",
+        "Built?",
+        ""
+      ]
+    ]
+  },
+  "p15": {
+    "title": "木で親・深さ・部分木サイズをまとめて求める",
+    "cue": "親を記録しながら訪問順を作り、逆順に各部分木の結果を親へ渡す。往路で祖先からの加算を伝え、復路では子の人数や最良値を集める。",
+    "keywords": "部分木の大きさ 根付き木",
+    "problems": [
+      [
+        "ABC138 D",
+        "abc138_d",
+        "Ki",
+        ""
+      ],
+      [
+        "ABC026 C",
+        "abc026_c",
+        "高橋君の給料",
+        ""
+      ],
+      [
+        "ABC220 F",
+        "abc220_f",
+        "Distance Sums 2",
+        ""
+      ]
+    ]
+  },
+  "a27": {
+    "title": "木の直径から全頂点を訪れる最短距離を求める",
+    "cue": "非負の重みの木を二度探索して直径の両端を求める。ABC361 E は全頂点を一度以上訪れ、始点に戻る必要がないので、最短距離は辺の重みの総和の 2 倍から直径を引く。ABC267 F はどちらかの端点へ K 辺進めるかを調べる。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC361 E",
+        "abc361_e",
+        "Tree and Hamilton Path 2",
+        "https://atcoder.jp/contests/abc361/editorial/10329"
+      ],
+      [
+        "ABC267 F",
+        "abc267_f",
+        "Exactly K Steps",
+        "https://atcoder.jp/contests/abc267/editorial/4714"
+      ]
+    ]
+  },
+  "a21": {
+    "title": "状態を増やした最短路",
+    "cue": "ABC277 E は頂点とスイッチを押した回数の偶奇を組にし、切替え 0・移動 1 の 0-1 BFS で解ける。ABC395 E は辺の向きを状態に加え、反転コストを含めて Dijkstra で解く。",
+    "keywords": "拡張BFS 状態拡張 多層グラフ",
+    "problems": [
+      [
+        "ABC277 E",
+        "abc277_e",
+        "Crystal Switches",
+        "https://atcoder.jp/contests/abc277/editorial/5204"
+      ],
+      [
+        "ABC395 E",
+        "abc395_e",
+        "Flip Edge",
+        "https://atcoder.jp/contests/abc395/editorial/12609"
+      ]
+    ]
+  },
+  "a16": {
+    "title": "辺削除を逆順の追加に変える Union-Find",
+    "cue": "全辺を削除した状態から逆順に戻す。各辺を戻す直前が、その辺を削除した直後に対応する。両端が別成分なら、成分サイズの積だけ非連結の組数を減らす。",
+    "keywords": "逆再生 逆順 オフライン 動的連結性",
+    "problems": [
+      [
+        "ABC264 E",
+        "abc264_e",
+        "Blackout 2",
+        "https://atcoder.jp/contests/abc264/editorial/4583"
+      ],
+      [
+        "ABC120 D",
+        "abc120_d",
+        "Decayed Bridges",
+        ""
+      ]
+    ]
+  },
+  "p10": {
+    "title": "逆向きのDijkstraで往復や乗り換えを最適化する",
+    "cue": "有向辺を逆向きにすると、各地点からゴールまでの最短距離を一度で求められる。往路と復路、乗り換え前と後を各候補地点で足す。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC035 D",
+        "abc035_d",
+        "トレジャーハント",
+        ""
+      ],
+      [
+        "ABC325 E",
+        "abc325_e",
+        "Our clients, please wait a moment",
+        ""
+      ]
+    ]
+  },
+  "a15": {
+    "title": "連結成分ごとの頂点数と辺数",
+    "cue": "ABC292 D では各成分で辺数と頂点数が等しいかを判定する。ABC350 D では各成分で頂点数を n とし、n(n−1)/2 から現在の辺数を引いて追加可能な辺を数える。 木なら辺数は頂点数より1少ない。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC292 D",
+        "abc292_d",
+        "Unicyclic Components",
+        "https://atcoder.jp/contests/abc292/editorial/5873"
+      ],
+      [
+        "ABC350 D",
+        "abc350_d",
+        "New Friends",
+        "https://atcoder.jp/contests/abc350/editorial/9811"
+      ]
+    ]
+  },
+  "p23": {
+    "title": "順序が一意か判定し、依存関係の最少日数を出す",
+    "cue": "入次数0の候補が同時に2個以上あれば順序は一意でない。日数を求める場合は親の日数の最大値に1を足す。未処理頂点が残れば閉路がある。",
+    "keywords": "DAG 一意性 最長経路",
+    "problems": [
+      [
+        "ABC291 E",
+        "abc291_e",
+        "Find Permutation",
+        ""
+      ],
+      [
+        "ABC139 E",
+        "abc139_e",
+        "League",
+        ""
+      ]
+    ]
+  },
+  "c19": {
+    "title": "グリッドの 8 方向を調べる",
+    "cue": "縦横の変化量をそれぞれ −1、0、1 から選び、両方 0 の組だけを除く。隣接数なら 1 歩、一直線の文字列なら同じ方向に k 歩進め、配列を読む前に盤内か確認する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC075 B",
+        "abc075_b",
+        "Minesweeper",
+        ""
+      ],
+      [
+        "ABC302 B",
+        "abc302_b",
+        "Find snuke",
+        ""
+      ],
+      [
+        "ABC241 C",
+        "abc241_c",
+        "Connect 6",
+        ""
+      ]
+    ]
+  },
+  "c27": {
+    "title": "スタックで末尾の削除や合体を繰り返す",
+    "cue": "左から要素を積み、新しい一致が末尾にだけ生じるときは必要な長さだけ確認して削除・合体する。合体後も条件が続く限り繰り返し、操作ごとに要素数が減るため全体の繰り返しは線形回で済む。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC328 D",
+        "abc328_d",
+        "Take ABC",
+        ""
+      ],
+      [
+        "ABC351 C",
+        "abc351_c",
+        "Merge the balls",
+        ""
+      ]
+    ]
+  },
+  "p30": {
+    "title": "全体加算をまとめて最小値を取り出す",
+    "cue": "一括加算分を別変数に置き、追加時に引いて格納し、取り出し時に戻す。後から入れた値に過去の加算を適用しない。ABC471 D では初期残量から開始時刻を引いて最大ヒープに保存し、取り出す時刻を足して上限 V で切る。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC212 D",
+        "abc212_d",
+        "Querying Multiset",
+        ""
+      ],
+      [
+        "ABC471 D",
+        "abc471_d",
+        "Chargers",
+        ""
+      ]
+    ]
+  },
+  "a3": {
+    "title": "単調スタックで区間最大値の総和を更新",
+    "cue": "右端を伸ばし、新しい高さ以下の候補をまとめる。高さと担当区間の個数を持つと、最大値の合計も差分更新できる。",
+    "keywords": "monotonic stack 単調増加 単調減少",
+    "problems": [
+      [
+        "ABC359 E",
+        "abc359_e",
+        "Water Tank",
+        "https://atcoder.jp/contests/abc359/editorial/10262"
+      ]
+    ]
+  },
+  "c29": {
+    "title": "反転フラグと deque で両端に追加",
+    "cue": "反転のたびに真偽値だけを切り替え、逆向きなら先頭と末尾への追加操作を入れ替える。途中で全体を並べ直す必要がなく、最後に向きに従って 1 度だけ読み出せばよい。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC158 D",
+        "abc158_d",
+        "String Formation",
+        ""
+      ],
+      [
+        "ABC066 C",
+        "arc077_a",
+        "pushpush",
+        ""
+      ]
+    ]
+  },
+  "p27": {
+    "title": "同じ値と個数をまとめ、途中まで取り出すキュー",
+    "cue": "同じ値の巨大な連続追加を1件で保持する。取り出しでは要求数と先頭の残数の小さい方だけを消費し、使い切った塊だけを捨てる。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC247 D",
+        "abc247_d",
+        "Cylinder",
+        ""
+      ],
+      [
+        "ABC413 C",
+        "abc413_c",
+        "Large Queue",
+        ""
+      ]
+    ]
+  },
+  "c4": {
+    "title": "同じ値を一括置換して合計を直す",
+    "cue": "値 b をすべて c に変えるとき、合計に (c−b)×頻度[b] を足し、b の個数を c に移す。b = c の場合は何もせず、掛け算の前に 64 ビット整数へ変換する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC171 D",
+        "abc171_d",
+        "Replacing",
+        ""
+      ]
+    ]
+  },
+  "a0": {
+    "title": "更新付き mex",
+    "cue": "長さ N なら答えは 0〜N に収まる。各値の出現回数と欠けている値の集合を持ち、更新で回数が 0 と 1 の間を動いたときだけ集合を直す。",
+    "keywords": "minimum excludant 最小除外数 最小の非負整数",
+    "problems": [
+      [
+        "ABC330 E",
+        "abc330_e",
+        "Mex and Update",
+        "https://atcoder.jp/contests/abc330/editorial/7752"
+      ]
+    ]
+  },
+  "c3": {
+    "title": "窓や得点表の種類数を差分更新",
+    "cue": "対象に入る値の頻度を増やし、外れる値の頻度が 0 になったら map から消す。正の頻度だけを残せば、固定長の窓をずらす場合も得点を更新する場合も map.size() が種類数になる。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC210 C",
+        "abc210_c",
+        "Colorful Candies",
+        ""
+      ],
+      [
+        "ABC343 D",
+        "abc343_d",
+        "Diversity of Scores",
+        ""
+      ]
+    ]
+  },
+  "c5": {
+    "title": "逆順列で値から現在位置を引く",
+    "cue": "値が重複しない順列なら pos[a[i]] = i を初期化し、位置と値を双方向に引けるようにする。交換後は動いた 2 要素の pos だけ更新すれば、毎回の探索が不要になる。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC217 C",
+        "abc217_c",
+        "Inverse of Permutation",
+        ""
+      ],
+      [
+        "ABC250 C",
+        "abc250_c",
+        "Adjacent Swaps",
+        ""
+      ]
+    ]
+  },
+  "a1": {
+    "title": "順序付き多重集合で前後 K 個をたどる",
+    "cue": "ABC241 D では K ≤ 5。X 以下の大きい方から K 番目なら upper_bound(X) から K 回戻る。X 以上の小さい方からなら lower_bound(X) から K−1 回進む。端を越える前に打ち切る。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC241 D",
+        "abc241_d",
+        "Sequence Query",
+        "https://atcoder.jp/contests/abc241/editorial/3453"
+      ]
+    ]
+  },
+  "p22": {
+    "title": "1つ前の選択を記録する小さな状態のDP",
+    "cue": "次の選択を制限する直前の値や種類だけを状態にする。ABC149 DではK手前の手が制約になるので添字をKで割った余りで分けてから使う。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC245 C",
+        "abc245_c",
+        "Choose Elements",
+        ""
+      ],
+      [
+        "ABC242 C",
+        "abc242_c",
+        "1111gal password",
+        ""
+      ],
+      [
+        "ABC149 D",
+        "abc149_d",
+        "Prediction and Restriction",
+        ""
+      ]
+    ]
+  },
+  "p11": {
+    "title": "グリッド上の経路数・到達可否・最大値を求める",
+    "cue": "上と左の両方を計算してから、経路数なら足し算、最高得点なら最大値でまとめる。障害物では到達不能に戻す。経路数の余りが0でも到達できることがある。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC232 D",
+        "abc232_d",
+        "Weak Takahashi",
+        ""
+      ],
+      [
+        "ABC175 E",
+        "abc175_e",
+        "Picking Goods",
+        ""
+      ],
+      [
+        "ABC183 E",
+        "abc183_e",
+        "Queen on Grid",
+        ""
+      ]
+    ]
+  },
+  "p34": {
+    "title": "メモ化再帰で必要な状態だけを計算する",
+    "cue": "引数が巨大でも、商で縮む遷移なら実際に現れる引数の種類は少ないことがある。計算済みの答えを辞書に保存し、同じ状態に戻る式は先に整理する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC275 D",
+        "abc275_d",
+        "Yet Another Recursive Function",
+        ""
+      ],
+      [
+        "ABC340 C",
+        "abc340_c",
+        "Divide and Divide",
+        ""
+      ],
+      [
+        "ABC350 E",
+        "abc350_e",
+        "Toward 0",
+        ""
+      ]
+    ]
+  },
+  "a38": {
+    "title": "合計値を状態にして通り数や到達可否を更新するDP",
+    "cue": "ABC248 C はサイコロの合計値ごとに列の個数を加算する。ABC289 D は使える歩幅を足した先に到達できるかを論理和で更新し、罠のある位置を除く。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC248 C",
+        "abc248_c",
+        "Dice Sum",
+        "https://atcoder.jp/contests/abc248/editorial/3745"
+      ],
+      [
+        "ABC289 D",
+        "abc289_d",
+        "Step Up Robot",
+        "https://atcoder.jp/contests/abc289/editorial/5715"
+      ]
+    ]
+  },
+  "p18": {
+    "title": "指定した文字列を部分列として作る個数",
+    "cue": "目標の先頭から何文字を作ったかを状態にする。1文字を何度も使わないように長い側から逆順に足す。文字の置換候補が複数なら不採用の通り数も増える。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC211 C",
+        "abc211_c",
+        "chokudai",
+        ""
+      ],
+      [
+        "ABC104 D",
+        "abc104_d",
+        "We Love ABC",
+        ""
+      ]
+    ]
+  },
+  "a39": {
+    "title": "累積和・いもす法で DP の遷移を高速化",
+    "cue": "ABC253 E は遷移元となる範囲の合計を前の段の累積和から求める。ABC179 D は連続区間全体へ同じ値を配るため、両端に差分を置く。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC253 E",
+        "abc253_e",
+        "Distance Sequence",
+        "https://atcoder.jp/contests/abc253/editorial/4018"
+      ],
+      [
+        "ABC179 D",
+        "abc179_d",
+        "Leaping Tak",
+        "https://atcoder.jp/contests/abc179/editorial/121"
+      ]
+    ]
+  },
+  "a4": {
+    "title": "Fenwick Tree で転倒数と巡回シフトの差分を求める",
+    "cue": "左から値を追加し、自分より大きい既出要素を数える。0〜N−1 の順列の先頭 x を末尾に移すと、転倒数は N−1−2x だけ変化する。",
+    "keywords": "inversion 反転数",
+    "problems": [
+      [
+        "ABC190 F",
+        "abc190_f",
+        "Shift and Inversions",
+        "https://atcoder.jp/contests/abc190/editorial/631"
+      ]
+    ]
+  },
+  "p21": {
+    "title": "値別に出現位置を持ち、区間内の個数を調べる",
+    "cue": "値 x ごとに出現位置を昇順の配列 v に保存する。[l, r) 内の個数は v 上の lower_bound(r) と lower_bound(l) のイテレータの差。全体で K 回目の位置は、存在すれば v[K−1]。",
+    "keywords": "出現回数 頻度 位置リスト 二分探索",
+    "problems": [
+      [
+        "ABC248 D",
+        "abc248_d",
+        "Range Count Query",
+        ""
+      ],
+      [
+        "ABC235 C",
+        "abc235_c",
+        "The Kth Time Query",
+        ""
+      ]
+    ]
+  },
+  "p8": {
+    "title": "変更回数や重複を制限した区間をしゃくとりで探す",
+    "cue": "変更回数や値の重複に制約があるとき、右端を進めて違反したら左端を進めて解消する。直前の出現位置や順序集合を持つと窓の検査を短縮できる。この例では窓内の . の数を K 以下に保つ。",
+    "keywords": "尺取り法 重複なし 最長",
+    "problems": [
+      [
+        "ABC229 D",
+        "abc229_d",
+        "Longest X",
+        ""
+      ],
+      [
+        "ABC017 D",
+        "abc017_4",
+        "サプリメント",
+        ""
+      ],
+      [
+        "ABC444 E",
+        "abc444_e",
+        "Sparse Range",
+        ""
+      ]
+    ]
+  },
+  "p16": {
+    "title": "座標が巨大な時間区間をイベントで走査する",
+    "cue": "開始で増やし、終了直後で減らす。時刻ごとにまとめた後、次の時刻との差に現在の料金や人数を掛ける。圧縮した添字の差は実時間の長さにはならない。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC188 D",
+        "abc188_d",
+        "Snuke Prime",
+        ""
+      ],
+      [
+        "ABC221 D",
+        "abc221_d",
+        "Online games",
+        ""
+      ],
+      [
+        "ABC183 D",
+        "abc183_d",
+        "Water Heater",
+        ""
+      ]
+    ]
+  },
+  "p31": {
+    "title": "絶対差の和を整列と累積和で何度も求める",
+    "cue": "x未満と以上の境界を二分探索し、左をx×個数−和、右を和−x×個数で求める。全ペアの合計なら各値を大きい側として1回ずつ足す。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC255 D",
+        "abc255_d",
+        "±1 Operation 2",
+        ""
+      ],
+      [
+        "ABC437 D",
+        "abc437_d",
+        "Sum of Differences",
+        ""
+      ],
+      [
+        "ABC186 D",
+        "abc186_d",
+        "Sum of difference",
+        ""
+      ]
+    ]
+  },
+  "a57": {
+    "title": "外積で向きと一直線を判定",
+    "cue": "二次元ベクトルの外積の符号で左折・右折・一直線を判定する。傾きを割り算で求めず、垂直線も同じ式で扱える。",
+    "keywords": "三点 3点 ccw",
+    "problems": [
+      [
+        "ABC266 C",
+        "abc266_c",
+        "Convex Quadrilateral",
+        "https://atcoder.jp/contests/abc266/editorial/4659"
+      ],
+      [
+        "ABC248 E",
+        "abc248_e",
+        "K-colinear Line",
+        "https://atcoder.jp/contests/abc248/editorial/3792"
+      ]
+    ]
+  },
+  "p25": {
+    "title": "最大公約数で整数ベクトルの向きを正規化する",
+    "cue": "座標差を絶対値のGCDで割って既約方向にする。反対向きを同じ直線とみなすかは問題による。零ベクトルは別扱い。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC226 D",
+        "abc226_d",
+        "Teleportation",
+        ""
+      ],
+      [
+        "ABC168 E",
+        "abc168_e",
+        "∙ (Bullet)",
+        ""
+      ]
+    ]
+  },
+  "a69": {
+    "title": "XOR をビットごとに独立に考える",
+    "cue": "ABC365 E は累積 XOR の各桁で 0 と 1 を組にして区間 XOR の総和を求め、長さ 1 の寄与を引く。ABC396 E は成分ごとに矛盾を調べ、各桁の 1 が少なくなる向きを選ぶ。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC365 E",
+        "abc365_e",
+        "Xor Sigma Problem",
+        "https://atcoder.jp/contests/abc365/editorial/10669"
+      ],
+      [
+        "ABC396 E",
+        "abc396_e",
+        "Min of Restricted Sum",
+        "https://atcoder.jp/contests/abc396/editorial/12402"
+      ]
+    ]
+  },
+  "a63": {
+    "title": "包除原理で少なくとも一つの倍数になる整数を数える",
+    "cue": "複数条件のどれかを満たす個数や総和を、共通部分の加減で数える。倍数の共通部分には最小公倍数を使い、多条件なら集合をビット列挙する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC253 D",
+        "abc253_d",
+        "FizzBuzz Sum Hard",
+        "https://atcoder.jp/contests/abc253/editorial/4031"
+      ],
+      [
+        "ABC246 F",
+        "abc246_f",
+        "typewriter",
+        "https://atcoder.jp/contests/abc246/editorial/3703"
+      ]
+    ]
+  },
+  "a74": {
+    "title": "各値が区間やペアの総和に寄与する回数を数える",
+    "cue": "ABC371 E は直前に同じ値が出た位置から、その要素が区間内で初出になる範囲を数える。ABC353 D は連結する相手の桁数に応じて左の数に掛かる倍率を集計する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC371 E",
+        "abc371_e",
+        "I Hate Sigma Problems",
+        "https://atcoder.jp/contests/abc371/editorial/10933"
+      ],
+      [
+        "ABC353 D",
+        "abc353_d",
+        "Another Sigma Problem",
+        "https://atcoder.jp/contests/abc353/editorial/9958"
+      ]
+    ]
+  },
+  "p19": {
+    "title": "左右の累積集計で1要素を除いた答えを出す",
+    "cue": "左区間と右区間のGCDを別々に前計算する。空の区間のGCDを0とすれば先頭・末尾を除く場合も同じ式で処理できる。 最大値でも同じ考え方を使える。",
+    "keywords": "gcd 最大公約数 除外",
+    "problems": [
+      [
+        "ABC125 C",
+        "abc125_c",
+        "GCD on Blackboard",
+        ""
+      ],
+      [
+        "ABC134 C",
+        "abc134_c",
+        "Exception Handling",
+        ""
+      ]
+    ]
+  },
+  "a64": {
+    "title": "篩を使った多数の整数の判定・組合せ",
+    "cue": "ABC177 E は各素数の倍数が二個以上あるかで、どの二数も互いに素か調べる。ABC250 D は素数 p < q の積 p×q³ が上限以下になる組を数える。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC177 E",
+        "abc177_e",
+        "Coprime",
+        "https://atcoder.jp/contests/abc177/editorial/93"
+      ],
+      [
+        "ABC250 D",
+        "abc250_d",
+        "250-like Number",
+        "https://atcoder.jp/contests/abc250/editorial/3896"
+      ]
+    ]
+  },
+  "p32": {
+    "title": "素因数の指数の偶奇から平方数になるペアを数える",
+    "cue": "各数から平方因子を取り除くと、残りが同じ2数の積は平方数になる。0を含む積はすべて0なので、先に分けて数える。",
+    "keywords": "平方数ペア 平方自由",
+    "problems": [
+      [
+        "ABC342 D",
+        "abc342_d",
+        "Square Pair",
+        ""
+      ],
+      [
+        "ABC254 D",
+        "abc254_d",
+        "Together Square",
+        ""
+      ]
+    ]
+  },
+  "p14": {
+    "title": "絶対差の合計を最小にする中央値",
+    "cue": "直線上で移動距離の合計を最小にするなら中央値が最適。隣り合わせの位置に集めるなら、昇順の位置x[i]からiを引いて先に必要な間隔を除く。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC102 C",
+        "arc100_a",
+        "Linear Approximation",
+        ""
+      ],
+      [
+        "ABC393 D",
+        "abc393_d",
+        "Swap to Gather",
+        ""
+      ],
+      [
+        "ABC229 G",
+        "abc229_g",
+        "Longest Y",
+        ""
+      ]
+    ]
+  },
+  "p26": {
+    "title": "離れた位置を結ぶ条件を移項してペアにする",
+    "cue": "i < j の条件 j−i = A[i]+A[j] を i+A[i] = j−A[j] に直す。j を左から走査し、j−A[j] の登録数を答えに足してから j+A[j] を登録すると、自分や未来の位置を数えずに済む。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC166 E",
+        "abc166_e",
+        "This Message Will Self-Destruct in 5s",
+        ""
+      ],
+      [
+        "ABC417 C",
+        "abc417_c",
+        "Distance Indicators",
+        ""
+      ]
+    ]
+  },
+  "p29": {
+    "title": "二つの値が両方増える最長列を求める",
+    "cue": "第1キーを昇順、同値なら第2キーを降順に並べる。第2キーの狭義LISを取ると、第1キーが同じものを二重に選ばない。",
+    "keywords": "二次元LIS 2次元LIS",
+    "problems": [
+      [
+        "ABC038 D",
+        "abc038_d",
+        "プレゼント",
+        ""
+      ],
+      [
+        "ABC439 E",
+        "abc439_e",
+        "Kite",
+        ""
+      ]
+    ]
+  },
+  "c25": {
+    "title": "先頭位置だけを変えて巡回シフト",
+    "cue": "先頭が元の配列のどこにあるかを記録し、左回転で増やし、右回転で減らして 0〜N−1 に戻す。値が変わらないなら元の配列を 2 周並べた累積和を作ると、末尾をまたぐ区間和も 1 回の引き算で求まる。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC258 C",
+        "abc258_c",
+        "Rotation",
+        ""
+      ],
+      [
+        "ABC425 C",
+        "abc425_c",
+        "Rotate and Sum Query",
+        ""
+      ]
+    ]
+  },
+  "a72": {
+    "title": "K 番目の距離を二分探索",
+    "cue": "半径 d を決め、ソート列の区間内に K 個以上含まれるかを上下の境界探索で判定する。条件を初めて満たす d が答え。",
+    "keywords": "k番目に近い",
+    "problems": [
+      [
+        "ABC364 D",
+        "abc364_d",
+        "K-th Nearest",
+        "https://atcoder.jp/contests/abc364/editorial/10549"
+      ]
+    ]
+  },
+  "a36": {
+    "title": "再帰全探索で重複を減らす",
+    "cue": "最初の空きマスや最初の未使用者を固定し、置くタイルや組にする相手だけを試す。探索から戻るたびに使用状態を復元する。",
+    "keywords": "ペアリング 組み合わせ全探索",
+    "problems": [
+      [
+        "ABC345 D",
+        "abc345_d",
+        "Tiling",
+        "https://atcoder.jp/contests/abc345/editorial/9579"
+      ],
+      [
+        "ABC236 D",
+        "abc236_d",
+        "Dance",
+        "https://atcoder.jp/contests/abc236/editorial/3285"
+      ]
+    ]
+  },
+  "p13": {
+    "title": "区間を選ぶ問題と全区間を覆う問題を右端順で解く",
+    "cue": "重ならない区間を最多にするなら、選べる中で最も早く終わる区間を選ぶ。各区間に少なくとも1点を置くなら、右端が最も早い未処理区間の右端に置く。端点が含まれるかに注意する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC103 D",
+        "abc103_d",
+        "Islands War",
+        ""
+      ],
+      [
+        "ABC230 D",
+        "abc230_d",
+        "Destroyer Takahashi",
+        ""
+      ],
+      [
+        "ABC225 E",
+        "abc225_e",
+        "フ",
+        ""
+      ]
+    ]
+  },
+  "a35": {
+    "title": "半分全列挙",
+    "cue": "ABC184 F は集合を二分し、片側の部分和をソートして予算内の最大和を探す。ABC326 F は縦横を独立に解き、各軸で符号付き和が目標になる選択を復元する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC184 F",
+        "abc184_f",
+        "Programming Contest",
+        "https://atcoder.jp/contests/abc184/editorial/376"
+      ],
+      [
+        "ABC326 F",
+        "abc326_f",
+        "Robot Rotation",
+        "https://atcoder.jp/contests/abc326/editorial/7476"
+      ]
+    ]
+  },
+  "p28": {
+    "title": "平均・濃度を二分探索できる和に変換する",
+    "cue": "平均が x 以上かは、各項から x を引いた和の符号で判定できる。重み付きなら重み×（値−x）を使う。ちょうど K 個を選ぶときは、この値が大きい順に K 個足して 0 以上になるか調べる。",
+    "keywords": "平均の最大化 パラメトリックサーチ",
+    "problems": [
+      [
+        "ABC034 D",
+        "abc034_d",
+        "食塩水",
+        ""
+      ],
+      [
+        "ABC236 E",
+        "abc236_e",
+        "Average and Median",
+        ""
+      ],
+      [
+        "ABC488 E",
+        "abc488_e",
+        "High Average Segments",
+        ""
+      ]
+    ]
+  },
+  "p39": {
+    "title": "2人や両端の位置を組にした積グラフ",
+    "cue": "2人が同時に動く場合や、経路の両端から同じ文字を足す場合は、頂点の組を1状態とする。状態数は元の頂点数の二乗になる。",
+    "keywords": "同時移動 頂点対",
+    "problems": [
+      [
+        "ABC289 E",
+        "abc289_e",
+        "Swap Places",
+        ""
+      ],
+      [
+        "ABC339 D",
+        "abc339_d",
+        "Synchronized Players",
+        ""
+      ],
+      [
+        "ABC197 F",
+        "abc197_f",
+        "Construct a Palindrome",
+        ""
+      ],
+      [
+        "ABC394 E",
+        "abc394_e",
+        "Palindromic Shortest Path",
+        ""
+      ]
+    ]
+  },
+  "a30": {
+    "title": "DFS の入退時刻で部分木を一区間にする",
+    "cue": "頂点を訪問順に並べ、各深さの訪問時刻を別々に保存する。ある部分木の中で指定した深さの頂点数を二分探索で数える。",
+    "keywords": "部分木クエリ DFS順",
+    "problems": [
+      [
+        "ABC202 E",
+        "abc202_e",
+        "Count Descendants",
+        "https://atcoder.jp/contests/abc202/editorial/1864"
+      ]
+    ]
+  },
+  "p41": {
+    "title": "SCCを縮約して閉路へ届く範囲や制約を伝える",
+    "cue": "強連結成分を1頂点にまとめるとDAGになる。閉路に入れる成分を逆向きに広げたり、同じ成分で厳密な大小関係が生じないかを調べたりする。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC245 F",
+        "abc245_f",
+        "Endless Walk",
+        ""
+      ],
+      [
+        "ABC478 E",
+        "abc478_e",
+        "lt and le",
+        ""
+      ]
+    ]
+  },
+  "a17": {
+    "title": "Union-Find に成分ごとの集計を追加",
+    "cue": "ABC183 F では小さい成分の頻度表を大きい側に移す。ABC372 E では質問が上位 10 件に限られるので、併合するたびに上位 10 頂点だけを残す。",
+    "keywords": "成分サイズ 集合マージ",
+    "problems": [
+      [
+        "ABC183 F",
+        "abc183_f",
+        "Confluence",
+        "https://atcoder.jp/contests/abc183/editorial/345"
+      ],
+      [
+        "ABC372 E",
+        "abc372_e",
+        "K-th Largest Connected Components",
+        "https://atcoder.jp/contests/abc372/editorial/10989"
+      ]
+    ]
+  },
+  "a31": {
+    "title": "オイラーツアーと最小共通祖先（LCA）",
+    "cue": "木の辺の往路に正、復路に負の重みを置き、更新後も根からの距離を求める。二点間距離は両方の根距離から LCA の根距離を二回引く。",
+    "keywords": "二分リフト ダブリング binary lifting",
+    "problems": [
+      [
+        "ABC294 G",
+        "abc294_g",
+        "Distance Queries on a Tree",
+        "https://atcoder.jp/contests/abc294/editorial/5997"
+      ]
+    ]
+  },
+  "a24": {
+    "title": "ワーシャルフロイド法の辺追加更新",
+    "cue": "削除を逆順にたどり、無向辺 (u,v,w) を戻す。各頂点対 (i,j) について、追加前の距離と i→u→v→j、i→v→u→j の3候補の最小値を取る。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC375 F",
+        "abc375_f",
+        "Road Blocked",
+        "https://atcoder.jp/contests/abc375/editorial/11143"
+      ]
+    ]
+  },
+  "p43": {
+    "title": "二部グラフの色ごとの人数から追加可能な辺を数える",
+    "cue": "成分内は異なる色同士の積から既存辺を引く。別成分なら片方の色を反転できる。オンラインなら代表との色差を持つDSUに発展する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC282 D",
+        "abc282_d",
+        "Make Bipartite 2",
+        ""
+      ],
+      [
+        "ABC451 F",
+        "abc451_f",
+        "Make Bipartite 3",
+        ""
+      ]
+    ]
+  },
+  "p47": {
+    "title": "二部マッチングと最小頂点被覆",
+    "cue": "条件を満たすペアを重複なしで最大化するなら、左右に分けて容量1の辺でつなぐ。縦区間か横区間のどちらかを選ぶ問題では最小頂点被覆に置き換えられる。",
+    "keywords": "最大マッチング 二部グラフ matching",
+    "problems": [
+      [
+        "ABC091 C",
+        "arc092_a",
+        "2D Plane 2N Points",
+        ""
+      ],
+      [
+        "ABC274 G",
+        "abc274_g",
+        "Security Camera 3",
+        ""
+      ]
+    ]
+  },
+  "a29": {
+    "title": "根を移しながら全頂点からの距離の和を求める",
+    "cue": "ABC220 F は単位重みの木で根を隣の子に動かすと、距離和が N−2×子の部分木サイズだけ変わる。ABC222 F は別の頂点への距離とその頂点の費用を足した最大値を、子側・親側から集める。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC220 F",
+        "abc220_f",
+        "Distance Sums 2",
+        "https://atcoder.jp/contests/abc220/editorial/2693"
+      ],
+      [
+        "ABC222 F",
+        "abc222_f",
+        "Expensive Expense",
+        "https://atcoder.jp/contests/abc222/editorial/2749"
+      ]
+    ]
+  },
+  "p36": {
+    "title": "出発時刻の制約や待機を伴う最短路",
+    "cue": "到着時刻を距離として、次の発車時刻へ切り上げてから移動時間を足す。遅く出る方が速い問題では、出発候補を絞る手順が別に必要。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC192 E",
+        "abc192_e",
+        "Train",
+        ""
+      ],
+      [
+        "ABC204 E",
+        "abc204_e",
+        "Rush Hour 2",
+        ""
+      ]
+    ]
+  },
+  "p37": {
+    "title": "巨大盤面で壁の直前に止まる移動を調べる",
+    "cue": "壁が少ない巨大盤面では行・列ごとに壁座標を整列し、直前と直後の壁を二分探索する。別の型で最大 K 歩まで途中停止できる場合、距離 d のマスから走査して、既知の距離が d 以下なら打ち切り、d+1 ならそのマスを飛ばして先を調べる。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC241 F",
+        "abc241_f",
+        "Skate",
+        ""
+      ],
+      [
+        "ABC170 F",
+        "abc170_f",
+        "Pond Skater",
+        ""
+      ],
+      [
+        "ABC273 D",
+        "abc273_d",
+        "LRUD Instructions",
+        ""
+      ]
+    ]
+  },
+  "p38": {
+    "title": "多始点ダイクストラで出所が違う最短距離を2本持つ",
+    "cue": "所属が同じ出発点を除きたいときは、各頂点に異なる所属からの距離を短い順に2件残す。最も近い候補が自分と同じ所属ならもう一方を使う。",
+    "keywords": "多始点ダイクストラ 多始点Dijkstra",
+    "problems": [
+      [
+        "ABC429 E",
+        "abc429_e",
+        "Hit and Away",
+        ""
+      ],
+      [
+        "ABC245 G",
+        "abc245_g",
+        "Foreign Friends",
+        ""
+      ]
+    ]
+  },
+  "p46": {
+    "title": "後から目標が増える到達可能性判定",
+    "cue": "辺を逆向きに持ち、新しい目標からまだ印のない頂点だけを訪れる。目標が増える一方なら各頂点・辺を何度も調べ直さずに済む。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC435 D",
+        "abc435_d",
+        "Reachability Query 2",
+        ""
+      ]
+    ]
+  },
+  "a22": {
+    "title": "方向を状態に追加した最短路",
+    "cue": "ABC246 E では位置と直前の斜め方向を記録し、直進を 0、方向変更を 1 とする。開始地点から斜め隣への最初の移動は 1 手として数える。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC246 E",
+        "abc246_e",
+        "Bishop 2",
+        "https://atcoder.jp/contests/abc246/editorial/3702"
+      ]
+    ]
+  },
+  "a33": {
+    "title": "最大流と頂点分割",
+    "cue": "行・駒・列の選択を経路で表し、駒を入出力二頂点に分けて容量 1 の辺でつなぐ。行・列・駒を各一度だけ使う配置を最大化する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC205 F",
+        "abc205_f",
+        "Grid and Tokens",
+        "https://atcoder.jp/contests/abc205/editorial/2057"
+      ]
+    ]
+  },
+  "a19": {
+    "title": "最小全域木と経路上の最大辺（オンライン別解）",
+    "cue": "辺の重みが全て異なる ABC235 E の別解。最小全域木に候補辺を足すとき、既存の経路の最大辺より候補が軽ければ採用される。ダブリング表に最大重みを併記する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC235 E",
+        "abc235_e",
+        "MST + 1",
+        "https://atcoder.jp/contests/abc235/editorial/3258"
+      ]
+    ]
+  },
+  "a23": {
+    "title": "最短経路の復元を使った再探索の削減",
+    "cue": "辺を一本ずつ除いた答えを調べるとき、まず最短経路を一つ復元する。その経路上にない辺を除いても元の最短距離は保たれる。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC218 F",
+        "abc218_f",
+        "Blocked Roads",
+        "https://atcoder.jp/contests/abc218/editorial/2606"
+      ]
+    ]
+  },
+  "p99": {
+    "title": "最短路に含まれ得る辺と必ず通る辺を見分ける",
+    "cue": "始点から u までの距離、辺 (u,v) の重み、v から終点までの距離の和が最短距離と一致するかを両向きで調べる。正の重みの無向グラフなら、該当する辺だけを残したグラフの橋が全最短路で必須となる。",
+    "keywords": "橋 lowlink 全最短経路",
+    "problems": [
+      [
+        "ABC375 G",
+        "abc375_g",
+        "Road Blocked 2",
+        ""
+      ],
+      [
+        "ABC051 D",
+        "abc051_d",
+        "Candidates of No Shortest Paths",
+        ""
+      ]
+    ]
+  },
+  "a28": {
+    "title": "木 DP で子の上位候補をまとめる",
+    "cue": "ABC239 E は各部分木の大きい値を最大 20 件残す。ABC394 F は次数 4 の頂点を作る際に、親への辺を使うかに応じて子の候補を 3 本または 4 本選ぶ。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC239 E",
+        "abc239_e",
+        "Subtree K-th Max",
+        "https://atcoder.jp/contests/abc239/editorial/3385"
+      ],
+      [
+        "ABC394 F",
+        "abc394_f",
+        "Alkane",
+        "https://atcoder.jp/contests/abc394/editorial/12287"
+      ]
+    ]
+  },
+  "p44": {
+    "title": "木の差分で辺を切った片側全体に加算する",
+    "cue": "辺を切った側が子の部分木なら子に足す。反対側なら根に足して子から引く。最後に根から子へ合計を伝播する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC187 E",
+        "abc187_e",
+        "Through Path",
+        ""
+      ],
+      [
+        "ABC138 D",
+        "abc138_d",
+        "Ki",
+        ""
+      ]
+    ]
+  },
+  "p40": {
+    "title": "補グラフの辺を作らずに移動の通り数を求める",
+    "cue": "補グラフでは自分自身と禁止先に移れない。各頂点への次の通り数は、全頂点の通り数の合計から、自分と禁止先の分を引いて求める。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC212 E",
+        "abc212_e",
+        "Safety Journey",
+        ""
+      ],
+      [
+        "ABC319 G",
+        "abc319_g",
+        "Counting Shortest Paths",
+        ""
+      ]
+    ]
+  },
+  "p35": {
+    "title": "負の辺と利益の上限を調べるBellman–Ford法",
+    "cue": "利益を負の重みに変えて緩和する。始点から到達でき、かつ終点に届く負閉路だけが答えを無限にする。閉路が別の成分にあるだけでは無限にならない。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC061 D",
+        "abc061_d",
+        "Score Attack",
+        ""
+      ],
+      [
+        "ABC137 E",
+        "abc137_e",
+        "Coins Respawn",
+        ""
+      ],
+      [
+        "ABC264 G",
+        "abc264_g",
+        "String Fair",
+        ""
+      ]
+    ]
+  },
+  "p101": {
+    "title": "辺数や通過回数の偶奇・剰余を状態に加える",
+    "cue": "各頂点を剰余の数だけ複製する。長さが3の倍数なら余り0で到着する状態を目標にする。偶数歩と奇数歩を区別したいなら2層にする。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC132 E",
+        "abc132_e",
+        "Hopscotch Addict",
+        ""
+      ],
+      [
+        "ABC460 D",
+        "abc460_d",
+        "Repeatedly Repainting",
+        ""
+      ]
+    ]
+  },
+  "p48": {
+    "title": "選ぶ利益と前提条件を最小カットで表す",
+    "cue": "採用した項目を始点側に置く。正の利益は始点→項目、費用は項目→終点の容量にする。u を選ぶと v が必要なら u→v に全利益・費用の絶対値の総和を超える容量を置く。正の利益の合計から最小カットを引く。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC326 G",
+        "abc326_g",
+        "Unlock Achievement",
+        ""
+      ],
+      [
+        "ABC259 G",
+        "abc259_g",
+        "Grid Card Game",
+        ""
+      ],
+      [
+        "ABC225 G",
+        "abc225_g",
+        "X",
+        ""
+      ]
+    ]
+  },
+  "a18": {
+    "title": "重み付き Union-Find で差の制約を判定",
+    "cue": "各頂点と代表の値の差を管理し、同じ成分なら新しい等式と整合するかを調べる。異なる成分なら基準の差を合わせて統合する。",
+    "keywords": "ポテンシャル付き Potentialized Union Find",
+    "problems": [
+      [
+        "ABC328 F",
+        "abc328_f",
+        "Good Set Query",
+        "https://atcoder.jp/contests/abc328/editorial/7656"
+      ]
+    ]
+  },
+  "a26": {
+    "title": "閉路が一つの無向グラフ",
+    "cue": "葉を取り除いて閉路を見つける。閉路の辺を外した森で、二頂点が同じ木に属するかを調べて単純経路の一意性を判定する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC266 F",
+        "abc266_f",
+        "Well-defined Path Queries on a Namori",
+        "https://atcoder.jp/contests/abc266/editorial/4698"
+      ]
+    ]
+  },
+  "p42": {
+    "title": "閉路を実際に一つ取り出す",
+    "cue": "未訪問・探索中・処理済みの3色を分け、探索中の頂点へ戻る辺を見つけたら親をたどる。最短閉路を要求されるときは全始点BFSも検討する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC311 C",
+        "abc311_c",
+        "Find it!",
+        ""
+      ],
+      [
+        "ABC142 F",
+        "abc142_f",
+        "Pure",
+        ""
+      ]
+    ]
+  },
+  "c21": {
+    "title": "正方形グリッドを 90 度ずつ回す",
+    "cue": "0 始まりなら元の (r,c) を別の盤面の (c,N−1−r) に書き込み、元の向きを含む 4 通りを比較する。条件が包含なら対象のマスだけを検査し、回転と色変更の最小回数なら回転数に不一致数を加える。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC298 B",
+        "abc298_b",
+        "Coloring Matrix",
+        ""
+      ],
+      [
+        "ABC404 B",
+        "abc404_b",
+        "Grid Rotation",
+        ""
+      ]
+    ]
+  },
+  "c22": {
+    "title": "行と列の個数を集計して交点を補正",
+    "cue": "対象のマス数を行別・列別に持ち、L 字の三つ組なら各角で (行の個数−1)×(列の個数−1) を足す。行列の和が K になる場所を数える場合は個数別の行数と列数を掛け、対象がある交点だけ二重計上を補正する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC330 D",
+        "abc330_d",
+        "Counting Ls",
+        ""
+      ],
+      [
+        "ABC023 C",
+        "abc023_c",
+        "収集王",
+        ""
+      ]
+    ]
+  },
+  "p61": {
+    "title": "2つのヒープで中央値と絶対偏差和を保つ",
+    "cue": "下半分の要素数を上半分と同じか1個多く保つと、下半分の最大値が小さい側の中央値になる。左右の個数と和から絶対偏差の合計を求める。",
+    "keywords": "絶対値の和 メディアン",
+    "problems": [
+      [
+        "ABC127 F",
+        "abc127_f",
+        "Absolute Minima",
+        ""
+      ],
+      [
+        "ABC458 D",
+        "abc458_d",
+        "Chalkboard Median",
+        ""
+      ]
+    ]
+  },
+  "p63": {
+    "title": "グループ別最大値の最小を保つ",
+    "cue": "各グループの多重集合と、各グループの最大だけを集めた別の多重集合を使う。移動前の代表を1個ずつ消し、変更後の代表を入れ直す。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC170 E",
+        "abc170_e",
+        "Smart Infants",
+        ""
+      ]
+    ]
+  },
+  "c34": {
+    "title": "ソート済みの列と追加入力を分ける",
+    "cue": "末尾追加、全体ソート、先頭取り出しの 3 操作なら、未ソート分はキューに保持し、ソート時にまとめて最小ヒープへ移す。取り出しはヒープを優先し、空ならキューの先頭を使う。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC217 E",
+        "abc217_e",
+        "Sorting Queries",
+        ""
+      ]
+    ]
+  },
+  "c6": {
+    "title": "一括代入を更新時刻で管理",
+    "cue": "全体の代入値と時刻を記録し、各要素にはその後の加算分と最終更新時刻を持つ。全体代入より古い加算分を 0 と扱い、最初の全体代入までは入力値を初期値として使う。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC278 D",
+        "abc278_d",
+        "All Assign Point Add",
+        ""
+      ]
+    ]
+  },
+  "a2": {
+    "title": "二つの multiset で上位 K 個の和を保つ",
+    "cue": "古い値を1個だけ取り除き、新しい値を下位に入れる。上位をいったん K−1 個にそろえ、下位の最大を上位に移して合計を更新する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC306 E",
+        "abc306_e",
+        "Best Performances",
+        "https://atcoder.jp/contests/abc306/editorial/6607"
+      ]
+    ]
+  },
+  "p60": {
+    "title": "双方向リストを前後2配列で管理する",
+    "cue": "値から場所をすぐ引ける場合、挿入と削除では隣のリンクだけを書き換える。先頭・末尾に番兵を置くと端の処理を減らせる。",
+    "keywords": "linked list 連結リスト",
+    "problems": [
+      [
+        "ABC225 D",
+        "abc225_d",
+        "Play Train",
+        ""
+      ],
+      [
+        "ABC344 E",
+        "abc344_e",
+        "Insert or Erase",
+        ""
+      ],
+      [
+        "ABC421 F",
+        "abc421_f",
+        "Erase between X and Y",
+        ""
+      ]
+    ]
+  },
+  "p59": {
+    "title": "小さい集合から大きい集合へ併合する",
+    "cue": "色数の小さい集合から大きい集合へ色を追加する。移動先のほうが小さければ先に入れ物を交換し、併合後は移動元を空にする。同じ色は set で1種類にまとめる。",
+    "keywords": "small to large マージテク マージテクニック",
+    "problems": [
+      [
+        "ABC329 F",
+        "abc329_f",
+        "Colored Ball",
+        ""
+      ],
+      [
+        "ABC183 F",
+        "abc183_f",
+        "Confluence",
+        ""
+      ],
+      [
+        "ABC359 G",
+        "abc359_g",
+        "Sum of Tree Distance",
+        ""
+      ]
+    ]
+  },
+  "c28": {
+    "title": "括弧の対応と内側の削除",
+    "cue": "開き括弧の種類や出力中の位置をスタックに積み、閉じ括弧が来たら直近の開き括弧と対応させる。正しさの判定では不一致や残りを拒否し、対応区間だけを消す問題では出力を開き位置まで縮める。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC394 D",
+        "abc394_d",
+        "Colorful Bracket Sequence",
+        ""
+      ],
+      [
+        "ABC307 D",
+        "abc307_d",
+        "Mismatched Parentheses",
+        ""
+      ]
+    ]
+  },
+  "p62": {
+    "title": "最小2個の併合を繰り返すハフマン法",
+    "cue": "併合した長さがそのまま今回の費用になるとき、短いもの二つをまとめて戻す。総長が指定される場合は不足分も1要素として足す。",
+    "keywords": "Huffman",
+    "problems": [
+      [
+        "ABC252 F",
+        "abc252_f",
+        "Bread",
+        ""
+      ]
+    ]
+  },
+  "a43": {
+    "title": "BFS と bit DP で制限時間内の回収数を最大化",
+    "cue": "スタート・回収地点・ゴールからそれぞれ BFS を行い、地点間の距離だけを使って回収順を最適化する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC301 E",
+        "abc301_e",
+        "Pac-Takahashi",
+        "https://atcoder.jp/contests/abc301/editorial/6343"
+      ]
+    ]
+  },
+  "p55": {
+    "title": "LISを木の各頂点で求める・採用可能な要素を探す",
+    "cue": "木の各頂点への LIS は DFS から戻る時に上書きを元に戻す。配列である要素を採用できるかは、その要素で終わる LIS とその要素から始まる LIS の長さの和から1を引き、全体の LIS 長と一致するかで判定する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC165 F",
+        "abc165_f",
+        "LIS on Tree",
+        ""
+      ],
+      [
+        "ABC354 F",
+        "abc354_f",
+        "Useless for LIS",
+        ""
+      ]
+    ]
+  },
+  "a44": {
+    "title": "bit DP で重み付きペア選択",
+    "cue": "処理済みの頂点集合をビット列で持つ。最初の未処理頂点を選び、相手にする未処理頂点を試す。頂点を使わない遷移も入れて重みの総和を最大化する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC318 D",
+        "abc318_d",
+        "General Weighted Max Matching",
+        "https://atcoder.jp/contests/abc318/editorial/7066"
+      ]
+    ]
+  },
+  "p51": {
+    "title": "交互に手番が来るゲームの勝敗・得点差DP",
+    "cue": "自分から見た得点差は「今得る点 − 次の手番の得点差」の最大値。差が0なら引き分け。閉路があり同じ局面に戻れる場合は、後退解析などを検討する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC201 D",
+        "abc201_d",
+        "Game in Momotetsu World",
+        ""
+      ],
+      [
+        "ABC195 E",
+        "abc195_e",
+        "Lucky 7 Battle",
+        ""
+      ],
+      [
+        "ABC025 C",
+        "abc025_c",
+        "双子と○×ゲーム",
+        ""
+      ]
+    ]
+  },
+  "a45": {
+    "title": "使用済みの種類と末尾の種類を覚えるDP",
+    "cue": "同じ種類は連続してしか使えない部分列を数える。末尾と同じ種類を続けるか、まだ使っていない種類を始める。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC215 E",
+        "abc215_e",
+        "Chain Contestant",
+        "https://atcoder.jp/contests/abc215/editorial/2483"
+      ]
+    ]
+  },
+  "p98": {
+    "title": "値の差に条件がある最長部分列",
+    "cue": "隣り合う採用値の差がK以下なら、末尾の値ごとの最長の長さを持ち、次の値の前後Kの区間最大に1を足す。通常のLISの配列だけでは候補が消えてしまう。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC339 E",
+        "abc339_e",
+        "Smooth Subsequence",
+        ""
+      ]
+    ]
+  },
+  "a40": {
+    "title": "先頭の状態を固定して円環を直線にする",
+    "cue": "最初の選択や色を固定して直線上の DP にし、最後と最初を結ぶ制約や費用を最後に反映する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC251 E",
+        "abc251_e",
+        "Takahashi and Animals",
+        "https://atcoder.jp/contests/abc251/editorial/3960"
+      ],
+      [
+        "ABC229 F",
+        "abc229_f",
+        "Make Bipartite",
+        "https://atcoder.jp/contests/abc229/editorial/2964"
+      ]
+    ]
+  },
+  "a46": {
+    "title": "区間 DP と処理順の数え上げ",
+    "cue": "隣り合う二人を順に取り除く。左端の相手を決めて内側と残りを分割し、独立な操作列を交ぜる順序も組合せで数える。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC217 F",
+        "abc217_f",
+        "Make Pair",
+        "https://atcoder.jp/contests/abc217/editorial/2584"
+      ]
+    ]
+  },
+  "p54": {
+    "title": "品物を一つ除いたナップザックDP",
+    "cue": "i より前と後の最適値を、容量 W の分け方ごとに足して最大を取る。i を必ず使う場合は W−w[i] を両側に分け、最後に v[i] を足せば比較できる。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC441 F",
+        "abc441_f",
+        "Must Buy",
+        ""
+      ]
+    ]
+  },
+  "a41": {
+    "title": "対称性を使いルークの移動を四状態にまとめる",
+    "cue": "ABC232 E は目標と同じ行か、同じ列かで全マスを四種類に分ける。各種類への移動先の個数を掛けて K 回更新すれば解ける。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC232 E",
+        "abc232_e",
+        "Rook Path",
+        "https://atcoder.jp/contests/abc232/editorial/3148"
+      ]
+    ]
+  },
+  "p109": {
+    "title": "巨大な状態をまとめる桁DPの工夫",
+    "cue": "使った数字の個数、非ゼロの桁数、桁積など、次の遷移に必要な情報だけを残す。先頭ゼロと数の途中のゼロで扱いが異なる場合は開始済みフラグも持つ。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC154 E",
+        "abc154_e",
+        "Almost Everywhere Zero",
+        ""
+      ],
+      [
+        "ABC194 F",
+        "abc194_f",
+        "Digits Paradise in Hexadecimal",
+        ""
+      ],
+      [
+        "ABC208 E",
+        "abc208_e",
+        "Digit Products",
+        ""
+      ]
+    ]
+  },
+  "a37": {
+    "title": "時刻と位置の DP",
+    "cue": "各時刻に各位置で獲得可能な最大得点を記録する。初期位置以外を到達不能にし、前の時刻から移動可能な候補だけを比較する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC266 D",
+        "abc266_d",
+        "Snuke Panic (1D)",
+        "https://atcoder.jp/contests/abc266/editorial/4661"
+      ]
+    ]
+  },
+  "a48": {
+    "title": "期待値 DP の基本と、同じ状態に戻る場合の処理",
+    "cue": "ABC280 E は残り体力が必ず減り、1 回分と次の状態の期待値の加重平均を足す。ABC350 E はサイコロで 1 が出ると元に戻るため、その項を左辺に移してから他の選択肢と費用を比べる。",
+    "keywords": "自己ループ 確率漸化式",
+    "problems": [
+      [
+        "ABC280 E",
+        "abc280_e",
+        "Critical Hit",
+        "https://atcoder.jp/contests/abc280/editorial/5343"
+      ],
+      [
+        "ABC350 E",
+        "abc350_e",
+        "Toward 0",
+        "https://atcoder.jp/contests/abc350/editorial/9812"
+      ]
+    ]
+  },
+  "p50": {
+    "title": "木DPで親側の選択だけを引き渡す",
+    "cue": "頂点を選ぶ問題では、親を選んだら子は選べない。親が未選択なら子は自由に選べる。辺を選ぶ問題では、親との辺を使ったかで子に使える本数が変わる。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC036 D",
+        "abc036_d",
+        "塗り絵",
+        ""
+      ],
+      [
+        "ABC259 F",
+        "abc259_f",
+        "Select Edges",
+        ""
+      ]
+    ]
+  },
+  "a47": {
+    "title": "各桁の積に上限がある整数を数える",
+    "cue": "上限との一致と先頭の 0 を区別して上位桁から決める。ABC336 E は桁和を先に固定して余りを管理する。ABC208 E は桁の積を持ち、いったん上限を超えても後で 0 を選ぶと積は 0 に戻る。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC336 E",
+        "abc336_e",
+        "Digit Sum Divisible",
+        "https://atcoder.jp/contests/abc336/editorial/9055"
+      ],
+      [
+        "ABC208 E",
+        "abc208_e",
+        "Digit Products",
+        "https://atcoder.jp/contests/abc208/editorial/2189"
+      ]
+    ]
+  },
+  "p56": {
+    "title": "直前K文字や禁止パターンを状態とするDP",
+    "cue": "次の1文字を追加したときに禁止列が生じるかを判定できる長さだけ持つ。文字集合が小さければ整数マスクで状態を表せる。",
+    "keywords": "禁止文字列 直前 文字DP",
+    "problems": [
+      [
+        "ABC122 D",
+        "abc122_d",
+        "We Like AGC",
+        ""
+      ],
+      [
+        "ABC359 D",
+        "abc359_d",
+        "Avoid K Palindrome",
+        ""
+      ]
+    ]
+  },
+  "p57": {
+    "title": "確率と期待値の線形性で1要素ずつ計算する",
+    "cue": "異なる色の数なら「その色が1個以上入るか」を色ごとに足す。N 個から K 個選ぶとき、c 個ある色の出現確率は 1−C(N−c,K)/C(N,K)。各色が独立でなくても足せる。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC008 C",
+        "abc008_3",
+        "コイン",
+        ""
+      ],
+      [
+        "ABC215 G",
+        "abc215_g",
+        "Colorful Candies 2",
+        ""
+      ],
+      [
+        "ABC149 F",
+        "abc149_f",
+        "Surrounded Nodes",
+        ""
+      ]
+    ]
+  },
+  "p49": {
+    "title": "編集距離と共通部分列の個数",
+    "cue": "2列の先頭i個とj個を状態にする。最小操作数なら挿入・削除・置換の最小を取り、部分列の個数なら同じ組を二重に数えないよう包除する。",
+    "keywords": "レーベンシュタイン距離 edit distance",
+    "problems": [
+      [
+        "ABC185 E",
+        "abc185_e",
+        "Sequence Matching",
+        ""
+      ],
+      [
+        "ABC130 E",
+        "abc130_e",
+        "Common Subsequence",
+        ""
+      ]
+    ]
+  },
+  "a49": {
+    "title": "行列累乗で同じ DP 遷移をまとめる",
+    "cue": "禁止語の先頭と一致する末尾の長さを状態にして、次の1文字の遷移行列を累乗する。複数の禁止語なら直近の文字列を状態にできる。ABC009 D では和を XOR、積を AND に、ABC236 G では和を最小、積を最大に置き換える。",
+    "keywords": "行列の累乗 行列べき乗 matrix exponentiation",
+    "problems": [
+      [
+        "ABC305 G",
+        "abc305_g",
+        "Banned Substrings",
+        "https://atcoder.jp/contests/abc305/editorial/6540"
+      ],
+      [
+        "ABC232 E",
+        "abc232_e",
+        "Rook Path",
+        "https://atcoder.jp/contests/abc232/editorial/3148"
+      ],
+      [
+        "ABC009 D",
+        "abc009_4",
+        "漸化式",
+        ""
+      ],
+      [
+        "ABC236 G",
+        "abc236_g",
+        "Good Vertices",
+        ""
+      ]
+    ]
+  },
+  "p104": {
+    "title": "部分和DPを使って要素の追加と削除を処理する",
+    "cue": "部分和を作る組の個数を配列に持つ。正の値xを追加するときは大きい和から加算し、削除では小さい和から減算する。同じ要素を繰り返し使う更新と混同しやすい。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC321 F",
+        "abc321_f",
+        "#(subset sum = K) with Add and Erase",
+        ""
+      ]
+    ]
+  },
+  "p53": {
+    "title": "重さ以外の制約・目標以上・個数上限",
+    "cue": "選んだ枚数を軸に足す、目標を超えた値を同一状態にする、能力値を小さな基数で1整数にまとめるなど、余分な状態を削ってから更新する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC015 D",
+        "abc015_4",
+        "高橋くんの苦悩",
+        ""
+      ],
+      [
+        "ABC219 D",
+        "abc219_d",
+        "Strange Lunchbox",
+        ""
+      ],
+      [
+        "ABC322 E",
+        "abc322_e",
+        "Product Development",
+        ""
+      ]
+    ]
+  },
+  "p52": {
+    "title": "閉路を含むゲームの後退解析",
+    "cue": "行き先のない状態を負けとし、負けに進める状態を勝ち、全ての行き先が勝ちの状態を負けとする。無限に続けば引き分けとするルールなら、最後まで未確定の状態が引き分け。",
+    "keywords": "後退解析 逆辺 勝ち負け",
+    "problems": [
+      [
+        "ABC209 E",
+        "abc209_e",
+        "Shiritori",
+        ""
+      ],
+      [
+        "ABC261 Ex",
+        "abc261_h",
+        "Game on Graph",
+        ""
+      ]
+    ]
+  },
+  "p58": {
+    "title": "集合を分割する部分集合DP",
+    "cue": "未使用の最小要素を含む集合だけを次のグループとして試すと、同じ分割の順番違いを避けられる。全マスクの部分マスク列挙は合計O(3^N)。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC187 F",
+        "abc187_f",
+        "Close Group",
+        ""
+      ],
+      [
+        "ABC213 G",
+        "abc213_g",
+        "Connectivity 2",
+        ""
+      ]
+    ]
+  },
+  "a11": {
+    "title": "Mo 法で区間ごとの同じ値の三つ組を数える",
+    "cue": "変更のない配列で多数の区間質問を並べ替え、左右の端を少しずつ動かす。値の出現回数を管理し、同じ値の三つ組の数を増減する。",
+    "keywords": "Mo法 モーのアルゴリズム 平方分割",
+    "problems": [
+      [
+        "ABC293 G",
+        "abc293_g",
+        "Triple Index",
+        "https://atcoder.jp/contests/abc293/editorial/5947"
+      ]
+    ]
+  },
+  "a8": {
+    "title": "セグメント木で上位二種類と出現回数を管理",
+    "cue": "区間ごとに最大値・次に大きい異なる値と各個数を持つ。結合時に同じ値の個数を合算してから上位二種類に絞る。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC343 F",
+        "abc343_f",
+        "Second Largest Query",
+        "https://atcoder.jp/contests/abc343/editorial/9429"
+      ]
+    ]
+  },
+  "p97": {
+    "title": "セグメント木の境界探索 max_right・min_left",
+    "cue": "非負の個数の累積や区間最大のように、伸ばすと条件が真から偽へ一度だけ変わる場合に使う。条件は単位元で真にする。K個目の空席なら個数の和がK未満の間だけ進める。",
+    "keywords": "max_right min_left 区間二分探索",
+    "problems": [
+      [
+        "ABC392 F",
+        "abc392_f",
+        "Insert",
+        ""
+      ],
+      [
+        "ABC470 G",
+        "abc470_g",
+        "ΣШX",
+        ""
+      ]
+    ]
+  },
+  "p64": {
+    "title": "二次元いもす法の後にもう一度累積和を取る",
+    "cue": "各マスを覆う回数を復元し、ちょうど1回覆われたマスを1とする累積和を作る。ある長方形だけを外した場合に増える空白を区間和で取れる。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC434 D",
+        "abc434_d",
+        "Clouds",
+        ""
+      ]
+    ]
+  },
+  "p67": {
+    "title": "円環の加算を最大2区間に分ける",
+    "cue": "全周分を一括加算し、残りの区間が配列の末尾をまたぐ場合だけ、末尾側と先頭側に分ける。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC338 D",
+        "abc338_d",
+        "Island Tour",
+        ""
+      ],
+      [
+        "ABC340 E",
+        "abc340_e",
+        "Mancala 2",
+        ""
+      ]
+    ]
+  },
+  "c2": {
+    "title": "分割位置を動かして左右の種類数を更新",
+    "cue": "全要素を右の頻度表に入れ、1 個ずつ左へ移すたびに出現回数が 0 と 1 の間で変わった種類だけ数え直す。左右が空でない位置で、種類数の和や両方にある種類数を比較する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC397 C",
+        "abc397_c",
+        "Variety Split Easy",
+        ""
+      ],
+      [
+        "ABC098 B",
+        "abc098_b",
+        "Cut and Count",
+        ""
+      ]
+    ]
+  },
+  "p66": {
+    "title": "剰余や添字のクラスごとに別々に前計算する",
+    "cue": "K個飛びに足すときは、同じ剰余の位置だけで累積和を作る。区間内の各剰余の和や、値がKずつ増える移動距離を求められる。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC089 D",
+        "abc089_d",
+        "Practical Skill Test",
+        ""
+      ],
+      [
+        "ABC288 D",
+        "abc288_d",
+        "Range Add Query",
+        ""
+      ]
+    ]
+  },
+  "p68": {
+    "title": "区間内の種類数を最新出現位置で数える",
+    "cue": "右端の小さい順に質問を処理し、各値の最後の出現位置にだけ1を立てる。前の位置を0に戻し、BITで区間和を求める。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC174 F",
+        "abc174_f",
+        "Range Set Query",
+        ""
+      ]
+    ]
+  },
+  "c17": {
+    "title": "同じ値のペアが連続する区間で左端を飛ばす",
+    "cue": "値 x を追加するとき、左端を現在の左端と x の前回位置の直後のうち遅い方にする。ABC381 D では先頭の偶奇を分け、隣接する同値 2 個を 1 組として扱い、不揃いの組で区間を切る。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC381 D",
+        "abc381_d",
+        "1122 Substring",
+        ""
+      ]
+    ]
+  },
+  "p65": {
+    "title": "繰り返す配列・盤面を周期と端数に分ける",
+    "cue": "同じ配列や盤面が無限に繰り返されるなら、完全な周期の和と残りの和を組み合わせる。2次元なら縦横ともに商と余りに分ける。",
+    "keywords": " 二次元累積和 無限グリッド タイル",
+    "problems": [
+      [
+        "ABC220 C",
+        "abc220_c",
+        "Long Sequence",
+        ""
+      ],
+      [
+        "ABC331 D",
+        "abc331_d",
+        "Tile Pattern",
+        ""
+      ],
+      [
+        "ABC425 C",
+        "abc425_c",
+        "Rotate and Sum Query",
+        ""
+      ]
+    ]
+  },
+  "p71": {
+    "title": "変更を逆順に見て未確定部分だけ埋める",
+    "cue": "後の代入が前の結果を消す場合、操作を逆順に処理する。行や列を初めて見たときに、反対方向の未確定数だけ色の面積へ加える。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC346 E",
+        "abc346_e",
+        "Paint",
+        ""
+      ]
+    ]
+  },
+  "a9": {
+    "title": "巡回区間を分けて区間加算・一点取得",
+    "cue": "取り出した玉数を N で割り、商を全区間に、余りを次の箱から最大2区間に分けて加算する。差分配列を Fenwick Tree で管理し、先頭からの和で各箱の玉数を得る。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC340 E",
+        "abc340_e",
+        "Mancala 2",
+        "https://atcoder.jp/contests/abc340/editorial/9251"
+      ]
+    ]
+  },
+  "p70": {
+    "title": "幅の決まった窓の最小・最大を単調dequeで求める",
+    "cue": "後ろから不要な候補を取り除き、窓からはみ出た添字を先頭から取り除く。長方形の最大なら横と縦に1回ずつ適用できる。",
+    "keywords": "スライド最小値 スライド最大値 スライディングウィンドウ",
+    "problems": [
+      [
+        "ABC228 F",
+        "abc228_f",
+        "Stamp Game",
+        ""
+      ],
+      [
+        "ABC352 D",
+        "abc352_d",
+        "Permutation Subsequence",
+        ""
+      ]
+    ]
+  },
+  "a5": {
+    "title": "座標圧縮と重み付き Fenwick Tree",
+    "cue": "部分列の両端 i < j で A[i] ≤ A[j] なら間の選び方は 2^(j−i−1) 通り。2^(j−1) と 2^(−i) に分け、後者を法上の逆元で求めて値別に加算する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC221 E",
+        "abc221_e",
+        "LEQ",
+        "https://atcoder.jp/contests/abc221/editorial/2718"
+      ]
+    ]
+  },
+  "p100": {
+    "title": "最大値・最小値を指定された区間の数え上げ",
+    "cue": "右端を固定して、有効な左端の範囲を最後に現れた位置から決める。最大がX・最小がYなら、それぞれの直近位置の小さい方から最後の範囲外の位置を引き、0を下限にする。",
+    "keywords": " 最後の出現位置 連続部分配列",
+    "problems": [
+      [
+        "ABC247 E",
+        "abc247_e",
+        "Max Min",
+        ""
+      ]
+    ]
+  },
+  "c18": {
+    "title": "積の上限を守るしゃくとり法",
+    "cue": "0 があれば列全体を選べる。全要素が正なら、x > K の場合は窓を空にして次へ進む。それ以外は積が K / x 以下になるまで左端の値で割って進めてから、x を掛ける。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC032 C",
+        "abc032_c",
+        "列",
+        ""
+      ]
+    ]
+  },
+  "a7": {
+    "title": "累積個数から K 番目の位置を探す",
+    "cue": "ABC392 F では空き位置を 1 とし、挿入の逆順に K 番目の空きを埋める。ABC241 D ではクエリを先読みする別解で、座標圧縮した頻度表から条件に合う K 番目の値を探す。",
+    "keywords": "順序統計量 k-th max_right 空き位置 逆順",
+    "problems": [
+      [
+        "ABC392 F",
+        "abc392_f",
+        "Insert",
+        "https://atcoder.jp/contests/abc392/editorial/12206"
+      ],
+      [
+        "ABC241 D",
+        "abc241_d",
+        "Sequence Query",
+        "https://atcoder.jp/contests/abc241/editorial/3453"
+      ]
+    ]
+  },
+  "a6": {
+    "title": "累積和の余りと大小関係の集計",
+    "cue": "部分配列和を M で割った余りの総和を求める。累積和の余りを引いたとき負になる組を数え、その組にだけ M を足す。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC378 E",
+        "abc378_e",
+        "Mod Sigma Problem",
+        "https://atcoder.jp/contests/abc378/editorial/11300"
+      ]
+    ]
+  },
+  "a10": {
+    "title": "遅延セグメント木で区間反転と最長連続長",
+    "cue": "各区間で 0 と 1 の先頭・末尾・最長の連続長を持つ。左右の境界をまたぐ長さも調べ、反転時は 0 と 1 の情報を交換する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC322 F",
+        "abc322_f",
+        "Vacation Query",
+        "https://atcoder.jp/contests/abc322/editorial/7303"
+      ]
+    ]
+  },
+  "p69": {
+    "title": "遅延セグメント木の基本と更新順序",
+    "cue": "区間和と長さを保持し、各要素の更新を x → ax+b で表す。加算は a=1、代入は a=0。ACL の composition(f,g) には、先に g、後から f を適用した f(g(x)) を返す。",
+    "keywords": "mapping composition range affine 区間加算 区間代入 区間和 更新順序",
+    "problems": [
+      [
+        "ABC327 F",
+        "abc327_f",
+        "Apples",
+        ""
+      ],
+      [
+        "ABC223 F",
+        "abc223_f",
+        "Parenthesis Checking",
+        ""
+      ],
+      [
+        "ABC237 G",
+        "abc237_g",
+        "Range Sort Query",
+        ""
+      ]
+    ]
+  },
+  "a59": {
+    "title": "アフィン変換の合成",
+    "cue": "回転・反転を行列と平行移動で表し、先頭から各回までの合成を記録して、多数の点への操作結果を求める。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC189 E",
+        "abc189_e",
+        "Rotate and Flip",
+        "https://atcoder.jp/contests/abc189/editorial/539"
+      ]
+    ]
+  },
+  "p90": {
+    "title": "マンハッタン距離の最大値を2方向の幅で求める",
+    "cue": "座標をx+yとx−yに写すと、マンハッタン距離は変換後の各軸の差の最大値になる。最大距離なら各軸の最大・最小を保持するだけでよい。",
+    "keywords": "マンハッタン距離最大 斜め",
+    "problems": [
+      [
+        "ABC178 E",
+        "abc178_e",
+        "Dist Max",
+        ""
+      ]
+    ]
+  },
+  "p89": {
+    "title": "偏角順に並べて180度未満の範囲に入る最大本数を求める",
+    "cue": "上下の半平面に分けてから、外積の符号で角度を比較する。非零ベクトルを偏角順に並べて複製し、境目をまたぐ扇形も連続区間として調べる。始点は同じ向きの先頭だけを使う。",
+    "keywords": "偏角ソート atan2 角度",
+    "problems": [
+      [
+        "ABC139 F",
+        "abc139_f",
+        "Engines",
+        ""
+      ],
+      [
+        "ABC033 D",
+        "abc033_d",
+        "三角形の分類",
+        ""
+      ],
+      [
+        "ABC225 E",
+        "abc225_e",
+        "フ",
+        ""
+      ]
+    ]
+  },
+  "p88": {
+    "title": "円同士の接触判定をグラフにする",
+    "cue": "半径差の二乗以上、半径和の二乗以下に中心間距離の二乗が入るとき、円周は共有点を持つ。内部に完全に含まれる場合を除外する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC259 D",
+        "abc259_d",
+        "Circumferences",
+        ""
+      ]
+    ]
+  },
+  "a58": {
+    "title": "任意の点を中心に座標を回転する",
+    "cue": "回転中心を引いて原点の周りで回し、中心を足し戻す。点集合の合同判定では重心を合わせ、基準点がどこへ移るかを試す。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC197 D",
+        "abc197_d",
+        "Opposite",
+        "https://atcoder.jp/contests/abc197/editorial/1025"
+      ],
+      [
+        "ABC207 D",
+        "abc207_d",
+        "Congruence Points",
+        "https://atcoder.jp/contests/abc207/editorial/2203"
+      ]
+    ]
+  },
+  "a60": {
+    "title": "距離和を座標ごとに分ける方法と斜め移動の変換",
+    "cue": "ABC351 E は x+y と x−y に変換し、偶奇の合う点どうしで各軸の絶対差の和を求めて 2 で割る。ABC366 E は元の座標のまま各軸の距離和を計算し、合計が上限以内の組を数える。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC351 E",
+        "abc351_e",
+        "Jump Distance Sum",
+        "https://atcoder.jp/contests/abc351/editorial/9890"
+      ],
+      [
+        "ABC366 E",
+        "abc366_e",
+        "Manhattan Multifocal Ellipse",
+        "https://atcoder.jp/contests/abc366/editorial/10653"
+      ]
+    ]
+  },
+  "p87": {
+    "title": "GF(2)の連立方程式をXORで掃き出す",
+    "cue": "各変数の値が0か1で、条件をXORの等式に直せる場合に使う。行同士のXORである変数を消し、矛盾する行があれば解なし。ABC276 Exでは行列の条件の一部をこの形に変換する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC276 Ex",
+        "abc276_h",
+        "Construct a Matrix",
+        ""
+      ]
+    ]
+  },
+  "a71": {
+    "title": "Grundy 数とゲームの直和",
+    "cue": "有限の公平ゲームで、次に移れる状態の Grundy 数にない最小の非負整数を求める。独立な複数のゲームを通常ルールで遊ぶ場合は XOR で勝敗を判定する。",
+    "keywords": "グランディ数 ニム和 Nim",
+    "problems": [
+      [
+        "ABC368 F",
+        "abc368_f",
+        "Dividing Game",
+        "https://atcoder.jp/contests/abc368/editorial/10781"
+      ]
+    ]
+  },
+  "p86": {
+    "title": "bitsetをシフトして到達可能和を一括更新する",
+    "cue": "ビットsを和sが作れる印にする。1回だけ選べる品物なら元の集合と左シフトした集合のORを取る。2択で必ず選ぶ場合は両側をずらす。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC204 D",
+        "abc204_d",
+        "Cooking",
+        ""
+      ],
+      [
+        "ABC274 D",
+        "abc274_d",
+        "Robot Arms 2",
+        ""
+      ],
+      [
+        "ABC221 G",
+        "abc221_g",
+        "Jumping sequence",
+        ""
+      ]
+    ]
+  },
+  "p107": {
+    "title": "modを取らない二項係数を安全に計算する",
+    "cue": "rとn−rの小さい方を使い、分子を1個ずつ掛けて対応する分母で割る。積の途中が型を超えないか確認する。順位比較ならパスカルの三角形で上限に達した値を打ち切れる。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC185 C",
+        "abc185_c",
+        "Duodecim Ferra",
+        ""
+      ],
+      [
+        "ABC202 D",
+        "abc202_d",
+        "aab aba baa",
+        ""
+      ]
+    ]
+  },
+  "p106": {
+    "title": "一つの要素・一つの辺が何通りに入るか数える",
+    "cue": "固定長の窓なら各要素を含む開始位置の個数を掛けて足す。木のパス上の最大辺の総和は、重みの小さい順に辺を追加し、両成分の人数の積に辺の重みを掛けて足す。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC037 C",
+        "abc037_c",
+        "総和",
+        ""
+      ],
+      [
+        "ABC214 D",
+        "abc214_d",
+        "Sum of Maximum Weights",
+        ""
+      ]
+    ]
+  },
+  "a66": {
+    "title": "一次合同方程式と中国剰余定理",
+    "cue": "ABC186 E は最大公約数で可解性を確認し、約分後に逆元を使って目標に着く最小回数を求める。ABC193 E は二周期で同時に活動する時刻を ACL の crt で求める。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC186 E",
+        "abc186_e",
+        "Throne",
+        "https://atcoder.jp/contests/abc186/editorial/401"
+      ],
+      [
+        "ABC193 E",
+        "abc193_e",
+        "Oversleeping",
+        "https://atcoder.jp/contests/abc193/editorial/812"
+      ]
+    ]
+  },
+  "a67": {
+    "title": "二項係数で辞書順 K 番目を構築",
+    "cue": "先頭を小さい文字にしたときの残りの並べ方を数え、その個数と K を比較する。順位比較では剰余を使わず、必要なら K を上限にする。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC202 D",
+        "abc202_d",
+        "aab aba baa",
+        "https://atcoder.jp/contests/abc202/editorial/1860"
+      ]
+    ]
+  },
+  "p82": {
+    "title": "倍数側から引いてGCDがちょうどdの個数を求める",
+    "cue": "全てdの倍数である組数をまず求め、大きいdから順に2d、3dなどがGCDである分を引く。約数ごとの重複を除く基本形。",
+    "keywords": "倍数包除 メビウス反転 gcd",
+    "problems": [
+      [
+        "ABC162 E",
+        "abc162_e",
+        "Sum of gcd of Tuples (Hard)",
+        ""
+      ],
+      [
+        "ABC206 E",
+        "abc206_e",
+        "Divide Both",
+        ""
+      ]
+    ]
+  },
+  "p84": {
+    "title": "剰余だけで巨大な十進数を処理する",
+    "cue": "次の数字dを読むときは余りrを(10r+d) mod Mに変える。同じ数字を繰り返し付ける場合、余りが再訪した時点で周期が分かる。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC174 C",
+        "abc174_c",
+        "Repsept",
+        ""
+      ],
+      [
+        "ABC135 D",
+        "abc135_d",
+        "Digits Parade",
+        ""
+      ]
+    ]
+  },
+  "a65": {
+    "title": "商が同じ区間をまとめる",
+    "cue": "q = ⌊N/l⌋ とすると ⌊N/i⌋ が q になる区間は右端 ⌊N/q⌋ まで続く。区間長を掛けて合計し、次の区間に飛ぶ。",
+    "keywords": "商列挙 調和級数",
+    "problems": [
+      [
+        "ABC230 E",
+        "abc230_e",
+        "Fraction Floor Sum",
+        "https://atcoder.jp/contests/abc230/editorial/3015"
+      ]
+    ]
+  },
+  "p102": {
+    "title": "整数の床除算・天井除算を負数でも間違えない",
+    "cue": "C++の整数除算は0方向への丸め。正の除数に対し、負の余りなら商を1減らすと床、正の余りなら商を1増やすと天井になる。",
+    "keywords": "floor ceil 切り上げ 切り捨て",
+    "problems": [
+      [
+        "ABC239 B",
+        "abc239_b",
+        "Integer Division",
+        ""
+      ]
+    ]
+  },
+  "p83": {
+    "title": "整数平方根・小数の整数化・乗算前の上限確認",
+    "cue": "小数点以下の桁数が固定なら文字列から整数化する。平方根の境界は整数で再確認し、大きな積は割り算による事前判定か十分な幅の型で比較する。",
+    "keywords": "isqrt 整数平方根 桁あふれ",
+    "problems": [
+      [
+        "ABC169 B",
+        "abc169_b",
+        "Multiplication 2",
+        ""
+      ],
+      [
+        "ABC169 C",
+        "abc169_c",
+        "Multiplication 3",
+        ""
+      ],
+      [
+        "ABC191 D",
+        "abc191_d",
+        "Circle Lattice Points",
+        ""
+      ]
+    ]
+  },
+  "p85": {
+    "title": "部分文字列の割り切れ方を後ろから数える",
+    "cue": "10と法が互いに素なら、末尾から作る剰余の同値ペアに変換できる。法が2や5の場合は末尾の桁が決めるので分けて扱う。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC164 D",
+        "abc164_d",
+        "Multiple of 2019",
+        ""
+      ],
+      [
+        "ABC158 E",
+        "abc158_e",
+        "Divisible Substring",
+        ""
+      ]
+    ]
+  },
+  "p81": {
+    "title": "階乗に含まれる素数の指数と約数の個数",
+    "cue": "N!に含まれる素数pの指数は、Nをp、p²、…で割った商の和。各指数に1を足して掛けると約数の個数になる。",
+    "keywords": "ルジャンドルの公式 Legendre",
+    "problems": [
+      [
+        "ABC052 C",
+        "arc067_a",
+        "Factors of Factorial",
+        ""
+      ],
+      [
+        "ABC114 D",
+        "abc114_d",
+        "756",
+        ""
+      ]
+    ]
+  },
+  "a51": {
+    "title": "Trieで共通接頭辞や接頭辞の包含関係を集計",
+    "cue": "ABC353 E では根以外の各節点で、通過する文字列から二つ選ぶ組合せを足す。ABC268 G は祖先・子孫の関係から、ランダムな辞書順でも前後が確定する名前を数える。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC353 E",
+        "abc353_e",
+        "Yet Another Sigma Problem",
+        "https://atcoder.jp/contests/abc353/editorial/9969"
+      ],
+      [
+        "ABC268 G",
+        "abc268_g",
+        "Random Student ID",
+        "https://atcoder.jp/contests/abc268/editorial/4782"
+      ]
+    ]
+  },
+  "a52": {
+    "title": "Z 配列で反転文字列との重なりを判定する",
+    "cue": "前半を A、後半を反転したものを B とする。A+B と B+A の両方で Z 配列を求め、切り出す位置の前後で必要な一致をまとめて判定する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC284 F",
+        "abc284_f",
+        "ABCBAC",
+        "https://atcoder.jp/contests/abc284/editorial/5469"
+      ]
+    ]
+  },
+  "c16": {
+    "title": "アナグラムを同じキーにそろえる",
+    "cue": "各文字列をソートしたもの、または文字ごとの個数を並べた配列をキーにして既出数を加算する。同じ文字が何回現れたかもキーに含める。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC137 C",
+        "abc137_c",
+        "Green Bin",
+        ""
+      ]
+    ]
+  },
+  "p78": {
+    "title": "回文を前半から構成する",
+    "cue": "桁数ごとの個数を引き、前半だけを決めて鏡写しにする。奇数長は中央を二重にしない。上限と比較する場合はできた回文全体で最後に補正する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC363 D",
+        "abc363_d",
+        "Palindromic Number",
+        ""
+      ],
+      [
+        "ABC414 C",
+        "abc414_c",
+        "Palindromic in Both Bases",
+        ""
+      ],
+      [
+        "ABC242 E",
+        "abc242_e",
+        "(∀x∀)",
+        ""
+      ]
+    ]
+  },
+  "p80": {
+    "title": "圧縮した連続区間同士を重なり長で照合する",
+    "cue": "左右の列の現在の塊について残り長の小さい方だけ進め、値が同じならその長さを足す。展開後の長さに比例する配列は不要。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC294 E",
+        "abc294_e",
+        "2xN Grid",
+        ""
+      ]
+    ]
+  },
+  "p76": {
+    "title": "文字列を2周させてZ配列で巡回一致を求める",
+    "cue": "パターンと、両方に現れない区切りと、検索先を2回つないだ文字列を作る。Z値がパターン長以上になる先頭1周の位置を抽出する。 XORのずれは隣接XORで消してから照合する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC430 E",
+        "abc430_e",
+        "Shift String",
+        ""
+      ],
+      [
+        "ABC150 F",
+        "abc150_f",
+        "Xor Shift",
+        ""
+      ]
+    ]
+  },
+  "a53": {
+    "title": "更新付きローリングハッシュ",
+    "cue": "順方向・逆方向のハッシュをセグメント木で管理し、文字変更後も指定区間が回文かを判定する。異なる文字列が同じハッシュになる可能性がある。",
+    "keywords": "rolling hash 回文クエリ 区間ハッシュ",
+    "problems": [
+      [
+        "ABC331 F",
+        "abc331_f",
+        "Palindrome Query",
+        "https://atcoder.jp/contests/abc331/editorial/7820"
+      ]
+    ]
+  },
+  "a50": {
+    "title": "最長共通接頭辞（LCP）を再帰分類やソートで調べる",
+    "cue": "ABC287 E の公式解説では次の一文字でグループを再帰的に分ける。別解として、辞書順の前後の文字列とだけ先頭から比較しても、各文字列に対する一致長の最大値が分かる。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC287 E",
+        "abc287_e",
+        "Karuta",
+        "https://atcoder.jp/contests/abc287/editorial/5609"
+      ]
+    ]
+  },
+  "a56": {
+    "title": "畳み込みで二値文字列のずれごとに不一致数を求める",
+    "cue": "短い方を反転してから、長い方の 0 と短い方の 1 が重なる位置を畳み込みで数える。0 と 1 を逆にした結果を足すと、各位置の不一致数になる。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC196 F",
+        "abc196_f",
+        "Substring 2",
+        "https://atcoder.jp/contests/abc196/editorial/959"
+      ]
+    ]
+  },
+  "p79": {
+    "title": "置換をサイクルに分ける",
+    "cue": "各位置の行き先が重複しないなら、列全体を互いに独立な閉路に分けられる。周期の最小公倍数や交換回数、閉路ごとの選び方を合成する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC175 D",
+        "abc175_d",
+        "Moving Piece",
+        ""
+      ],
+      [
+        "ABC226 F",
+        "abc226_f",
+        "Score of Permutations",
+        ""
+      ],
+      [
+        "ABC247 F",
+        "abc247_f",
+        "Cards",
+        ""
+      ],
+      [
+        "ABC436 E",
+        "abc436_e",
+        "Minimum Swap",
+        ""
+      ]
+    ]
+  },
+  "p105": {
+    "title": "辞書順を決める連結順の比較と交換論法",
+    "cue": "aとbの並びを比較するとき、a+bとb+aのどちらがよいかで順序を決める。独自得点では隣接する二つを交換したときの増減を式にする。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC225 F",
+        "abc225_f",
+        "String Cards",
+        ""
+      ],
+      [
+        "ABC268 F",
+        "abc268_f",
+        "Best Concatenation",
+        ""
+      ],
+      [
+        "ABC434 F",
+        "abc434_f",
+        "Concat (2nd)",
+        ""
+      ]
+    ]
+  },
+  "c26": {
+    "title": "連続する文字の塊を比較して変換できるか判定する",
+    "cue": "文字と連続長の組に直し、挿入で変換できるかを調べるときは文字の並びと各連続長を比較する。ABC259 C では元の長さ 1 は固定で 2 以上は伸ばせる一方、ABC380 C では指定された 1 の塊と直前の 0 の塊を交換する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC259 C",
+        "abc259_c",
+        "XX to XXX",
+        ""
+      ],
+      [
+        "ABC380 C",
+        "abc380_c",
+        "Move Segment",
+        ""
+      ]
+    ]
+  },
+  "p77": {
+    "title": "部分列照合で次の出現へ飛ぶ",
+    "cue": "各文字の出現位置を並べ、今の位置より後ろの最初の候補を二分探索する。末尾なら次の周へ進む。一度も現れない文字は先に検出する。",
+    "keywords": "next配列 部分列判定",
+    "problems": [
+      [
+        "ABC138 E",
+        "abc138_e",
+        "Strings of Impurity",
+        ""
+      ],
+      [
+        "ABC346 F",
+        "abc346_f",
+        "SSttrriinngg in StringString",
+        ""
+      ]
+    ]
+  },
+  "c12": {
+    "title": "上限付きペア和をまとめて計算",
+    "cue": "min(a+b,P) の全組を足すとき、片側の b をソートして累積和を作り、各 a について P−a 以上になる境界を探す。境界の左は a×個数と b の和、右は P×個数としてまとめる。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC321 D",
+        "abc321_d",
+        "Set Menu",
+        ""
+      ]
+    ]
+  },
+  "c13": {
+    "title": "予算から上限を探す二分探索",
+    "cue": "費用が候補値に対して単調に増加または横ばいなら、予算以下の最大値を探す。ABC365 C では全額を補助できるなら上限なしと判定し、ABC146 C では最小の整数も買えないときに 0 を返す。",
+    "keywords": "上限なし infinite",
+    "problems": [
+      [
+        "ABC365 C",
+        "abc365_c",
+        "Transportation Expenses",
+        ""
+      ],
+      [
+        "ABC146 C",
+        "abc146_c",
+        "Buy an Integer",
+        ""
+      ]
+    ]
+  },
+  "a73": {
+    "title": "優先度付きキューで上位 K 組だけを列挙",
+    "cue": "各配列を降順にし、添字を一つ進めても値が増えない条件で最大候補から展開する。訪問済みの添字組を管理して重複を防ぐ。",
+    "keywords": "K番目 最大ヒープ",
+    "problems": [
+      [
+        "ABC391 F",
+        "abc391_f",
+        "K-th Largest Triplet",
+        "https://atcoder.jp/contests/abc391/editorial/12085"
+      ]
+    ]
+  },
+  "c15": {
+    "title": "分数を誤差なく並べ替える",
+    "cue": "分母がともに正なら a/b と c/d を a×d と c×b の比較に置き換え、等しいときは元の番号で順序を決める。積の上限から整数型を選び、比較関数は同一要素に対して必ず false を返す。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC308 C",
+        "abc308_c",
+        "Standings",
+        ""
+      ]
+    ]
+  },
+  "p73": {
+    "title": "切り分けや完了時刻の判定を整数で書く",
+    "cue": "長さaを各片x以下にする切断数は正整数なら(a−1)/xの切り捨て。締切型は上限から各仕事の期限を逆算し、整列して間に合うか判定する。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC174 E",
+        "abc174_e",
+        "Logs",
+        ""
+      ],
+      [
+        "ABC023 D",
+        "abc023_d",
+        "射撃王",
+        ""
+      ],
+      [
+        "ABC063 D",
+        "arc075_b",
+        "Widespread",
+        ""
+      ]
+    ]
+  },
+  "p75": {
+    "title": "固定する変数を選び、残りを二点走査で絞る",
+    "cue": "一方を増やしたとき条件の境界が同じ向きにしか動かないなら、境界を毎回探し直す必要はない。三角形の辺や2冊の本の山、単調な二変数関数などに使える。",
+    "keywords": "尺取り 二点法",
+    "problems": [
+      [
+        "ABC143 D",
+        "abc143_d",
+        "Triangles",
+        ""
+      ],
+      [
+        "ABC246 D",
+        "abc246_d",
+        "2-variable Function",
+        ""
+      ],
+      [
+        "ABC172 C",
+        "abc172_c",
+        "Tsundoku",
+        ""
+      ]
+    ]
+  },
+  "p74": {
+    "title": "二分探索で次の位置を求めてダブリングで飛ぶ",
+    "cue": "円環を2周並べて累積和を作る。各開始位置 i で合計が X 以上になる最初の境界 j を二分探索し、次を j mod N とする。この遷移をダブリングで K 回適用する。",
+    "keywords": "円環 二分探索",
+    "problems": [
+      [
+        "ABC258 E",
+        "abc258_e",
+        "Packing Potatoes",
+        ""
+      ],
+      [
+        "ABC370 F",
+        "abc370_f",
+        "Cake Division",
+        ""
+      ],
+      [
+        "ABC212 F",
+        "abc212_f",
+        "Greedy Takahashi",
+        ""
+      ]
+    ]
+  },
+  "p72": {
+    "title": "ペア和の K 番目と上位 K 個の総和を求める",
+    "cue": "ペア和が閾値以上になる組数を数え、K 組以上残る最大の閾値を二分探索する。同点で余分に入った分を総和から引く。積に応用する場合、負数で割ると不等号が反転し、0 は別に扱う。",
+    "keywords": "上位K個 ペア和 閾値 閾値二分探索",
+    "problems": [
+      [
+        "ABC155 D",
+        "abc155_d",
+        "Pairs",
+        ""
+      ],
+      [
+        "ABC149 E",
+        "abc149_e",
+        "Handshake",
+        ""
+      ],
+      [
+        "ABC294 F",
+        "abc294_f",
+        "Sugar Water 2",
+        ""
+      ]
+    ]
+  },
+  "p108": {
+    "title": "順序の候補を左右から作って必須要素を判定する",
+    "cue": "最速で選んだときと最遅で選んだときの各順位を比べる。両端からの選択時点が一致する日があれば、その順位では他の日を選べない。",
+    "keywords": "",
+    "problems": [
+      [
+        "ABC161 E",
+        "abc161_e",
+        "Yutori",
+        ""
+      ]
+    ]
+  }
+}

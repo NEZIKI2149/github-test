@@ -1,5 +1,6 @@
 """WSL/Linuxで python3 validate.py。公式ACLを一時フォルダへ取得して検証する。"""
 import json
+import os
 import pathlib
 import random
 import re
@@ -24,19 +25,25 @@ def fetch(url):
 
 with tempfile.TemporaryDirectory(prefix="cpp-reference-") as directory:
     work = pathlib.Path(directory)
-    commit = json.loads(fetch("https://api.github.com/repos/atcoder/ac-library/commits/master"))["sha"]
-    headers = work / "atcoder"
-    headers.mkdir()
-    pending = ["dsu", "fenwicktree", "segtree", "modint", "math", "string"]
-    downloaded = set()
-    while pending:
-        name = pending.pop()
-        if name in downloaded:
-            continue
-        data = fetch(f"https://raw.githubusercontent.com/atcoder/ac-library/{commit}/atcoder/{name}")
-        (headers / name).write_bytes(data)
-        downloaded.add(name)
-        pending.extend(re.findall(r'#include [<"]atcoder/([^>"]+)[>"]', data.decode()))
+    if local := os.environ.get("ACL_ROOT"):
+        library = pathlib.Path(local).resolve()
+        assert (library / "atcoder/all").is_file()
+        (work / "atcoder").symlink_to(library / "atcoder", target_is_directory=True)
+        commit = subprocess.check_output(["git", "-C", str(library), "rev-parse", "HEAD"], text=True).strip()
+    else:
+        commit = json.loads(fetch("https://api.github.com/repos/atcoder/ac-library/commits/master"))["sha"]
+        headers = work / "atcoder"
+        headers.mkdir()
+        pending = ["all"]
+        downloaded = set()
+        while pending:
+            name = pending.pop()
+            if name in downloaded:
+                continue
+            data = fetch(f"https://raw.githubusercontent.com/atcoder/ac-library/{commit}/atcoder/{name}")
+            (headers / name).write_bytes(data)
+            downloaded.add(name)
+            pending.extend(re.findall(r'#include [<"]atcoder/([^>"]+)[>"]', data.decode()))
 
     programs = {}
     for source in sorted((ROOT / "examples").glob("*.cpp")):
@@ -133,6 +140,14 @@ with tempfile.TemporaryDirectory(prefix="cpp-reference-") as directory:
     includes = set()
     namespaces, runs = [], []
     edge_cases = {
+        "abc-p0": [("2 5\n0 0 1\n0 0 1\n2 0\n1 0 1\n2 1\n", "2 1\n1\n2 1\n")],
+        "abc-p1": [("2 4\n1 2\n1 0 -7\n2 0 1\n2 1 1\n2 0 2\n", "-7\n0\n-5\n")],
+        "abc-p4": [("1 0\n", "0 1\n"), ("2 0\n", "-1 0\n")],
+        "abc-p69": [("3 6\n1 2 3\n1 0 3 1\n2 0 2 0\n3 0 3\n1 1 3 -5\n3 0 3\n3 1 1\n", "4\n-6\n0\n")],
+        "abc-p74": [("1 1 1\n1\n0 1000000000000000000\n", "0\n")],
+        "abc-p89": [("4\n1 0\n2 0\n-1 0\n0 0\n", "2\n")],
+        "abc-a52": [("1\naa\n", "0\na\n"), ("1\nab\n", "-1\n")],
+        "abc-p78": [("1\n", "0\n"), ("20\n", "101\n")],
         "prefix-sum-window": [("3 1\n-4 -3 -2\n", "-4\n-3\n-2\n")],
         "prefix-sum-count": [("3 3\n-2 -1 0\n0 3\n1 2\n3 3\n", "2\n0\n0\n")],
         "prefix-sum-target": [("3 0\n0 0 0\n", "6\n"), ("4 0\n1 -1 1 -1\n", "4\n")],

@@ -9,7 +9,8 @@
 GitHub Pages公開後に上のURLで閲覧できます。ローカルでは [index.html](https://raw.githubusercontent.com/NEZIKI2149/github-test/master/competitive-programming-reference/index.html) を名前を付けて保存し、ブラウザで開いても使えます。エディタもオフラインで使う場合は、[単体オフライン版](https://raw.githubusercontent.com/NEZIKI2149/github-test/master/competitive-programming-reference/mobile-editor-offline.html) を mobile-editor.html の名前で同じフォルダに保存してください。リファレンスの閲覧・検索・コードの展開・コピーはブラウザ内で動作します。生成AIへの問い合わせや外部スクリプトの読み込みはありません。
 
 - **標準ライブラリ**：容器と操作関数を分け、「日本語の機能 → 短いコード → 計算量」の順に掲載。
-- **アルゴリズム**：五十音順の目次で名前を開き、問題の形を選択。例えば累積和では、区間ごとのクエリ、固定長の窓、条件に合う要素数、和がちょうどKになる区間数を選べます。検索欄からも `累積和 固定長` のように絞り込めます。
+- **アルゴリズム**：五十音順の目次で名前を開き、問題の形を選択。累積和なら、固定長の窓や余りが等しい端点の数え方などを選べます。
+- **ABCの応用例**　187例に入出力と関連問題を掲載しています。検索欄で `ABC211 D`、`ABC097D`、`累積和 固定長` のように探せます。コードは手法を試しやすいように入出力や条件を簡略化しています。関連問題に提出する場合は各問題の仕様を確認してください。
 - **計算の型**：累積和・いもす法・最短経路などは `long long` を初期表示します。問題の制約から途中の計算も収まるか確認し、目安を超えそうな場合は `__int128` に切り替えられます。どちらも各入力値は指定の入力型に収まることが前提です。コピー・保存・エディタへの受け渡しには表示中のコードを使います。
 - **全体コード**：アルゴリズムは「名前 → 問題の見分け方と例 → 計算量・メモリ → 展開済みコード」の順に表示。標準ライブラリ・ACLも操作ごとに選択し、短いコードと展開済みの全体コードを表示します。短いコード専用のコピーボタンも利用できます。`#include`・`main()`・必要な補助関数を含み、コピー・C++ファイルの保存に対応。
 - **検索**：関数名・日本語・別名で、すべての分類から検索。検索結果のURLを共有でき、項目を読んだ後はブラウザの「戻る」で同じ検索結果に戻れます。`/` で検索欄に移動、`Esc` で検索解除。
@@ -47,7 +48,7 @@ GitHub Pages公開後に上のURLで閲覧できます。ローカルでは [ind
 | 分類 | 内容 |
 |---|---|
 | **[標準ライブラリ](docs/standard-library.md)** | vector・string・set・mapなどの容器と、sort・reverse・二分探索などの操作関数。部分操作を含む主要操作 |
-| **[AtCoder Library](docs/atcoder-library.md)** | 現在はmodint・math/stringなど。DSU・Fenwick Tree・segtreeは制作者が使い方を理解するまで非表示 |
+| **[AtCoder Library](docs/atcoder-library.md)** | DSU・Fenwick Tree・セグメント木・modint・math/string の基本操作と実装例 |
 | **[アルゴリズム](docs/algorithms.md)** | 累積和・全探索・座標圧縮・BFS・Dijkstra・DP・ダブリング・強連結成分分解など。機能と全体コードが中心 |
 | **[計算量・メモリの目安](docs/complexity-memory.md)** | Nと計算量の対応、型別・二次元配列の容量。ブラウザ版には計算機もあります |
 | **[更新履歴・制作者メモ](docs/site-notes.md)** | 公開した変更とメモを新しい順に読めます |
@@ -67,13 +68,19 @@ GitHub Pages公開後に上のURLで閲覧できます。ローカルでは [ind
 
 ## 更新と検証
 
-基本のコードは `build_reference.py`、アルゴリズムの見分け方・実例・追加の型は `algorithm_patterns.py`、画面は `page-template.html` で管理します。生成物を直接変更するのではなく、次のコマンドでHTML・Markdown・検証データをまとめて生成します。
+基本のコードは `build_reference.py`、アルゴリズムの見分け方・実例・追加の型は `algorithm_patterns.py`、画面は `page-template.html` で管理します。
+
+ABC の応用例は `abc_topics.json` に見出し・説明・検索語・関連問題を、`patterns_graph.py`・`patterns_dp.py`・`patterns_range.py`・`patterns_more.py` にコードと入出力・計算量を記録します。`abc_patterns.py` で各例を目次に1回ずつ割り当てます。生成物を直接変更するのではなく、次のコマンドでHTML・Markdown・検証データをまとめて生成します。
 
 ```sh
 python build_reference.py
+# コード例の変更時は VS Code の文法で色付けを再生成
+node generate_highlighting.cjs --reference-only
+python build_reference.py
+python check_reference.py
 ```
 
-サイト内の**更新履歴・制作者メモ**は、公開する記録を `site-notes.json`、下書きをローカル専用の `site-notes.local.json` に記録します。`published: true` の項目だけがサイトと生成Markdownに表示されます。`site-notes.local.json` は公開リポジトリにアップロードしないでください。DSU・Fenwick Tree・segtreeの表示を戻す場合は、`build_reference.py` の `HIDDEN_GROUPS` からキーを削除します。
+サイト内の**更新履歴・制作者メモ**は、公開する記録を `site-notes.json`、下書きをローカル専用の `site-notes.local.json` に記録します。`published: true` の項目だけがサイトと生成Markdownに表示されます。`site-notes.local.json` は公開リポジトリにアップロードしないでください。
 
 全コードの検証（WSL/Linux、Python3・g++・インターネット接続が必要）：
 
@@ -81,7 +88,7 @@ python build_reference.py
 python3 validate.py
 ```
 
-検証スクリプトは公式ACLを一時フォルダへ取得します。サイトに掲載中の全体コードを、それぞれの本文を別の名前空間に置いてC++23 (GCC 15.2.0)で一括コンパイルし、実行可能な例を動かします。単独cppファイル7本のコンパイルと、境界値・ランダム入力の出力照合も行います。すべての入力や手法を網羅する検証ではありません。
+検証スクリプトは公式ACLを一時フォルダへ取得します。手元の公式リポジトリを使う場合は環境変数 `ACL_ROOT` にクローンしたディレクトリを指定できます。サイトに掲載中の全体コードを、それぞれの本文を別の名前空間に置いてC++23 (GCC 15.2.0)で一括コンパイルし、実行可能な例を動かします。単独cppファイル7本のコンパイルと、境界値・ランダム入力の出力照合も行います。すべての入力や手法を網羅する検証ではありません。
 
 GitHub Pagesの初回設定は、[Settings → Pages](https://github.com/NEZIKI2149/github-test/settings/pages)で **Deploy from a branch → master → /(root) → Save**。リポジトリ直下の入口から、この資料へ移動する構成です。
 

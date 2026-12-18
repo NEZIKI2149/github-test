@@ -65,7 +65,12 @@ for item in items:
         assert cached["sha256"] == hashlib.sha256(item[field].encode("utf-8")).hexdigest()
         assert item[field+"Html"] == cached["html"]
 algorithms = [g for g in data["groups"] if g["page"] == "algo"]
-assert len(algorithms) == 29
+from abc_patterns import SECTIONS
+assert len(algorithms) == 29 + len(SECTIONS)
+assert {g["key"] for g in data["groups"] if g["page"] == "acl"} == {"dsu", "fenwick", "segtree", "acl-extra", "modint"}
+topics = json.loads((ROOT / "abc_topics.json").read_text(encoding="utf-8"))
+assert {"abc-"+key for key in topics} == {i["id"] for i in items if i.get("problems")}
+assert all(not g.get("level") or g["level"] in "BCDEF" for g in algorithms)
 markdown = (ROOT / "docs/algorithms.md").read_text(encoding="utf-8")
 assert set(TYPE_BOUNDS) == {i["id"] for i in items if "wide" in i}
 for g in algorithms:
@@ -76,6 +81,12 @@ for g in algorithms:
     for case in cases:
         assert case["example"] and case["input"] and case["expected"] is not None
         assert case["example"] in markdown and case["full"].rstrip() in markdown
+        if case.get("problems"):
+            assert case["input"].rstrip() in markdown and case["expected"].rstrip() in markdown
+            for problem in case["problems"]:
+                assert problem["label"].replace(" ", "") in case["keywords"]
+                assert problem["url"] in markdown and problem["editorial"] in markdown
+                assert re.fullmatch(r"https://atcoder\.jp/contests/abc\d{3}/tasks/[\w]+", problem["url"])
         if "wide" in case:
             assert case["wide"].rstrip() in markdown and "__int128" in case["wide"]
             assert case["bound"] in case["full"] and "long long" in case["full"]
@@ -89,7 +100,7 @@ def gojuon(reading):
     plain = "".join(c for c in unicodedata.normalize("NFD", reading) if not unicodedata.combining(c))
     return plain.translate(str.maketrans("ぁぃぅぇぉっゃゅょゎ", "あいうえおつやゆよわ")), reading
 assert [g["reading"] for g in algorithms] == sorted([g["reading"] for g in algorithms], key=gojuon)
-assert algorithms[0]["title"] == "いもす法" and algorithms[-1]["title"] == "ワーシャルフロイド法"
+assert {"いもす法", "ワーシャルフロイド法", "Union-Find（DSU）", "遅延セグメント木"} <= {g["title"] for g in algorithms}
 assert len({i["id"] for i in items}) == len(items)
 assert all("#include" in i["full"] and "int main()" in i["full"] and "// Reference:" in i["full"] for i in items)
 assert all("万" not in s["content"] and "億" not in s["content"] for s in data["limits"])

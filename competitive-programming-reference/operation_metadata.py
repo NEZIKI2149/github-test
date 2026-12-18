@@ -2,6 +2,8 @@
 import re
 
 MEMORY = {
+    "dsu-1": "O(N)", "dsu-6": "O(N)", "fenwick-1": "O(N)",
+    **{f"segtree-{i}": "O(N)" for i in range(1, 5)},
     "vector-1": "O(N)", "vector-2": "O(HW + H)", "vector-9": "再確保時 O(N)",
     "vector-11": "再確保時 O(N)", "vector-14": "再確保時 O(N)",
     "vector-15": "O(N)", "vector-16": "再確保時 O(N)", "vector-18": "O(N)",
@@ -15,6 +17,10 @@ MEMORY = {
     "priority-queue-3": "再確保時 O(N)", "io-1": "出力バッファは実装依存", "io-4": "O(B)",
 }
 NOTES = {
+    "dsu-2": "同じグループ内の結合では何も変わらない。辺の削除には対応しない",
+    "fenwick-2": "add は加算。代入なら新しい値と現在値の差を加える",
+    "segtree-5": "p は 0 始まり。op と e の定義は全体コードを参照",
+    "segtree-6": "空の配列では単位元 e() を返す",
     "vector-3": "0以上、要素数未満の添字を指定する", "vector-4": "0以上、要素数未満の添字を指定する",
     "vector-7": "", "vector-10": "配列が空のときは使えない。取り出した値は返さない",
     "vector-11": "挿入位置は0以上、要素数以下。挿入位置以降の添字が後ろにずれる",
@@ -81,6 +87,8 @@ def enrich(groups):
             i['memory'] = MEMORY.get(key, 'O(1)')
             if g['key'] == 'queue' and any(x in code for x in ['.push(', '.push_front(', '.push_back(']):
                 i['memory'] = '通常 O(1) / 管理領域の拡張時 O(N)'
+            if g["key"] == "dsu" and key not in {"dsu-1", "dsu-6"}:
+                i["memory"] = "再帰の深さ O(log N) 以下"
             cost = i['cost']
             if key == 'string-10': cost = 'O(K)'
             if key in {'map-10','map-11'}: cost = 'O(1)'
@@ -93,7 +101,10 @@ def enrich(groups):
                 if key == 'vector-14' or key == 'vector-16': meaning += '（変更前の要素数は別）'
                 if key == 'modint-6': meaning = '使う最大の添字（0からNまでのN+1要素）'
                 if key == 'vector-19': meaning = '配列Sの要素数（長さが違う場合は O(1)）'
+                if g["key"] == "dsu": meaning = "頂点数"
+                if g["key"] in {"fenwick", "segtree"}: meaning = "配列の長さ"
                 definitions.append('N：'+meaning)
+                if 'α(N)' in combined: definitions.append("α(N)：逆アッカーマン関数（実用上は非常に小さい）")
             if 'K' in combined:
                 definitions.append('K：'+('キーの種類数' if g['key']=='map' else '同じ値の個数' if g['key']=='set' else '取り出す文字数' if key=='string-10' else '操作する区間の要素数'))
             if 'H' in combined: definitions += ['H：行数、W：列数']
@@ -117,6 +128,9 @@ def enrich(groups):
             i['note'] = ('⚠︎ '+note.strip().rstrip('。！!')) if note.strip() else ''
             i['example'] = EXAMPLES.get(key, '')
             words = [OPERATION_ALIASES.get(key, '')]
+            if g["key"] == "dsu": words.append("Union-Find UnionFind グループ結合")
+            if g["key"] == "fenwick": words.append("Fenwick Tree BIT フェニック木")
+            if g["key"] == "segtree": words.append("セグメント木 セグ木 segment tree")
             for api, aliases in ALIASES.items():
                 if api in code: words.append(aliases)
             i['keywords'] = ' '.join(words)

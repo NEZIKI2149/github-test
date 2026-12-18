@@ -10,6 +10,477 @@
 
 [公式ドキュメント](https://atcoder.github.io/ac-library/production/document_ja/index.html)
 
+## dsu：グループ結合・連結判定
+
+Union-Find。頂点0〜N−1。辺の削除・距離計算はできない。α(N)は逆アッカーマン関数で、実用的には非常に小さい。
+
+### N頂点を別々のグループとして作る
+
+計算量：O(N) / 追加メモリ：O(N)
+
+N：頂点数
+
+```cpp
+atcoder::dsu D(N);
+```
+
+```cpp
+// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
+#include <bits/stdc++.h>
+#include <atcoder/dsu>
+using namespace std;
+
+int main(){
+    int N = 5;
+    atcoder::dsu D(N);
+    return 0;
+}
+```
+
+### 頂点aとbのグループを結合する
+
+計算量：ならし O(α(N)) / 追加メモリ：再帰の深さ O(log N) 以下
+
+N：頂点数 / α(N)：逆アッカーマン関数（実用上は非常に小さい）
+
+```cpp
+D.merge(a, b);
+```
+
+⚠︎ 同じグループ内の結合では何も変わらない。辺の削除には対応しない 「ならし」は、操作を何度も繰り返したときの1回あたりの目安
+
+```cpp
+// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
+#include <bits/stdc++.h>
+#include <atcoder/dsu>
+using namespace std;
+
+int main(){
+    atcoder::dsu D(5); int a = 0, b = 1;
+    D.merge(a, b);
+    return 0;
+}
+```
+
+### 頂点aとbが同じグループか判定する
+
+計算量：ならし O(α(N)) / 追加メモリ：再帰の深さ O(log N) 以下
+
+N：頂点数 / α(N)：逆アッカーマン関数（実用上は非常に小さい）
+
+```cpp
+bool same = D.same(a, b);
+```
+
+⚠︎ 「ならし」は、操作を何度も繰り返したときの1回あたりの目安
+
+```cpp
+// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
+#include <bits/stdc++.h>
+#include <atcoder/dsu>
+using namespace std;
+
+int main(){
+    atcoder::dsu D(5); int a = 0, b = 1; D.merge(a, b);
+    bool same = D.same(a, b);
+    return 0;
+}
+```
+
+### 頂点aのグループの頂点数を求める
+
+計算量：ならし O(α(N)) / 追加メモリ：再帰の深さ O(log N) 以下
+
+N：頂点数 / α(N)：逆アッカーマン関数（実用上は非常に小さい）
+
+```cpp
+int size = D.size(a);
+```
+
+⚠︎ 「ならし」は、操作を何度も繰り返したときの1回あたりの目安
+
+```cpp
+// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
+#include <bits/stdc++.h>
+#include <atcoder/dsu>
+using namespace std;
+
+int main(){
+    atcoder::dsu D(5); int a = 0, b = 1; D.merge(a, b);
+    int size = D.size(a);
+    return 0;
+}
+```
+
+### 頂点aのグループの代表頂点を求める
+
+計算量：ならし O(α(N)) / 追加メモリ：再帰の深さ O(log N) 以下
+
+N：頂点数 / α(N)：逆アッカーマン関数（実用上は非常に小さい）
+
+```cpp
+int root = D.leader(a);
+```
+
+⚠︎ 代表は最小頂点とは限らず、結合で変わる 「ならし」は、操作を何度も繰り返したときの1回あたりの目安
+
+```cpp
+// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
+#include <bits/stdc++.h>
+#include <atcoder/dsu>
+using namespace std;
+
+int main(){
+    atcoder::dsu D(5); int a = 0, b = 1; D.merge(a, b);
+    int root = D.leader(a);
+    return 0;
+}
+```
+
+### 全グループの頂点一覧を得る
+
+計算量：O(N) / 追加メモリ：O(N)
+
+N：頂点数
+
+```cpp
+vector<vector<int>> groups = D.groups();
+```
+
+```cpp
+// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
+#include <bits/stdc++.h>
+#include <atcoder/dsu>
+using namespace std;
+
+int main(){
+    atcoder::dsu D(5); int a = 0, b = 1; D.merge(a, b);
+    vector<vector<int>> groups = D.groups();
+    return 0;
+}
+```
+
+## fenwick_tree：1点加算・区間和
+
+BITとも呼ぶ。0始まり、区間の右端は含まない。初期値はすべて0。sumはlong long内に収まるようにする。
+
+### 長さNの配列をすべて0で作る
+
+計算量：O(N) / 追加メモリ：O(N)
+
+N：配列の長さ
+
+```cpp
+atcoder::fenwick_tree<long long> F(N);
+```
+
+```cpp
+// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
+#include <bits/stdc++.h>
+#include <atcoder/fenwicktree>
+using namespace std;
+
+int main(){
+    int N = 5;
+    atcoder::fenwick_tree<long long> F(N);
+    return 0;
+}
+```
+
+### 添字pの値にxを加算する
+
+計算量：O(log N) / 追加メモリ：O(1)
+
+N：配列の長さ
+
+```cpp
+F.add(p, x);
+```
+
+⚠︎ add は加算。代入なら新しい値と現在値の差を加える
+
+```cpp
+// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
+#include <bits/stdc++.h>
+#include <atcoder/fenwicktree>
+using namespace std;
+
+int main(){
+    atcoder::fenwick_tree<long long> F(5); int p = 2; long long x = 7;
+    F.add(p, x);
+    return 0;
+}
+```
+
+### 添字l以上r未満の和を求める
+
+計算量：O(log N) / 追加メモリ：O(1)
+
+N：配列の長さ
+
+```cpp
+long long ans = F.sum(l, r);
+```
+
+⚠︎ 0 ≤ l ≤ r ≤ 要素数
+
+```cpp
+// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
+#include <bits/stdc++.h>
+#include <atcoder/fenwicktree>
+using namespace std;
+
+int main(){
+    atcoder::fenwick_tree<long long> F(5); int l = 1, r = 4;
+    long long ans = F.sum(l, r);
+    return 0;
+}
+```
+
+### 添字pの値をxへ変更する
+
+計算量：O(log N) / 追加メモリ：O(1)
+
+N：配列の長さ
+
+```cpp
+F.add(p, x-A.at(p));
+A.at(p) = x;
+```
+
+⚠︎ 現在値Aを別に持つ
+
+```cpp
+// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
+#include <bits/stdc++.h>
+#include <atcoder/fenwicktree>
+using namespace std;
+
+int main(){
+    vector<long long> A = {1,2,3};
+    atcoder::fenwick_tree<long long> F(3);
+    for(int i = 0;i < 3;i++){
+        F.add(i, A.at(i));
+    }
+    int p = 1; long long x = 9;
+    F.add(p, x-A.at(p));
+    A.at(p) = x;
+    return 0;
+}
+```
+
+## segtree：1点代入・区間集計
+
+opは2つの結果をまとめる関数、eは混ぜても結果を変えない値。括弧の付け方で結果が変わらない演算に使う。
+
+### 1点更新に対応する区間の最小値を求める
+
+計算量：構築 O(N) / 更新・取得 O(log N) / 追加メモリ：O(N)
+
+N：配列の長さ
+
+```cpp
+atcoder::segtree<long long, op, e> seg(A);
+seg.set(p, x);
+long long ans = seg.prod(l, r);
+```
+
+⚠︎ setは代入。prodは添字l以上r未満。最大公約数は非負整数を前提。和は型に収まること
+
+```cpp
+// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
+#include <bits/stdc++.h>
+#include <atcoder/segtree>
+using namespace std;
+
+long long op(long long a, long long b){
+    return min(a, b);
+}
+long long e(){
+    return numeric_limits<long long>::max();
+}
+
+int main(){
+    vector<long long> A = {5,2,8};
+    int p = 1, l = 0, r = 3;
+    long long x = 7;
+    atcoder::segtree<long long, op, e> seg(A);
+    seg.set(p, x);
+    long long ans = seg.prod(l, r);
+    return 0;
+}
+```
+
+### 1点更新に対応する区間の最大値を求める
+
+計算量：構築 O(N) / 更新・取得 O(log N) / 追加メモリ：O(N)
+
+N：配列の長さ
+
+```cpp
+atcoder::segtree<long long, op, e> seg(A);
+seg.set(p, x);
+long long ans = seg.prod(l, r);
+```
+
+⚠︎ setは代入。prodは添字l以上r未満。最大公約数は非負整数を前提。和は型に収まること
+
+```cpp
+// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
+#include <bits/stdc++.h>
+#include <atcoder/segtree>
+using namespace std;
+
+long long op(long long a, long long b){
+    return max(a, b);
+}
+long long e(){
+    return numeric_limits<long long>::lowest();
+}
+
+int main(){
+    vector<long long> A = {5,2,8};
+    int p = 1, l = 0, r = 3;
+    long long x = 7;
+    atcoder::segtree<long long, op, e> seg(A);
+    seg.set(p, x);
+    long long ans = seg.prod(l, r);
+    return 0;
+}
+```
+
+### 1点更新に対応する区間の和を求める
+
+計算量：構築 O(N) / 更新・取得 O(log N) / 追加メモリ：O(N)
+
+N：配列の長さ
+
+```cpp
+atcoder::segtree<long long, op, e> seg(A);
+seg.set(p, x);
+long long ans = seg.prod(l, r);
+```
+
+⚠︎ setは代入。prodは添字l以上r未満。最大公約数は非負整数を前提。和は型に収まること
+
+```cpp
+// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
+#include <bits/stdc++.h>
+#include <atcoder/segtree>
+using namespace std;
+
+long long op(long long a, long long b){
+    return a+b;
+}
+long long e(){
+    return 0;
+}
+
+int main(){
+    vector<long long> A = {5,2,8};
+    int p = 1, l = 0, r = 3;
+    long long x = 7;
+    atcoder::segtree<long long, op, e> seg(A);
+    seg.set(p, x);
+    long long ans = seg.prod(l, r);
+    return 0;
+}
+```
+
+### 1点更新に対応する区間の最大公約数を求める
+
+計算量：構築 O(N) / 更新・取得 O(log N) / 追加メモリ：O(N)
+
+N：配列の長さ
+
+```cpp
+atcoder::segtree<long long, op, e> seg(A);
+seg.set(p, x);
+long long ans = seg.prod(l, r);
+```
+
+⚠︎ setは代入。prodは添字l以上r未満。最大公約数は非負整数を前提。和は型に収まること
+
+```cpp
+// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
+#include <bits/stdc++.h>
+#include <atcoder/segtree>
+using namespace std;
+
+long long op(long long a, long long b){
+    return gcd(a, b);
+}
+long long e(){
+    return 0;
+}
+
+int main(){
+    vector<long long> A = {5,2,8};
+    int p = 1, l = 0, r = 3;
+    long long x = 7;
+    atcoder::segtree<long long, op, e> seg(A);
+    seg.set(p, x);
+    long long ans = seg.prod(l, r);
+    return 0;
+}
+```
+
+### 添字pの現在値を読む
+
+計算量：O(1) / 追加メモリ：O(1)
+
+
+
+```cpp
+long long x = seg.get(p);
+```
+
+⚠︎ p は 0 始まり。op と e の定義は全体コードを参照
+
+```cpp
+// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
+#include <bits/stdc++.h>
+#include <atcoder/segtree>
+using namespace std;
+
+long long op(long long a, long long b){ return min(a,b); }
+long long e(){ return LLONG_MAX; }
+int main(){
+    vector<long long> A = {5,2,8};
+    atcoder::segtree<long long, op, e> seg(A); int p = 1;
+    long long x = seg.get(p);
+    return 0;
+}
+```
+
+### 全区間の集計値を読む
+
+計算量：O(1) / 追加メモリ：O(1)
+
+
+
+```cpp
+long long ans = seg.all_prod();
+```
+
+⚠︎ 空の配列では単位元 e() を返す
+
+```cpp
+// Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
+#include <bits/stdc++.h>
+#include <atcoder/segtree>
+using namespace std;
+
+long long op(long long a, long long b){ return min(a,b); }
+long long e(){ return LLONG_MAX; }
+int main(){
+    vector<long long> A = {5,2,8};
+    atcoder::segtree<long long, op, e> seg(A);
+    long long ans = seg.all_prod();
+    return 0;
+}
+```
+
 ## modint：余りを取りながら整数計算
 
 法は998244353か1000000007。大小比較には使えない。出力はval()、入力は通常の整数で受けて代入。

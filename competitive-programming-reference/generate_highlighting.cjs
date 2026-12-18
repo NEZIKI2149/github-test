@@ -89,6 +89,7 @@ async function main() {
         }
     }
     fs.writeFileSync(path.join(__dirname, 'syntax-highlighting.json'), JSON.stringify({theme: theme.name, background: theme.colors['editor.background'], foreground: theme.colors['editor.foreground'], items}) + '\n');
+    if (process.argv.includes("--reference-only")) return;
     // Embed the same engine for arbitrary text typed in the offline mobile editor.
     const runtime = `"use strict";\n// Bundled VS Code TextMate/Oniguruma: see syntax-NOTICES.txt.\n` +
         `const vscodeTextmate=(()=>{const module={exports:{}};const exports=module.exports;${bundledSource('vscode-textmate')}\nreturn module.exports;})();\n` +

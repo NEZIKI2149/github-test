@@ -46,7 +46,8 @@ async function checkReference(page, url, mobile) {
         assert.equal(await links.first().getAttribute('href'), '#algo/' + target);
     }
     await search.fill('GCD');
-    assert.deepEqual(await links.evaluateAll(nodes => nodes.map(a => a.hash)), ['#std/numeric-1']);
+    assert(await scope.locator('a[href="#std/numeric-1"]').count());
+    assert(await scope.locator('a[href="#algo/abc-p82"]').count());
     await page.goto(url + '#algo');
     const level = scope.locator('.algorithm-level-select');
     await level.selectOption('D');
@@ -180,7 +181,7 @@ async function checkPatterns(page, url, mobile) {
     await summary.press('Enter');
     await group.locator('a').first().waitFor();
     assert.equal(await page.locator('main>.section').count(),0);
-    assert.equal(await group.locator('a').count(),4);
+    assert.equal(await group.locator('a').count(),9);
     assert(Math.abs((await summary.boundingBox()).y-before.y)<2);
     const windowLink=group.locator('a[href="#algo/prefix-sum-window"]');
     await windowLink.click();
@@ -212,6 +213,7 @@ async function checkPatterns(page, url, mobile) {
     assert.equal(fs.readFileSync(await download.path(),'utf8'),await code.textContent());
     await type.selectOption('full');
     assert.doesNotMatch(await code.textContent(),/__int128/);
+    await page.locator('.case-switch>summary').click();
     await page.locator('.problem-types a[href="#algo/prefix-sum-target"]').click();
     await page.reload();
     assert.equal(await page.locator('.problem-types [aria-current]').getAttribute('href'),'#algo/prefix-sum-target');
@@ -237,6 +239,52 @@ async function checkPatterns(page, url, mobile) {
     assert.equal(await group.count(),0);
     assert.equal(await scope.locator('details[data-group=knapsack]').count(),1);
     await level.selectOption('');
+}
+
+async function checkAbc(page, url, mobile) {
+    await page.goto(url + '#algo');
+    const search = page.locator('#search');
+    const scope = page.locator(mobile ? '.mobile-index' : '#sidebar');
+    await scope.locator('.algorithm-level-select').selectOption('F');
+    assert.equal(await scope.locator('details[data-group=lazy-segtree]').count(), 1);
+    await scope.locator('.algorithm-level-select').selectOption('');
+    for (const [word, key, id, task] of [
+        ['ABC211 D', 'abc-p4', 'abc-p4', 'abc211_d'],
+        ['ABC97D', 'union-find', 'abc-p0', 'arc097_b'],
+        ['abc322_f', 'abc-a10', 'abc-a10', 'abc322_f'],
+        ['ABC276 Ex', 'gaussian-xor', 'abc-p87', 'abc276_h'],
+        ['最短経路の本数', 'abc-p4', 'abc-p4', 'abc211_d'],
+        ['転倒数', 'abc-a4', 'abc-a4', 'abc190_f']
+    ]) {
+        await search.fill(word);
+        const hit = scope.locator('a[href="#algo/'+key+'"]');
+        assert.equal(await hit.count(), 1, word);
+        await hit.click();
+        const article = page.locator('main .algorithm-entry');
+        assert.equal(await article.getAttribute('id'), id);
+        assert.equal(await article.locator('.practice-links a[href$="/tasks/'+task+'"]').count(), 1);
+        const example = await page.evaluate(id => entries.get(id), id);
+        await article.locator('.practice summary').click();
+        assert.deepEqual(await article.locator('figure pre').allTextContents(),
+            [example.input.trimEnd(), example.expected.trimEnd()]);
+        assert.equal(await article.locator('code').textContent(), example.full);
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    }
+    for (const [expression, id] of [['atcoder::dsu::same','dsu-3'],
+        ['atcoder::fenwick_tree<long long>::sum','fenwick-3'],['atcoder::segtree::get','segtree-5']]) {
+        await search.fill(expression);
+        assert.equal(await scope.locator('a[href="#acl/'+id+'"]').count(), 1, expression);
+    }
+    await page.goto(url+'#acl/dsu-2');
+    await page.locator('main .related-example').click();
+    assert.equal(await page.locator('main [data-copy]').getAttribute('data-copy'),'abc-p0');
+    await page.goto(url+'#algo/abc-p4');
+    const [download] = await Promise.all([page.waitForEvent('download'),page.locator('main [data-download]').click()]);
+    assert.equal(fs.readFileSync(await download.path(),'utf8'),await page.locator('main .full-code code').textContent());
+    assert.equal(await page.locator('main .case-switch[open]').count(),0);
+    await page.locator('main .case-switch summary').click();
+    await page.locator('main .case-switch a[href="#algo/bfs"]').click();
+    assert.equal(await page.locator('main [data-copy]').getAttribute('data-copy'),'graph-1');
 }
 
 async function checkEditor(page, url) {
@@ -275,6 +323,7 @@ async function checkEditor(page, url) {
             for (const url of [base+'index.html',pathToFileURL(path.join(__dirname,'index.html')).href]) {
                 await checkReference(page,url,width===390);
                 await checkPatterns(page,url,width===390);
+                await checkAbc(page,url,width===390);
             }
             await page.close();
         }
