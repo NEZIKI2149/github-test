@@ -3,17 +3,18 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>基本情報の学習ノート</title>
-<link rel="stylesheet" href="画面デザイン.css?v=3a99d9f2f68c">
+<link rel="stylesheet" href="画面デザイン.css?v=09c30fcd88cb">
 </head>
 <body>
 <a class="skip" href="#content">本文へ移動</a>
 <header><div class="brand">FE <span>基本情報の学習ノート</span></div><button id="toc-toggle" type="button" aria-controls="toc" aria-expanded="true">目次を閉じる</button></header>
+<p id="startup" role="status">教材が開かない場合は再読み込みしてください。ZIP版は全ファイルを同じフォルダに展開してから index.html を開いてください。<noscript>この教材を使うにはJavaScriptを有効にしてください。</noscript></p>
 <p id="storage" role="status"></p>
 <div class="layout" id="app-layout">
 <aside id="toc" aria-label="目次">
 <div class="navhead"><h1>学習の目次</h1><button type="button" id="overview-open">学習の進み具合</button></div>
 <div class="exam-links">
-<button id="mock-a-open" class="mock-entry">科目A 模試<small>60問 / 90分</small></button>
+<button id="mock-a-open" type="button" class="mock-entry">科目A 模試<small>60問 / 90分</small></button>
 <button id="manual-open" class="mock-entry" type="button">科目A 手打ち採点<small>外部の問題用</small></button>
 <button id="completion-open" class="mock-entry" type="button">科目A 修了試験<small>令和8年7月26日</small></button>
 <button id="completion-jan-open" class="mock-entry" type="button">科目A 修了試験<small>令和8年1月25日</small></button>
@@ -25,9 +26,10 @@
 <label for="search">単元を探す</label>
 <div class="searchrow"><input type="search" id="search" placeholder="例：A1、配列、SQL" autocomplete="off"><button id="clear" aria-label="検索と絞り込みを解除">解除</button></div>
 <div class="toc-progress-controls">
-<label for="filter">表示する単元</label><select id="filter"><option value="all">すべての単元</option><option value="ready">教材がある単元</option><option value="review">復習したい単元</option><option value="done">学習済みの単元</option></select>
+<label for="filter">表示する単元</label><select id="filter" autocomplete="off"><option value="all">すべての単元</option><option value="ready">教材がある単元</option><option value="todo">未学習の単元</option><option value="review">復習したい単元</option><option value="done">学習済みの単元</option></select>
 <p id="progress" class="progress" aria-live="polite"></p>
 </div>
+<p id="search-count" class="note" role="status"></p>
 <nav id="tree" aria-label="分野別の単元"></nav>
 <p class="note">初版は2026年11月16日作成。シラバス Ver.9.2に基づいています。<a href="https://www.ipa.go.jp/shiken/syllabus/henkou/2026/20260630.html" target="_blank" rel="noopener">2027年度のシラバス案</a></p>
 </aside>
@@ -39,7 +41,6 @@
 <p id="progress-export-status" role="status" aria-live="polite"></p>
 <div id="progress-images"></div>
 </dialog>
-<noscript>この教材の目次・確認問題にはJavaScriptを有効にしてください。</noscript>
 <dialog id="transfer-dialog" aria-labelledby="transfer-title">
 <div class="transfer-head"><h2 id="transfer-title">学習記録の引き継ぎ</h2><button id="transfer-close" type="button">閉じる</button></div>
 <p id="transfer-progress" aria-label="この端末の学習済み単元数" aria-live="polite"></p>
@@ -50,12 +51,12 @@
 <button id="transfer-copy" type="button" disabled>文字列をコピー</button>
 <p id="transfer-export-status" role="status"></p>
 <h3>別端末の記録を読み込む</h3>
-<label for="transfer-input">引き継ぎ文字列の貼り付け欄</label><textarea id="transfer-input" rows="3" maxlength="10000" spellcheck="false" autocapitalize="off" placeholder="例：A1g,A2g,A5gr,B3r,B10g"></textarea>
+<label for="transfer-input">引き継ぎ文字列の貼り付け欄</label><textarea id="transfer-input" rows="3" spellcheck="false" autocapitalize="off" placeholder="例：A1g,A2g,A5gr,B3r,B10g"></textarea>
 <div class="transfer-actions"><button id="transfer-overwrite" type="button">この端末に上書き</button><button id="transfer-merge" type="button">この端末の記録と統合</button></div>
 <section id="transfer-preview" aria-labelledby="transfer-preview-title" hidden>
 <h3 id="transfer-preview-title" tabindex="-1">適用前の確認</h3><p id="transfer-summary"></p>
 <p id="transfer-rule" class="note" hidden></p>
-<p>回答履歴・模試記録は変更しません。適用直前のチェックは、再読み込み後も一度だけ復元できます。次のインポートで復元元は置き換わります。</p>
+<p>回答履歴・模試記録は変更しません。適用直前のチェックは、再読み込み後も一度だけ復元できます。次の引き継ぎでチェックが変わると、復元元も更新されます。</p>
 <div class="transfer-actions"><button id="transfer-apply" class="primary" type="button">この内容で適用</button><button id="transfer-cancel" type="button">キャンセル</button></div>
 </section>
 <p id="transfer-status" role="status" aria-live="polite" tabindex="-1"></p>
@@ -64,8 +65,8 @@
 <dialog id="manual-dialog" aria-labelledby="manual-title">
  <div class="manual-head"><h2 id="manual-title">科目A 手打ち採点</h2><button id="manual-close" type="button">閉じる</button></div>
  <div class="manual-selects">
-  <label>問題の種類<select id="manual-type"><option value="public">公開問題（20問）</option><option value="completion">修了試験（60問）</option></select></label>
-  <label>年度<select id="manual-year" required><option value="">年度を選ぶ</option></select></label>
+  <label>問題の種類<select id="manual-type" autocomplete="off"><option value="public">公開問題（20問）</option><option value="completion">修了試験（60問）</option></select></label>
+  <label>年度<select id="manual-year" autocomplete="off" required><option value="">年度を選ぶ</option></select></label>
  </div>
  <section id="manual-sheet" aria-label="正誤の記録" hidden>
   <p class="note">外部で解いた問題の正誤を○×で記録します。同じ印をもう一度押すと未記録に戻ります。</p>
@@ -83,5 +84,5 @@
  </section>
  <p id="manual-storage" class="note" role="status"></p>
 </dialog>
-<script src="教材.js?v=e43f4efc5b1d"></script><script src="科目B模試問題.js?v=b75b76ac2f26"></script><script src="科目A模試問題.js?v=31a227d63265"></script><script src="学習機能.js?v=6cf1bdbc6c3a"></script><script src="模試機能.js?v=644becc52abd"></script>
+<script src="教材.js?v=e43f4efc5b1d"></script><script src="科目B模試問題.js?v=b75b76ac2f26"></script><script src="科目A模試問題.js?v=31a227d63265"></script><script src="学習機能.js?v=2359a8c3468c"></script><script src="模試機能.js?v=26e716216b3e"></script>
 </body></html>

@@ -35,7 +35,7 @@
  #toc .progress{padding:6px 9px;font-size:13px;margin:6px 0;line-height:1.6}
  #toc .unit{font-size:14px;padding:9px 5px;gap:6px}#toc .units{padding-left:6px}#toc .tag{font-size:12px}
  #toc .group{margin-top:16px}
- #storage{margin:0;background:#fff0dc;border-bottom:1px solid #e6c7a5;padding:8px 16px;font-size:14px;max-height:25dvh;overflow:auto}
+ #startup,#storage{margin:0;background:#fff0dc;border-bottom:1px solid #e6c7a5;padding:8px 16px;font-size:14px;max-height:25dvh;overflow:auto}
  #storage:empty{display:none}
  #content{height:100%;min-height:0;max-width:none;overflow-y:auto;overscroll-behavior:contain;scroll-margin-top:0;padding:36px 34px 80px;border:0;border-radius:0}
  .layout.toc-collapsed{grid-template-columns:minmax(0,1fr)}.layout.toc-collapsed #toc{display:none}
@@ -58,7 +58,14 @@
  .selection-guide button::after{content:'›';font-size:22px;line-height:1}
  .review-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:8px}
  .transfer-head{position:sticky;top:-22px;background:var(--paper);padding-block:10px;z-index:1}
- #content .option{overflow-wrap:anywhere}
+ #content{overflow-wrap:anywhere}
+ #content legend{max-width:100%}
+ .option input{flex:none}
+ #search-count:empty{display:none}
+ #search-count{margin:6px 0}
+ #mock-shell :is(button,input){scroll-margin-top:90px}
+ #manual-dialog,#transfer-dialog,#progress-dialog{scroll-padding-top:80px;overscroll-behavior:contain}
+ #toc{margin-bottom:0}
 }
 @media screen and (min-width:1450px){#content{padding-left:42px;padding-right:42px}}
 @media screen and (max-width:1100px){.layout{grid-template-columns:282px minmax(0,1fr)}#toc{padding-inline:12px}#content{padding:28px 22px 80px}}
@@ -134,8 +141,9 @@
 #toc #transfer-open{font-size:13px;min-height:44px}
 #transfer-button-progress{white-space:nowrap;font-size:12px}
 @media screen and (max-width:750px){
- .toc-progress-controls{display:none}
- .toc-progress-controls:has(#filter option:checked:not([value="all"])){display:block}
+ .toc-progress-controls{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:center}
+ .toc-progress-controls #filter{padding:6px;min-height:44px}
+ .toc-progress-controls #progress{grid-column:1/-1}
  .layout:has(#content > .selection-guide:not(.study-home)) #content{display:none}
  .layout:has(#content > .selection-guide:not(.study-home)) #toc{height:100%;max-height:none;flex:1 1 auto;display:block}
  body:has(.layout:not(.toc-collapsed) #content > .selection-guide) #toc-toggle{display:none}
