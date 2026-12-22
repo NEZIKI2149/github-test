@@ -106,7 +106,8 @@ const readingAidEntries = [
  'OS|Operating System',
  'OSI|Open Systems Interconnection',
  'OSS|Open Source Software',
- 'PC|Personal Computer',
+ 'PC|Program Counter',
+ 'IR|Instruction Register',
  'PCM|Pulse Code Modulation',
  'PDCA|Plan, Do, Check, Act',
  'PIN|Personal Identification Number',
@@ -483,7 +484,22 @@ try {
 } catch { checkTransferStorageReady=false; $('#storage').textContent='保存記録を読み込めませんでした。この画面では学習できますが、記録の保存状態を確認してください。'; }
 function record(id){return records[id] ||= readStudyRecord(byId.get(id));}
 function serializeStudyRecords(source,backup){return JSON.stringify(backup?{...source,[transferBackupKey]:backup}:source);}
-function save(){
+// 別の版や壊れたデータを既定値で上書きしない。未設定のチェックは従来どおり許可する。
+function validStudyChecks(raw){
+ return raw===undefined || (raw!==null && typeof raw==='object' && !Array.isArray(raw) &&
+  ['done','review'].every(key=>raw[key]===undefined || typeof raw[key]==='boolean'));
+}
+function canReplaceAnswers(unit,raw,before){
+ if(!raw)return true;
+ if(raw.quizVersion!==undefined && (!Number.isInteger(raw.quizVersion) || raw.quizVersion>unit.lesson.quizVersion))return false;
+ if(raw.answers===undefined)return true;
+ if(!raw.answers || typeof raw.answers!=='object' || Array.isArray(raw.answers))return false;
+ // 旧版では問題の位置が異なるため、現行版と同じ位置での検証は行わない。
+ return raw.quizVersion!==unit.lesson.quizVersion ||
+  Object.keys(raw.answers).length===Object.keys(before.answers).length;
+}
+// 模試の「復習に追加」は、他の回答の保存可否とは別に該当チェックの保存結果を返す。
+function save(checkId){
  const status=$('#storage');
  if(!checkTransferStorageReady){
   status.textContent='記録を読み込めなかったため保存できません。今回の変更はこの画面だけで保持します。';
@@ -495,25 +511,34 @@ function save(){
    return false;
   }
   const persisted=JSON.parse(lastSavedRecordsText??'{}');
+  const unsaved=[];
   for(const [id,r] of Object.entries(records)){
    const raw=persisted[id];
-   const before=readStudyRecord(byId.get(id),raw);
+   const unit=byId.get(id);
+   const before=readStudyRecord(unit,raw);
    const answersChanged=JSON.stringify(r.answers)!==JSON.stringify(before.answers);
    if(!answersChanged && before.done===r.done && before.review===r.review)continue;
-   if(raw!==undefined && (!raw || typeof raw!=='object' || Array.isArray(raw) ||
-      (answersChanged && raw.quizVersion>r.quizVersion))){
-    status.textContent='この単元には読み込めない形式の記録があります。元の記録を保護するため、変更はこの画面だけで保持します。';
-    return false;
+   if(!validStudyChecks(raw)){
+    unsaved.push(unit.label+'の記録');
+    continue;
    }
-   // チェックだけを変更したときには、ほかの版の回答を変換しない。
-   const changes=answersChanged ? r : {done:r.done,review:r.review};
-   persisted[id]={...raw,...changes};
+   // 1単元の回答を読めなくても、チェックや他の単元の保存は続ける。
+   if(answersChanged && canReplaceAnswers(unit,raw,before)){
+    persisted[id]={...raw,...r};
+   }else{
+    if(answersChanged)unsaved.push(unit.label+'の回答');
+    if(before.done!==r.done || before.review!==r.review)
+     persisted[id]={...raw,done:r.done,review:r.review};
+   }
   }
-  const text=serializeStudyRecords(persisted,checkTransferBackup);
-  localStorage.setItem(storageKey,text);
+  const text=JSON.stringify(persisted);
+  if(text!==lastSavedRecordsText)localStorage.setItem(storageKey,text);
   lastSavedRecordsText=text;
-  status.textContent='';
-  return true;
+  status.textContent=unsaved.length
+   ? unsaved.join('、')+'は元の記録を保護するため未保存です。この画面だけで保持します。' : '';
+  if(!checkId)return !unsaved.length;
+  const saved=persisted[checkId];
+  return validStudyChecks(saved) && saved?.review===records[checkId].review;
  }catch{
   status.textContent='記録を保存できません。この画面だけで保持しています。ブラウザの保存設定や空き容量を確認してください。';
   return false;
@@ -524,13 +549,18 @@ const searchIndex=new Map(units.map(u=>[u.id,normalize([
  u.label,u.title,u.category,u.group,u.lesson?.aliases,u.lesson?.goal,
  u.lesson?.html.replace(/<[^>]*>/g,' ').replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&')
 ].join(' '))]));
-function visible(u){
+function unitFilter(){
  const query=normalize($('#search').value);
- if(query && !query.split(/\s+/).every(t=>/^[ab]\d+$/.test(t)
-  ? u.label.toLowerCase()===t : searchIndex.get(u.id).includes(t)))return false;
+ const terms=query ? query.split(/\s+/) : [];
  const mode=$('#filter').value;
- return mode==='all'||mode==='ready'&&!!u.lesson||mode==='review'&&!!records[u.id]?.review||mode==='done'&&!!records[u.id]?.done;
+ return u=>{
+  const r=records[u.id];
+  if(mode==='todo' && r?.done || mode==='review' && !r?.review ||
+     mode==='done' && !r?.done || mode==='ready' && !u.lesson)return false;
+  return terms.every(t=>/^[ab]\d+$/.test(t) ? u.label.toLowerCase()===t : searchIndex.get(u.id).includes(t));
+ };
 }
+function visible(u){return unitFilter()(u);}
 // 画像出力も目次も同じ読み取り専用スナップショットを使う。record()/save()は呼ばない。
 function progressSnapshot(sourceUnits=readyUnits, sourceRecords=records, now=new Date()){
  const rows=sourceUnits.filter(u=>u.lesson).map(u=>({id:u.id,label:u.label,category:u.category,group:u.group,
@@ -609,8 +639,13 @@ async function exportProgressImages(){
   open.href=url;open.target='_blank';open.rel='noopener';open.textContent='画像を開く';
   actions.append(download,open);
   if(typeof File!=='undefined'){
-   const file=new File([blob],name,{type:'image/png'});
-   if(navigator.canShare?.({files:[file]})){
+  // 共有APIが利用制限で例外を返してもダウンロードは利用できる。
+   let file;
+   try{
+    const image=new File([blob],name,{type:'image/png'});
+    if(navigator.canShare?.({files:[image]}))file=image;
+   }catch{ /* PNGの保存と別タブ表示は引き続き利用できる。 */ }
+   if(file){
     const share=document.createElement('button');share.type='button';share.textContent='画像を共有';
     share.addEventListener('click',async()=>{try{await navigator.share({files:[file]});}catch(error){if(error.name!=='AbortError')notice.textContent='共有できませんでした。「画像を開く」から保存してください。';}});
     actions.append(share);
@@ -624,18 +659,26 @@ async function exportProgressImages(){
  }finally{trigger.disabled=false;}
 }
 
-function renderTree(){
+function collapsedSearchCategories(){
+ if(!treeFiltered)return [];
+ return [...document.querySelectorAll('#tree details')].filter(d=>!d.open).map(d=>d.dataset.category);
+}
+function renderTree(resetSearch=false){
  const tocScrollTop=$('#toc').scrollTop;
  // 検索で一時的に開いた目次と、通常時に利用者が開いた目次を区別する。
  if(!treeFiltered)expandedCategories=new Set([...document.querySelectorAll('#tree details[open]')].map(d=>d.dataset.category));
  const activeQuery=!!$('#search').value.trim()||$('#filter').value!=='all';
+ const collapsed=resetSearch ? [] : collapsedSearchCategories();
  treeFiltered=activeQuery;
- const list=units.filter(visible); let lastGroup='';
+ const list=units.filter(unitFilter()); let lastGroup='';
+ const hint=list.length===1 && $('#search').value.trim() ? '検索欄でEnterを押すと開きます。' : '';
+ $('#search-count').textContent=activeQuery ? `該当する単元は${list.length}件です。${hint}` : '';
  $('#tree').innerHTML=list.length?'':'<p class="empty">該当する項目がありません。</p>';
  syllabus.forEach(([group,category],ci)=>{
   const children=list.filter(u=>u.category===category&&u.group===group);if(!children.length)return;
   if(lastGroup!==group){$('#tree').insertAdjacentHTML('beforeend',`<h2 class="group">${escapeHTML(group)}</h2>`);lastGroup=group;}
-  const d=document.createElement('details');d.dataset.category=String(ci);d.open=expandedCategories.has(String(ci))||activeQuery;
+  const d=document.createElement('details');d.dataset.category=String(ci);d.open=activeQuery
+   ? !collapsed.includes(d.dataset.category) : expandedCategories.has(d.dataset.category);
   d.innerHTML=`<summary>${escapeHTML(category)}</summary><div class="units">${children.map(u=>`<button class="unit" data-id="${u.id}" ${current===u.id?'aria-current="page"':''}><span>${u.label}　${escapeHTML(u.title)}</span>${unitStatus(records[u.id])?`<span class="tag">${unitStatus(records[u.id])}</span>`:''}</button>`).join('')}</div>`;
   $('#tree').append(d);
  });
@@ -644,6 +687,7 @@ function renderTree(){
  $('#transfer-progress').textContent=`A : ${p.a.done}/${p.a.total}単元　B : ${p.b.done}/${p.b.total}単元`;
  $('#transfer-button-progress').textContent=`${$('#transfer-progress').textContent}`;
  $('#toc').scrollTop=tocScrollTop;
+ return list.length;
 }
 function showPlaceholder(){
  current=null;renderTree();
@@ -742,7 +786,11 @@ function renderBits(){
  const draw=()=>{box.innerHTML=`<div class="bits" aria-label="8ビットの切替">${[7,6,5,4,3,2,1,0].map(i=>`<button type="button" data-bit="${i}" aria-label="重み${2**i}のビット" aria-pressed="${!!(value&(1<<i))}"><small>${2**i}</small>${value>>i&1}</button>`).join('')}</div><p id="bitresult" aria-live="polite">${value.toString(2).padStart(8,'0')}₂ ＝ ${value}₁₀ ＝ ${value.toString(16).toUpperCase().padStart(2,'0')}₁₆</p>`;};
  box.addEventListener('click',e=>{const b=e.target.closest('[data-bit]');if(!b)return;const bit=b.dataset.bit;value^=1<<Number(bit);draw();box.querySelector(`[data-bit="${bit}"]`).focus();});draw();
 }
-function changeSearch(){current=null;renderTree();const n=units.filter(visible).length;$('#content').innerHTML=`<div class="selection-guide"><div class="eyebrow">単元を探す</div><h2>${n?'目次から単元を選んでください':'該当する項目がありません'}</h2><p>${n?`${n}件の単元が見つかりました。目次の項目を選ぶと本文を開きます。`:'検索する言葉を短くするか、表示条件を変えてください。'}</p></div>`;}
+function changeSearch(resetSearch=false){
+ current=null;
+ const n=renderTree(resetSearch);
+ $('#content').innerHTML=`<div class="selection-guide"><div class="eyebrow">単元を探す</div><h2>${n?'目次から単元を選んでください':'該当する項目がありません'}</h2><p>${n?`${n}件の単元が見つかりました。目次の項目を選ぶと本文を開きます。`:'検索する言葉を短くするか、表示条件を変えてください。'}</p></div>`;
+}
 // チェックだけの引き継ぎ。確認問題・模試のデータは入力形式にも復元元にも含めない。
 function studyChecks(source=records){
  return Object.fromEntries(readyUnits.map(u=>[u.id,{done:source[u.id]?.done===true,review:source[u.id]?.review===true}]));
@@ -808,6 +856,7 @@ function studyView(page,entry=++nextEntry) {
  const categories = treeFiltered ? [...expandedCategories] :
   [...document.querySelectorAll('#tree details[open]')].map(item => item.dataset.category);
  return {page,entry,query: $('#search').value, filter: $('#filter').value, categories, tocOpen, mobile:mobileLayout(),
+  collapsed:collapsedSearchCategories(),
   tocTop: tocOpen ? $('#toc').scrollTop : savedTocScrollTop,
   contentTop: tocOpen && mobileLayout() ? savedContentTop : $('#content').scrollTop};
 }
@@ -845,6 +894,10 @@ function restoreStudyView(view,previous) {
  else if (examPageRenderers.has(view.page)) examPageRenderers.get(view.page)();
  else if (view.page === 'search') changeSearch();
  else showPlaceholder();
+ if(treeFiltered){
+  // 検索中に手で閉じた分野は検索前の目次とは別に復元する。
+  for(const d of document.querySelectorAll('#tree details'))d.open=!view.collapsed?.includes(d.dataset.category);
+ }
  markExamPage(view.page);
  const mobile=mobileLayout();
  const tocOpen=mobile && view.mobile===false ? ['home','search'].includes(view.page) : view.tocOpen;
@@ -980,7 +1033,15 @@ $('#overview-open').addEventListener('click',()=>visitStudyPage('home',()=>{
  $('#content').scrollTop=0;
  $('#content').focus({preventScroll:true});
 }));
-const visitSearch=()=>visitStudyPage('search',changeSearch);
+const visitSearch=()=>visitStudyPage('search',()=>changeSearch(true));
+$('#search').addEventListener('keydown',event=>{
+ // 日本語入力の変換確定では移動しない。
+ if(event.key!=='Enter' || event.isComposing || event.keyCode===229 || event.repeat)return;
+ const list=units.filter(unitFilter());
+ if(list.length!==1)return;
+ event.preventDefault();
+ visitStudyPage(list[0].id,()=>openUnit(list[0].id));
+});
 $('#search').addEventListener('input',visitSearch);$('#filter').addEventListener('change',visitSearch);
 $('#clear').addEventListener('click',()=>{$('#search').value='';$('#filter').value='all';visitSearch();$('#search').focus();});
 $('#progress-export').addEventListener('click',exportProgressImages);
@@ -991,18 +1052,23 @@ function cancelCheckTransfer(){pendingCheckTransfer=null;$('#transfer-preview').
 function clearCheckTransferOutput(){
  $('#transfer-output').value='';$('#transfer-copy').disabled=true;$('#transfer-export-status').textContent='';
 }
-function assertCheckTransferStorage(){
+function assertCheckTransferStorage(writing=false){
  if(!checkTransferStorageReady)throw new Error('保存記録を正しく読み込めていません。既存の記録を保護するため適用できません。');
  let text;try{text=localStorage.getItem(storageKey);}catch{throw new Error('保存記録を読み取れません。ブラウザの保存設定を確認してください。');}
  if(text!==lastSavedRecordsText)throw new Error('別のタブなどで記録が変更されました。再読み込みしてから、内容を確認し直してください。');
+ const stored=JSON.parse(text??'{}');
+ const invalid=readyUnits.find(u=>!validStudyChecks(stored[u.id]));
+ if(invalid)throw new Error(invalid.label+'のチェックを読み取れません。記録を保護するため引き継ぎを中止しました。');
+ if(writing && stored[transferBackupKey]!==undefined && !checkTransferBackup)
+  throw new Error('復元用の記録を読み取れないため、上書きできません。');
  // 通常の採点・チェック保存が失敗した場合も、未保存の変更を巻き込まない。
  const meaningfulState=source=>readyUnits.map(u=>readStudyRecord(u,source[u.id]));
- if(JSON.stringify(meaningfulState(records))!==JSON.stringify(meaningfulState(JSON.parse(text||'{}'))))throw new Error('この画面の変更を保存できていません。ブラウザの保存状態を確認してから、やり直してください。');
+ if(JSON.stringify(meaningfulState(records))!==JSON.stringify(meaningfulState(stored)))throw new Error('この画面の変更を保存できていません。ブラウザの保存状態を確認してから、やり直してください。');
 }
 function previewCheckTransfer(mode){
  cancelCheckTransfer();
  try{
-  assertCheckTransferStorage();
+  assertCheckTransferStorage(true);
   const input=$('#transfer-input').value;
   const imported=mode==='restore'?checkTransferBackup?.checks:parseStudyChecks(input);
   if(!imported)throw new Error('復元できるチェックがありません。');
@@ -1020,13 +1086,22 @@ function previewCheckTransfer(mode){
   $('#transfer-apply').textContent=mode==='restore'?'この内容で復元':'この内容で適用';
   $('#transfer-preview').hidden=false;$('#transfer-status').textContent='変更内容を確認し、問題なければ適用してください。まだ記録は変更していません。';
   $('#transfer-preview-title').focus();
- }catch(error){$('#transfer-status').textContent=error.message||'保存記録を確認できません。記録は変更していません。';}
+ }catch(error){
+  $('#transfer-status').textContent=error.message||'保存記録を確認できません。記録は変更していません。';
+  $('#transfer-status').focus();
+ }
 }
 function applyCheckTransfer(){
  const pending=pendingCheckTransfer;if(!pending)return;
  try{
-  assertCheckTransferStorage();
+  assertCheckTransferStorage(true);
   if(pending.storageText!==lastSavedRecordsText||pending.before!==JSON.stringify(studyChecks())||pending.input!==$('#transfer-input').value)throw new Error('確認中に記録または入力が変わりました。変更内容を確認し直してください。');
+  if(pending.mode!=='restore' && JSON.stringify(pending.after)===pending.before){
+   cancelCheckTransfer();
+   $('#transfer-status').textContent='チェックに変更はありません。保存記録も復元元も変更していません。';
+   $('#transfer-status').focus();
+   return;
+  }
   const next={...records};
   for(const u of readyUnits)next[u.id]={...(records[u.id]||readStudyRecord(u)),...pending.after[u.id]};
   const backup=pending.mode==='restore'?null:{version:1,checks:studyChecks()};
@@ -1056,6 +1131,7 @@ $('#transfer-close').addEventListener('click',()=>$('#transfer-dialog').close())
 $('#transfer-dialog').addEventListener('close',cancelCheckTransfer);
 $('#transfer-dialog').addEventListener('cancel',cancelCheckTransfer);
 $('#transfer-export').addEventListener('click',()=>{
+ clearCheckTransferOutput();
  try{
   assertCheckTransferStorage();
   $('#transfer-output').value=exportStudyChecks();
@@ -1065,6 +1141,8 @@ $('#transfer-export').addEventListener('click',()=>{
 });
 $('#transfer-copy').addEventListener('click',async()=>{
  const text=$('#transfer-output').value;if(!text)return;
+ try{assertCheckTransferStorage();}
+ catch(error){clearCheckTransferOutput();$('#transfer-export-status').textContent=error.message;return;}
  try{await navigator.clipboard.writeText(text);$('#transfer-export-status').textContent='文字列をコピーしました。';}
  catch{$('#transfer-output').focus();$('#transfer-output').select();$('#transfer-export-status').textContent='自動コピーできませんでした。選択した文字列を手動でコピーしてください。';}
 });
@@ -1072,7 +1150,12 @@ $('#transfer-input').addEventListener('input',()=>{cancelCheckTransfer();$('#tra
 $('#transfer-overwrite').addEventListener('click',()=>previewCheckTransfer('overwrite'));
 $('#transfer-merge').addEventListener('click',()=>previewCheckTransfer('merge'));
 $('#transfer-restore').addEventListener('click',()=>previewCheckTransfer('restore'));
-$('#transfer-cancel').addEventListener('click',()=>{cancelCheckTransfer();$('#transfer-status').textContent='キャンセルしました。記録は変更していません。';});
+$('#transfer-cancel').addEventListener('click',()=>{cancelCheckTransfer();$('#transfer-status').textContent='キャンセルしました。記録は変更していません。';$('#transfer-status').focus();});
 $('#transfer-apply').addEventListener('click',applyCheckTransfer);
 showPlaceholder();
-if (typeof window !== 'undefined') window.addEventListener('DOMContentLoaded', initStudyHistory);
+if (typeof window !== 'undefined') window.addEventListener('DOMContentLoaded',()=>{
+ // index.html だけを開いた場合や、模試のファイルが足りない場合は案内を残す。
+ const entries=document.querySelectorAll('.exam-links button:not(#manual-open)');
+ if([...entries].every(button=>button.dataset.examPage))$('#startup').hidden=true;
+ initStudyHistory();
+});

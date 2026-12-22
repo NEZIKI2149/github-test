@@ -167,7 +167,7 @@ function createMockExam(mockExam,entrySelector){
   if(action==='review'&&state?.status==='finished'){
    const unit=questions[state.index].unit;
    record(unit).review=true;
-   const saved=save();
+   const saved=save(unit);
    renderTree();
    button.textContent=saved?'復習に追加しました':'この画面の復習に追加しました（未保存）';
   }
@@ -295,10 +295,14 @@ function setupManualScoring() {
 
  function loadSelection() {
   clearImage();
-  result.hidden = true;
+  const previous = draft;
+  draft = null;
   $('#manual-storage').textContent = '';
   $('#manual-sheet').hidden = !year.value;
-  if (!year.value) return;
+  if (!year.value) {
+   result.hidden = true;
+   return;
+  }
   const {total} = manualExamTypes[type.value];
   const key = `neziki-fe-manual-score-v1:${type.value}:${year.value}`;
   if (!drafts.get(key)?.warning) {
@@ -312,9 +316,12 @@ function setupManualScoring() {
     warning = '保存済みの記録を読み込めません。この画面の変更は保存できません。';
    }
    const selections = saved ?? Array(total).fill(null);
-   drafts.set(key, {marks: selections, savedMarks, warning});
+   drafts.set(key, {key, marks: selections, savedMarks, warning});
   }
   draft = drafts.get(key);
+  // 同じ年度を開き直した場合も別タブの修正を反映し、古い点数を残さない。
+  if (previous?.key !== key || JSON.stringify(marks) !== JSON.stringify(draft.marks))
+   result.hidden = true;
   marks = draft.marks;
   $('#manual-storage').textContent = draft.warning;
   markList.innerHTML = marks.map((mark, index) => `<li class="manual-mark"><span>${index + 1}</span>${[
@@ -339,6 +346,7 @@ function setupManualScoring() {
     year.append(option);
    }
   }
+  loadSelection();
   dialog.showModal();
  });
  $('#manual-close').addEventListener('click', () => dialog.close());
