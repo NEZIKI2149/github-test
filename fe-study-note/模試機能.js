@@ -5,21 +5,31 @@ function createMockExam(mockExam,entrySelector){
  const latestVersion=mockExam.version||1, duration=mockExam.minutes*60*1000, total=mockExam.questions.length, subject=mockExam.subject||'科目B';
  const groupOf=(q,i)=>q.group||(i<16?'アルゴリズム':'セキュリティ');
  let state=null, warning='', version=latestVersion, questions=mockExam.questions;
+ let savedAttempt;
  const unsavedAttempts=new Map();
  const validAnswer=(i,a)=>Number.isInteger(i)&&i>=0&&i<questions.length&&Number.isInteger(a)&&a>=0&&a<questions[i].options.length;
  function sanitize(raw){
   if(!raw||raw.id!==mockExam.id||!['running','finished'].includes(raw.status)||!Number.isFinite(raw.startedAt)||!Number.isFinite(raw.deadline)||raw.deadline!==raw.startedAt+duration)return null;
   if(raw.status==='finished'&&(!Number.isFinite(raw.endedAt)||raw.endedAt<raw.startedAt||raw.endedAt>raw.deadline))return null;
-  const answers={};for(const[i,a]of Object.entries(raw.answers||{}))if(validAnswer(Number(i),a))answers[Number(i)]=a;
-  return{id:mockExam.id,status:raw.status,startedAt:raw.startedAt,deadline:raw.deadline,endedAt:raw.status==='finished'?raw.endedAt:null,index:Number.isInteger(raw.index)?Math.max(0,Math.min(mockExam.questions.length-1,raw.index)):0,answers,marked:Array.isArray(raw.marked)?[...new Set(raw.marked.filter(i=>Number.isInteger(i)&&i>=0&&i<mockExam.questions.length))]:[]};
+  const validIndex=i=>Number.isInteger(i)&&i>=0&&i<questions.length;
+  if(!validIndex(raw.index)||!Array.isArray(raw.marked)||!raw.marked.every(validIndex))return null;
+  if(!raw.answers||typeof raw.answers!=='object'||Array.isArray(raw.answers))return null;
+  for(const [key,answer] of Object.entries(raw.answers)){
+   if(String(Number(key))!==key||!validAnswer(Number(key),answer))return null;
+  }
+  return {...raw,marked:[...new Set(raw.marked)]};
  }
  function persist(){
   try{
-   localStorage.setItem(keyPrefix+version,JSON.stringify(state));
-   unsavedAttempts.delete(version);warning='';
+   warning=savedAttempt.write(state);
+   if(warning){
+    unsavedAttempts.set(version,{state,warning,savedAttempt});
+    return;
+   }
+   unsavedAttempts.delete(version);
   }catch{
    warning='模試の記録を保存できません。この画面内では続けられますが、再読込みすると失われる場合があります。';
-   unsavedAttempts.set(version,{state,warning});
+   unsavedAttempts.set(version,{state,warning,savedAttempt});
   }
  }
  function finish(now=Date.now()){
@@ -45,15 +55,15 @@ function createMockExam(mockExam,entrySelector){
  function loadAttempt(nextVersion){
   version=nextVersion;questions=version===latestVersion?mockExam.questions:mockExam.previousQuestions;
   if(unsavedAttempts.has(version)){
-   ({state,warning}=unsavedAttempts.get(version));
+   ({state,warning,savedAttempt}=unsavedAttempts.get(version));
    expire();
    return;
   }
   state=null;warning='';
+  savedAttempt=createExamRecord(keyPrefix+version);
   try{
-   const saved=localStorage.getItem(keyPrefix+version);
-   if(saved){state=sanitize(JSON.parse(saved));if(!state)warning='保存された模試記録の形式が読めません。';}
-  }catch{warning='保存された模試記録を読み込めません。';}
+   state=savedAttempt.read(sanitize);
+  }catch{warning='保存された模試記録を読み込めません。この画面の変更は保存できません。';}
   expire();
  }
  function hasPreviousAttempt(){
@@ -66,7 +76,29 @@ function createMockExam(mockExam,entrySelector){
    hasPreviousAttempt()?'<p><button type="button" data-exam-action="previous">改訂前の模試記録を開く</button></p>':'';
   return `<div id="mock-shell"><div class="eyebrow">ORIGINAL MOCK EXAM / ${subject}</div><h2>${escapeHTML(mockExam.title)}</h2><p class="mock-warning" role="status">${escapeHTML(warning)}</p>${switchVersion}${content}</div>`;
  }
- function open(){activeMockExamId=mockExam.id;current=null;renderTree();expire();render();if(typeof matchMedia==='function'&&matchMedia('(max-width:750px)').matches)setTocOpen(false);$('#content').scrollTop=0;$('#content').focus({preventScroll:true});$('#content').scrollIntoView({block:'start'});}
+ function open(){
+  activeMockExamId=mockExam.id;
+  current=null;
+  renderTree();
+  loadAttempt(version);
+  render();
+  if(typeof matchMedia==='function'&&matchMedia('(max-width:750px)').matches)setTocOpen(false);
+  $('#content').scrollTop=0;
+  $('#content').focus({preventScroll:true});
+  $('#content').scrollIntoView({block:'start'});
+ }
+ function questionStatus(index){
+  const answer=state.answers[index];
+  if(state.status==='finished'){
+   if(!Number.isInteger(answer))return '未回答';
+   return answer===questions[index].correct?'正解':'不正解';
+  }
+  if(state.marked.includes(index))return Number.isInteger(answer)?'見直す':'未回答・見直す';
+  return Number.isInteger(answer)?'回答済み':'未回答';
+ }
+ function answerCount(){
+  return `回答済み ${summary().answered}/${total}問${warning?' · 未保存':''}`;
+ }
  function render(){
   const main=$('#content');
   if(!state&&version!==latestVersion){main.innerHTML=shell('<p>改訂前の記録を表示できません。</p>');return;}
@@ -79,24 +111,40 @@ function createMockExam(mockExam,entrySelector){
    const groups=[...new Set(questions.map(groupOf))].map(group=>{const indexes=questions.map((q,i)=>groupOf(q,i)===group?i:-1).filter(i=>i>=0);return `${group} ${indexes.filter(i=>state.answers[i]===questions[i].correct).length}/${indexes.length}問`;}).join(' · ');
    const seconds=Math.ceil((state.endedAt-state.startedAt)/1000);
    overview=`<div class="callout"><strong>正解 ${stats.correct} / ${total}問（${Math.round(stats.correct/total*1000)/10}％）</strong><br>未回答 ${stats.unanswered}問 · ${groups}<br>経過 ${Math.floor(seconds/60)}分${seconds%60}秒${state.endedAt===state.deadline?' · 時間切れで終了':''}</div><p class="note">全${total}問を同じ重みで数えた、この模試内の結果です。本試験の評価点・合否判定ではありません。問題番号を選び、解説と関連教材を確認してください。</p>`;
-  }else overview=`<div class="mock-status"><span>残り <b id="mock-clock" aria-live="off">${timeText()}</b></span><span id="mock-count" role="status">回答済み ${stats.answered}/${total}問</span></div><p class="note">別画面へ移っても計時は続きます。目次で同じ模試を選ぶと戻れます。</p>`;
-  const nav=`<nav class="mock-nav" aria-label="模試の問題番号">${questions.map((question,i)=>{const answered=Number.isInteger(state.answers[i]),mark=state.marked.includes(i),right=state.answers[i]===question.correct;const label=ended?(answered?(right?'正解':'不正解'):'未回答'):(mark?'見直す':answered?'回答済み':'未回答');return `<button type="button" data-exam-goto="${i}" ${i===index?'aria-current="step"':''} aria-label="問${i+1} ${label}">${i+1}<small>${label}</small></button>`;}).join('')}</nav>`;
+  }else overview=`<div class="mock-status"><span>残り <b id="mock-clock" aria-live="off">${timeText()}</b></span><span id="mock-count" role="status">${answerCount()}</span></div><p class="note">別画面へ移っても計時は続きます。目次で同じ模試を選ぶと戻れます。</p>`;
+  const nav=`<nav class="mock-nav" aria-label="模試の問題番号">${questions.map((_,i)=>{
+   const label=questionStatus(i);
+   return `<button type="button" data-exam-goto="${i}" ${i===index?'aria-current="step"':''} aria-label="問${i+1} ${label}">${i+1}<small>${label}</small></button>`;
+  }).join('')}</nav>`;
   const answer=state.answers[index];
   const body=`<div class="mock-question"><div class="eyebrow">${ended?`問${index+1} / ${total} · `:''}${groupOf(q,index)}</div><h3 id="mock-heading" tabindex="-1">${ended?escapeHTML(q.topic):`問${index+1} / ${total}`}</h3><p>${escapeHTML(q.stem)}</p>${q.code?`<pre>${escapeHTML(q.code)}</pre>`:''}<fieldset ${ended?'disabled':''}><legend>答えを一つ選んでください</legend>${q.options.map((option,i)=>`<label class="option"><input type="radio" name="mock-answer" value="${i}" ${answer===i?'checked':''}><span>${escapeHTML(option)}</span></label>`).join('')}</fieldset>${ended?`<div class="feedback ${answer===q.correct?'':'wrong'}"><strong>${Number.isInteger(answer)?answer===q.correct?'正解':'不正解':'未回答'} · 正答：${escapeHTML(q.options[q.correct])}</strong><p>${escapeHTML(q.explanation)}</p></div><p><button type="button" data-start="${q.unit}">関連教材を開く</button> <button type="button" data-exam-action="review">この教材を復習に追加</button></p>`:`<label class="mock-mark"><input type="checkbox" id="mock-mark" ${state.marked.includes(index)?'checked':''}> この問題を後で見直す</label>`}</div>`;
   main.innerHTML=shell(overview+((mockExam.collapseQuestionList || total>20)?`<details><summary>問題一覧を開く（${total}問）</summary>${nav}</details>`:nav)+`<details><summary>${subject==='科目A'?'計算・単位の前提':'擬似コードの共通ルール'}</summary><p>${escapeHTML(mockExam.conventions)}</p></details>`+body+`<div class="toolbar mock-controls"><button type="button" data-exam-goto="${index-1}" ${index===0?'disabled':''}>前の問題</button><button type="button" data-exam-goto="${index+1}" ${index===total-1?'disabled':''}>次の問題</button>${ended?(version===latestVersion?'<button type="button" data-exam-action="restart">もう一度挑戦する</button>':''):'<button type="button" class="primary" data-exam-action="finish">終了して採点する</button>'}</div>`);
   if(typeof addReadingAids==='function')addReadingAids(main,new Set(),ended);
  }
- function refreshWarning(){const notice=document.querySelector('#mock-shell .mock-warning');if(notice)notice.textContent=warning;}
- function tick(){const ended=expire();if(activeMockExamId!==mockExam.id||!document.querySelector('#mock-shell'))return;if(ended){render();$('#content').focus({preventScroll:true});}else{const clock=document.querySelector('#mock-clock');if(clock&&state?.status==='running')clock.textContent=timeText();}}
+ function renderResults(){
+  render();
+  const main=$('#content');
+  main.scrollTop=0;
+  main.focus({preventScroll:true});
+ }
+ function tick(){
+  const ended=expire();
+  if(activeMockExamId!==mockExam.id||!document.querySelector('#mock-shell'))return;
+  if(ended){renderResults();return;}
+  const clock=document.querySelector('#mock-clock');
+  if(clock&&state?.status==='running')clock.textContent=timeText();
+ }
  const visitExam=()=>visitStudyPage(mockExam.id,open);
+ const entryButton=$(entrySelector);
+ if(entryButton.dataset)entryButton.dataset.examPage=mockExam.id;
  examPageRenderers.set(mockExam.id,open);
- $(entrySelector).addEventListener('click',visitExam);
+ entryButton.addEventListener('click',visitExam);
  $('#content').addEventListener('click',event=>{
   const jump=event.target.closest('[data-exam-goto]'),button=event.target.closest('[data-exam-action]');
   if(button?.dataset.examAction==='open'){if((button.dataset.examId||'b-01')===mockExam.id)visitExam();return;}
   if(activeMockExamId!==mockExam.id)return;
   if(jump&&!jump.disabled&&state){
-   expire();
+   if(expire()){renderResults();return;}
    const index=Number(jump.dataset.examGoto);
    if(Number.isInteger(index)&&index>=0&&index<total){
     state.index=index;persist();render();
@@ -108,27 +156,43 @@ function createMockExam(mockExam,entrySelector){
   if(!button)return;
   const action=button.dataset.examAction;
   if(action==='latest'||action==='previous'&&hasPreviousAttempt()){
-   loadAttempt(action==='latest'?latestVersion:1);open();return;
+   version=action==='latest'?latestVersion:1;open();return;
   }
   if(action==='start'&&version===latestVersion){if(!state)start();open();}
   if(action==='finish'&&state?.status==='running'){
-   if(expire()){render();return;}
-   if(confirm(`未回答は${summary().unanswered}問です。終了して採点しますか？`)){finish();render();$('#content').focus({preventScroll:true});}
+   if(expire()){renderResults();return;}
+   if(confirm(`未回答は${summary().unanswered}問です。終了して採点しますか？`)){finish();renderResults();}
   }
   if(action==='restart'&&version===latestVersion&&state?.status==='finished'&&confirm(`「${mockExam.title}」の改訂版の記録を置き換えて、${mockExam.minutes}分で開始しますか？ 単元別の記録は消しません。`)){start();open();}
-  if(action==='review'&&state?.status==='finished'){const unit=questions[state.index].unit;record(unit).review=true;save();renderTree();button.textContent='復習に追加しました';}
+  if(action==='review'&&state?.status==='finished'){
+   const unit=questions[state.index].unit;
+   record(unit).review=true;
+   const saved=save();
+   renderTree();
+   button.textContent=saved?'復習に追加しました':'この画面の復習に追加しました（未保存）';
+  }
  });
  $('#content').addEventListener('change',event=>{
   if(activeMockExamId!==mockExam.id||!state||!document.querySelector('#mock-shell'))return;
-  if(expire()){render();return;}
+  if(expire()){renderResults();return;}
   if(state.status!=='running')return;
   if(event.target.name==='mock-answer'){
-   const answer=Number(event.target.value);if(choose(state.index,answer)){render();document.querySelector(`input[name="mock-answer"][value="${answer}"]`)?.focus({preventScroll:true});}
-  }
-  if(event.target.id==='mock-mark'){
-   state.marked=state.marked.filter(i=>i!==state.index);if(event.target.checked)state.marked.push(state.index);persist();render();document.querySelector('#mock-mark')?.focus({preventScroll:true});
-  }
-  refreshWarning();
+   if(!choose(state.index,Number(event.target.value))){
+    if(state.status==='finished')renderResults();
+    return;
+   }
+  }else if(event.target.id==='mock-mark'){
+   state.marked=state.marked.filter(i=>i!==state.index);
+   if(event.target.checked)state.marked.push(state.index);
+   persist();
+  }else return;
+  // 問題文・選択肢・展開中の一覧を作り直すと、キーボードのフォーカスや読んでいた位置を失う。
+  $('#mock-count').textContent=answerCount();
+  const label=questionStatus(state.index);
+  const status=$('.mock-nav [aria-current="step"] small');
+  status.textContent=label;
+  status.parentElement?.setAttribute('aria-label',`問${state.index+1} ${label}`);
+  $('#mock-shell .mock-warning').textContent=warning;
  });
  setInterval(tick,1000);
  return{open,start,choose,finish,expire,summary,timeText,sanitize,tick,getState:()=>state};
@@ -141,6 +205,33 @@ const manualExamTypes = {
  public: {title:'公開問題', total:20},
  completion: {title:'修了試験', total:60}
 };
+
+// 古いタブの自動採点や操作で、後から保存された別の回答を上書きしない。
+function createExamRecord(key, storage = () => localStorage) {
+ let previous;
+ return {
+  read(parseRecord) {
+   // 形式の確認まで済んだ記録だけを、次回の上書き対象にする。
+   previous = undefined;
+   const text = storage().getItem(key);
+   const record = text === null ? null : parseRecord(JSON.parse(text));
+   if (text !== null && record === null) throw new Error('Invalid exam record');
+   previous = text;
+   return record;
+  },
+  write(record) {
+   if (previous === undefined) return '以前の記録を読み込めません。記録を保護するため、この画面の変更は保存できません。';
+   const store = storage();
+   if (store.getItem(key) !== previous) {
+    return '別のタブで記録が更新されたため、この画面の変更は保存できません。再読み込みすると最新の記録を確認できます。';
+   }
+   const text = JSON.stringify(record);
+   store.setItem(key, text);
+   previous = text;
+   return '';
+  }
+ };
+}
 
 function manualScore(marks) {
  const correct = marks.filter(mark => mark === 'right').length;
@@ -191,7 +282,7 @@ function setupManualScoring() {
  const image = $('#manual-image');
  const imageStatus = $('#manual-export-status');
  const drafts = new Map();
- let marks = [], key = '', url = '', revision = 0;
+ let marks = [], draft, url = '', revision = 0;
 
  function clearImage() {
   revision++;
@@ -209,20 +300,23 @@ function setupManualScoring() {
   $('#manual-sheet').hidden = !year.value;
   if (!year.value) return;
   const {total} = manualExamTypes[type.value];
-  key = `neziki-fe-manual-score-v1:${type.value}:${year.value}`;
-  if (!drafts.has(key)) {
+  const key = `neziki-fe-manual-score-v1:${type.value}:${year.value}`;
+  if (!drafts.get(key)?.warning) {
+   const savedMarks = createExamRecord(key);
    let saved;
+   let warning = '';
    try {
-    saved = JSON.parse(localStorage.getItem(key));
+    saved = savedMarks.read(items => Array.isArray(items) && items.length === total &&
+     items.every(mark => mark === null || mark === 'right' || mark === 'wrong') ? items : null);
    } catch {
-    $('#manual-storage').textContent = '保存済みの記録を読み込めませんでした。';
+    warning = '保存済みの記録を読み込めません。この画面の変更は保存できません。';
    }
-   drafts.set(key, Array.from({length:total}, (_, index) => {
-    const mark = Array.isArray(saved) ? saved[index] : null;
-    return ['right', 'wrong'].includes(mark) ? mark : null;
-   }));
+   const selections = saved ?? Array(total).fill(null);
+   drafts.set(key, {marks: selections, savedMarks, warning});
   }
-  marks = drafts.get(key);
+  draft = drafts.get(key);
+  marks = draft.marks;
+  $('#manual-storage').textContent = draft.warning;
   markList.innerHTML = marks.map((mark, index) => `<li class="manual-mark"><span>${index + 1}</span>${[
    ['right', '正解', '○'], ['wrong', '不正解', '×']
   ].map(([value, label, symbol]) => `<button type="button" data-question="${index}" data-mark="${value}" aria-label="問${index + 1} ${label}" aria-pressed="${mark === value}">${symbol}</button>`).join('')}</li>`).join('');
@@ -231,7 +325,7 @@ function setupManualScoring() {
 
  function updateCount() {
   const {recorded, total} = manualScore(marks);
-  $('#manual-count').textContent = `記録済み ${recorded} / ${total}問`;
+  $('#manual-count').textContent = `記録済み ${recorded} / ${total}問${draft.warning ? ' · 未保存' : ''}`;
   grade.disabled = recorded !== total;
  }
 
@@ -262,11 +356,11 @@ function setupManualScoring() {
    control.setAttribute('aria-pressed', String(marks[index] === control.dataset.mark));
   }
   try {
-   localStorage.setItem(key, JSON.stringify(marks));
-   $('#manual-storage').textContent = '';
+   draft.warning = draft.savedMarks.write(marks);
   } catch {
-   $('#manual-storage').textContent = 'このブラウザに記録を保存できません。画面を開いている間は採点できます。';
+   draft.warning = 'このブラウザに記録を保存できません。画面を開いている間は採点できます。';
   }
+  $('#manual-storage').textContent = draft.warning;
   result.hidden = true;
   clearImage();
   updateCount();
@@ -331,8 +425,9 @@ setupManualScoring();
 function createCompletionAttempt(exam, storage) {
  const choices = 'アイウエ';
  const all = Array.from({length: exam.answers.length}, (_, i) => i);
- const key = `neziki-fe-completion-${exam.id}-v1`;
+ const saved = createExamRecord(`neziki-fe-completion-${exam.id}-v1`, storage);
  let attempt = null;
+ let pendingAnswer = null;
  let warning = '';
 
  function valid(record) {
@@ -346,21 +441,22 @@ function createCompletionAttempt(exam, storage) {
   return phase === 'results' && answers.length === numbers.length;
  }
 
- try {
-  const saved = storage().getItem(key);
-  if (saved !== null) {
-   const record = JSON.parse(saved);
-   if (!valid(record)) throw new Error('Invalid attempt');
+ function resume() {
+  if (warning && attempt) return;
+  try {
+   const record = saved.read(value => valid(value) ? value : null);
+   if (JSON.stringify(record) !== JSON.stringify(attempt)) pendingAnswer = null;
    attempt = record;
+   warning = '';
+  } catch {
+   warning = '以前の修了試験の記録を読み込めません。この画面の変更は保存できません。';
   }
- } catch {
-  warning = '以前の修了試験の記録を読み込めませんでした。';
  }
+ resume();
 
  function save() {
   try {
-   storage().setItem(key, JSON.stringify(attempt));
-   warning = '';
+   warning = saved.write(attempt);
   } catch {
    warning = '記録を保存できませんでした。画面を再読み込みすると、最後に保存できた位置に戻ります。';
   }
@@ -369,15 +465,20 @@ function createCompletionAttempt(exam, storage) {
  return {
   all,
   choices,
+  resume,
   get attempt() { return attempt; },
+  get pendingAnswer() { return pendingAnswer; },
+  select(answer) { pendingAnswer = answer; },
   get warning() { return warning; },
   begin(numbers = all) {
+   pendingAnswer = null;
    attempt = {numbers: [...numbers], answers: [], phase: 'question'};
    save();
   },
   submit(answer) {
    if (attempt?.phase !== 'question' || ![...choices].includes(answer)) return false;
    attempt.answers.push(answer);
+   pendingAnswer = null;
    attempt.phase = 'feedback';
    save();
    return true;
@@ -419,7 +520,7 @@ function setupCompletionStudy(editions) {
   function shell(body) {
    main.innerHTML = `<section id="completion-shell" aria-labelledby="completion-title">
     <h2 id="completion-title" tabindex="-1"><span class="completion-date">${exam.date}</span>${exam.title}</h2>
-    <p class="mock-warning" role="status">${escapeHTML(session.warning)}</p>
+    <p class="mock-warning" role="status" tabindex="-1">${escapeHTML(session.warning)}</p>
     ${body}</section>`;
   }
   const run = session.attempt;
@@ -431,11 +532,15 @@ function setupCompletionStudy(editions) {
    const missed = session.missed();
    const correct = run.numbers.length - missed.length;
    const rate = (correct / run.numbers.length * 100).toFixed(1);
-   const list = missed.map(n => `<li><button type="button" data-completion-review="${n}">問${n + 1} ${escapeHTML(exam.explanations[n][0])}</button></li>`).join('');
+   const right = run.numbers.filter((n, i) => run.answers[i] === exam.answers[n]);
+   const reviewList = numbers => '<ul class="completion-missed">' + numbers.map(n =>
+    `<li><button type="button" data-completion-review="${n}">問${n + 1} ${escapeHTML(exam.explanations[n][0])}</button></li>`
+   ).join('') + '</ul>';
    shell(`<h3 id="completion-results" tabindex="-1">学習結果</h3>
     <div class="callout"><strong>正解 ${correct} / ${run.numbers.length}問</strong> · 正答率 ${rate}％</div>
     <h4>間違えた問題（${missed.length}問）</h4>
-    ${missed.length ? '<ul class="completion-missed">' + list + '</ul>' : '<p>全問正解です。</p>'}
+    ${missed.length ? reviewList(missed) : '<p>全問正解です。</p>'}
+    ${correct ? `<details><summary>正解した問題の解説（${correct}問）</summary>${reviewList(right)}</details>` : ''}
     <div class="completion-actions">
      ${missed.length ? action('retry-missed', '間違えた問題だけ解き直す', true) : ''}
      ${action('restart', '全60問を解き直す', !missed.length)}
@@ -456,15 +561,15 @@ function setupCompletionStudy(editions) {
    const previous = run.phase !== 'results' && i > 0 ? action('previous', '前の問題へ戻る') : '';
    const quiz = `<form id="completion-answer">
     <fieldset><legend>答えを一つ選ぶ</legend><div class="completion-options">
-    ${[...session.choices].map(a => `<label><input type="radio" name="completion-choice" value="${a}"><span>${a}</span></label>`).join('')}
+    ${[...session.choices].map(a => `<label><input type="radio" name="completion-choice" value="${a}" ${session.pendingAnswer === a ? 'checked' : ''}><span>${a}</span></label>`).join('')}
     </div></fieldset>
     <div class="completion-actions">
-     ${previous}<button type="submit" class="primary" disabled>回答を確定</button>
+     ${previous}<button type="submit" class="primary" ${session.pendingAnswer ? '' : 'disabled'}>回答を確定</button>
     </div>
     </form>`;
    const explanation = `<section class="feedback ${isCorrect ? '' : 'wrong'}" aria-labelledby="completion-feedback-title">
     <h4 id="completion-feedback-title" tabindex="-1">${isCorrect ? '正解' : '不正解'} · あなたの回答 ${picked} · 正解 ${correct}</h4>
-    <p><strong>解説　${escapeHTML(topic)}</strong></p>
+    <p><strong>当サイト作成の解説　${escapeHTML(topic)}</strong></p>
     ${paragraphs.map(p => '<p>' + escapeHTML(p) + '</p>').join('')}
     <p class="note"><a href="${exam.answerUrl}#page=2" target="_blank" rel="noopener">IPA公式解答</a></p>
     </section>
@@ -482,13 +587,17 @@ function setupCompletionStudy(editions) {
     </div>
     ${feedback ? explanation : quiz}${source(exam, n + 1, page)}`);
   }
-  const focus = main.querySelector(target) || main.querySelector('#completion-title');
+  const focus = session.warning ? main.querySelector('.mock-warning') :
+   main.querySelector(target) || main.querySelector('#completion-title');
+  const details = focus.closest('details');
+  if (details) details.open = true;
   focus.focus({preventScroll: true});
   focus.scrollIntoView({block: 'start'});
  }
 
  function open(edition) {
   active = edition;
+  active.session.resume();
   activeMockExamId = null;
   current = null;
   renderTree();
@@ -502,12 +611,14 @@ function setupCompletionStudy(editions) {
   if (!button) continue;
   const session = createCompletionAttempt(exam, () => localStorage);
   const openEdition = () => open({exam, images, session});
+  if (button.dataset) button.dataset.examPage = entry;
   examPageRenderers.set(entry, openEdition);
   button.addEventListener('click', () => visitStudyPage(entry, openEdition));
  }
 
  main.addEventListener('change', event => {
   if (event.target.name === 'completion-choice' && event.target.form?.id === 'completion-answer') {
+   active.session.select(event.target.value);
    event.target.form.querySelector('button[type="submit"]').disabled = false;
   }
  });
@@ -526,7 +637,7 @@ function setupCompletionStudy(editions) {
   const run = session.attempt;
   if (button.hasAttribute('data-completion-review')) {
    const n = Number(button.dataset.completionReview);
-   if (run?.phase === 'results' && session.missed().includes(n)) {
+   if (run?.phase === 'results' && run.numbers.includes(n)) {
     reviewIndex = run.numbers.indexOf(n);
     render('#completion-question');
    }
@@ -557,10 +668,12 @@ function setupCompletionStudy(editions) {
      render(session.attempt.phase === 'results' ? '#completion-results' : '#completion-question');
     }
     break;
-   case 'results':
+   case 'results': {
+    const number = run.numbers[reviewIndex];
     reviewIndex = null;
-    render('#completion-results');
+    render(`[data-completion-review="${number}"]`);
     break;
+   }
    case 'restart':
    case 'retry-missed':
     if (confirm('現在の結果を置き換えて、解き直しますか？')) {
