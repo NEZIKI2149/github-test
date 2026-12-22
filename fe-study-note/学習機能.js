@@ -473,7 +473,7 @@ function readStudyRecord(unit, stored = {}) {
 }
 try {
  lastSavedRecordsText=localStorage.getItem(storageKey);
- const stored = JSON.parse(lastSavedRecordsText || '{}');
+ const stored = JSON.parse(lastSavedRecordsText ?? '{}');
  if(!stored||typeof stored!=='object'||Array.isArray(stored))throw new Error('Invalid study records');
  for (const u of units.filter(u=>u.lesson)) {
   const r=stored[u.id]; if(!r || typeof r!=='object') continue;
@@ -483,12 +483,51 @@ try {
 } catch { checkTransferStorageReady=false; $('#storage').textContent='保存記録を読み込めませんでした。この画面では学習できますが、記録の保存状態を確認してください。'; }
 function record(id){return records[id] ||= readStudyRecord(byId.get(id));}
 function serializeStudyRecords(source,backup){return JSON.stringify(backup?{...source,[transferBackupKey]:backup}:source);}
-function save(){try{const text=serializeStudyRecords(records,checkTransferBackup);localStorage.setItem(storageKey,text);lastSavedRecordsText=text;}catch{$('#storage').textContent='記録を保存できません。この画面内でのみ記録を保持しています。ブラウザの保存設定や空き容量を確認してください。';}}
+function save(){
+ const status=$('#storage');
+ if(!checkTransferStorageReady){
+  status.textContent='記録を読み込めなかったため保存できません。今回の変更はこの画面だけで保持します。';
+  return false;
+ }
+ try{
+  if(localStorage.getItem(storageKey)!==lastSavedRecordsText){
+   status.textContent='別のタブで学習記録が変わりました。この画面の変更は未保存です。最新の記録を読み込むにはページを再読み込みしてください。';
+   return false;
+  }
+  const persisted=JSON.parse(lastSavedRecordsText??'{}');
+  for(const [id,r] of Object.entries(records)){
+   const raw=persisted[id];
+   const before=readStudyRecord(byId.get(id),raw);
+   const answersChanged=JSON.stringify(r.answers)!==JSON.stringify(before.answers);
+   if(!answersChanged && before.done===r.done && before.review===r.review)continue;
+   if(raw!==undefined && (!raw || typeof raw!=='object' || Array.isArray(raw) ||
+      (answersChanged && raw.quizVersion>r.quizVersion))){
+    status.textContent='この単元には読み込めない形式の記録があります。元の記録を保護するため、変更はこの画面だけで保持します。';
+    return false;
+   }
+   // チェックだけを変更したときには、ほかの版の回答を変換しない。
+   const changes=answersChanged ? r : {done:r.done,review:r.review};
+   persisted[id]={...raw,...changes};
+  }
+  const text=serializeStudyRecords(persisted,checkTransferBackup);
+  localStorage.setItem(storageKey,text);
+  lastSavedRecordsText=text;
+  status.textContent='';
+  return true;
+ }catch{
+  status.textContent='記録を保存できません。この画面だけで保持しています。ブラウザの保存設定や空き容量を確認してください。';
+  return false;
+ }
+}
 function normalize(s){return s.normalize('NFKC').toLowerCase().trim();}
+const searchIndex=new Map(units.map(u=>[u.id,normalize([
+ u.label,u.title,u.category,u.group,u.lesson?.aliases,u.lesson?.goal,
+ u.lesson?.html.replace(/<[^>]*>/g,' ').replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&')
+].join(' '))]));
 function visible(u){
  const query=normalize($('#search').value);
- const hay=normalize([u.label,u.title,u.category,u.group,u.lesson?.aliases||'',u.lesson?.goal||'',u.lesson?.html.replace(/<[^>]*>/g,' ')||''].join(' '));
- if(query && !query.split(/\s+/).every(t=>hay.includes(t)))return false;
+ if(query && !query.split(/\s+/).every(t=>/^[ab]\d+$/.test(t)
+  ? u.label.toLowerCase()===t : searchIndex.get(u.id).includes(t)))return false;
  const mode=$('#filter').value;
  return mode==='all'||mode==='ready'&&!!u.lesson||mode==='review'&&!!records[u.id]?.review||mode==='done'&&!!records[u.id]?.done;
 }
@@ -608,8 +647,26 @@ function renderTree(){
 }
 function showPlaceholder(){
  current=null;renderTree();
- $('#content').innerHTML='<div class="selection-guide"><div class="eyebrow">基本情報の学習ノート</div><h2>目次から単元を選んでください</h2><p>目次から教材や模試を選択できます。</p></div>';
+ const rows=['科目A','科目B'].map(subject=>{
+  const group=readyUnits.filter(u=>u.group.startsWith(subject));
+  const remaining=group.filter(u=>!records[u.id]?.done);
+  const next=remaining[0];
+  const done=group.length-remaining.length;
+  const progress=`<progress value="${done}" max="${group.length}" aria-label="${subject}の学習済み単元"></progress>`;
+  const link=next?`<button data-start="${next.id}">${next.label}　${escapeHTML(next.title)}</button>`:'全単元を学習済みです';
+  return `<section><h3>${subject}<small>学習済み ${done} / ${group.length}単元</small></h3>${progress}${link}</section>`;
+ }).join('');
+ const review=readyUnits.filter(u=>records[u.id]?.review);
+ const links=review.map(u=>`<button data-start="${u.id}">${u.label}　${escapeHTML(u.title)}</button>`).join('');
+ $('#content').innerHTML=`<div class="selection-guide study-home">
+  <h2>学習の進み具合</h2>
+  <p>${readyUnits.some(u=>!records[u.id]?.done)?'各科目の未学習単元を順番に開けます。':''}好きな順に学ぶときは、目次から単元を選んでください。</p>
+  <div class="study-progress">${rows}</div>
+  ${links?`<h3>復習したい単元</h3><div class="review-list">${links}</div>`:''}
+ </div>`;
 }
+// 未採点の選択はこのタブで教材を行き来する間だけ保持する。
+const quizDrafts=new Map();
 function openUnit(id){
  const u=byId.get(id);if(!u)return;
  current=id;renderTree();
@@ -619,17 +676,35 @@ function openUnit(id){
  if(!u.lesson){main.innerHTML=title+`<div class="callout"><strong>この単元の教材は準備中です。</strong><br>今は全体の学習範囲を把握するための目次として掲載しています。</div><p>「教材がある単元」で絞り込むと、今すぐ学べる${readyUnits.length}単元を探せます。</p>`;}
  else{
   const l=u.lesson,r=record(id);
-  main.innerHTML=title+`<p class="meta">この単元の目標：${escapeHTML(l.goal)}</p>${l.html}<div class="checks"><label><input type="checkbox" id="done" ${r.done?'checked':''}> 学習済み</label><label><input type="checkbox" id="review" ${r.review?'checked':''}> 復習したい</label></div><h3>確認問題 · 全6問</h3><p class="note">選択して「採点する」を押すと解説が出ます。未回答の問題はそのまま残ります。回答は再表示後も保持します。</p><form id="quiz">${l.questions.map((q,i)=>{
-   const a=r.answers[i],submitted=Number.isInteger(a);
-   return `<div class="question"><fieldset ${submitted?'disabled':''}><legend>問${i+1}　${escapeHTML(q[0])}</legend>${q[1].map((o,j)=>`<label class="option"><input type="radio" name="q${i}" value="${j}" ${a===j?'checked':''}><span>${escapeHTML(o)}</span></label>`).join('')}</fieldset>${submitted?feedback(q,a):''}</div>`;
-  }).join('')}<button class="primary" type="submit">採点する</button> <button type="button" id="retry">この6問を解き直す</button></form><div id="quizresult" class="quizresult" role="status">${score(l,r)}</div><div class="sources">出題範囲の参照：<a href="https://www.ipa.go.jp/shiken/syllabus/gaiyou.html" target="_blank" rel="noopener">IPA 公式シラバス</a>。解説・問題はこのサイト用に作成したものです。</div>`;
+  let draft=quizDrafts.get(id)||{};
+  main.innerHTML=title+`<p class="meta">この単元の目標：${escapeHTML(l.goal)}</p>${l.html}<div class="checks"><label><input type="checkbox" id="done" ${r.done?'checked':''}> 学習済み</label><label><input type="checkbox" id="review" ${r.review?'checked':''}> 復習したい</label></div><h3>確認問題 · 全6問</h3><p class="note">「採点する」で回答した問題の解説が出ます。採点済みの回答は保存されます。未採点の選択は、このタブを閉じるか再読み込みするまで保持します。</p><form id="quiz" autocomplete="off">${l.questions.map((q,i)=>{
+   const submitted=Number.isInteger(r.answers[i]),a=submitted?r.answers[i]:draft[i];
+   return `<div class="question" tabindex="-1"><fieldset ${submitted?'disabled':''}><legend>問${i+1}　${escapeHTML(q[0])}</legend>${q[1].map((o,j)=>`<label class="option"><input type="radio" name="q${i}" value="${j}" ${a===j?'checked':''}><span>${escapeHTML(o)}</span></label>`).join('')}</fieldset>${submitted?feedback(q,a):''}</div>`;
+  }).join('')}<button class="primary" type="submit">採点する</button> <button type="button" id="retry">この6問を解き直す</button></form><div id="quizresult" class="quizresult" role="status"></div><div class="sources">出題範囲の参照：<a href="https://www.ipa.go.jp/shiken/syllabus/gaiyou.html" target="_blank" rel="noopener">IPA 公式シラバス</a>。解説・問題はこのサイト用に作成したものです。</div>`;
   for(const k of ['done','review'])$('#'+k).addEventListener('change',e=>{record(id)[k]=e.target.checked;save();renderTree();});
+  $('#quiz').addEventListener('change',e=>{
+   if(e.target.type!=='radio')return;
+   draft[e.target.name.slice(1)]=Number(e.target.value);
+   quizDrafts.set(id,draft);
+  });
   $('#quiz').addEventListener('submit',e=>{
    e.preventDefault();const r=record(id),data=new FormData(e.target);let newly=0;
    l.questions.forEach((q,i)=>{if(Number.isInteger(r.answers[i])||!data.has('q'+i))return;const a=Number(data.get('q'+i));r.answers[i]=a;newly++;const box=e.target.querySelectorAll('.question')[i];box.querySelector('fieldset').disabled=true;box.insertAdjacentHTML('beforeend',feedback(q,a));if(box.lastElementChild)addReadingAids(box.lastElementChild,seenReadingTerms);});
-   save();$('#quizresult').textContent=score(l,r)+(newly||Object.keys(r.answers).length===l.questions.length?'':' 未回答の問題を選んでから採点してください。');
+   if(newly){
+    quizDrafts.delete(id);
+    draft={};
+    save();
+   }
+   updateQuizResult(l,r,!newly);
+   $('#quizresult').scrollIntoView({block:'nearest'});
   });
-  $('#retry').addEventListener('click',()=>{record(id).answers={};save();openUnit(id);$('#quiz').scrollIntoView({block:'start'});});
+  updateQuizResult(l,r);
+  $('#retry').addEventListener('click',()=>{
+   if(typeof confirm==='function' && (Object.keys(record(id).answers).length || Object.keys(draft).length)
+      && !confirm('この単元の確認問題の回答を消して、6問を解き直しますか？'))return;
+   quizDrafts.delete(id);
+   record(id).answers={};save();openUnit(id);$('#quiz').scrollIntoView({block:'start'});
+  });
   if(id===units.find(x=>x.title==='進数').id)renderBits();
  }
  if(typeof matchMedia==='function'&&matchMedia('(max-width:750px)').matches)setTocOpen(false);
@@ -638,6 +713,30 @@ function openUnit(id){
 }
 function feedback(q,a){return `<div class="feedback ${a===q[2]?'':'wrong'}"><strong>${a===q[2]?'正解':'不正解'} · 正答：${escapeHTML(q[1][q[2]])}</strong><br>${escapeHTML(q[3])}</div>`;}
 function score(l,r){const entries=Object.entries(r.answers);return `回答済み ${entries.length} / 6問 · 正解 ${entries.filter(([i,a])=>l.questions[Number(i)][2]===a).length}問`+(entries.length===6?'。解説を読んで、復習が必要か判断しましょう。':'');}
+function updateQuizResult(lesson,r,emptySubmit=false){
+ const result=$('#quizresult');
+ const complete=Object.keys(r.answers).length===lesson.questions.length;
+ result.textContent=score(lesson,r)+(emptySubmit&&!complete?' 未回答の問題を選んでから採点してください。':'');
+ if(!result.ownerDocument)return;
+ const form=$('#quiz');
+ form.querySelector('button[type=submit]').disabled=complete;
+ if(!Object.keys(r.answers).length)return;
+ const jumps=document.createElement('div');
+ jumps.className='quiz-jumps';
+ const boxes=form.querySelectorAll('.question');
+ lesson.questions.forEach((q,i)=>{
+  const answer=r.answers[i];
+  const button=document.createElement('button');
+  button.type='button';
+  button.textContent=`問${i+1} ${answer===undefined?'未回答':answer===q[2]?'正解':'不正解'}`;
+  button.addEventListener('click',()=>{
+   boxes[i].focus({preventScroll:true});
+   boxes[i].scrollIntoView({block:'start'});
+  });
+  jumps.append(button);
+ });
+ result.append(jumps);
+}
 function renderBits(){
  let value=13;const box=$('#bittool');
  const draw=()=>{box.innerHTML=`<div class="bits" aria-label="8ビットの切替">${[7,6,5,4,3,2,1,0].map(i=>`<button type="button" data-bit="${i}" aria-label="重み${2**i}のビット" aria-pressed="${!!(value&(1<<i))}"><small>${2**i}</small>${value>>i&1}</button>`).join('')}</div><p id="bitresult" aria-live="polite">${value.toString(2).padStart(8,'0')}₂ ＝ ${value}₁₀ ＝ ${value.toString(16).toUpperCase().padStart(2,'0')}₁₆</p>`;};
@@ -693,57 +792,149 @@ function studyCheckChanges(before,after){
 }
 
 const examPageRenderers = new Map();
+let displayedView;
+let nextEntry=Date.now();
+const scrollPositions=new Map();
+const mobileLayout = () => matchMedia('(max-width:750px)').matches;
+function markExamPage(page) {
+ for(const button of document.querySelectorAll('.exam-links button')){
+  if(button.dataset.examPage===page)button.setAttribute('aria-current','page');
+  else button.removeAttribute('aria-current');
+ }
+}
 
-function studyView(page) {
+function studyView(page,entry=++nextEntry) {
  const tocOpen = !$('#app-layout').classList.contains('toc-collapsed');
  const categories = treeFiltered ? [...expandedCategories] :
   [...document.querySelectorAll('#tree details[open]')].map(item => item.dataset.category);
- return {page, query: $('#search').value, filter: $('#filter').value, categories, tocOpen,
-  tocTop: tocOpen ? $('#toc').scrollTop : savedTocScrollTop, contentTop: $('#content').scrollTop};
+ return {page,entry,query: $('#search').value, filter: $('#filter').value, categories, tocOpen, mobile:mobileLayout(),
+  tocTop: tocOpen ? $('#toc').scrollTop : savedTocScrollTop,
+  contentTop: tocOpen && mobileLayout() ? savedContentTop : $('#content').scrollTop};
 }
 
 function visitStudyPage(page, render, toggleMobileToc = false) {
  if (typeof history === 'undefined') { render(); return; }
  const previous = history.state?.feStudy;
- const leaving = previous && studyView(previous.page);
+ const leaving = previous && studyView(previous.page,previous.entry);
  if (leaving) {
-  // input/change fires after the field changes. The departing entry owns the old query.
+  // input/change の発火時点では、入力欄が既に移動後の値になっている。
   leaving.query = previous.query;
   leaving.filter = previous.filter;
  }
  render();
+ markExamPage(page);
  const next = studyView(page);
- if (previous?.page === page && !toggleMobileToc && previous.tocOpen === next.tocOpen)
+ if (previous?.page === page && !toggleMobileToc && previous.tocOpen === next.tocOpen){
+  next.entry=previous.entry;
   history.replaceState({feStudy: next}, '');
- else {
+ }else {
   if (leaving) history.replaceState({feStudy: leaving}, '');
   history.pushState({feStudy: next}, '');
  }
+ displayedView=next;
 }
 
-function restoreStudyView(view) {
+function restoreStudyView(view,previous) {
  $('#search').value = view.query;
  $('#filter').value = view.filter;
  expandedCategories = new Set(view.categories);
- treeFiltered = true; // The incoming entry supplies the categories for the next render.
- if (byId.has(view.page)) openUnit(view.page);
+ treeFiltered = true; // 現在のDOMから移動先の展開状態を上書きしない。
+ const samePage = previous?.page===view.page && !['home','search'].includes(view.page);
+ if (samePage) renderTree();
+ else if (byId.has(view.page)) openUnit(view.page);
  else if (examPageRenderers.has(view.page)) examPageRenderers.get(view.page)();
  else if (view.page === 'search') changeSearch();
  else showPlaceholder();
- setTocOpen(view.tocOpen);
+ markExamPage(view.page);
+ const mobile=mobileLayout();
+ const tocOpen=mobile && view.mobile===false ? ['home','search'].includes(view.page) : view.tocOpen;
+ setTocOpen(tocOpen);
  savedTocScrollTop = view.tocTop;
- if (view.tocOpen) $('#toc').scrollTop = view.tocTop;
+ savedContentTop = view.contentTop;
+ if (tocOpen) $('#toc').scrollTop = view.tocTop;
  $('#content').scrollTop = view.contentTop;
- if (view.tocOpen && matchMedia('(max-width:750px)').matches)
-  $('#toc-toggle').focus({preventScroll:true});
+ if (tocOpen && mobile)
+  $(['search','home'].includes(view.page)?'#overview-open':'#toc-toggle').focus({preventScroll:true});
+ else if (samePage) $('#content').focus({preventScroll:true});
 }
 
 function initStudyHistory() {
  if (typeof history === 'undefined') return;
- if (history.state?.feStudy) restoreStudyView(history.state.feStudy);
- else history.replaceState({feStudy: studyView('home')}, '');
+ history.scrollRestoration='manual';
+ // ダイアログは元のページと同じ記録を参照する。閉じても本文や受験画面を描き直さない。
+ const dialogs=new Map([['manual-open','manual-dialog'],['transfer-open','transfer-dialog'],['progress-export','progress-dialog']]);
+ for(const [trigger,id] of dialogs){
+  const dialog=document.getElementById(id);
+  document.getElementById(trigger).addEventListener('click',()=>{
+   if(!dialog.open || history.state?.feDialog===trigger)return;
+   const parent=studyView(displayedView.page,displayedView.entry);
+   history.replaceState({feStudy:parent},'');
+   history.pushState({feStudy:parent,feDialog:trigger},'');
+  });
+  dialog.addEventListener('close',()=>{
+   if(!dialog.open && history.state?.feDialog===trigger)history.back();
+  });
+ }
+ function restoreDialog(trigger){
+  if(!dialogs.has(trigger))return;
+  const button=document.getElementById(trigger);
+  if(button.disabled && trigger==='progress-export')$('#progress-dialog').showModal();
+  else button.click();
+ }
+ // 旧版で開いたタブの履歴にも、最初に表示するときに一意の番号を付ける。
+ function identifyView(state){
+  const view=state?.feStudy;
+  if(!view || view.entry!=null)return view;
+  const identified={...view,entry:++nextEntry};
+  history.replaceState({...state,feStudy:identified},'');
+  return identified;
+ }
+ const previous=identifyView(history.state);
+ if(previous){
+  displayedView=previous;
+  try{
+   const saved=JSON.parse(sessionStorage.getItem('neziki-fe-view'));
+   if(saved && saved.entry===previous.entry && saved.page===previous.page)displayedView=saved;
+  }catch{ /* 保存が制限された環境では履歴の位置で開く。 */ }
+  restoreStudyView(displayedView);
+  restoreDialog(history.state.feDialog);
+ }else{
+  displayedView=studyView('home');
+  history.replaceState({feStudy:displayedView},'');
+ }
+ // 戻る・進むでは、移動元をreplaceStateできる時点を過ぎてからpopstateが届く。
  window.addEventListener('popstate', event => {
-  if (event.state?.feStudy) restoreStudyView(event.state.feStudy);
+  const incoming=identifyView(event.state);
+  if (!incoming) return;
+  document.querySelector('dialog[open]')?.close();
+  if(incoming.entry===displayedView.entry){
+   restoreDialog(event.state.feDialog);
+   return;
+  }
+  const previous=studyView(displayedView.page,displayedView.entry);
+  scrollPositions.set(previous.entry,previous);
+  const view=scrollPositions.get(incoming.entry) || incoming;
+  scrollPositions.delete(view.entry);
+  restoreStudyView(view,displayedView);
+  displayedView=view;
+  restoreDialog(event.state.feDialog);
+ });
+ window.addEventListener('pagehide',()=>{
+  // 再読み込み時は履歴の切り替えが先に始まるので、同じタブの位置を別に残す。
+  const view=studyView(displayedView.page,displayedView.entry);
+  try{sessionStorage.setItem('neziki-fe-view',JSON.stringify(view));}catch{ /* 任意の位置保存 */ }
+ });
+ matchMedia('(max-width:750px)').addEventListener('change',event=>{
+  const isLesson=byId.has(displayedView.page)||examPageRenderers.has(displayedView.page);
+  setTocOpen(!event.matches || !isLesson,false);
+ });
+ document.querySelector('.skip').addEventListener('click',event=>{
+  event.preventDefault();
+  if(mobileLayout() && $('#content .selection-guide') && !$('#app-layout').classList.contains('toc-collapsed'))$('#search').focus();
+  else {
+   if(mobileLayout() && !$('#app-layout').classList.contains('toc-collapsed'))$('#toc-toggle').click();
+   $('#content').focus({preventScroll:true});
+  }
  });
 }
 
@@ -764,11 +955,15 @@ $('#content').addEventListener('click',e=>{
   openUnit(unit.id);
  });
 });
-let savedTocScrollTop=0;
-function setTocOpen(open){
- if(!open&&!$('#app-layout').classList.contains('toc-collapsed'))savedTocScrollTop=$('#toc').scrollTop;
+let savedTocScrollTop=0,savedContentTop=0;
+function setTocOpen(open,restorePosition=true){
+ const wasOpen=!$('#app-layout').classList.contains('toc-collapsed');
+ const mobile=typeof matchMedia==='function' && mobileLayout();
+ if(!open && wasOpen)savedTocScrollTop=$('#toc').scrollTop;
+ if(open && !wasOpen && mobile)savedContentTop=$('#content').scrollTop;
  $('#app-layout').classList.toggle('toc-collapsed',!open);
- if(open)$('#toc').scrollTop=savedTocScrollTop;
+ if(open && !wasOpen)$('#toc').scrollTop=savedTocScrollTop;
+ if(!open && wasOpen && mobile && restorePosition)$('#content').scrollTop=savedContentTop;
  $('#toc-toggle').setAttribute('aria-expanded',String(open));
  $('#toc-toggle').textContent=open?'目次を閉じる':'目次を開く';
 }
@@ -778,6 +973,13 @@ $('#toc-toggle').addEventListener('click',()=>{
   visitStudyPage(history.state?.feStudy?.page || 'home',toggle,true);
  else toggle();
 });
+$('#overview-open').addEventListener('click',()=>visitStudyPage('home',()=>{
+ $('#search').value='';$('#filter').value='all';
+ showPlaceholder();
+ if(mobileLayout())setTocOpen(false);
+ $('#content').scrollTop=0;
+ $('#content').focus({preventScroll:true});
+}));
 const visitSearch=()=>visitStudyPage('search',changeSearch);
 $('#search').addEventListener('input',visitSearch);$('#filter').addEventListener('change',visitSearch);
 $('#clear').addEventListener('click',()=>{$('#search').value='';$('#filter').value='all';visitSearch();$('#search').focus();});
@@ -836,7 +1038,10 @@ function applyCheckTransfer(){
   try{localStorage.setItem(storageKey,text);}catch{throw new Error('保存できませんでした。ブラウザの保存設定や空き容量を確認してください。');}
   records=next;checkTransferBackup=backup;lastSavedRecordsText=text;
  }catch(error){cancelCheckTransfer();$('#transfer-status').textContent=(error.message||'保存できませんでした。')+' 適用は行っていません。';$('#transfer-status').focus();return;}
- const restored=pending.mode==='restore';cancelCheckTransfer();renderTree();
+ const restored=pending.mode==='restore';cancelCheckTransfer();
+ if(displayedView?.page==='home')showPlaceholder();
+ else if(displayedView?.page==='search')changeSearch();
+ else renderTree();
  clearCheckTransferOutput();
  // 本文を作り直さず、未採点の回答・模試・スクロール位置を維持する。
  if(current)for(const key of ['done','review']){const input=$('#'+key);if(input)input.checked=records[current]?.[key]===true;}

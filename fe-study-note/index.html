@@ -3,34 +3,37 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>基本情報の学習ノート</title>
-<link rel="stylesheet" href="画面デザイン.css?v=20261124-completion-back">
+<link rel="stylesheet" href="画面デザイン.css?v=3a99d9f2f68c">
 </head>
 <body>
 <a class="skip" href="#content">本文へ移動</a>
-<header><div class="brand">FE <span>基本情報の学習ノート</span></div><span class="edition">自分のペースで、ひとつずつ。</span><button id="toc-toggle" type="button" aria-controls="toc" aria-expanded="true">目次を閉じる</button></header>
+<header><div class="brand">FE <span>基本情報の学習ノート</span></div><button id="toc-toggle" type="button" aria-controls="toc" aria-expanded="true">目次を閉じる</button></header>
+<p id="storage" role="status"></p>
 <div class="layout" id="app-layout">
 <aside id="toc" aria-label="目次">
-<div class="navhead"><h1>学習の目次</h1></div>
-<button id="mock-a-open" class="mock-entry">科目A 模試 · 60問 / 90分</button>
-<button id="completion-open" class="mock-entry" type="button">科目A 修了試験 · 令和8年7月26日</button>
-<button id="completion-jan-open" class="mock-entry" type="button">科目A 修了試験 · 令和8年1月25日</button>
-<button id="manual-open" class="mock-entry" type="button">科目A 手打ち採点</button>
-<button id="mock-open" class="mock-entry" type="button">科目B 模試 第1回</button>
-<button id="mock-b2-open" class="mock-entry" type="button">科目B 模試 第2回</button>
+<div class="navhead"><h1>学習の目次</h1><button type="button" id="overview-open">学習の進み具合</button></div>
+<div class="exam-links">
+<button id="mock-a-open" class="mock-entry">科目A 模試<small>60問 / 90分</small></button>
+<button id="manual-open" class="mock-entry" type="button">科目A 手打ち採点<small>外部の問題用</small></button>
+<button id="completion-open" class="mock-entry" type="button">科目A 修了試験<small>令和8年7月26日</small></button>
+<button id="completion-jan-open" class="mock-entry" type="button">科目A 修了試験<small>令和8年1月25日</small></button>
+<button id="mock-open" class="mock-entry" type="button">科目B 模試 第1回<small>20問 / 100分</small></button>
+<button id="mock-b2-open" class="mock-entry" type="button">科目B 模試 第2回<small>20問 / 100分</small></button>
+</div>
 <button id="transfer-open" class="mock-entry" type="button">学習記録の引き継ぎ <span id="transfer-button-progress"></span></button>
+<button id="progress-export" type="button">進捗をPNG画像にする</button>
 <label for="search">単元を探す</label>
-<div class="searchrow"><input type="search" id="search" placeholder="例：2進数、AND、配列"><button id="clear" aria-label="検索を解除">解除</button></div>
+<div class="searchrow"><input type="search" id="search" placeholder="例：A1、配列、SQL" autocomplete="off"><button id="clear" aria-label="検索と絞り込みを解除">解除</button></div>
 <div class="toc-progress-controls">
 <label for="filter">表示する単元</label><select id="filter"><option value="all">すべての単元</option><option value="ready">教材がある単元</option><option value="review">復習したい単元</option><option value="done">学習済みの単元</option></select>
 <p id="progress" class="progress" aria-live="polite"></p>
 </div>
-<button id="progress-export" type="button">進捗をPNG画像にする</button>
 <nav id="tree" aria-label="分野別の単元"></nav>
-<p class="note">教材の学習状況と、試験範囲の網羅状況は別に扱います。</p>
+<p class="note">初版は2026年11月16日作成。シラバス Ver.9.2に基づいています。<a href="https://www.ipa.go.jp/shiken/syllabus/henkou/2026/20260630.html" target="_blank" rel="noopener">2027年度のシラバス案</a></p>
 </aside>
 <main id="content" tabindex="-1"></main>
 </div>
-<footer>個人用の非公式教材 · シラバス Ver.9.2を基準にした初版 · 2026年11月16日<br><a href="https://www.ipa.go.jp/shiken/syllabus/gaiyou.html" target="_blank" rel="noopener">IPA 公式シラバス・試験要綱</a> · <a href="https://www.ipa.go.jp/shiken/syllabus/henkou/2026/20260630.html" target="_blank" rel="noopener">2027年度のシラバス案</a><p id="storage" role="status">記録はこのブラウザに保存されます。ファイルの移動やブラウザ変更で引き継がれない場合があります。</p></footer>
+<footer>非公式教材 · このブラウザに保存 · <a href="https://www.ipa.go.jp/shiken/syllabus/gaiyou.html" target="_blank" rel="noopener">IPA 試験要綱・シラバス</a></footer>
 <dialog id="progress-dialog" aria-labelledby="progress-dialog-title">
 <div class="progress-dialog-head"><h2 id="progress-dialog-title">学習進捗の画像</h2><button id="progress-dialog-close" type="button">閉じる</button></div>
 <p id="progress-export-status" role="status" aria-live="polite"></p>
@@ -80,5 +83,5 @@
  </section>
  <p id="manual-storage" class="note" role="status"></p>
 </dialog>
-<script src="教材.js?v=78d8a7a7fafc"></script><script src="科目B模試問題.js?v=fbf77f9c369f"></script><script src="科目A模試問題.js?v=1ac3714794a8"></script><script src="学習機能.js?v=bb9db3b56133"></script><script src="模試機能.js?v=d9d8121f6ab3"></script>
+<script src="教材.js?v=e43f4efc5b1d"></script><script src="科目B模試問題.js?v=b75b76ac2f26"></script><script src="科目A模試問題.js?v=31a227d63265"></script><script src="学習機能.js?v=6cf1bdbc6c3a"></script><script src="模試機能.js?v=644becc52abd"></script>
 </body></html>
