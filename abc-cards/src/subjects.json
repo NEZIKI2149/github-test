@@ -1,0 +1,11 @@
+{
+  "グラフ": "tree-tour tree-diameter scc grid-bfs mst flow zero-one-bfs dijkstra doubling topological-sort bipartite bfs functional-graph dfs cycle bellman-ford union-find connected-components floyd-warshall",
+  "DP": "expectation tree-dp interval-dp digit-dp game lis-quadratic lis-binary-search stair-dp sum-dp state-dp fast-dp knapsack string-dp subset-dp memoization",
+  "整数・組合せ": "xor sieve factorial binomial congruence decimal-mod integer prime-factorization primality-trial convolution gaussian-xor inclusion-exclusion divisors",
+  "文字列": "palindrome lcp z-algorithm run-length",
+  "探索・貪欲": "scheduling answer-binary-search enumerate-dfs two-pointers permutation-enumeration two-variable mitm bit-enumeration",
+  "累積和・区間": "imos circular offline merge-intervals prefix-suffix positions segment-tree lazy-segtree prefix-sum-2d fenwick-tree prefix-sum",
+  "データ構造": "deque-app ordered-set stack-app heap",
+  "座標・図形": "circle geometry affine grid coordinate-compression manhattan",
+  "配列・集計": "contribution frequency custom-sort median array-queries equal-pair-count"
+}

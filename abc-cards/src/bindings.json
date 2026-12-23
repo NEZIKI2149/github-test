@@ -1,0 +1,52 @@
+{
+  "algorithms": {
+    "abc365_c":"abc-c13", "abc007_3":"grid-bfs", "abc340_d":"dijkstra", "abc167_c":"bit-enumeration",
+    "abc122_c":"prefix-sum-count", "abc200_c":"equal-pair-count", "abc240_c":"sum-dp", "abc177_d":"union-find",
+    "abc130_d":"two-pointers-shortest", "abc213_c":"coordinate-compression", "abc131_d":"scheduling", "abc168_d":"bfs-path",
+    "abc183_d":"imos", "arc098_a":"prefix-suffix", "abc293_c":"abc-p6", "abc167_d":"abc-p20",
+    "abc174_e":"abc-p73", "abc234_d":"heap", "abc138_d":"abc-p15", "abc256_d":"merge-intervals",
+    "abc153_e":"knapsack-unbounded", "abc146_c":"abc-c13", "abc383_c":"grid-bfs-multi", "abc308_c":"custom-sort",
+    "abc204_d":"abc-p86", "abc120_d":"abc-a16", "abc169_d":"prime-factorization", "abc291_e":"abc-p23",
+    "abc178_e":"manhattan", "abc202_d":"abc-a67", "abc218_e":"mst", "abc301_d":null
+  },
+  "libraries": {
+    "abc141_d":["std/priority-queue-1","データ構造","C"],
+    "abc247_d":["std/queue-1","データ構造","C"],
+    "abc128_b":["std/sort-7","配列・集計","C"],
+    "abc212_c":["std/bounds-1","探索・貪欲","C"],
+    "abc279_b":["std/string-12","文字列","B"],
+    "abc271_b":["std/vector-2","配列・集計","B"],
+    "abc217_d":["std/set-12","データ構造","D"],
+    "abc233_b":["std/reverse-4","文字列","B"],
+    "abc155_c":["std/map-2","データ構造","C"],
+    "abc240_d":["std/queue-5","データ構造","C"],
+    "abc085_b":["std/fill-5","配列・集計","B"],
+    "arc084_a":["std/bounds-2","探索・貪欲","C"],
+    "abc158_d":["std/queue-11","データ構造","C"],
+    "abc183_c":["std/io-3","探索・貪欲","C"],
+    "abc253_c":["std/set-2","データ構造","D"],
+    "abc148_c":["std/numeric-2","整数・組合せ","B"],
+    "abc264_a":["std/string-10","文字列","B"],
+    "abc163_b":["std/aggregate-9","配列・集計","B"],
+    "abc157_d":["acl/dsu-3","グラフ","D"],
+    "abc102_b":["std/aggregate-5","配列・集計","B"],
+    "abc368_a":["std/reverse-6","配列・集計","B"],
+    "abc275_b":["acl/modint-2","整数・組合せ","C"],
+    "abc118_c":["std/numeric-1","整数・組合せ","B"],
+    "abc392_b":["std/set-4","データ構造","B"],
+    "abc171_b":["std/sort-1","配列・集計","B"],
+    "abc190_f":["acl/fenwick-3","累積和・区間","D"],
+    "abc185_f":["algo/segment-tree","累積和・区間","D"],
+    "abc258_g":["std/io-5","データ構造","D"],
+    "arc092_a":["algo/abc-p47","グラフ","F"],
+    "abc296_e":["algo/scc","グラフ","E"],
+    "abc193_e":["algo/congruence","整数・組合せ","E"],
+    "abc257_g":["acl/acl-extra-2","文字列","E"]
+  },
+  "candidates": {
+    "abc301_d": ["std/io-4","long long x = 0;\nfor (char c : S) x = 2*x + (c == '1');\nif (x > N) return cout << -1 << '\\n', 0;\nfor (int i = 0; i < (int)S.size(); ++i) {\n    long long b = 1LL << (S.size()-1-i);\n    if (S[i] == '?' && x+b <= N) x += b;\n}\ncout << x << '\\n';"],
+    "abc102_b": ["std/aggregate-5","auto [lo, hi] = minmax_element(a.begin(), a.end());\ncout << *hi - *lo << '\\n';"],
+    "abc392_b": ["std/set-4","vector<int> all(N), unused;\niota(all.begin(), all.end(), 1);\nsort(a.begin(), a.end());\nset_difference(all.begin(), all.end(), a.begin(), a.end(), back_inserter(unused));"],
+    "abc171_b": ["std/sort-1","partial_sort(a.begin(), a.begin()+K, a.end());\ncout << accumulate(a.begin(), a.begin()+K, 0LL) << '\\n';"]
+  }
+}

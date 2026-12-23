@@ -1,0 +1,27 @@
+name: 競プロ手札帳とチートシートの照合
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'abc-cards/**'
+      - 'competitive-programming-reference/**'
+      - '.github/workflows/tefuda-check.yml'
+  pull_request:
+    paths:
+      - 'abc-cards/**'
+      - 'competitive-programming-reference/**'
+      - '.github/workflows/tefuda-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node abc-cards/build.mjs
+      - run: node abc-cards/tests/state.cjs
+      - run: node abc-cards/tests/browser.mjs
