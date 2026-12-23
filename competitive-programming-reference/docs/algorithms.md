@@ -26,20 +26,20 @@
 using namespace std;
 
 // long long で安全な目安　Q × 加算値の絶対値の最大値 ≤ 2⁶³−1（差分も含む）
-int main(){
-    int N, Q;
+int main() {
+    int N = 0, Q = 0;
     cin >> N >> Q;
-    vector<long long> D(N+1, 0);
-    for(int i = 0;i < Q;i++){
-        int l, r;
-        long long x;
+    vector<long long> D(N + 1, 0);
+    for (int i = 0; i < Q; i++) {
+        int l = 0, r = 0;
+        long long x = 0;
         cin >> l >> r >> x; // 添字l以上r未満
         D.at(l) += x;
         D.at(r) -= x;
     }
-    for(int i = 0;i < N;i++){
-        if(i > 0){
-            D.at(i) += D.at(i-1);
+    for (int i = 0; i < N; i++) {
+        if (i > 0) {
+            D.at(i) += D.at(i - 1);
         }
         cout << D.at(i) << '\n';
     }
@@ -55,35 +55,35 @@ int main(){
 using namespace std;
 
 // 128ビット整数を10進数で出力するための変換
-string decimal(__int128 value){
+string decimal(__int128 value) {
     bool negative = value < 0;
-    string digits;
-    do{
+    string digits = "";
+    do {
         int digit = static_cast<int>(value % 10);
         digits.push_back('0' + abs(digit));
         value /= 10;
-    }while(value != 0);
-    if(negative){
+    } while (value != 0);
+    if (negative) {
         digits.push_back('-');
     }
     reverse(digits.begin(), digits.end());
     return digits;
 }
 
-int main(){
-    int N, Q;
+int main() {
+    int N = 0, Q = 0;
     cin >> N >> Q;
-    vector<__int128> D(N+1, 0);
-    for(int i = 0;i < Q;i++){
-        int l, r;
-        long long x;
+    vector<__int128> D(N + 1, 0);
+    for (int i = 0; i < Q; i++) {
+        int l = 0, r = 0;
+        long long x = 0;
         cin >> l >> r >> x; // 添字l以上r未満
         D.at(l) += x;
         D.at(r) -= x;
     }
-    for(int i = 0;i < N;i++){
-        if(i > 0){
-            D.at(i) += D.at(i-1);
+    for (int i = 0; i < N; i++) {
+        if (i > 0) {
+            D.at(i) += D.at(i - 1);
         }
         cout << decimal(D.at(i)) << '\n';
     }
@@ -109,30 +109,35 @@ int main(){
 using namespace std;
 
 // long long で安全な目安　Q × 加算値の絶対値の最大値 ≤ 2⁶³−1（四隅の差分も含む）
-int main(){
-    int H, W, Q;
+int main() {
+    int H = 0, W = 0, Q = 0;
     cin >> H >> W >> Q;
-    vector<vector<long long>> D(H+1, vector<long long>(W+1, 0));
-    for(int i = 0;i < Q;i++){
-        int h1, w1, h2, w2;
-        long long x;
+    vector<vector<long long>> D(H + 1, vector<long long>(W + 1, 0));
+    for (int i = 0; i < Q; i++) {
+        int h1 = 0, w1 = 0, h2 = 0, w2 = 0;
+        long long x = 0;
         cin >> h1 >> w1 >> h2 >> w2 >> x; // 行 [h1,h2)、列 [w1,w2)
-        D[h1][w1] += x;
-        D[h1][w2] -= x;
-        D[h2][w1] -= x;
-        D[h2][w2] += x;
+        D.at(h1).at(w1) += x;
+        D.at(h1).at(w2) -= x;
+        D.at(h2).at(w1) -= x;
+        D.at(h2).at(w2) += x;
     }
-    for(int h = 0;h < H;h++){
-        for(int w = 1;w < W;w++){
-            D[h][w] += D[h][w-1];
+    for (int h = 0; h < H; h++) {
+        for (int w = 1; w < W; w++) {
+            D.at(h).at(w) += D.at(h).at(w - 1);
         }
     }
-    for(int h = 0;h < H;h++){
-        for(int w = 0;w < W;w++){
-            if(h > 0){
-                D[h][w] += D[h-1][w];
+    for (int h = 0; h < H; h++) {
+        for (int w = 0; w < W; w++) {
+            if (h > 0) {
+                D.at(h).at(w) += D.at(h - 1).at(w);
             }
-            cout << D[h][w] << (w+1 == W ? '\n' : ' ');
+            cout << D.at(h).at(w);
+            if (w + 1 == W) {
+                cout << '\n';
+            } else {
+                cout << ' ';
+            }
         }
     }
     return 0;
@@ -147,45 +152,50 @@ int main(){
 using namespace std;
 
 // 128ビット整数を10進数で出力するための変換
-string decimal(__int128 value){
+string decimal(__int128 value) {
     bool negative = value < 0;
-    string digits;
-    do{
+    string digits = "";
+    do {
         int digit = static_cast<int>(value % 10);
         digits.push_back('0' + abs(digit));
         value /= 10;
-    }while(value != 0);
-    if(negative){
+    } while (value != 0);
+    if (negative) {
         digits.push_back('-');
     }
     reverse(digits.begin(), digits.end());
     return digits;
 }
 
-int main(){
-    int H, W, Q;
+int main() {
+    int H = 0, W = 0, Q = 0;
     cin >> H >> W >> Q;
-    vector<vector<__int128>> D(H+1, vector<__int128>(W+1, 0));
-    for(int i = 0;i < Q;i++){
-        int h1, w1, h2, w2;
-        long long x;
+    vector<vector<__int128>> D(H + 1, vector<__int128>(W + 1, 0));
+    for (int i = 0; i < Q; i++) {
+        int h1 = 0, w1 = 0, h2 = 0, w2 = 0;
+        long long x = 0;
         cin >> h1 >> w1 >> h2 >> w2 >> x; // 行 [h1,h2)、列 [w1,w2)
-        D[h1][w1] += x;
-        D[h1][w2] -= x;
-        D[h2][w1] -= x;
-        D[h2][w2] += x;
+        D.at(h1).at(w1) += x;
+        D.at(h1).at(w2) -= x;
+        D.at(h2).at(w1) -= x;
+        D.at(h2).at(w2) += x;
     }
-    for(int h = 0;h < H;h++){
-        for(int w = 1;w < W;w++){
-            D[h][w] += D[h][w-1];
+    for (int h = 0; h < H; h++) {
+        for (int w = 1; w < W; w++) {
+            D.at(h).at(w) += D.at(h).at(w - 1);
         }
     }
-    for(int h = 0;h < H;h++){
-        for(int w = 0;w < W;w++){
-            if(h > 0){
-                D[h][w] += D[h-1][w];
+    for (int h = 0; h < H; h++) {
+        for (int w = 0; w < W; w++) {
+            if (h > 0) {
+                D.at(h).at(w) += D.at(h - 1).at(w);
             }
-            cout << decimal(D[h][w]) << (w+1 == W ? '\n' : ' ');
+            cout << decimal(D.at(h).at(w));
+            if (w + 1 == W) {
+                cout << '\n';
+            } else {
+                cout << ' ';
+            }
         }
     }
     return 0;
@@ -223,26 +233,29 @@ int main(){
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
-    ll cap;
+    int n = 0;
+    long long cap = 0;
     cin >> n >> cap;
-    map<ll, ll> delta;
-    while (n--) {
-        ll a, b, cost;
+    map<long long, long long> delta;
+    for (int step = 0; step < n; step++) {
+        long long a = 0, b = 0, cost = 0;
         cin >> a >> b >> cost;
         delta[a] += cost;
         delta[b + 1] -= cost;
     }
-    ll prev = 0, fee = 0, ans = 0;
-    for (auto [day, change] : delta) {
-        ans += (day - prev) * min(fee, cap);  // [prev, day) の料金
+    long long prev = 0, fee = 0, ans = 0;
+    for (map<long long, long long>::iterator it = delta.begin(); it != delta.end(); it++) {
+        long long day = it->first;
+        long long change = it->second;
+        ans += (day - prev) * min(fee, cap); // [prev, day) の料金
         fee += change;
         prev = day;
     }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -277,37 +290,51 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
+
+struct Rect {
+    int top = 0, left = 0, bottom = 0, right = 0;
+};
 
 int main() {
-    int h, w, n;
+    int h = 0, w = 0, n = 0;
     cin >> h >> w >> n;
-    vector<array<int, 4>> rects(n);
-    vector cover(h + 1, vector<int>(w + 1));
-    for (auto& [u, l, d, r] : rects) {
-        cin >> u >> l >> d >> r;
-        ++cover[u][l];
-        --cover[u][r];
-        --cover[d][l];
-        ++cover[d][r];
+    vector<Rect> rects(n, Rect{});
+    vector<vector<int>> cover(h + 1, vector<int>(w + 1, 0));
+    for (int i = 0; i < n; i++) {
+        Rect& rect = rects.at(i);
+        cin >> rect.top >> rect.left >> rect.bottom >> rect.right;
+        cover.at(rect.top).at(rect.left)++;
+        cover.at(rect.top).at(rect.right)--;
+        cover.at(rect.bottom).at(rect.left)--;
+        cover.at(rect.bottom).at(rect.right)++;
     }
     int blank = 0;
-    vector once(h + 1, vector<int>(w + 1));
-    for (int i = 0; i < h; ++i) {
-        for (int j = 0; j < w; ++j) {
-            int& c = cover[i][j];
-            if (i) c += cover[i - 1][j];
-            if (j) c += cover[i][j - 1];
-            if (i && j) c -= cover[i - 1][j - 1];
+    vector<vector<int>> once(h + 1, vector<int>(w + 1, 0));
+    for (int i = 0; i < h; i++) {
+        for (int j = 0; j < w; j++) {
+            int& c = cover.at(i).at(j);
+            if (i > 0) {
+                c += cover.at(i - 1).at(j);
+            }
+            if (j > 0) {
+                c += cover.at(i).at(j - 1);
+            }
+            if (i > 0 && j > 0) {
+                c -= cover.at(i - 1).at(j - 1);
+            }
             blank += (c == 0);
-            once[i + 1][j + 1] = (c == 1) + once[i][j + 1]
-                                  + once[i + 1][j] - once[i][j];
+            once.at(i + 1).at(j + 1) =
+                (c == 1) + once.at(i).at(j + 1) + once.at(i + 1).at(j) - once.at(i).at(j);
         }
     }
-    for (auto [u, l, d, r] : rects) {
-        int freed = once[d][r] - once[u][r] - once[d][l] + once[u][l];
+    for (int i = 0; i < n; i++) {
+        const Rect& rect = rects.at(i);
+        int u = rect.top, l = rect.left, d = rect.bottom, r = rect.right;
+        int freed = once.at(d).at(r) - once.at(u).at(r) - once.at(d).at(l) + once.at(u).at(l);
         cout << blank + freed << '\n';
     }
+
+    return 0;
 }
 ```
 
@@ -340,25 +367,30 @@ ABC365 E は累積 XOR の各桁で 0 と 1 を組にして区間 XOR の総和�
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    ll ones[30] = {}, ans = 0;
+    vector<long long> ones(30, 0);
+    long long ans = 0;
     int prefix = 0;
-    for (int i = 0; i < n; ++i) {
-        int a;
+    for (int i = 0; i < n; i++) {
+        int a = 0;
         cin >> a;
         prefix ^= a;
-        for (int b = 0; b < 30; ++b) ones[b] += prefix >> b & 1;
-        ans -= a;  // 最後に足す総和から長さ 1 の寄与を除いておく
+        // 各ビットが 1 だった累積 XOR の個数を記録する
+        for (int b = 0; b < 30; b++) {
+            ones.at(b) += prefix >> b & 1;
+        }
+        ans -= a; // 最後に足す総和から長さ 1 の寄与を除いておく
     }
-    for (int b = 0; b < 30; ++b) {
-        ll zeros = n + 1 - ones[b];  // 空の接頭辞も含む
-        ans += ones[b] * zeros * (1LL << b);
+    for (int b = 0; b < 30; b++) {
+        long long zeros = n + 1 - ones.at(b); // 空の接頭辞も含む
+        ans += ones.at(b) * zeros * (1LL << b);
     }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -379,24 +411,24 @@ int main() {
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
-    int N;
+int main() {
+    int N = 0;
     cin >> N;
-    vector<char> prime(N+1, true);
+    vector<char> prime(N + 1, true);
     prime.at(0) = false;
-    if(N >= 1){
+    if (N >= 1) {
         prime.at(1) = false;
     }
-    for(long long x = 2;x*x <= N;x++){
-        if(!prime.at(x)){
+    for (long long x = 2; x * x <= N; x++) {
+        if (!prime.at(x)) {
             continue;
         }
-        for(long long y = x*x;y <= N;y += x){
+        for (long long y = x * x; y <= N; y += x) {
             prime.at(y) = false;
         }
     }
-    for(int x = 2;x <= N;x++){
-        if(prime.at(x)){
+    for (int x = 2; x <= N; x++) {
+        if (prime.at(x)) {
             cout << x << '\n';
         }
     }
@@ -419,29 +451,29 @@ int main(){
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
-    int N, Q;
+int main() {
+    int N = 0, Q = 0;
     cin >> N >> Q;
-    vector<bool> prime(N+1, true);
+    vector<bool> prime(N + 1, true);
     prime.at(0) = false;
-    if(N >= 1){
+    if (N >= 1) {
         prime.at(1) = false;
     }
-    for(long long x = 2;x*x <= N;x++){
-        if(prime.at(x)){
-            for(long long y = x*x;y <= N;y += x){
+    for (long long x = 2; x * x <= N; x++) {
+        if (prime.at(x)) {
+            for (long long y = x * x; y <= N; y += x) {
                 prime.at(y) = false;
             }
         }
     }
-    vector<int> S(N+2, 0);
-    for(int x = 0;x <= N;x++){
-        S.at(x+1) = S.at(x) + prime.at(x);
+    vector<int> S(N + 2, 0);
+    for (int x = 0; x <= N; x++) {
+        S.at(x + 1) = S.at(x) + prime.at(x);
     }
-    for(int i = 0;i < Q;i++){
-        int l, r;
+    for (int i = 0; i < Q; i++) {
+        int l = 0, r = 0;
         cin >> l >> r;
-        cout << S.at(r)-S.at(l) << endl;
+        cout << S.at(r) - S.at(l) << '\n';
     }
     return 0;
 }
@@ -474,35 +506,38 @@ No
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, m = 1;
+    int n = 0, m = 1;
     cin >> n;
     // 出現した最大値に合わせて配列を伸ばす
-    vector<int> freq(2);
-    while (n--) {
-        int x;
+    vector<int> freq(2, 0);
+    for (int i = 0; i < n; i++) {
+        int x = 0;
         cin >> x;
         if (x > m) {
             m = x;
-            freq.resize(m + 1);
+            freq.resize(m + 1, 0);
         }
-        ++freq[x];
+        freq.at(x)++;
     }
-    vector<bool> marked(m + 1);
-    for (int p = 2; p <= m; ++p) if (!marked[p]) {
-        int cnt = 0;
-        for (int j = p; j <= m; j += p) {
-            marked[j] = true;
-            cnt += freq[j];  // 同じ数の複数回の出現も数える
-        }
-        if (cnt >= 2) {
-            cout << "No\n";
-            return 0;
+    vector<bool> marked(m + 1, false);
+    for (int p = 2; p <= m; p++) {
+        if (!marked.at(p)) {
+            int cnt = 0;
+            for (int j = p; j <= m; j += p) {
+                marked.at(j) = true;
+                cnt += freq.at(j); // 同じ数の複数回の出現も数える
+            }
+            if (cnt >= 2) {
+                cout << "No\n";
+                return 0;
+            }
         }
     }
     cout << "Yes\n";
+
+    return 0;
 }
 ```
 
@@ -532,20 +567,27 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int m;
+    int m = 0;
     cin >> m;
-    vector<ll> ways(m + 1);
-    for (int d = m; d >= 1; --d) {
-        ll count = m / d;
-        ways[d] = count * count;
-        for (int j = 2 * d; j <= m; j += d) ways[d] -= ways[j];
+    vector<long long> ways(m + 1, 0);
+    for (int d = m; d >= 1; d--) {
+        long long count = m / d;
+        ways.at(d) = count * count;
+        for (int j = 2 * d; j <= m; j += d) {
+            ways.at(d) -= ways.at(j);
+        }
     }
-    for (int d = 1; d <= m; ++d) {
-        cout << ways[d] << (d == m ? '\n' : ' ');
+    for (int d = 1; d <= m; d++) {
+        if (d > 1) {
+            cout << ' ';
+        }
+        cout << ways.at(d);
     }
+    cout << '\n';
+
+    return 0;
 }
 ```
 
@@ -584,31 +626,33 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
+
+long long pref(const vector<vector<long long>>& sum, long long h, long long w) {
+    int n = (int)sum.size() - 1;
+    long long a = h / n, b = w / n, y = h % n, x = w % n;
+    // 完全なタイル、右の帯、下の帯、右下の端数
+    return a * b * sum.at(n).at(n) + a * sum.at(n).at(x) + b * sum.at(y).at(n) + sum.at(y).at(x);
+}
 
 int main() {
-    int n, q;
+    int n = 0, q = 0;
     cin >> n >> q;
-    vector sum(n + 1, vector<ll>(n + 1));
-    for (int i = 0; i < n; ++i) {
-        string s;
+    vector<vector<long long>> sum(n + 1, vector<long long>(n + 1, 0));
+    for (int i = 0; i < n; i++) {
+        string s = "";
         cin >> s;
-        for (int j = 0; j < n; ++j) {
-            sum[i + 1][j + 1] = sum[i + 1][j] + sum[i][j + 1]
-                                - sum[i][j] + (s[j] == '#');
+        for (int j = 0; j < n; j++) {
+            sum.at(i + 1).at(j + 1) =
+                sum.at(i + 1).at(j) + sum.at(i).at(j + 1) - sum.at(i).at(j) + (s.at(j) == '#');
         }
     }
-    auto pref = [&](ll h, ll w) {
-        ll a = h / n, b = w / n, y = h % n, x = w % n;
-        // 完全なタイル、右の帯、下の帯、右下の端数
-        return a * b * sum[n][n] + a * sum[n][x]
-             + b * sum[y][n] + sum[y][x];
-    };
-    while (q--) {
-        ll u, l, d, r;
+    for (int query = 0; query < q; query++) {
+        long long u = 0, l = 0, d = 0, r = 0;
         cin >> u >> l >> d >> r;
-        cout << pref(d, r) - pref(u, r) - pref(d, l) + pref(u, l) << '\n';
+        cout << pref(sum, d, r) - pref(sum, u, r) - pref(sum, d, l) + pref(sum, u, l) << '\n';
     }
+
+    return 0;
 }
 ```
 
@@ -640,30 +684,38 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
+
+void add(vector<long long>& diff, int l, int r, long long x) {
+    diff.at(l) += x;
+    diff.at(r) -= x;
+}
 
 int main() {
-    int n, q;
+    int n = 0, q = 0;
     cin >> n >> q;
-    vector<ll> diff(n + 1);
-    auto add = [&](int l, int r, ll x) {
-        diff[l] += x;
-        diff[r] -= x;
-    };
-    while (q--) {
-        int s;
-        ll k;
+    vector<long long> diff(n + 1, 0);
+    for (int query = 0; query < q; query++) {
+        int s = 0;
+        long long k = 0;
         cin >> s >> k;
-        add(0, n, k / n);
+        add(diff, 0, n, k / n);
         int end = s + k % n;
-        add(s, min(end, n), 1);
-        if (end > n) add(0, end - n, 1);
+        add(diff, s, min(end, n), 1);
+        if (end > n) {
+            add(diff, 0, end - n, 1);
+        }
     }
-    ll cur = 0;
-    for (int i = 0; i < n; ++i) {
-        cur += diff[i];
-        cout << cur << (i + 1 == n ? '\n' : ' ');
+    long long cur = 0;
+    for (int i = 0; i < n; i++) {
+        cur += diff.at(i);
+        if (i > 0) {
+            cout << ' ';
+        }
+        cout << cur;
     }
+    cout << '\n';
+
+    return 0;
 }
 ```
 
@@ -698,35 +750,44 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
+
+// 差分配列の [l, r) の両端だけを更新する。
+void add(atcoder::fenwick_tree<long long>& diff, int l, int r, long long x) {
+    diff.add(l, x);
+    diff.add(r, -x);
+}
 
 int main() {
-    int n, q;
+    int n = 0, q = 0;
     cin >> n >> q;
-    atcoder::fenwick_tree<ll> diff(n + 1);
-    auto add = [&](int l, int r, ll x) {
-        diff.add(l, x);
-        diff.add(r, -x);
-    };
-    auto get = [&](int i) { return diff.sum(0, i + 1); };
-    for (int i = 0; i < n; ++i) {
-        ll x;
+    atcoder::fenwick_tree<long long> diff(n + 1);
+    for (int i = 0; i < n; i++) {
+        long long x = 0;
         cin >> x;
-        add(i, i + 1, x);
+        add(diff, i, i + 1, x);
     }
-    while (q--) {
-        int i;
+    for (int query = 0; query < q; query++) {
+        int i = 0;
         cin >> i;
-        ll balls = get(i);
-        add(i, i + 1, -balls);
-        add(0, n, balls / n);  // 一周ごとに全員へ配る
+        long long balls = diff.sum(0, i + 1);
+        add(diff, i, i + 1, -balls);
+        add(diff, 0, n, balls / n); // 一周ごとに全員へ配る
         int start = (i + 1) % n;
         int end = start + balls % n;
-        add(start, min(n, end), 1);
-        if (end > n) add(0, end - n, 1);
+        add(diff, start, min(n, end), 1);
+        if (end > n) {
+            add(diff, 0, end - n, 1);
+        }
     }
-    for (int i = 0; i < n; ++i)
-        cout << get(i) << (i + 1 == n ? '\n' : ' ');
+    for (int i = 0; i < n; i++) {
+        if (i > 0) {
+            cout << ' ';
+        }
+        cout << diff.sum(0, i + 1);
+    }
+    cout << '\n';
+
+    return 0;
 }
 ```
 
@@ -764,20 +825,36 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
+
+long long sq(long long x) {
+    return x * x;
+}
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<ll> x(n), y(n), r(n);
-    for (int i = 0; i < n; ++i) cin >> x[i] >> y[i] >> r[i];
-    atcoder::dsu d(n);
-    auto sq = [](ll v) { return v*v; };
-    for (int i = 0; i < n; ++i) for (int j = 0; j < i; ++j) {
-        ll dist = sq(x[i]-x[j]) + sq(y[i]-y[j]);
-        if (sq(r[i]-r[j]) <= dist && dist <= sq(r[i]+r[j])) d.merge(i,j);
+    vector<long long> x(n, 0), y(n, 0), r(n, 0);
+    for (int i = 0; i < n; i++) {
+        cin >> x.at(i) >> y.at(i) >> r.at(i);
     }
-    cout << (d.same(0,n-1) ? "Yes" : "No") << '\n';
+    // 共有点を持つ円を同じグループにする。
+    atcoder::dsu d(n);
+
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < i; j++) {
+            long long dist = sq(x.at(i) - x.at(j)) + sq(y.at(i) - y.at(j));
+            if (sq(r.at(i) - r.at(j)) <= dist && dist <= sq(r.at(i) + r.at(j))) {
+                d.merge(i, j);
+            }
+        }
+    }
+    if (d.same(0, n - 1)) {
+        cout << "Yes\n";
+    } else {
+        cout << "No" << '\n';
+    }
+
+    return 0;
 }
 ```
 
@@ -815,43 +892,46 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, q;
+    int n = 0, q = 0;
     cin >> n >> q;
     vector<vector<int>> child(n), by_depth(n);
-    for (int v = 1; v < n; ++v) {
-        int p;
+    for (int v = 1; v < n; v++) {
+        int p = 0;
         cin >> p;
-        child[p].push_back(v);
+        child.at(p).push_back(v);
     }
     int timer = 0;
-    vector<int> in(n), out(n), depth(n);
+    vector<int> in(n, 0), out(n, 0), depth(n, 0);
     vector<int> stack{0};
     while (!stack.empty()) {
         int u = stack.back();
         stack.pop_back();
         if (u < 0) {
-            out[~u] = timer;
+            out.at(~u) = timer;
             continue;
         }
-        in[u] = timer++;
-        by_depth[depth[u]].push_back(in[u]);
-        stack.push_back(~u);  // 子を全て処理した後の退場イベント。
-        for (int v : child[u]) {
-            depth[v] = depth[u] + 1;
+        in.at(u) = timer;
+        timer++;
+        by_depth.at(depth.at(u)).push_back(in.at(u));
+        stack.push_back(~u); // ~u は負の値。子の処理後に再び反転して頂点番号に戻す。
+        for (int j = 0; j < int(child.at(u).size()); j++) {
+            int v = child.at(u).at(j);
+            depth.at(v) = depth.at(u) + 1;
             stack.push_back(v);
         }
     }
-    while (q--) {
-        int u, d;
+    for (int query = 0; query < q; query++) {
+        int u = 0, d = 0;
         cin >> u >> d;
-        const auto& a = by_depth[d];
-        auto l = lower_bound(a.begin(), a.end(), in[u]);
-        auto r = lower_bound(a.begin(), a.end(), out[u]);
+        const vector<int>& a = by_depth.at(d);
+        int l = lower_bound(a.begin(), a.end(), in.at(u)) - a.begin();
+        int r = lower_bound(a.begin(), a.end(), out.at(u)) - a.begin();
         cout << r - l << '\n';
     }
+
+    return 0;
 }
 ```
 
@@ -893,75 +973,105 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
+
+int lca(int u, int v, const vector<int>& depth, const vector<vector<int>>& up) {
+    int log = int(up.size());
+    // 深さの差を二進数で見て、立ったビットの分だけ祖先へ進む。
+    if (depth.at(u) < depth.at(v)) {
+        swap(u, v);
+    }
+    int diff = depth.at(u) - depth.at(v);
+    for (int j = 0; j < log; j++) {
+        if (((diff >> j) & 1) == 1) {
+            u = up.at(j).at(u);
+        }
+    }
+    if (u == v) {
+        return u;
+    }
+    for (int j = log - 1; j >= 0; j--) {
+        if (up.at(j).at(u) == up.at(j).at(v)) {
+            continue;
+        }
+        u = up.at(j).at(u);
+        v = up.at(j).at(v);
+    }
+    return up.at(0).at(u);
+}
+
+void add(int i, long long delta, const vector<int>& child, const vector<int>& in,
+         const vector<int>& out, atcoder::fenwick_tree<long long>& bit) {
+    // 往路と復路の差分を BIT に置き、部分木の中だけ重みを変える。
+    int v = child.at(i);
+    bit.add(in.at(v), delta);
+    bit.add(out.at(v), -delta);
+}
 
 int main() {
-    int n, q;
+    int n = 0, q = 0;
     cin >> n >> q;
-    vector<vector<pair<int, int>>> g(n);
-    vector<ll> w(n - 1);
-    for (int i = 0; i < n - 1; ++i) {
-        int u, v;
-        cin >> u >> v >> w[i];
-        g[u].emplace_back(v, i);
-        g[v].emplace_back(u, i);
+    vector<vector<pair<int, int>>> g(n, vector<pair<int, int>>());
+    vector<long long> w(n - 1, 0);
+    for (int i = 0; i < n - 1; i++) {
+        int u = 0, v = 0;
+        cin >> u >> v >> w.at(i);
+        g.at(u).push_back({v, i});
+        g.at(v).push_back({u, i});
     }
     int log = bit_width(unsigned(n));
-    vector up(log, vector<int>(n));
-    vector<int> depth(n), in(n), out(n), child(n - 1), stack{0};
+    vector<vector<int>> up(log, vector<int>(n, 0));
+    vector<int> depth(n, 0), in(n, 0), out(n, 0), child(n - 1, 0), stack{0};
     int timer = 0;
     while (!stack.empty()) {
         int u = stack.back();
         stack.pop_back();
         if (u < 0) {
-            out[~u] = timer++;
+            out.at(~u) = timer;
+            timer++;
             continue;
         }
-        in[u] = timer++;
-        stack.push_back(~u);
-        for (auto [v, i] : g[u]) {
-            if (v == up[0][u]) continue;
-            up[0][v] = u;
-            depth[v] = depth[u] + 1;
-            child[i] = v;
+        in.at(u) = timer;
+        timer++;
+        stack.push_back(~u); // ~u は負の値。退場時にもう一度反転して頂点へ戻す。
+        for (int j = 0; j < int(g.at(u).size()); j++) {
+            int v = g.at(u).at(j).first;
+            int i = g.at(u).at(j).second;
+            if (v == up.at(0).at(u)) {
+                continue;
+            }
+            up.at(0).at(v) = u;
+            depth.at(v) = depth.at(u) + 1;
+            child.at(i) = v;
             stack.push_back(v);
         }
     }
-    for (int j = 1; j < log; ++j)
-        for (int i = 0; i < n; ++i)
-            up[j][i] = up[j - 1][up[j - 1][i]];
-
-    auto lca = [&](int u, int v) {
-        if (depth[u] < depth[v]) swap(u, v);
-        int diff = depth[u] - depth[v];
-        for (int j = 0; j < log; ++j)
-            if (diff >> j & 1) u = up[j][u];
-        if (u == v) return u;
-        for (int j = log - 1; j >= 0; --j) {
-            if (up[j][u] == up[j][v]) continue;
-            u = up[j][u];
-            v = up[j][v];
-        }
-        return up[0][u];
-    };
-    atcoder::fenwick_tree<ll> bit(2 * n);
-    auto add = [&](int i, ll delta) {
-        int v = child[i];
-        bit.add(in[v], delta);
-        bit.add(out[v], -delta);
-    };
-    for (int i = 0; i < n - 1; ++i) add(i, w[i]);
-    auto dist = [&](int u) { return bit.sum(0, in[u] + 1); };
-    while (q--) {
-        int t, x, y;
-        cin >> t >> x >> y;
-        if (t == 1) {
-            add(x, y - w[x]);
-            w[x] = y;
-        } else {
-            cout << dist(x) + dist(y) - 2 * dist(lca(x, y)) << '\n';
+    for (int j = 1; j < log; j++) {
+        for (int i = 0; i < n; i++) {
+            up.at(j).at(i) = up.at(j - 1).at(up.at(j - 1).at(i));
         }
     }
+
+    atcoder::fenwick_tree<long long> bit(2 * n);
+    for (int i = 0; i < n - 1; i++) {
+        add(i, w.at(i), child, in, out, bit);
+    }
+
+    for (int query = 0; query < q; query++) {
+        int t = 0, x = 0, y = 0;
+        cin >> t >> x >> y;
+        if (t == 1) {
+            add(x, y - w.at(x), child, in, out, bit);
+            w.at(x) = y;
+        } else {
+            int ancestor = lca(x, y, depth, up);
+            long long dx = bit.sum(0, in.at(x) + 1);
+            long long dy = bit.sum(0, in.at(y) + 1);
+            long long da = bit.sum(0, in.at(ancestor) + 1);
+            cout << dx + dy - 2 * da << '\n';
+        }
+    }
+
+    return 0;
 }
 ```
 
@@ -999,42 +1109,50 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, q;
+    int n = 0, q = 0;
     cin >> n >> q;
-    vector<vector<int>> g(n);
-    for (int i = 1; i < n; ++i) {
-        int u, v;
+    vector<vector<int>> g(n, vector<int>());
+    for (int i = 1; i < n; i++) {
+        int u = 0, v = 0;
         cin >> u >> v;
-        g[u].push_back(v);
-        g[v].push_back(u);
+        g.at(u).push_back(v);
+        g.at(v).push_back(u);
     }
     vector<int> parent(n, -1), order{0};
-    for (int i = 0; i < n; ++i) {
-        int u = order[i];
-        for (int v : g[u]) {
-            if (v == parent[u]) continue;
-            parent[v] = u;
+    for (int i = 0; i < n; i++) {
+        int u = order.at(i);
+        for (int j = 0; j < int(g.at(u).size()); j++) {
+            int v = g.at(u).at(j);
+            if (v == parent.at(u)) {
+                continue;
+            }
+            parent.at(v) = u;
             order.push_back(v);
         }
     }
-    vector<ll> diff(n);
-    while (q--) {
-        int a, b;
-        ll x;
+    vector<long long> diff(n, 0);
+    for (int query = 0; query < q; query++) {
+        int a = 0, b = 0;
+        long long x = 0;
         cin >> a >> b >> x;
-        if (parent[a] == b) {
-            diff[a] += x;
+        if (parent.at(a) == b) {
+            diff.at(a) += x;
         } else {
-            diff[0] += x;
-            diff[b] -= x;
+            diff.at(0) += x;
+            diff.at(b) -= x;
         }
     }
-    for (int v : order)
-        if (v != 0) diff[v] += diff[parent[v]];
-    for (ll x : diff) cout << x << '\n';
+    for (int i = 1; i < n; i++) {
+        int v = order.at(i);
+        diff.at(v) += diff.at(parent.at(v));
+    }
+    for (int i = 0; i < int(diff.size()); i++) {
+        cout << diff.at(i) << '\n';
+    }
+
+    return 0;
 }
 ```
 
@@ -1077,31 +1195,45 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, q;
+    int n = 0, q = 0;
     cin >> n >> q;
-    vector<int> a(n), ans(q);
-    for (int& x : a) cin >> x;
-    vector<vector<pair<int, int>>> by_r(n + 1);
-    for (int id = 0; id < q; ++id) {
-        int l, r;
+    vector<int> a(n, 0), ans(q, 0);
+    for (int i = 0; i < n; i++) {
+        cin >> a.at(i);
+    }
+    vector<vector<pair<int, int>>> by_r(n + 1, vector<pair<int, int>>{});
+    for (int id = 0; id < q; id++) {
+        int l = 0, r = 0;
         cin >> l >> r;
-        by_r[r].emplace_back(l, id);
+        by_r.at(r).push_back({l, id});
     }
     atcoder::fenwick_tree<int> bit(n);
     map<int, int> last;
-    for (int r = 0; r <= n; ++r) {
+    for (int r = 0; r <= n; r++) {
         // ここでは [0, r) の各値につき、最後の位置だけが 1
-        for (auto [l, id] : by_r[r]) ans[id] = bit.sum(l, r);
-        if (r == n) break;
-        int x = a[r];
-        if (last.contains(x)) bit.add(last[x], -1);
+        const vector<pair<int, int>>& queries = by_r.at(r);
+        for (int i = 0; i < (int)queries.size(); i++) {
+            int l = queries.at(i).first;
+            int id = queries.at(i).second;
+            ans.at(id) = bit.sum(l, r);
+        }
+        if (r == n) {
+            break;
+        }
+        int x = a.at(r);
+        if (last.contains(x)) {
+            bit.add(last.at(x), -1);
+        }
         bit.add(r, 1);
         last[x] = r;
     }
-    for (int x : ans) cout << x << '\n';
+    for (int i = 0; i < q; i++) {
+        cout << ans.at(i) << '\n';
+    }
+
+    return 0;
 }
 ```
 
@@ -1137,36 +1269,46 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 struct Paint {
-    int type, i, color;
+    int type = 0, i = 0, color = 0;
 };
 
 int main() {
-    int h, w, q;
+    int h = 0, w = 0, q = 0;
     cin >> h >> w >> q;
-    vector<Paint> ops(q);
-    for (auto& [t, i, c] : ops) cin >> t >> i >> c;
-    vector<bool> row(h), col(w);
-    ll rows = h, cols = w;
-    map<int, ll> area;
-    reverse(ops.begin(), ops.end());
-    for (auto [t, i, c] : ops) {
-        if (t == 1 && !row[i]) {
+    vector<Paint> ops(q, Paint{});
+    for (int j = 0; j < q; j++) {
+        cin >> ops.at(j).type >> ops.at(j).i >> ops.at(j).color;
+    }
+    vector<bool> row(h, false), col(w, false);
+    long long rows = h, cols = w;
+    map<int, long long> area;
+    for (int j = q - 1; j >= 0; j--) {
+        int t = ops.at(j).type;
+        int i = ops.at(j).i;
+        int c = ops.at(j).color;
+        if (t == 1 && !row.at(i)) {
             area[c] += cols;
-            row[i] = true;
-            --rows;
+            row.at(i) = true;
+            rows--;
         }
-        if (t == 2 && !col[i]) {
+        if (t == 2 && !col.at(i)) {
             area[c] += rows;
-            col[i] = true;
-            --cols;
+            col.at(i) = true;
+            cols--;
         }
     }
-    area[0] += rows * cols;  // 一度も塗られなかった部分
-    for (auto [c, count] : area)
-        if (count > 0) cout << c << ' ' << count << '\n';
+    area[0] += rows * cols; // 一度も塗られなかった部分
+    for (map<int, long long>::iterator it = area.begin(); it != area.end(); it++) {
+        int c = it->first;
+        long long count = it->second;
+        if (count > 0) {
+            cout << c << ' ' << count << '\n';
+        }
+    }
+
+    return 0;
 }
 ```
 
@@ -1204,49 +1346,84 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 struct Query {
-    int l, r, id;
+    int l = 0, r = 0, id = 0;
 };
 
+struct MoOrder {
+    int width = 1;
+
+    bool operator()(const Query& x, const Query& y) const {
+        int bx = x.l / width;
+        int by = y.l / width;
+        if (bx != by) {
+            return bx < by;
+        }
+        // ブロックごとに右端の走査方向を反転する。
+        if (bx % 2 == 1) {
+            return x.r > y.r;
+        }
+        return x.r < y.r;
+    }
+};
+
+void add(vector<long long>& freq, long long& triples, int x) {
+    long long c = freq.at(x);
+    triples += c * (c - 1) / 2;
+    freq.at(x)++;
+}
+
+void remove_one(vector<long long>& freq, long long& triples, int x) {
+    freq.at(x)--;
+    long long c = freq.at(x);
+    triples -= c * (c - 1) / 2;
+}
+
 int main() {
-    int n, q;
+    int n = 0, q = 0;
     cin >> n >> q;
-    vector<int> a(n);
-    for (int& x : a) cin >> x;
-    vector<Query> queries(q);
-    for (int i = 0; i < q; ++i) {
-        cin >> queries[i].l >> queries[i].r;
-        queries[i].id = i;
+    vector<int> a(n, 0);
+    for (int i = 0; i < n; i++) {
+        cin >> a.at(i);
+    }
+    vector<Query> queries(q, Query{});
+    for (int i = 0; i < q; i++) {
+        cin >> queries.at(i).l >> queries.at(i).r;
+        queries.at(i).id = i;
     }
     int width = max(1, (int)sqrt(n));
-    sort(queries.begin(), queries.end(), [&](Query x, Query y) {
-        int bx = x.l / width, by = y.l / width;
-        if (bx != by) return bx < by;
-        return (bx & 1) ? x.r > y.r : x.r < y.r;
-    });
+    sort(queries.begin(), queries.end(), MoOrder{width});
 
-    ll triples = 0;
-    vector<ll> freq(n), ans(q);
-    auto add = [&](int i) {
-        ll c = freq[a[i]]++;
-        triples += c * (c - 1) / 2;
-    };
-    auto remove_one = [&](int i) {
-        ll c = --freq[a[i]];
-        triples -= c * (c - 1) / 2;
-    };
+    long long triples = 0;
+    vector<long long> freq(n, 0), ans(q, 0);
     int l = 0, r = 0;
-    for (auto [x, y, id] : queries) {
+    for (int i = 0; i < q; i++) {
+        const Query& query = queries.at(i);
         // 先に広げてから縮める。途中で区間が逆転しない。
-        while (l > x) add(--l);
-        while (r < y) add(r++);
-        while (l < x) remove_one(l++);
-        while (r > y) remove_one(--r);
-        ans[id] = triples;
+        while (l > query.l) {
+            l--;
+            add(freq, triples, a.at(l));
+        }
+        while (r < query.r) {
+            add(freq, triples, a.at(r));
+            r++;
+        }
+        while (l < query.l) {
+            remove_one(freq, triples, a.at(l));
+            l++;
+        }
+        while (r > query.r) {
+            r--;
+            remove_one(freq, triples, a.at(r));
+        }
+        ans.at(query.id) = triples;
     }
-    for (ll x : ans) cout << x << '\n';
+    for (int i = 0; i < q; i++) {
+        cout << ans.at(i) << '\n';
+    }
+
+    return 0;
 }
 ```
 
@@ -1267,14 +1444,14 @@ int main() {
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
-    int N;
+int main() {
+    int N = 0;
     cin >> N;
     long long ans = 1;
-    for(int i = 1;i < N+1;i++){
+    for (int i = 1; i < N + 1; i++) {
         ans *= i;
     }
-    cout << ans << endl;
+    cout << ans << '\n';
     return 0;
 }
 ```
@@ -1294,14 +1471,14 @@ int main(){
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
-    int N;
+int main() {
+    int N = 0;
     cin >> N;
-    vector<int> A(N+1);
-    A[0] = 1; // 0! = 1
-    for(int i = 1;i <= N;i++){
-        A[i] = A[i-1] * i;
-        cout << A[i] << '\n';
+    vector<int> A(N + 1, 0);
+    A.at(0) = 1; // 0! = 1
+    for (int i = 1; i <= N; i++) {
+        A.at(i) = A.at(i - 1) * i;
+        cout << A.at(i) << '\n';
     }
     return 0;
 }
@@ -1337,13 +1514,20 @@ Left
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    ll ax, ay, bx, by, cx, cy;
+    long long ax = 0, ay = 0, bx = 0, by = 0, cx = 0, cy = 0;
     cin >> ax >> ay >> bx >> by >> cx >> cy;
-    __int128 cross = (__int128)(bx-ax)*(cy-ay) - (__int128)(by-ay)*(cx-ax);
-    cout << (cross > 0 ? "Left" : cross < 0 ? "Right" : "Line") << '\n';
+    __int128 cross = (__int128)(bx - ax) * (cy - ay) - (__int128)(by - ay) * (cx - ax);
+    if (cross > 0) {
+        cout << "Left\n";
+    } else if (cross < 0) {
+        cout << "Right\n";
+    } else {
+        cout << "Line" << '\n';
+    }
+
+    return 0;
 }
 ```
 
@@ -1376,25 +1560,39 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<pair<ll,ll>> p(n);
-    for (auto& [x,y] : p) cin >> x >> y;
-    set<pair<ll,ll>> rays, lines;
-    for (auto [a,b] : p) for (auto [x,y] : p) {
-        ll dx = x-a, dy = y-b;
-        ll g = gcd(dx, dy);
-        if (g == 0) continue;
-        dx /= g;
-        dy /= g;
-        rays.emplace(dx, dy);
-        if (dx < 0 || (dx == 0 && dy < 0)) dx = -dx, dy = -dy;
-        lines.emplace(dx, dy);
+    vector<pair<long long, long long>> p(n);
+    for (int i = 0; i < (int)p.size(); i++) {
+        cin >> p.at(i).first >> p.at(i).second;
+    }
+    set<pair<long long, long long>> rays, lines;
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            long long a = p.at(i).first;
+            long long b = p.at(i).second;
+            long long x = p.at(j).first;
+            long long y = p.at(j).second;
+            long long dx = x - a, dy = y - b;
+            long long g = gcd(dx, dy);
+            if (g == 0) {
+                continue;
+            }
+            dx /= g;
+            dy /= g;
+            rays.insert({dx, dy});
+            if (dx < 0 || (dx == 0 && dy < 0)) {
+                dx = -dx;
+                dy = -dy;
+            }
+            lines.insert({dx, dy});
+        }
     }
     cout << rays.size() << ' ' << lines.size() << '\n';
+
+    return 0;
 }
 ```
 
@@ -1429,37 +1627,59 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
-struct Point { ll x, y; };
-int half(Point p) { return p.y < 0 || (p.y == 0 && p.x < 0); }
-ll cross(Point p, Point q) { return p.x*q.y - p.y*q.x; }
+struct Point {
+    long long x = 0, y = 0;
+};
+
+int half(Point p) {
+    return p.y < 0 || (p.y == 0 && p.x < 0);
+}
+
+long long cross(Point p, Point q) {
+    return p.x * q.y - p.y * q.x;
+}
+
+bool angle_less(Point p, Point q) {
+    if (half(p) != half(q)) {
+        return half(p) < half(q);
+    }
+    return cross(p, q) > 0;
+}
+
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
     vector<Point> a;
-    for (int i = 0; i < n; ++i) {
+    for (int i = 0; i < n; i++) {
         Point p;
         cin >> p.x >> p.y;
-        if (p.x || p.y) a.push_back(p);
+        if (p.x || p.y) {
+            a.push_back(p);
+        }
     }
-    sort(a.begin(), a.end(), [](Point p, Point q) {
-        if (half(p) != half(q)) return half(p) < half(q);
-        return cross(p,q) > 0;
-    });
+    sort(a.begin(), a.end(), angle_less);
     // 同方向は同じ始点としてまとめ、2周目の同方向を誤って数えない。
     int m = a.size(), ans = 0;
-    for (int i = 0; i < m; ++i) a.push_back(a[i]);
-    for (int i = 0, j = 0; i < m; ++i) {
-        if (i && half(a[i-1]) == half(a[i]) && cross(a[i-1],a[i]) == 0) continue;
-        while (j < i+m) {
-            ll c = cross(a[i],a[j]);
-            if (c < 0 || (c == 0 && half(a[i]) != half(a[j]))) break;
-            ++j;
+    for (int i = 0; i < m; i++) {
+        a.push_back(a.at(i));
+    }
+    for (int i = 0, j = 0; i < m; i++) {
+        if (i > 0 && half(a.at(i - 1)) == half(a.at(i)) && cross(a.at(i - 1), a.at(i)) == 0) {
+            continue;
         }
-        ans = max(ans, j-i);
+        while (j < i + m) {
+            long long c = cross(a.at(i), a.at(j));
+            if (c < 0 || (c == 0 && half(a.at(i)) != half(a.at(j)))) {
+                break;
+            }
+            j++;
+        }
+        ans = max(ans, j - i);
     }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -1491,17 +1711,18 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    long double x, y, a, b, d;
+    long double x = 0, y = 0, a = 0, b = 0, d = 0;
     cin >> x >> y >> a >> b >> d;
     long double t = d * numbers::pi_v<long double> / 180;
     x -= a;
     y -= b;
-    long double u = x*cos(t) - y*sin(t) + a;
-    long double v = x*sin(t) + y*cos(t) + b;
+    long double u = x * cos(t) - y * sin(t) + a;
+    long double v = x * sin(t) + y * cos(t) + b;
     cout << fixed << setprecision(10) << u << ' ' << v << '\n';
+
+    return 0;
 }
 ```
 
@@ -1538,33 +1759,36 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 struct Transform {
-    ll a = 1, b = 0, c = 0, d = 1, tx = 0, ty = 0;
+    long long a = 1, b = 0, c = 0, d = 1, tx = 0, ty = 0;
 };
+
 int main() {
-    int m, q;
+    int m = 0, q = 0;
     cin >> m >> q;
-    vector<Transform> f(m+1);
-    for (int i = 0; i < m; ++i) {
-        auto [a,b,c,d,x,y] = f[i];
-        int op;
+    vector<Transform> f(m + 1);
+    for (int i = 0; i < m; i++) {
+        Transform cur = f.at(i);
+        int op = 0;
         cin >> op;
-        if (op == 1) f[i+1] = {c,d,-a,-b,y,-x};
-        else {
-            ll p;
+        if (op == 1) {
+            f.at(i + 1) = {cur.c, cur.d, -cur.a, -cur.b, cur.ty, -cur.tx};
+        } else {
+            long long p = 0;
             cin >> p;
-            f[i+1] = {-a,-b,c,d,2*p-x,y};
+            f.at(i + 1) = {-cur.a, -cur.b, cur.c, cur.d, 2 * p - cur.tx, cur.ty};
         }
     }
-    while (q--) {
-        int k;
-        ll x, y;
+    for (int step = 0; step < q; step++) {
+        int k = 0;
+        long long x = 0, y = 0;
         cin >> k >> x >> y;
-        auto t = f[k];
-        cout << t.a*x+t.b*y+t.tx << ' ' << t.c*x+t.d*y+t.ty << '\n';
+        Transform t = f.at(k);
+        cout << t.a * x + t.b * y + t.tx << ' ' << t.c * x + t.d * y + t.ty << '\n';
     }
+
+    return 0;
 }
 ```
 
@@ -1596,28 +1820,31 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    ll k;
+    long long k = 0;
     cin >> k;
     if (k == 1) {
         cout << "0\n";
         return 0;
     }
-    --k;
-    ll base = 1;  // 前半部分で最小の値
-    for (int len = 1; ; ++len) {
-        if (k <= 9*base) {
-            string s = to_string(base+k-1);
-            string tail = s.substr(0,len/2);
+    k--;
+    long long base = 1; // 前半部分で最小の値
+    for (int len = 1;; len++) {
+        if (k <= 9 * base) {
+            string s = to_string(base + k - 1);
+            string tail = s.substr(0, len / 2);
             reverse(tail.begin(), tail.end());
-            cout << s+tail << '\n';
+            cout << s + tail << '\n';
             return 0;
         }
-        k -= 9*base;
-        if (len%2 == 0) base *= 10;
+        k -= 9 * base;
+        if (len % 2 == 0) {
+            base *= 10;
+        }
     }
+
+    return 0;
 }
 ```
 
@@ -1654,44 +1881,59 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
-using M1 = atcoder::modint998244353;
-using M2 = atcoder::modint1000000007;
 struct Hash {
-    M1 h1 = 0, p1 = 1;
-    M2 h2 = 0, p2 = 1;
+    atcoder::modint998244353 h1 = 0, p1 = 1;
+    atcoder::modint1000000007 h2 = 0, p2 = 1;
 };
+
 Hash op(Hash a, Hash b) {
-    return {a.h1*b.p1+b.h1, a.p1*b.p1, a.h2*b.p2+b.h2, a.p2*b.p2};
+    return {a.h1 * b.p1 + b.h1, a.p1 * b.p1, a.h2 * b.p2 + b.h2, a.p2 * b.p2};
 }
-Hash e() { return {}; }
-Hash letter(char c) { return {c, 10007, c, 10009}; }
+
+Hash e() {
+    return {};
+}
+
+Hash letter(char c) {
+    return {c, 10007, c, 10009};
+}
+
 int main() {
-    string s;
-    int q;
+    string s = "";
+    int q = 0;
     cin >> s >> q;
     int n = s.size();
     vector<Hash> v;
-    for (char c : s) v.push_back(letter(c));
-    atcoder::segtree<Hash,op,e> f(v);
-    reverse(v.begin(),v.end());
-    atcoder::segtree<Hash,op,e> b(v);
-    while (q--) {
-        int type, l;
+    for (int i = 0; i < n; i++) {
+        v.push_back(letter(s.at(i)));
+    }
+    // f は左から、b は右から読んだ区間のハッシュを返す。
+    atcoder::segtree<Hash, op, e> f(v);
+    reverse(v.begin(), v.end());
+    atcoder::segtree<Hash, op, e> b(v);
+    for (int step = 0; step < q; step++) {
+        int type = 0, l = 0;
         cin >> type >> l;
         if (type == 1) {
-            char c;
+            char c = '\0';
             cin >> c;
-            f.set(l,letter(c));
-            b.set(n-1-l,letter(c));
+            f.set(l, letter(c));
+            b.set(n - 1 - l, letter(c));
         } else {
-            int r;
+            int r = 0;
             cin >> r;
-            auto x = f.prod(l,r), y = b.prod(n-r,n-l);
-            cout << (x.h1 == y.h1 && x.h2 == y.h2 ? "Yes" : "No") << '\n';
+            Hash x = f.prod(l, r);
+            Hash y = b.prod(n - r, n - l);
+            if (x.h1 == y.h1 && x.h2 == y.h2) {
+                cout << "Yes\n";
+            } else {
+                cout << "No" << '\n';
+            }
         }
     }
+
+    return 0;
 }
 ```
 
@@ -1723,24 +1965,31 @@ ABC280 E は残り体力が必ず減り、1 回分と次の状態の期待値の
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
-map<ll, long double> memo = {{0, 0}};
-int a, x, y;
+map<long long, long double> memo = {{0, 0}};
+int a = 0, x = 0, y = 0;
 
-long double solve(ll n) {
-    if (memo.count(n)) return memo[n];
+long double solve(long long n) {
+    if (memo.contains(n)) {
+        return memo.at(n);
+    }
     long double fixed_cost = x + solve(n / a);
     // E = Y + (E + Σ solve(n/d)) / 6 を E について解く
     long double dice_cost = 6.0L * y;
-    for (int d = 2; d <= 6; ++d) dice_cost += solve(n / d);
-    return memo[n] = min(fixed_cost, dice_cost / 5);
+    for (int d = 2; d <= 6; d++) {
+        dice_cost += solve(n / d);
+    }
+    long double ans = min(fixed_cost, dice_cost / 5);
+    memo[n] = ans;
+    return ans;
 }
 
 int main() {
-    ll n;
+    long long n = 0;
     cin >> n >> a >> x >> y;
     cout << fixed << setprecision(10) << solve(n) << '\n';
+
+    return 0;
 }
 ```
 
@@ -1774,33 +2023,45 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
 using mint = atcoder::modint998244353;
 
-int main() {
-    int n, k;
-    cin >> n >> k;
-    vector<int> count(n + 1);
-    for (int i = 0; i < n; ++i) {
-        int color;
-        cin >> color;
-        ++count[color];
+mint choose(int m, int k, const vector<mint>& f, const vector<mint>& inv) {
+    if (m < k) {
+        return 0;
     }
-    vector<mint> f(n + 1, 1), inv(n + 1);
-    for (int i = 1; i <= n; ++i) f[i] = f[i - 1] * i;
-    inv[n] = f[n].inv();
-    for (int i = n; i > 0; --i) inv[i - 1] = inv[i] * i;
-    auto choose = [&](int m) -> mint {
-        if (m < k) return 0;
-        return f[m] * inv[k] * inv[m - k];
-    };
+    return f.at(m) * inv.at(k) * inv.at(m - k);
+}
 
-    mint total = choose(n), sum = 0;
-    for (int c : count) if (c) {
-        sum += total - choose(n - c);  // この色を少なくとも 1 個含む選び方
+int main() {
+    int n = 0, k = 0;
+    cin >> n >> k;
+    vector<int> count(n + 1, 0);
+    for (int i = 0; i < n; i++) {
+        int color = 0;
+        cin >> color;
+        count.at(color)++;
+    }
+    vector<mint> f(n + 1, 1), inv(n + 1, 0);
+    for (int i = 1; i <= n; i++) {
+        f.at(i) = f.at(i - 1) * i;
+    }
+    inv.at(n) = f.at(n).inv(); // n! の逆元から小さい階乗の逆元を順に作る
+    for (int i = n; i > 0; i--) {
+        inv.at(i - 1) = inv.at(i) * i;
+    }
+
+    mint total = choose(n, k, f, inv), sum = 0;
+    for (int color = 1; color <= n; color++) {
+        int c = count.at(color);
+        if (c == 0) {
+            continue;
+        }
+        sum += total - choose(n - c, k, f, inv); // この色を少なくとも 1 個含む選び方
     }
     cout << (sum / total).val() << '\n';
+
+    return 0;
 }
 ```
 
@@ -1835,35 +2096,40 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<vector<int>> g(n);
-    for (int i = 1; i < n; ++i) {
-        int u, v;
+    vector<vector<int>> g(n, vector<int>());
+    for (int i = 1; i < n; i++) {
+        int u = 0, v = 0;
         cin >> u >> v;
-        g[u].push_back(v);
-        g[v].push_back(u);
+        g.at(u).push_back(v);
+        g.at(v).push_back(u);
     }
     vector<int> parent(n, -1), order = {0};
-    for (int i = 0; i < n; ++i) {
-        int v = order[i];
-        for (int u : g[v]) if (u != parent[v]) {
-            parent[u] = v;
+    for (int i = 0; i < n; i++) {
+        int v = order.at(i);
+        for (int j = 0; j < (int)g.at(v).size(); j++) {
+            int u = g.at(v).at(j);
+            if (u == parent.at(v)) {
+                continue;
+            }
+            parent.at(u) = v;
             order.push_back(u);
         }
     }
 
-    const ll MOD = 1'000'000'007;
-    vector<ll> skip(n, 1), take(n, 1);
-    for (int i = n - 1; i > 0; --i) {
-        int v = order[i], p = parent[v];
-        skip[p] = skip[p] * (skip[v] + take[v]) % MOD;
-        take[p] = take[p] * skip[v] % MOD;  // 親を選べば子は選べない
+    const long long MOD = 1'000'000'007;
+    vector<long long> skip(n, 1), take(n, 1);
+    for (int i = n - 1; i > 0; i--) {
+        int v = order.at(i), p = parent.at(v);
+        skip.at(p) = skip.at(p) * (skip.at(v) + take.at(v)) % MOD;
+        take.at(p) = take.at(p) * skip.at(v) % MOD; // 親を選べば子は選べない
     }
-    cout << (skip[0] + take[0]) % MOD << '\n';
+    cout << (skip.at(0) + take.at(0)) % MOD << '\n';
+
+    return 0;
 }
 ```
 
@@ -1903,44 +2169,50 @@ ABC239 E は各部分木の大きい値を最大 20 件残す。ABC394 F は次�
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, q;
+    int n = 0, q = 0;
     cin >> n >> q;
     vector<vector<int>> g(n), best(n);
-    for (auto& a : best) {
-        int x;
+    for (int i = 0; i < n; i++) {
+        int x = 0;
         cin >> x;
-        a.push_back(x);
+        best.at(i).push_back(x);
     }
-    for (int i = 1; i < n; ++i) {
-        int u, v;
+    for (int i = 1; i < n; i++) {
+        int u = 0, v = 0;
         cin >> u >> v;
-        g[u].push_back(v);
-        g[v].push_back(u);
+        g.at(u).push_back(v);
+        g.at(v).push_back(u);
     }
     vector<int> parent(n, -1), order{0};
-    for (int i = 0; i < n; ++i) {
-        int u = order[i];
-        for (int v : g[u]) {
-            if (v == parent[u]) continue;
-            parent[v] = u;
+    for (int i = 0; i < n; i++) {
+        int u = order.at(i);
+        for (int j = 0; j < int(g.at(u).size()); j++) {
+            int v = g.at(u).at(j);
+            if (v == parent.at(u)) {
+                continue;
+            }
+            parent.at(v) = u;
             order.push_back(v);
         }
     }
-    for (int i = n - 1; i > 0; --i) {
-        int v = order[i];
-        auto& a = best[parent[v]];
-        a.insert(a.end(), best[v].begin(), best[v].end());
+    for (int i = n - 1; i > 0; i--) {
+        int v = order.at(i);
+        vector<int>& a = best.at(parent.at(v));
+        a.insert(a.end(), best.at(v).begin(), best.at(v).end());
         sort(a.begin(), a.end(), greater<int>());
-        if (a.size() > 20) a.resize(20);
+        if (a.size() > 20) {
+            a.resize(20);
+        }
     }
-    while (q--) {
-        int u, k;
+    for (int query = 0; query < q; query++) {
+        int u = 0, k = 0;
         cin >> u >> k;
-        cout << best[u][k - 1] << '\n';
+        cout << best.at(u).at(k - 1) << '\n';
     }
+
+    return 0;
 }
 ```
 
@@ -1976,39 +2248,45 @@ ABC220 F は単位重みの木で根を隣の子に動かすと、距離和が N
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<vector<int>> g(n);
-    for (int i = 1; i < n; ++i) {
-        int u, v;
+    vector<vector<int>> g(n, vector<int>());
+    for (int i = 1; i < n; i++) {
+        int u = 0, v = 0;
         cin >> u >> v;
-        g[u].push_back(v);
-        g[v].push_back(u);
+        g.at(u).push_back(v);
+        g.at(v).push_back(u);
     }
     vector<int> parent(n, -1), size(n, 1), order{0};
-    for (int i = 0; i < n; ++i) {
-        int u = order[i];
-        for (int v : g[u]) {
-            if (v == parent[u]) continue;
-            parent[v] = u;
+    for (int i = 0; i < n; i++) {
+        int u = order.at(i);
+        for (int j = 0; j < int(g.at(u).size()); j++) {
+            int v = g.at(u).at(j);
+            if (v == parent.at(u)) {
+                continue;
+            }
+            parent.at(v) = u;
             order.push_back(v);
         }
     }
-    vector<ll> ans(n);
-    for (int i = n - 1; i > 0; --i) {
-        int v = order[i];
-        size[parent[v]] += size[v];
-        ans[0] += size[v];  // 親から v への辺を使う終点の個数。
+    vector<long long> ans(n, 0);
+    for (int i = n - 1; i > 0; i--) {
+        int v = order.at(i);
+        size.at(parent.at(v)) += size.at(v);
+        ans.at(0) += size.at(v); // 親から v への辺を使う終点の個数。
     }
-    for (int i = 1; i < n; ++i) {
-        int v = order[i];
+    for (int i = 1; i < n; i++) {
+        int v = order.at(i);
         // v 側の size[v] 個には近づき、残りからは遠ざかる。
-        ans[v] = ans[parent[v]] + n - 2LL * size[v];
+        ans.at(v) = ans.at(parent.at(v)) + n - 2LL * size.at(v);
     }
-    for (ll x : ans) cout << x << '\n';
+    for (int i = 0; i < int(ans.size()); i++) {
+        cout << ans.at(i) << '\n';
+    }
+
+    return 0;
 }
 ```
 
@@ -2043,39 +2321,46 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
+
+pair<int, long long> farthest(int s, const vector<vector<pair<int, int>>>& g) {
+    int n = int(g.size());
+    vector<long long> d(n, -1);
+    vector<int> order{s};
+    d.at(s) = 0;
+    for (int i = 0; i < n; i++) {
+        int u = order.at(i);
+        for (int j = 0; j < int(g.at(u).size()); j++) {
+            int v = g.at(u).at(j).first;
+            int w = g.at(u).at(j).second;
+            if (d.at(v) != -1) {
+                continue;
+            }
+            d.at(v) = d.at(u) + w;
+            order.push_back(v);
+        }
+    }
+    int t = int(max_element(d.begin(), d.end()) - d.begin());
+    return {t, d.at(t)};
+}
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    ll total = 0;
-    vector<vector<pair<int, int>>> g(n);
-    for (int i = 1; i < n; ++i) {
-        int u, v, w;
+    long long total = 0;
+    vector<vector<pair<int, int>>> g(n, vector<pair<int, int>>());
+    for (int i = 1; i < n; i++) {
+        int u = 0, v = 0, w = 0;
         cin >> u >> v >> w;
-        g[u].emplace_back(v, w);
-        g[v].emplace_back(u, w);
+        g.at(u).push_back({v, w});
+        g.at(v).push_back({u, w});
         total += w;
     }
-    auto farthest = [&](int s) {
-        vector<ll> d(n, -1);
-        vector<int> order{s};
-        d[s] = 0;
-        for (int i = 0; i < n; ++i) {
-            int u = order[i];
-            for (auto [v, w] : g[u]) {
-                if (d[v] != -1) continue;
-                d[v] = d[u] + w;
-                order.push_back(v);
-            }
-        }
-        int t = int(max_element(d.begin(), d.end()) - d.begin());
-        return pair{t, d[t]};
-    };
-    int a = farthest(0).first;
+    int a = farthest(0, g).first;
     // a からの最大距離が直径。終点までは折り返さずに済む。
-    ll diameter = farthest(a).second;
+    long long diameter = farthest(a, g).second;
     cout << diameter << ' ' << 2 * total - diameter << '\n';
+
+    return 0;
 }
 ```
 
@@ -2111,30 +2396,38 @@ yabcx
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    string s;
-    int q;
+    string s = "";
+    int q = 0;
     cin >> s >> q;
     deque<char> d(s.begin(), s.end());
     bool rev = false;
-    while (q--) {
-        int t;
+    for (int query = 0; query < q; query++) {
+        int t = 0;
         cin >> t;
         if (t == 1) {
             rev = !rev;
         } else {
-            int f;
-            char c;
+            int f = 0;
+            char c = ' ';
             cin >> f >> c;
-            if ((f == 1) != rev) d.push_front(c);
-            else d.push_back(c);
+            if ((f == 1) != rev) {
+                d.push_front(c);
+            } else {
+                d.push_back(c);
+            }
         }
     }
-    if (rev) reverse(d.begin(), d.end());
-    for (char c : d) cout << c;
+    if (rev) {
+        reverse(d.begin(), d.end());
+    }
+    for (int i = 0; i < (int)d.size(); i++) {
+        cout << d.at(i);
+    }
     cout << '\n';
+
+    return 0;
 }
 ```
 
@@ -2170,33 +2463,37 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int q;
+    int q = 0;
     cin >> q;
-    queue<pair<ll, ll>> blocks;
-    while (q--) {
-        int t;
+    queue<pair<long long, long long>> blocks;
+    for (int query = 0; query < q; query++) {
+        int t = 0;
         cin >> t;
         if (t == 1) {
-            ll x, c;
+            long long x = 0, c = 0;
             cin >> x >> c;
-            blocks.emplace(x, c);
+            blocks.push({x, c});
         } else {
-            ll need, sum = 0;
+            long long need = 0, sum = 0;
             cin >> need;
             while (need > 0) {
-                auto& [x, left] = blocks.front();
-                ll take = min(need, left);
+                long long x = blocks.front().first;
+                long long& left = blocks.front().second;
+                long long take = min(need, left);
                 sum += x * take;
                 need -= take;
                 left -= take;
-                if (left == 0) blocks.pop();
+                if (left == 0) {
+                    blocks.pop();
+                }
             }
             cout << sum << '\n';
         }
     }
+
+    return 0;
 }
 ```
 
@@ -2230,25 +2527,51 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, k;
+    int n = 0, k = 0;
     cin >> n >> k;
-    deque<pair<int, int>> lo, hi;  // (添字, 値)
-    for (int i = 0; i < n; ++i) {
-        int x;
+    deque<pair<int, int>> lo, hi; // (添字, 値)
+    for (int i = 0; i < n; i++) {
+        int x = 0;
         cin >> x;
-        if (!lo.empty() && lo.front().first <= i - k) lo.pop_front();
-        if (!hi.empty() && hi.front().first <= i - k) hi.pop_front();
-        // 同値なら、窓に長く残る新しい候補を優先
-        while (!lo.empty() && lo.back().second >= x) lo.pop_back();
-        while (!hi.empty() && hi.back().second <= x) hi.pop_back();
-        lo.emplace_back(i, x);
-        hi.emplace_back(i, x);
-        if (i + 1 >= k)
-            cout << lo.front().second << ' ' << hi.front().second << '\n';
+        if (!lo.empty()) {
+            int first = lo.front().first;
+            if (first <= i - k) {
+                lo.pop_front();
+            }
+        }
+        if (!hi.empty()) {
+            int first = hi.front().first;
+            if (first <= i - k) {
+                hi.pop_front();
+            }
+        }
+        // 同値なら、窓に長く残る新しい候補を優先。
+        while (!lo.empty()) {
+            int value = lo.back().second;
+            if (value < x) {
+                break;
+            }
+            lo.pop_back();
+        }
+        while (!hi.empty()) {
+            int value = hi.back().second;
+            if (value > x) {
+                break;
+            }
+            hi.pop_back();
+        }
+        lo.push_back({i, x});
+        hi.push_back({i, x});
+        if (i + 1 >= k) {
+            int minimum = lo.front().second;
+            int maximum = hi.front().second;
+            cout << minimum << ' ' << maximum << '\n';
+        }
     }
+
+    return 0;
 }
 ```
 
@@ -2287,24 +2610,34 @@ z
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<string> s(n);
-    for (auto& t : s) cin >> t;
-    vector<int> id(n), ans(n);
-    iota(id.begin(),id.end(),0);
-    sort(id.begin(),id.end(),[&](int i, int j) { return s[i]<s[j]; });
-    for (int k = 1; k < n; ++k) {
-        int i = id[k-1], j = id[k], len = 0;
-        while (len < (int)min(s[i].size(),s[j].size()) && s[i][len] == s[j][len])
-            ++len;
-        ans[i] = max(ans[i],len);
-        ans[j] = max(ans[j],len);
+    vector<pair<string, int>> words(n);
+    vector<int> ans(n, 0);
+    for (int i = 0; i < n; i++) {
+        cin >> words.at(i).first;
+        words.at(i).second = i;
     }
-    for (int x : ans) cout << x << '\n';
+    sort(words.begin(), words.end());
+    for (int k = 1; k < n; k++) {
+        int i = words.at(k - 1).second;
+        int j = words.at(k).second;
+        const string& a = words.at(k - 1).first;
+        const string& b = words.at(k).first;
+        int len = 0;
+        while (len < (int)min(a.size(), b.size()) && a.at(len) == b.at(len)) {
+            len++;
+        }
+        ans.at(i) = max(ans.at(i), len);
+        ans.at(j) = max(ans.at(j), len);
+    }
+    for (int i = 0; i < n; i++) {
+        cout << ans.at(i) << '\n';
+    }
+
+    return 0;
 }
 ```
 
@@ -2338,32 +2671,36 @@ xyz
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 struct Node {
-    array<int,26> next{};  // 0 は子が未作成
+    array<int, 26> next{}; // 0 は子が未作成
     int count = 0;
 };
+
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
     vector<Node> trie(1);
-    ll sum = 0;
-    while (n--) {
-        string s;
+    long long sum = 0;
+    for (int step = 0; step < n; step++) {
+        string s = "";
         cin >> s;
         int v = 0;
-        for (char ch : s) {
-            int c = ch-'a';
-            if (!trie[v].next[c]) {
-                trie[v].next[c] = trie.size();
-                trie.emplace_back();
+        for (int i = 0; i < (int)s.size(); i++) {
+            char ch = s.at(i);
+            int c = ch - 'a';
+            if (!trie.at(v).next.at(c)) {
+                trie.at(v).next.at(c) = trie.size();
+                trie.push_back(Node{});
             }
-            v = trie[v].next[c];
-            sum += trie[v].count++;  // 既出の文字列とこの1文字も共通
+            v = trie.at(v).next.at(c);
+            sum += trie.at(v).count; // 既出の文字列とこの1文字も共通
+            trie.at(v).count++;
         }
     }
     cout << sum << '\n';
+
+    return 0;
 }
 ```
 
@@ -2382,38 +2719,38 @@ int main() {
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
-    int N, M;
+int main() {
+    int N = 0, M = 0;
     cin >> N >> M;
     vector<vector<int>> G(N), revG(N);
-    for(int i = 0;i < M;i++){
-        int a, b;
+    for (int i = 0; i < M; i++) {
+        int a = 0, b = 0;
         cin >> a >> b;
-        a--; b--;
+        a--;
+        b--;
         G.at(a).push_back(b);
         revG.at(b).push_back(a);
     }
     vector<char> seen(N, false);
     vector<int> order;
-    for(int s = 0;s < N;s++){
-        if(seen.at(s)){
+    for (int s = 0; s < N; s++) {
+        if (seen.at(s)) {
             continue;
         }
-        vector<pair<int,int>> st;
+        vector<pair<int, int>> st;
         seen.at(s) = true;
         st.push_back({s, 0});
-        while(!st.empty()){
+        while (!st.empty()) {
             int v = st.back().first;
-            int &i = st.back().second;
-            if(i < (int)G.at(v).size()){
+            int& i = st.back().second;
+            if (i < (int)G.at(v).size()) {
                 int to = G.at(v).at(i);
                 i++;
-                if(!seen.at(to)){
+                if (!seen.at(to)) {
                     seen.at(to) = true;
                     st.push_back({to, 0});
                 }
-            }
-            else{
+            } else {
                 order.push_back(v);
                 st.pop_back();
             }
@@ -2421,19 +2758,19 @@ int main(){
     }
     vector<int> component(N, -1);
     int group_count = 0;
-    for(int i = N-1;i >= 0;i--){
+    for (int i = N - 1; i >= 0; i--) {
         int s = order.at(i);
-        if(component.at(s) != -1){
+        if (component.at(s) != -1) {
             continue;
         }
         vector<int> st = {s};
         component.at(s) = group_count;
-        while(!st.empty()){
+        while (!st.empty()) {
             int v = st.back();
             st.pop_back();
-            for(int j = 0;j < (int)revG.at(v).size();j++){
+            for (int j = 0; j < (int)revG.at(v).size(); j++) {
                 int to = revG.at(v).at(j);
-                if(component.at(to) == -1){
+                if (component.at(to) == -1) {
                     component.at(to) = group_count;
                     st.push_back(to);
                 }
@@ -2441,14 +2778,14 @@ int main(){
         }
         group_count++;
     }
-    cout << group_count << endl;
-    for(int v = 0;v < N;v++){
-        cout << component.at(v)+1;
-        if(v+1 < N){
+    cout << group_count << '\n';
+    for (int v = 0; v < N; v++) {
+        cout << component.at(v) + 1;
+        if (v + 1 < N) {
             cout << " ";
         }
     }
-    cout << endl;
+    cout << '\n';
     return 0;
 }
 ```
@@ -2488,38 +2825,56 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, m;
+    int n = 0, m = 0;
     cin >> n >> m;
     atcoder::scc_graph g(n);
     vector<pair<int, int>> edges(m);
-    for (auto& [u, v] : edges) {
+    for (int i = 0; i < m; i++) {
+        int u = 0, v = 0;
         cin >> u >> v;
+        edges.at(i) = {u, v};
         g.add_edge(u, v);
     }
     // ACL は強連結成分をトポロジカル順に返す。
-    auto groups = g.scc();
+    vector<vector<int>> groups = g.scc();
     int k = int(groups.size());
-    vector<int> id(n);
-    vector<bool> ok(k);
-    vector<vector<int>> dag(k);
-    for (int i = 0; i < k; ++i) {
-        for (int u : groups[i]) id[u] = i;
-        ok[i] = groups[i].size() >= 2;
+    vector<int> id(n, 0);
+    vector<bool> ok(k, false);
+    vector<vector<int>> dag(k, vector<int>());
+    for (int i = 0; i < k; i++) {
+        for (int j = 0; j < int(groups.at(i).size()); j++) {
+            int u = groups.at(i).at(j);
+            id.at(u) = i;
+        }
+        ok.at(i) = groups.at(i).size() >= 2;
     }
-    for (auto [u, v] : edges) {
-        if (u == v) ok[id[u]] = true;
-        if (id[u] != id[v]) dag[id[u]].push_back(id[v]);
+    for (int j = 0; j < int(edges.size()); j++) {
+        int u = edges.at(j).first;
+        int v = edges.at(j).second;
+        if (u == v) {
+            ok.at(id.at(u)) = true;
+        }
+        if (id.at(u) != id.at(v)) {
+            dag.at(id.at(u)).push_back(id.at(v));
+        }
     }
     int ans = 0;
-    for (int i = k - 1; i >= 0; --i) {
-        for (int j : dag[i])
-            if (ok[j]) ok[i] = true;
-        if (ok[i]) ans += int(groups[i].size());
+    for (int i = k - 1; i >= 0; i--) {
+        for (int j = 0; j < int(dag.at(i).size()); j++) {
+            int to = dag.at(i).at(j);
+            if (ok.at(to)) {
+                ok.at(i) = true;
+            }
+        }
+        if (ok.at(i)) {
+            ans += int(groups.at(i).size());
+        }
     }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -2556,24 +2911,36 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<pair<ll,ll>> intervals(n);
-    for (auto& [r, l] : intervals) cin >> l >> r;
-    sort(intervals.begin(), intervals.end());  // 右端が早い順
-    vector<ll> points;
+    vector<pair<long long, long long>> intervals(n);
+    for (int i = 0; i < n; i++) {
+        cin >> intervals.at(i).second >> intervals.at(i).first;
+    }
+    sort(intervals.begin(), intervals.end()); // 右端が早い順
+    vector<long long> points;
     int disjoint = 0;
-    for (auto [r, l] : intervals) {
-        if (!points.empty() && l <= points.back()) continue;
-        ++disjoint;             // 直前に選んだ区間と交わらない
-        points.push_back(r);    // 後続の区間もできるだけ多く覆う
+    for (int i = 0; i < n; i++) {
+        long long r = intervals.at(i).first;
+        long long l = intervals.at(i).second;
+        if (!points.empty() && l <= points.back()) {
+            continue;
+        }
+        disjoint++; // 直前に選んだ区間と交わらない
+        points.push_back(r); // 後続の区間もできるだけ多く覆う
     }
     cout << disjoint << ' ' << points.size() << '\n';
-    for (int i = 0; i < disjoint; ++i) cout << (i ? " " : "") << points[i];
+    for (int i = 0; i < disjoint; i++) {
+        if (i > 0) {
+            cout << ' ';
+        }
+        cout << points.at(i);
+    }
     cout << '\n';
+
+    return 0;
 }
 ```
 
@@ -2607,27 +2974,45 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<pair<ll,ll>> job(n);
-    for (auto& [l, r] : job) cin >> l >> r;
+    vector<pair<long long, long long>> job(n);
+    for (int i = 0; i < n; i++) {
+        cin >> job.at(i).first >> job.at(i).second;
+    }
     sort(job.begin(), job.end());
-    priority_queue<ll, vector<ll>, greater<ll>> ends;
+    priority_queue<long long, vector<long long>, greater<long long>> ends;
     int i = 0, done = 0;
-    ll t = 0;
+    long long t = 0;
     while (i < n || !ends.empty()) {
-        if (ends.empty()) t = max(t, job[i].first);
-        while (i < n && job[i].first <= t) ends.push(job[i++].second);
-        while (!ends.empty() && ends.top() < t) ends.pop();
-        if (ends.empty()) continue;
-        ends.pop();  // 今日の候補で最も早く期限を迎える仕事
-        ++done;
-        ++t;
+        if (ends.empty()) {
+            long long nextStart = job.at(i).first;
+            t = max(t, nextStart);
+        }
+        while (i < n) {
+            long long start = job.at(i).first;
+            long long deadline = job.at(i).second;
+            if (start > t) {
+                break;
+            }
+            ends.push(deadline);
+            i++;
+        }
+        while (!ends.empty() && ends.top() < t) {
+            ends.pop();
+        }
+        if (ends.empty()) {
+            continue;
+        }
+        ends.pop(); // 今日の候補で最も早く期限を迎える仕事
+        done++;
+        t++;
     }
     cout << done << '\n';
+
+    return 0;
 }
 ```
 
@@ -2658,30 +3043,39 @@ ooxooxo
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, k, c;
-    string s;
+    int n = 0, k = 0, c = 0;
+    string s = "";
     cin >> n >> k >> c >> s;
     vector<int> first, last;
-    for (int i = 0; i < n && (int)first.size() < k; ++i) {
-        if (s[i] != 'o') continue;
+    for (int i = 0; i < n && (int)first.size() < k; i++) {
+        if (s.at(i) != 'o') {
+            continue;
+        }
         first.push_back(i);
         i += c;
     }
-    for (int i = n-1; i >= 0 && (int)last.size() < k; --i) {
-        if (s[i] != 'o') continue;
+    for (int i = n - 1; i >= 0 && (int)last.size() < k; i--) {
+        if (s.at(i) != 'o') {
+            continue;
+        }
         last.push_back(i);
         i -= c;
     }
     reverse(last.begin(), last.end());
     bool found = false;
-    for (int i = 0; i < k; ++i) if (first[i] == last[i]) {
-        cout << first[i]+1 << '\n';
-        found = true;
+    for (int i = 0; i < k; i++) {
+        if (first.at(i) == last.at(i)) {
+            cout << first.at(i) + 1 << '\n';
+            found = true;
+        }
     }
-    if (!found) cout << "None\n";
+    if (!found) {
+        cout << "None\n";
+    }
+
+    return 0;
 }
 ```
 
@@ -2719,39 +3113,48 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
 using mint = atcoder::modint998244353;
 
 int main() {
-    int n, m;
+    int n = 0, m = 0;
     cin >> n >> m;
-    vector ok(2 * n, vector<bool>(2 * n));
-    while (m--) {
-        int a, b;
+    vector<vector<bool>> ok(2 * n, vector<bool>(2 * n, false));
+    for (int i = 0; i < m; i++) {
+        int a = 0, b = 0;
         cin >> a >> b;
-        ok[a][b] = ok[b][a] = true;
+        ok.at(a).at(b) = true;
+        ok.at(b).at(a) = true;
     }
-    vector c(n + 1, vector<mint>(n + 1));
-    c[0][0] = 1;
-    for (int i = 1; i <= n; ++i) {
-        c[i][0] = 1;
-        for (int j = 1; j <= i; ++j) c[i][j] = c[i - 1][j - 1] + c[i - 1][j];
+    vector<vector<mint>> c(n + 1, vector<mint>(n + 1, 0));
+    c.at(0).at(0) = 1;
+    for (int i = 1; i <= n; i++) {
+        c.at(i).at(0) = 1;
+        for (int j = 1; j <= i; j++) {
+            c.at(i).at(j) = c.at(i - 1).at(j - 1) + c.at(i - 1).at(j);
+        }
     }
 
-    vector dp(2 * n + 1, vector<mint>(2 * n + 1));
-    for (int i = 0; i <= 2 * n; ++i) dp[i][i] = 1;
+    vector<vector<mint>> dp(2 * n + 1, vector<mint>(2 * n + 1, 0));
+    for (int i = 0; i <= 2 * n; i++) {
+        dp.at(i).at(i) = 1;
+    }
     for (int len = 2; len <= 2 * n; len += 2) {
-        for (int l = 0; l + len <= 2 * n; ++l) {
+        for (int l = 0; l + len <= 2 * n; l++) {
             int r = l + len;
-            for (int j = l + 1; j < r; j += 2) if (ok[l][j]) {
-                // [l,j] では内側を消してから l,j を消す。右側との交ぜ方は自由
-                int left = (j - l + 1) / 2;
-                dp[l][r] += dp[l + 1][j] * dp[j + 1][r] * c[len / 2][left];
+            for (int j = l + 1; j < r; j += 2) {
+                if (ok.at(l).at(j)) {
+                    // [l,j] では内側を消してから l,j を消す。右側との交ぜ方は自由
+                    int left = (j - l + 1) / 2;
+                    dp.at(l).at(r) +=
+                        dp.at(l + 1).at(j) * dp.at(j + 1).at(r) * c.at(len / 2).at(left);
+                }
             }
         }
     }
-    cout << dp[0][2 * n].val() << '\n';
+    cout << dp.at(0).at(2 * n).val() << '\n';
+
+    return 0;
 }
 ```
 
@@ -2789,18 +3192,23 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<pair<int, int>> intervals(n);
-    for (auto& [l, r] : intervals) cin >> l >> r;
+    vector<pair<int, int>> intervals(n, {0, 0});
+    for (int i = 0; i < n; i++) {
+        int l = 0, r = 0;
+        cin >> l >> r;
+        intervals.at(i) = {l, r};
+    }
     sort(intervals.begin(), intervals.end());
 
-    auto [l, r] = intervals[0];
-    for (int i = 1; i < n; ++i) {
-        auto [a, b] = intervals[i];
+    int l = intervals.at(0).first;
+    int r = intervals.at(0).second;
+    for (int i = 1; i < n; i++) {
+        int a = intervals.at(i).first;
+        int b = intervals.at(i).second;
         if (a <= r) {
             r = max(r, b);
         } else {
@@ -2809,7 +3217,9 @@ int main() {
             r = b;
         }
     }
-    cout << l << ' ' << r << '\n';  // 最後の区間も確定
+    cout << l << ' ' << r << '\n'; // 最後の区間も確定
+
+    return 0;
 }
 ```
 
@@ -2849,28 +3259,37 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
 using mint = atcoder::modint998244353;
 
-int main() {
-    int M, Q;
-    cin >> M >> Q;
-    vector<mint> fact(M + 1, 1), invfact(M + 1);
-    for (int i = 1; i <= M; ++i) fact[i] = fact[i - 1] * i;
-    invfact[M] = fact[M].inv();
-    for (int i = M; i > 0; --i) invfact[i - 1] = invfact[i] * i;
+mint combination(int n, int r, const vector<mint>& fact, const vector<mint>& invfact) {
+    if (r < 0 || r > n) {
+        return 0;
+    }
+    return fact.at(n) * invfact.at(r) * invfact.at(n - r);
+}
 
-    auto C = [&](int n, int r) -> mint {
-        if (r < 0 || r > n) return 0;
-        return fact[n] * invfact[r] * invfact[n - r];
-    };
-    while (Q--) {
-        int n, r;
+int main() {
+    int M = 0, Q = 0;
+    cin >> M >> Q;
+    vector<mint> fact(M + 1, 1), invfact(M + 1, 0);
+    for (int i = 1; i <= M; i++) {
+        fact.at(i) = fact.at(i - 1) * i;
+    }
+    invfact.at(M) = fact.at(M).inv(); // 逆元を 1 回求め、残りは逆順に計算する
+    for (int i = M; i > 0; i--) {
+        invfact.at(i - 1) = invfact.at(i) * i;
+    }
+
+    for (int qi = 0; qi < Q; qi++) {
+        int n = 0, r = 0;
         cin >> n >> r;
         // n 種類から重複ありで r 個選ぶときは、仕切りが n−1 個。
-        cout << C(n, r).val() << ' ' << C(n + r - 1, r).val() << '\n';
+        cout << combination(n, r, fact, invfact).val() << ' '
+             << combination(n + r - 1, r, fact, invfact).val() << '\n';
     }
+
+    return 0;
 }
 ```
 
@@ -2900,23 +3319,24 @@ rとn−rの小さい方を使い、分子を1個ずつ掛けて対応する分�
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    ll n, r;
+    long long n = 0, r = 0;
     cin >> n >> r;
     r = min(r, n - r);
-    ll ans = 1;
-    for (ll i = 1; i <= r; ++i) {
+    long long ans = 1;
+    for (long long i = 1; i <= r; i++) {
         // 今の値は C(n-r+i, i)。割る前の積だけ 128 ビットに広げる
         __int128 x = (__int128)ans * (n - r + i) / i;
         if (x > 1'000'000'000'000'000'000LL) {
-            cout << -1 << '\n';  // 値は減らない
+            cout << -1 << '\n'; // 値は減らない
             return 0;
         }
-        ans = (ll)x;
+        ans = (long long)x;
     }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -2946,37 +3366,41 @@ baab
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int a, b;
-    ll k;
+    int a = 0, b = 0;
+    long long k = 0;
     cin >> a >> b >> k;
     int n = a + b;
-    vector c(n + 1, vector<ll>(n + 1));
-    c[0][0] = 1;
-    for (int i = 1; i <= n; ++i) {
-        c[i][0] = 1;
-        for (int j = 1; j <= i; ++j) {
-            c[i][j] = min(k, c[i - 1][j - 1] + c[i - 1][j]);
+    vector<vector<long long>> c(n + 1, vector<long long>(n + 1, 0));
+    c.at(0).at(0) = 1;
+    for (int i = 1; i <= n; i++) {
+        c.at(i).at(0) = 1;
+        for (int j = 1; j <= i; j++) {
+            c.at(i).at(j) = min(k, c.at(i - 1).at(j - 1) + c.at(i - 1).at(j));
         }
     }
-    if (c[n][a] < k) {
+    if (c.at(n).at(a) < k) {
         cout << -1 << '\n';
         return 0;
     }
     while (a + b > 0) {
-        ll ways = a ? c[a + b - 1][a - 1] : 0;
+        long long ways = 0;
+        if (a > 0) {
+            ways = c.at(a + b - 1).at(a - 1);
+        }
         if (k <= ways) {
             cout << 'a';
-            --a;
+            a--;
         } else {
             cout << 'b';
-            --b;
-            k -= ways;  // a で始まる全候補を飛ばす
+            b--;
+            k -= ways; // a で始まる全候補を飛ばす
         }
     }
     cout << '\n';
+
+    return 0;
 }
 ```
 
@@ -3012,33 +3436,42 @@ ceg
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int h, w;
+    int h = 0, w = 0;
     cin >> h >> w;
-    vector<string> a(h);
-    for (auto& row : a) cin >> row;
-    string s;
+    vector<string> a(h, "");
+    for (int i = 0; i < (int)a.size(); i++) {
+        cin >> a.at(i);
+    }
+    string s = "";
     cin >> s;
-    for (int r = 0; r < h; ++r) for (int c = 0; c < w; ++c) {
-        for (int dr = -1; dr <= 1; ++dr) for (int dc = -1; dc <= 1; ++dc) {
-            if (dr == 0 && dc == 0) continue;
-            bool ok = true;
-            for (int k = 0; k < (int)s.size(); ++k) {
-                int i = r+k*dr, j = c+k*dc;
-                if (i<0 || i>=h || j<0 || j>=w || a[i][j]!=s[k]) {
-                    ok = false;
-                    break;
+    for (int r = 0; r < h; r++) {
+        for (int c = 0; c < w; c++) {
+            for (int dr = -1; dr <= 1; dr++) {
+                for (int dc = -1; dc <= 1; dc++) {
+                    if (dr == 0 && dc == 0) {
+                        continue;
+                    }
+                    bool ok = true;
+                    for (int k = 0; k < (int)s.size(); k++) {
+                        int i = r + k * dr, j = c + k * dc;
+                        if (i < 0 || i >= h || j < 0 || j >= w || a.at(i).at(j) != s.at(k)) {
+                            ok = false;
+                            break;
+                        }
+                    }
+                    if (ok) {
+                        cout << r << ' ' << c << ' ' << dr << ' ' << dc << '\n';
+                        return 0;
+                    }
                 }
-            }
-            if (ok) {
-                cout << r << ' ' << c << ' ' << dr << ' ' << dc << '\n';
-                return 0;
             }
         }
     }
     cout << -1 << '\n';
+
+    return 0;
 }
 ```
 
@@ -3072,26 +3505,33 @@ db
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<string> a(n), b(n);
-    for (auto& row : a) cin >> row;
-    for (auto& row : b) cin >> row;
-    int ans = n*n;
-    for (int t = 0; t < 4; ++t) {
-        auto next = a;
+    vector<string> a(n, ""), b(n, "");
+    for (int i = 0; i < (int)a.size(); i++) {
+        cin >> a.at(i);
+    }
+    for (int i = 0; i < (int)b.size(); i++) {
+        cin >> b.at(i);
+    }
+    int ans = n * n;
+    for (int t = 0; t < 4; t++) {
+        vector<string> next = a;
         int cost = t;
-        for (int i = 0; i < n; ++i) for (int j = 0; j < n; ++j) {
-            cost += a[i][j] != b[i][j];
-            next[j][n-1-i] = a[i][j];
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                cost += a.at(i).at(j) != b.at(i).at(j);
+                next.at(j).at(n - 1 - i) = a.at(i).at(j);
+            }
         }
         ans = min(ans, cost);
         a.swap(next);
     }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -3123,25 +3563,32 @@ o.o
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int h, w;
+    int h = 0, w = 0;
     cin >> h >> w;
-    vector<string> a(h);
-    vector<int> row(h), col(w);
-    for (int i = 0; i < h; ++i) {
-        cin >> a[i];
-        for (int j = 0; j < w; ++j) if (a[i][j] == 'o') {
-            ++row[i];
-            ++col[j];
+    vector<string> a(h, "");
+    vector<int> row(h, 0), col(w, 0);
+    for (int i = 0; i < h; i++) {
+        cin >> a.at(i);
+        for (int j = 0; j < w; j++) {
+            if (a.at(i).at(j) == 'o') {
+                row.at(i)++;
+                col.at(j)++;
+            }
         }
     }
-    ll ans = 0;
-    for (int i = 0; i < h; ++i)
-        for (int j = 0; j < w; ++j)
-            if (a[i][j] == 'o') ans += 1LL*(row[i]-1)*(col[j]-1);
+    long long ans = 0;
+    for (int i = 0; i < h; i++) {
+        for (int j = 0; j < w; j++) {
+            if (a.at(i).at(j) == 'o') {
+                ans += 1LL * (row.at(i) - 1) * (col.at(j) - 1);
+            }
+        }
+    }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -3160,37 +3607,38 @@ int main() {
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
-    int H, W, sh, sw, gh, gw;
+int main() {
+    int H = 0, W = 0, sh = 0, sw = 0, gh = 0, gw = 0;
     // 開始座標 (sh, sw) と目標座標 (gh, gw) はどちらも0始まり
     cin >> H >> W >> sh >> sw >> gh >> gw;
-    vector<string> S(H);
-    for(int h = 0;h < H;h++){
+    vector<string> S(H, "");
+    for (int h = 0; h < H; h++) {
         cin >> S.at(h);
     }
     vector<vector<int>> dist(H, vector<int>(W, -1));
-    queue<pair<int,int>> Q;
-    if(S.at(sh).at(sw) != '#'){
+    queue<pair<int, int>> Q;
+    if (S.at(sh).at(sw) != '#') {
         dist.at(sh).at(sw) = 0;
         Q.push({sh, sw});
     }
-    vector<int> dh = {1,0,-1,0}, dw = {0,1,0,-1};
-    while(!Q.empty()){
-        int h = Q.front().first, w = Q.front().second;
+    vector<int> dh = {1, 0, -1, 0}, dw = {0, 1, 0, -1};
+    while (!Q.empty()) {
+        int h = Q.front().first;
+        int w = Q.front().second;
         Q.pop();
-        for(int k = 0;k < 4;k++){
-            int nh = h+dh.at(k), nw = w+dw.at(k);
-            if(nh < 0 || nh >= H || nw < 0 || nw >= W){
+        for (int k = 0; k < 4; k++) {
+            int nh = h + dh.at(k), nw = w + dw.at(k);
+            if (nh < 0 || nh >= H || nw < 0 || nw >= W) {
                 continue;
             }
-            if(S.at(nh).at(nw) == '#' || dist.at(nh).at(nw) != -1){
+            if (S.at(nh).at(nw) == '#' || dist.at(nh).at(nw) != -1) {
                 continue;
             }
-            dist.at(nh).at(nw) = dist.at(h).at(w)+1;
-            Q.push({nh,nw});
+            dist.at(nh).at(nw) = dist.at(h).at(w) + 1;
+            Q.push({nh, nw});
         }
     }
-    cout << dist.at(gh).at(gw) << endl;
+    cout << dist.at(gh).at(gw) << '\n';
     return 0;
 }
 ```
@@ -3208,44 +3656,47 @@ int main(){
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
+int main() {
     // H W、H行の盤面。Sは始点、.は空きマス、#は壁
-    int H, W;
+    int H = 0, W = 0;
     cin >> H >> W;
-    vector<string> S(H);
+    vector<string> S(H, "");
     vector<vector<int>> dist(H, vector<int>(W, -1));
-    queue<pair<int,int>> Q;
-    for(int h = 0;h < H;h++){
+    queue<pair<int, int>> Q;
+    for (int h = 0; h < H; h++) {
         cin >> S.at(h);
-        for(int w = 0;w < W;w++){
-            if(S.at(h).at(w) == 'S'){
+        for (int w = 0; w < W; w++) {
+            if (S.at(h).at(w) == 'S') {
                 dist.at(h).at(w) = 0;
                 Q.push({h, w});
             }
         }
     }
-    vector<int> dh = {1,0,-1,0}, dw = {0,1,0,-1};
-    while(!Q.empty()){
-        auto [h, w] = Q.front();
+    vector<int> dh = {1, 0, -1, 0}, dw = {0, 1, 0, -1};
+    while (!Q.empty()) {
+        int h = Q.front().first;
+        int w = Q.front().second;
         Q.pop();
-        for(int k = 0;k < 4;k++){
-            int nh = h+dh.at(k), nw = w+dw.at(k);
-            if(nh < 0 || nh >= H || nw < 0 || nw >= W){
+        for (int k = 0; k < 4; k++) {
+            int nh = h + dh.at(k), nw = w + dw.at(k);
+            if (nh < 0 || nh >= H || nw < 0 || nw >= W) {
                 continue;
             }
-            if(S.at(nh).at(nw) == '#' || dist.at(nh).at(nw) != -1){
+            if (S.at(nh).at(nw) == '#' || dist.at(nh).at(nw) != -1) {
                 continue;
             }
-            dist.at(nh).at(nw) = dist.at(h).at(w)+1;
+            dist.at(nh).at(nw) = dist.at(h).at(w) + 1;
             Q.push({nh, nw});
         }
     }
-    for(int h = 0;h < H;h++){
-        for(int w = 0;w < W;w++){
-            if(w > 0) cout << " ";
+    for (int h = 0; h < H; h++) {
+        for (int w = 0; w < W; w++) {
+            if (w > 0) {
+                cout << " ";
+            }
             cout << dist.at(h).at(w); // 壁と到達できないマスは-1
         }
-        cout << endl;
+        cout << '\n';
     }
     return 0;
 }
@@ -3280,57 +3731,71 @@ Sa###
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
+
+void visit(int u, int v, vector<int>& d, queue<int>& q) {
+    if (d.at(v) != -1) {
+        return;
+    }
+    d.at(v) = d.at(u) + 1;
+    q.push(v);
+}
 
 int main() {
-    int h, w;
+    int h = 0, w = 0;
     cin >> h >> w;
-    vector<string> a(h);
-    vector<vector<int>> warp(26);
+    vector<string> a(h, "");
+    vector<vector<int>> warp(26, vector<int>());
     int s = -1, t = -1;
-    for (int i = 0; i < h; ++i) {
-        cin >> a[i];
-        for (int j = 0; j < w; ++j) {
-            char c = a[i][j];
+    for (int i = 0; i < h; i++) {
+        cin >> a.at(i);
+        for (int j = 0; j < w; j++) {
+            char c = a.at(i).at(j);
             int u = i * w + j;
-            if (c == 'S') s = u;
-            if (c == 'G') t = u;
-            if ('a' <= c && c <= 'z') warp[c - 'a'].push_back(u);
+            if (c == 'S') {
+                s = u;
+            }
+            if (c == 'G') {
+                t = u;
+            }
+            if ('a' <= c && c <= 'z') {
+                warp.at(c - 'a').push_back(u);
+            }
         }
     }
     vector<int> d(h * w, -1);
     queue<int> q;
-    d[s] = 0;
+    d.at(s) = 0;
     q.push(s);
     while (!q.empty()) {
         int u = q.front();
         q.pop();
-        auto visit = [&](int v) {
-            if (d[v] != -1) return;
-            d[v] = d[u] + 1;
-            q.push(v);
-        };
         int i = u / w, j = u % w;
-        int di[] = {1, -1, 0, 0}, dj[] = {0, 0, 1, -1};
-        for (int k = 0; k < 4; ++k) {
-            int x = i + di[k], y = j + dj[k];
-            if (x < 0 || x >= h || y < 0 || y >= w || a[x][y] == '#') continue;
-            visit(x * w + y);
+        const array<int, 4> di = {1, -1, 0, 0}, dj = {0, 0, 1, -1};
+        for (int k = 0; k < 4; k++) {
+            int x = i + di.at(k), y = j + dj.at(k);
+            if (x < 0 || x >= h || y < 0 || y >= w || a.at(x).at(y) == '#') {
+                continue;
+            }
+            visit(u, x * w + y, d, q);
         }
-        char c = a[i][j];
+        char c = a.at(i).at(j);
         if ('a' <= c && c <= 'z') {
-            auto& targets = warp[c - 'a'];
-            for (int v : targets) visit(v);
-            targets.clear();  // 次回以降は展開しない。
+            vector<int>& targets = warp.at(c - 'a');
+            for (int k = 0; k < int(targets.size()); k++) {
+                visit(u, targets.at(k), d, q);
+            }
+            targets.clear(); // 次回以降は展開しない。
         }
     }
-    cout << d[t] << '\n';
+    cout << d.at(t) << '\n';
+
+    return 0;
 }
 ```
 
 ### 巨大盤面で壁の直前に止まる移動を調べる
 
-壁が少ない巨大盤面では行・列ごとに壁座標を整列し、直前と直後の壁を二分探索する。別の型で最大 K 歩まで途中停止できる場合、距離 d のマスから走査して、既知の距離が d 以下なら打ち切り、d+1 ならそのマスを飛ばして先を調べる。
+壁が少ない巨大盤面では行・列ごとに壁の座標を set に入れ、lower_bound で直前と直後の壁を探す。別の型で最大 K 歩まで途中停止できる場合、距離 d のマスから走査して、既知の距離が d 以下なら打ち切り、d+1 ならそのマスを飛ばして先を調べる。
 
 **入出力**　H W N、開始位置と目標位置 sx sy gx gy、壁の座標 N 組（0 始まり、縦横は 10⁹ 以下）。一方向に滑り、壁の手前でのみ止まれる。盤面の端は壁とみなさない。最小手数を出力。到達不能なら −1。
 
@@ -3357,46 +3822,67 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
+
+using Cell = pair<int, int>;
+
+void visit(int x, int y, int distance, map<Cell, int>& d, queue<Cell>& q) {
+    Cell v = {x, y};
+    if (d.contains(v)) {
+        return;
+    }
+    d[v] = distance;
+    q.push(v);
+}
 
 int main() {
-    int h, w, n, sx, sy, gx, gy;
+    int h = 0, w = 0, n = 0, sx = 0, sy = 0, gx = 0, gy = 0;
     cin >> h >> w >> n >> sx >> sy >> gx >> gy;
-    map<int, vector<int>> row, col;
-    while (n--) {
-        int x, y;
+    // 壁のある行・列だけを作り、座標順に並ぶ set に保存する。
+    map<int, set<int>> row, col;
+    for (int i = 0; i < n; i++) {
+        int x = 0, y = 0;
         cin >> x >> y;
-        row[x].push_back(y);
-        col[y].push_back(x);
+        row[x].insert(y);
+        col[y].insert(x);
     }
-    for (auto& [x, a] : row) sort(a.begin(), a.end());
-    for (auto& [y, a] : col) sort(a.begin(), a.end());
 
-    using Cell = pair<int, int>;
     map<Cell, int> d;
     queue<Cell> q;
-    d[{sx, sy}] = 0;
-    q.emplace(sx, sy);
+    visit(sx, sy, 0, d, q);
     while (!q.empty()) {
-        auto [x, y] = q.front();
+        int x = q.front().first;
+        int y = q.front().second;
         q.pop();
-        auto visit = [&](int a, int b) {
-            Cell v{a, b};
-            if (d.contains(v)) return;
-            d[v] = d[{x, y}] + 1;
-            q.push(v);
-        };
-        const auto& r = row[x];
-        auto it = lower_bound(r.begin(), r.end(), y);
-        if (it != r.end()) visit(x, *it - 1);
-        if (it != r.begin()) visit(x, *prev(it) + 1);
-        const auto& c = col[y];
-        auto jt = lower_bound(c.begin(), c.end(), x);
-        if (jt != c.end()) visit(*jt - 1, y);
-        if (jt != c.begin()) visit(*prev(jt) + 1, y);
+        int next = d.at({x, y}) + 1;
+        if (row.contains(x)) {
+            const set<int>& r = row.at(x);
+            set<int>::const_iterator it = r.lower_bound(y);
+            if (it != r.end()) {
+                visit(x, *it - 1, next, d, q);
+            }
+            if (it != r.begin()) {
+                visit(x, *prev(it) + 1, next, d, q);
+            }
+        }
+        if (col.contains(y)) {
+            const set<int>& c = col.at(y);
+            set<int>::const_iterator it = c.lower_bound(x);
+            if (it != c.end()) {
+                visit(*it - 1, y, next, d, q);
+            }
+            if (it != c.begin()) {
+                visit(*prev(it) + 1, y, next, d, q);
+            }
+        }
     }
-    Cell goal{gx, gy};
-    cout << (d.contains(goal) ? d[goal] : -1) << '\n';
+    Cell goal = {gx, gy};
+    if (d.contains(goal)) {
+        cout << d.at(goal) << '\n';
+    } else {
+        cout << -1 << '\n';
+    }
+
+    return 0;
 }
 ```
 
@@ -3431,42 +3917,72 @@ ABC246 E では位置と直前の斜め方向を記録し、直進を 0、方向
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
+
+struct State {
+    int moves = 0;
+    int row = 0;
+    int col = 0;
+    int direction = 0;
+};
 
 int main() {
-    int h, w, sx, sy, gx, gy;
+    int h = 0, w = 0, sx = 0, sy = 0, gx = 0, gy = 0;
     cin >> h >> w >> sx >> sy >> gx >> gy;
-    vector<string> a(h);
-    for (auto& row : a) cin >> row;
+    vector<string> a(h, "");
+    for (int i = 0; i < h; i++) {
+        cin >> a.at(i);
+    }
     if (sx == gx && sy == gy) {
         cout << 0 << '\n';
         return 0;
     }
     const int INF = 1'000'000'000;
-    vector dist(h, vector(w, array<int, 4>{INF, INF, INF, INF}));
-    int dx[] = {1, 1, -1, -1}, dy[] = {1, -1, 1, -1};
+    array<int, 4> initial = {INF, INF, INF, INF};
+    vector<vector<array<int, 4>>> dist(h, vector<array<int, 4>>(w, initial));
+    const array<int, 4> dx = {1, 1, -1, -1}, dy = {1, -1, 1, -1};
     // どの初期方向を選んでも 1 手。直進は追加費用なし。
-    deque<array<int, 4>> dq;
-    for (int k = 0; k < 4; ++k) {
-        dist[sx][sy][k] = 1;
+    deque<State> dq;
+    for (int k = 0; k < 4; k++) {
+        dist.at(sx).at(sy).at(k) = 1;
         dq.push_back({1, sx, sy, k});
     }
     while (!dq.empty()) {
-        auto [d, x, y, prev] = dq.front();
+        int d = dq.front().moves;
+        int x = dq.front().row;
+        int y = dq.front().col;
+        int prev = dq.front().direction;
         dq.pop_front();
-        if (d != dist[x][y][prev]) continue;
-        for (int k = 0; k < 4; ++k) {
-            int i = x + dx[k], j = y + dy[k];
-            if (i < 0 || i >= h || j < 0 || j >= w || a[i][j] == '#') continue;
-            int nd = d + (k != prev);
-            if (nd >= dist[i][j][k]) continue;
-            dist[i][j][k] = nd;
-            if (k == prev) dq.push_front({nd, i, j, k});
-            else dq.push_back({nd, i, j, k});
+        if (d != dist.at(x).at(y).at(prev)) {
+            continue;
+        }
+        for (int k = 0; k < 4; k++) {
+            int i = x + dx.at(k), j = y + dy.at(k);
+            if (i < 0 || i >= h || j < 0 || j >= w || a.at(i).at(j) == '#') {
+                continue;
+            }
+            int nd = d;
+            if (k != prev) {
+                nd++;
+            }
+            if (nd >= dist.at(i).at(j).at(k)) {
+                continue;
+            }
+            dist.at(i).at(j).at(k) = nd;
+            if (k == prev) {
+                dq.push_front({nd, i, j, k});
+            } else {
+                dq.push_back({nd, i, j, k});
+            }
         }
     }
-    int ans = ranges::min(dist[gx][gy]);
-    cout << (ans == INF ? -1 : ans) << '\n';
+    int ans = ranges::min(dist.at(gx).at(gy));
+    if (ans == INF) {
+        cout << -1 << '\n';
+    } else {
+        cout << ans << '\n';
+    }
+
+    return 0;
 }
 ```
 
@@ -3498,32 +4014,46 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    string n;
-    int k;
+    string n = "";
+    int k = 0;
     cin >> n >> k;
     // 0～k は実際の積、k+1 は超過、k+2 はまだ非ゼロの桁を置いていない
     int start = k + 2;
-    vector<array<ll, 2>> dp(k + 3);
-    dp[start][0] = 1;
-    for (char c : n) {
-        vector<array<ll, 2>> next(k + 3);
-        for (int p = 0; p <= start; ++p) for (int less : {0, 1}) {
-            int hi = less ? 9 : c - '0';
-            for (int d = 0; d <= hi; ++d) {
-                int q;
-                if (p == start && d == 0) q = start;
-                else q = min(k + 1, (p == start ? 1 : p) * d);
-                next[q][less || d < hi] += dp[p][less];
+    vector<array<long long, 2>> dp(k + 3, array<long long, 2>{0, 0});
+    dp.at(start).at(0) = 1;
+    for (int i = 0; i < (int)n.size(); i++) {
+        char c = n.at(i);
+        vector<array<long long, 2>> next(k + 3, array<long long, 2>{0, 0});
+        for (int p = 0; p <= start; p++) {
+            for (int less = 0; less < 2; less++) {
+                int hi = c - '0';
+                if (less == 1) {
+                    hi = 9;
+                }
+                for (int d = 0; d <= hi; d++) {
+                    int q = 0;
+                    if (p == start && d == 0) {
+                        q = start;
+                    } else if (p == start) {
+                        q = min(k + 1, d);
+                    } else {
+                        q = min(k + 1, p * d);
+                    }
+                    next.at(q).at(less || d < hi) += dp.at(p).at(less);
+                }
             }
         }
         dp.swap(next);
     }
-    ll ans = 0;
-    for (int p = 0; p <= k; ++p) ans += dp[p][0] + dp[p][1];
+    long long ans = 0;
+    for (int p = 0; p <= k; p++) {
+        ans += dp.at(p).at(0) + dp.at(p).at(1);
+    }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -3553,27 +4083,36 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    string n;
-    int k;
+    string n = "";
+    int k = 0;
     cin >> n >> k;
     // dp[個数][すでに上限より小さいか]。先頭の 0 も通常の 0 も増分なし
-    vector<array<ll, 2>> dp(k + 1);
-    dp[0][0] = 1;
-    for (char c : n) {
-        vector<array<ll, 2>> next(k + 1);
-        for (int j = 0; j <= k; ++j) for (int less : {0, 1}) {
-            int hi = less ? 9 : c - '0';
-            for (int x = 0; x <= hi; ++x) {
-                int count = j + (x != 0);
-                if (count <= k) next[count][less || x < hi] += dp[j][less];
+    vector<array<long long, 2>> dp(k + 1, array<long long, 2>{0, 0});
+    dp.at(0).at(0) = 1;
+    for (int i = 0; i < (int)n.size(); i++) {
+        char c = n.at(i);
+        vector<array<long long, 2>> next(k + 1, array<long long, 2>{0, 0});
+        for (int j = 0; j <= k; j++) {
+            for (int less = 0; less < 2; less++) {
+                int hi = c - '0';
+                if (less == 1) {
+                    hi = 9;
+                }
+                for (int x = 0; x <= hi; x++) {
+                    int count = j + (x != 0);
+                    if (count <= k) {
+                        next.at(count).at(less || x < hi) += dp.at(j).at(less);
+                    }
+                }
             }
         }
         dp.swap(next);
     }
-    cout << dp[k][0] + dp[k][1] - (k == 0) << '\n';  // 0 自体は除外
+    cout << dp.at(k).at(0) + dp.at(k).at(1) - (k == 0) << '\n'; // 0 自体は除外
+
+    return 0;
 }
 ```
 
@@ -3607,28 +4146,42 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
+
+int score(int x, int y, const vector<string>& board, const vector<vector<int>>& dp) {
+    int point = -1;
+    if (board.at(x).at(y) == '+') {
+        point = 1;
+    }
+    // 次の手番は相手なので、得点差の符号が逆になる
+    return point - dp.at(x).at(y);
+}
 
 int main() {
-    int h, w;
+    int h = 0, w = 0;
     cin >> h >> w;
-    vector<string> board(h);
-    for (auto &row : board) cin >> row;
-    vector dp(h, vector<int>(w));
-    for (int i = h - 1; i >= 0; --i) {
-        for (int j = w - 1; j >= 0; --j) {
-            if (i == h - 1 && j == w - 1) continue;
+    vector<string> board(h, "");
+    for (int i = 0; i < h; i++) {
+        cin >> board.at(i);
+    }
+    vector<vector<int>> dp(h, vector<int>(w, 0));
+    for (int i = h - 1; i >= 0; i--) {
+        for (int j = w - 1; j >= 0; j--) {
+            if (i == h - 1 && j == w - 1) {
+                continue;
+            }
             int best = -1'000'000'000;
-            auto try_move = [&](int x, int y) {
-                int point = board[x][y] == '+' ? 1 : -1;
-                best = max(best, point - dp[x][y]);
-            };
-            if (i + 1 < h) try_move(i + 1, j);
-            if (j + 1 < w) try_move(i, j + 1);
-            dp[i][j] = best;
+            if (i + 1 < h) {
+                best = max(best, score(i + 1, j, board, dp));
+            }
+            if (j + 1 < w) {
+                best = max(best, score(i, j + 1, board, dp));
+            }
+            dp.at(i).at(j) = best;
         }
     }
-    cout << dp[0][0] << '\n';
+    cout << dp.at(0).at(0) << '\n';
+
+    return 0;
 }
 ```
 
@@ -3662,36 +4215,49 @@ LWLDD
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, m;
+    int n = 0, m = 0;
     cin >> n >> m;
-    vector<vector<int>> rev(n);
-    vector<int> remaining(n);
-    while (m--) {
-        int u, v;
+    vector<vector<int>> rev(n, vector<int>());
+    vector<int> remaining(n, 0);
+    for (int i = 0; i < m; i++) {
+        int u = 0, v = 0;
         cin >> u >> v;
-        rev[v].push_back(u);
-        ++remaining[u];
+        rev.at(v).push_back(u);
+        remaining.at(u)++;
     }
     string state(n, 'D');
     queue<int> q;
-    for (int v = 0; v < n; ++v) if (!remaining[v]) {
-        state[v] = 'L';
-        q.push(v);
+    for (int v = 0; v < n; v++) {
+        if (!remaining.at(v)) {
+            state.at(v) = 'L';
+            q.push(v);
+        }
     }
     while (!q.empty()) {
         int v = q.front();
         q.pop();
-        for (int u : rev[v]) if (state[u] == 'D') {
-            if (state[v] == 'L') state[u] = 'W';
-            else if (--remaining[u] == 0) state[u] = 'L';
-            else continue;
+        for (int i = 0; i < (int)rev.at(v).size(); i++) {
+            int u = rev.at(v).at(i);
+            if (state.at(u) != 'D') {
+                continue;
+            }
+            if (state.at(v) == 'L') {
+                state.at(u) = 'W';
+            } else {
+                remaining.at(u)--;
+                if (remaining.at(u) != 0) {
+                    continue;
+                }
+                state.at(u) = 'L';
+            }
             q.push(u);
         }
     }
     cout << state << '\n';
+
+    return 0;
 }
 ```
 
@@ -3722,30 +4288,46 @@ First
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<int> a(n);
-    for (int &x : a) cin >> x;
-    int m = *max_element(a.begin(), a.end());
-    vector<vector<int>> moves(m + 1);
-    for (int d = 1; d <= m; ++d) {
-        for (int x = 2 * d; x <= m; x += d) moves[x].push_back(d);
+    vector<int> a(n, 0);
+    for (int i = 0; i < n; i++) {
+        cin >> a.at(i);
     }
-    vector<int> grundy(m + 1);
-    for (int x = 1; x <= m; ++x) {
-        vector<bool> used(moves[x].size() + 1);
-        for (int d : moves[x]) {
-            if (grundy[d] < (int)used.size()) used[grundy[d]] = true;
+    int m = *max_element(a.begin(), a.end());
+    vector<vector<int>> moves(m + 1, vector<int>());
+    for (int d = 1; d <= m; d++) {
+        for (int x = 2 * d; x <= m; x += d) {
+            moves.at(x).push_back(d);
         }
-        while (used[grundy[x]]) ++grundy[x];  // 最初の未使用値が mex
+    }
+    vector<int> grundy(m + 1, 0);
+    for (int x = 1; x <= m; x++) {
+        vector<bool> used(moves.at(x).size() + 1, false);
+        for (int j = 0; j < (int)moves.at(x).size(); j++) {
+            int d = moves.at(x).at(j);
+            if (grundy.at(d) < (int)used.size()) {
+                used.at(grundy.at(d)) = true;
+            }
+        }
+        while (used.at(grundy.at(x))) {
+            grundy.at(x)++; // 最初の未使用値が mex
+        }
     }
 
     int nim = 0;
-    for (int x : a) nim ^= grundy[x];
-    cout << (nim ? "First" : "Second") << '\n';
+    for (int i = 0; i < n; i++) {
+        nim ^= grundy.at(a.at(i));
+    }
+    if (nim != 0) {
+        cout << "First\n";
+    } else {
+        cout << "Second\n";
+    }
+
+    return 0;
 }
 ```
 
@@ -3780,12 +4362,11 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
 int main() {
-    ll n, s, k, m, r;
+    long long n = 0, s = 0, k = 0, m = 0, r = 0;
     cin >> n >> s >> k >> m >> r;
-    ll g = gcd(n, k);
+    long long g = gcd(n, k);
     if (s % g) {
         cout << -1 << '\n';
         return 0;
@@ -3794,9 +4375,21 @@ int main() {
     k /= g;
     s /= g;
     // 法が 1 なら最初の条件は常に成立
-    ll a = n == 1 ? 0 : (n - s) * atcoder::inv_mod(k, n) % n;
-    auto [x, period] = atcoder::crt({a, r}, {n, m});
-    cout << (period == 0 ? -1 : x) << '\n';
+    long long a = 0;
+    if (n != 1) {
+        a = (n - s) * atcoder::inv_mod(k, n) % n;
+    }
+    // crt は最小の非負解と周期を返す。周期 0 は解なし
+    pair<long long, long long> result = atcoder::crt({a, r}, {n, m});
+    long long x = result.first;
+    long long period = result.second;
+    if (period == 0) {
+        cout << -1 << '\n';
+    } else {
+        cout << x << '\n';
+    }
+
+    return 0;
 }
 ```
 
@@ -3819,22 +4412,23 @@ using namespace std;
 
 // 入力: K (1 <= K <= 10^18)
 // 出力: x*x >= K となる最小の非負整数x
-int main(){
-    long long K;
+int main() {
+    long long K = 0;
     cin >> K;
     long long ng = 0;
     long long ok = K;
-    while(ok-ng > 1){
-        long long mid = ng + (ok-ng)/2;
-        long long required = K/mid + (K % mid != 0);
-        if(mid >= required){
+    while (ok - ng > 1) {
+        long long mid = ng + (ok - ng) / 2;
+        long long required = K / mid + (K % mid != 0);
+        if (mid >= required) {
             ok = mid;
-        }
-        else{
+        } else {
             ng = mid;
         }
     }
-    cout << ok << endl;
+    cout << ok << '\n';
+
+    return 0;
 }
 ```
 
@@ -3853,31 +4447,33 @@ int main(){
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
-    int N;
-    long long K;
+int main() {
+    int N = 0;
+    long long K = 0;
     cin >> N >> K;
-    vector<long long> A(N);
-    for(int i = 0;i < N;i++){
+    vector<long long> A(N, 0);
+    for (int i = 0; i < N; i++) {
         cin >> A.at(i);
     }
     long long ok = 0; // 正の長さで作れないときの答え
     long long ng = *max_element(A.begin(), A.end()) + 1;
-    while(ng-ok > 1){
-        long long mid = ok + (ng-ok)/2;
+    while (ng - ok > 1) {
+        long long mid = ok + (ng - ok) / 2;
         long long remaining = K;
-        for(long long a : A){
-            remaining -= a/mid;
-            if(remaining <= 0) break; // 必要な本数に達した
+        for (int i = 0; i < N; i++) {
+            long long a = A.at(i);
+            remaining -= a / mid;
+            if (remaining <= 0) {
+                break; // 必要な本数に達した
+            }
         }
-        if(remaining <= 0){
+        if (remaining <= 0) {
             ok = mid;
-        }
-        else{
+        } else {
             ng = mid;
         }
     }
-    cout << ok << endl;
+    cout << ok << '\n';
     return 0;
 }
 ```
@@ -3912,27 +4508,33 @@ int main(){
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, q;
+    int n = 0, q = 0;
     cin >> n >> q;
-    vector<ll> a(n);
-    for (auto& x : a) cin >> x;
+    vector<long long> a(n, 0);
+    for (int i = 0; i < (int)a.size(); i++) {
+        cin >> a.at(i);
+    }
     sort(a.begin(), a.end());
-    while (q--) {
-        ll b, k;
+    for (int step = 0; step < q; step++) {
+        long long b = 0, k = 0;
         cin >> b >> k;
-        ll ng = -1, ok = 2000000000;
+        long long ng = -1, ok = 2000000000;
         while (ok - ng > 1) {
-            ll d = (ok + ng) / 2;
-            auto l = lower_bound(a.begin(), a.end(), b - d);
-            auto r = upper_bound(a.begin(), a.end(), b + d);
-            if (r - l >= k) ok = d;
-            else ng = d;
+            long long d = (ok + ng) / 2;
+            int l = lower_bound(a.begin(), a.end(), b - d) - a.begin();
+            int r = upper_bound(a.begin(), a.end(), b + d) - a.begin();
+            if (r - l >= k) {
+                ok = d;
+            } else {
+                ng = d;
+            }
         }
         cout << ok << '\n';
     }
+
+    return 0;
 }
 ```
 
@@ -3965,22 +4567,30 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, k;
+    int n = 0, k = 0;
     cin >> n >> k;
-    vector<long double> w(n), p(n), score(n);
-    for (int i = 0; i < n; ++i) cin >> w[i] >> p[i];
+    vector<long double> w(n, 0), p(n, 0), score(n, 0);
+    for (int i = 0; i < n; i++) {
+        cin >> w.at(i) >> p.at(i);
+    }
     long double lo = 0, hi = 100;
-    for (int step = 0; step < 80; ++step) {
+    for (int step = 0; step < 80; step++) {
         long double mid = (lo + hi) / 2;
-        for (int i = 0; i < n; ++i) score[i] = w[i] * (p[i] - mid);
+        for (int i = 0; i < n; i++) {
+            score.at(i) = w.at(i) * (p.at(i) - mid);
+        }
         sort(score.rbegin(), score.rend());
-        if (accumulate(score.begin(), score.begin()+k, 0.0L) >= 0) lo = mid;
-        else hi = mid;
+        if (accumulate(score.begin(), score.begin() + k, 0.0L) >= 0) {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
     }
     cout << fixed << setprecision(8) << lo << '\n';
+
+    return 0;
 }
 ```
 
@@ -4011,26 +4621,34 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
-    ll m;
+    int n = 0;
+    long long m = 0;
     cin >> n >> m;
-    vector<ll> a(n);
-    for (auto& x : a) cin >> x;
+    vector<long long> a(n, 0);
+    for (int i = 0; i < (int)a.size(); i++) {
+        cin >> a.at(i);
+    }
     if (accumulate(a.begin(), a.end(), 0LL) <= m) {
         cout << "infinite\n";
         return 0;
     }
-    ll ok = 0, ng = *max_element(a.begin(), a.end());
+    long long ok = 0, ng = *max_element(a.begin(), a.end());
     while (ng - ok > 1) {
-        ll mid = (ok + ng) / 2, cost = 0;
-        for (ll x : a) cost += min(x, mid);
-        if (cost <= m) ok = mid;
-        else ng = mid;
+        long long mid = (ok + ng) / 2, cost = 0;
+        for (int i = 0; i < n; i++) {
+            cost += min(a.at(i), mid);
+        }
+        if (cost <= m) {
+            ok = mid;
+        } else {
+            ng = mid;
+        }
     }
     cout << ok << '\n';
+
+    return 0;
 }
 ```
 
@@ -4061,22 +4679,30 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
-    ll k;
+    int n = 0;
+    long long k = 0;
     cin >> n >> k;
-    vector<ll> a(n);
-    for (ll& x : a) cin >> x;
-    ll ng = 0, ok = *max_element(a.begin(), a.end());
-    while (ok-ng > 1) {
-        ll mid = (ok+ng)/2, cuts = 0;
-        for (ll x : a) cuts += (x-1)/mid;
-        if (cuts <= k) ok = mid;
-        else ng = mid;
+    vector<long long> a(n, 0);
+    for (int i = 0; i < (int)a.size(); i++) {
+        cin >> a.at(i);
+    }
+    long long ng = 0, ok = *max_element(a.begin(), a.end());
+    while (ok - ng > 1) {
+        long long mid = (ok + ng) / 2, cuts = 0;
+        for (int i = 0; i < n; i++) {
+            cuts += (a.at(i) - 1) / mid;
+        }
+        if (cuts <= k) {
+            ok = mid;
+        } else {
+            ng = mid;
+        }
     }
     cout << ok << '\n';
+
+    return 0;
 }
 ```
 
@@ -4107,34 +4733,52 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
+
+pair<long long, long long> collect(const vector<long long>& a, const vector<long long>& s,
+                                   long long threshold) {
+    int n = a.size();
+    long long count = 0, total = 0;
+    int j = n;
+    for (int i = 0; i < n; i++) {
+        long long x = a.at(i);
+        while (j > 0 && x + a.at(j - 1) >= threshold) {
+            j--;
+        }
+        count += n - j;
+        total += x * (n - j) + s.at(n) - s.at(j);
+    }
+    return {count, total};
+}
 
 int main() {
-    int n;
-    ll k;
+    int n = 0;
+    long long k = 0;
     cin >> n >> k;
-    vector<ll> a(n), s(n+1);
-    for (ll& x : a) cin >> x;
-    sort(a.begin(), a.end());
-    for (int i = 0; i < n; ++i) s[i+1] = s[i]+a[i];
-    auto collect = [&](ll threshold) {
-        ll count = 0, total = 0;
-        int j = n;
-        for (ll x : a) {
-            while (j > 0 && x + a[j-1] >= threshold) --j;
-            count += n-j;
-            total += x*(n-j) + s[n]-s[j];
-        }
-        return pair{count, total};
-    };
-    ll ok = 0, ng = 2*a.back()+1;
-    while (ng-ok > 1) {
-        ll mid = (ok+ng)/2;
-        if (collect(mid).first >= k) ok = mid;
-        else ng = mid;
+    vector<long long> a(n, 0), s(n + 1, 0);
+    for (int i = 0; i < (int)a.size(); i++) {
+        cin >> a.at(i);
     }
-    auto [count, total] = collect(ok);
-    cout << ok << ' ' << total - (count-k)*ok << '\n';
+    sort(a.begin(), a.end());
+    for (int i = 0; i < n; i++) {
+        s.at(i + 1) = s.at(i) + a.at(i);
+    }
+
+    long long ok = 0, ng = 2 * a.back() + 1;
+    while (ng - ok > 1) {
+        long long mid = (ok + ng) / 2;
+        long long count = collect(a, s, mid).first;
+        if (count >= k) {
+            ok = mid;
+        } else {
+            ng = mid;
+        }
+    }
+    pair<long long, long long> result = collect(a, s, ok);
+    long long count = result.first;
+    long long total = result.second;
+    cout << ok << ' ' << total - (count - k) * ok << '\n';
+
+    return 0;
 }
 ```
 
@@ -4169,33 +4813,43 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
+
+void dfs(const vector<vector<int>>& a, vector<bool>& used, int score, int& ans) {
+    int n = a.size();
+    int i = 0;
+    while (i < n && used.at(i)) {
+        i++;
+    }
+    if (i == n) {
+        ans = max(ans, score);
+        return;
+    }
+    used.at(i) = true;
+    for (int j = i + 1; j < n; j++) {
+        if (!used.at(j)) {
+            used.at(j) = true;
+            dfs(a, used, score ^ a.at(i).at(j), ans);
+            used.at(j) = false;
+        }
+    }
+    used.at(i) = false; // 別の候補を試す前に元に戻す
+}
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector a(n, vector<int>(n));
-    for (int i = 0; i < n; ++i)
-        for (int j = i+1; j < n; ++j) cin >> a[i][j];
-    vector<bool> used(n);
+    vector<vector<int>> a(n, vector<int>(n, 0));
+    for (int i = 0; i < n; i++) {
+        for (int j = i + 1; j < n; j++) {
+            cin >> a.at(i).at(j);
+        }
+    }
+    vector<bool> used(n, false);
     int ans = 0;
-    auto dfs = [&](auto& self, int score) -> void {
-        int i = 0;
-        while (i < n && used[i]) ++i;
-        if (i == n) {
-            ans = max(ans, score);
-            return;
-        }
-        used[i] = true;
-        for (int j = i+1; j < n; ++j) if (!used[j]) {
-            used[j] = true;
-            self(self, score ^ a[i][j]);
-            used[j] = false;
-        }
-        used[i] = false;
-    };
-    dfs(dfs, 0);
+    dfs(a, used, 0, ans);
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -4235,26 +4889,44 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
+
+struct Edge {
+    int from = 0;
+    int to = 0;
+    int weight = 0;
+
+    bool operator<(const Edge& other) const {
+        return weight < other.weight;
+    }
+};
 
 int main() {
-    int n, m;
+    int n = 0, m = 0;
     cin >> n >> m;
-    vector<tuple<int, int, int>> edges;
-    while (m--) {
-        int u, v, w;
-        cin >> u >> v >> w;
-        edges.emplace_back(w, u, v);  // 費用を先頭に置く。
+    vector<Edge> edges(m);
+    for (int i = 0; i < m; i++) {
+        cin >> edges.at(i).from >> edges.at(i).to >> edges.at(i).weight;
     }
     sort(edges.begin(), edges.end());
-    atcoder::dsu uf(n);
-    ll cost = 0;
-    for (auto [w, u, v] : edges) {
-        if (uf.same(u, v)) continue;
+    atcoder::dsu uf(n); // 既につながる頂点間の辺は閉路を作るため採らない。
+    long long cost = 0;
+    for (int i = 0; i < m; i++) {
+        int u = edges.at(i).from;
+        int v = edges.at(i).to;
+        int w = edges.at(i).weight;
+        if (uf.same(u, v)) {
+            continue;
+        }
         uf.merge(u, v);
         cost += w;
     }
-    cout << (uf.size(0) == n ? cost : -1) << '\n';
+    if (uf.size(0) == n) {
+        cout << cost << '\n';
+    } else {
+        cout << -1 << '\n';
+    }
+
+    return 0;
 }
 ```
 
@@ -4296,65 +4968,103 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
+
+int path_max(int u, int v, const vector<int>& depth, const vector<vector<int>>& up,
+             const vector<vector<int>>& mx) {
+    int log = int(up.size());
+    // 深さをそろえた後、共通祖先の直前まで同時に上がる。
+    int ans = 0;
+    if (depth.at(u) < depth.at(v)) {
+        swap(u, v);
+    }
+    int diff = depth.at(u) - depth.at(v);
+    for (int j = 0; j < log; j++) {
+        if (((diff >> j) & 1) == 0) {
+            continue;
+        }
+        ans = max(ans, mx.at(j).at(u));
+        u = up.at(j).at(u);
+    }
+    if (u == v) {
+        return ans;
+    }
+    for (int j = log - 1; j >= 0; j--) {
+        if (up.at(j).at(u) == up.at(j).at(v)) {
+            continue;
+        }
+        ans = max({ans, mx.at(j).at(u), mx.at(j).at(v)});
+        u = up.at(j).at(u);
+        v = up.at(j).at(v);
+    }
+    return max({ans, mx.at(0).at(u), mx.at(0).at(v)});
+}
+
+struct Edge {
+    int from = 0;
+    int to = 0;
+    int weight = 0;
+
+    bool operator<(const Edge& other) const {
+        return weight < other.weight;
+    }
+};
 
 int main() {
-    int n, m, q;
+    int n = 0, m = 0, q = 0;
     cin >> n >> m >> q;
-    vector<tuple<int, int, int>> edges(m);
-    for (auto& [w, u, v] : edges) cin >> u >> v >> w;
-    sort(edges.begin(), edges.end());
-    atcoder::dsu uf(n);
-    vector<vector<pair<int, int>>> g(n);
-    for (auto [w, u, v] : edges) {
-        if (uf.same(u, v)) continue;
-        uf.merge(u, v);
-        g[u].emplace_back(v, w);
-        g[v].emplace_back(u, w);
+    vector<Edge> edges(m);
+    for (int i = 0; i < m; i++) {
+        cin >> edges.at(i).from >> edges.at(i).to >> edges.at(i).weight;
     }
-    int log = bit_width(unsigned(n));
-    vector up(log, vector<int>(n)), mx(log, vector<int>(n));
-    vector<int> depth(n), order{0};
-    for (int i = 0; i < n; ++i) {
-        int u = order[i];
-        for (auto [v, w] : g[u]) {
-            if (v == up[0][u]) continue;
-            up[0][v] = u;
-            mx[0][v] = w;
-            depth[v] = depth[u] + 1;
+    sort(edges.begin(), edges.end());
+    atcoder::dsu uf(n); // Kruskal 法で最小全域木を作る。
+    vector<vector<pair<int, int>>> g(n, vector<pair<int, int>>());
+    for (int i = 0; i < m; i++) {
+        int u = edges.at(i).from;
+        int v = edges.at(i).to;
+        int w = edges.at(i).weight;
+        if (uf.same(u, v)) {
+            continue;
+        }
+        uf.merge(u, v);
+        g.at(u).push_back({v, w});
+        g.at(v).push_back({u, w});
+    }
+    int log = bit_width(unsigned(n)); // 祖先を 2 の累乗ごとに記録する段数。
+    vector<vector<int>> up(log, vector<int>(n, 0)), mx(log, vector<int>(n, 0));
+    vector<int> depth(n, 0), order{0};
+    for (int i = 0; i < n; i++) {
+        int u = order.at(i);
+        for (int j = 0; j < int(g.at(u).size()); j++) {
+            int v = g.at(u).at(j).first;
+            int w = g.at(u).at(j).second;
+            if (v == up.at(0).at(u)) {
+                continue;
+            }
+            up.at(0).at(v) = u;
+            mx.at(0).at(v) = w;
+            depth.at(v) = depth.at(u) + 1;
             order.push_back(v);
         }
     }
-    for (int j = 1; j < log; ++j) {
-        for (int u = 0; u < n; ++u) {
-            int v = up[j - 1][u];
-            up[j][u] = up[j - 1][v];
-            mx[j][u] = max(mx[j - 1][u], mx[j - 1][v]);
+    for (int j = 1; j < log; j++) {
+        for (int u = 0; u < n; u++) {
+            int v = up.at(j - 1).at(u);
+            up.at(j).at(u) = up.at(j - 1).at(v);
+            mx.at(j).at(u) = max(mx.at(j - 1).at(u), mx.at(j - 1).at(v));
         }
     }
-    auto path_max = [&](int u, int v) {
-        int ans = 0;
-        if (depth[u] < depth[v]) swap(u, v);
-        int diff = depth[u] - depth[v];
-        for (int j = 0; j < log; ++j) {
-            if (!(diff >> j & 1)) continue;
-            ans = max(ans, mx[j][u]);
-            u = up[j][u];
-        }
-        if (u == v) return ans;
-        for (int j = log - 1; j >= 0; --j) {
-            if (up[j][u] == up[j][v]) continue;
-            ans = max({ans, mx[j][u], mx[j][v]});
-            u = up[j][u];
-            v = up[j][v];
-        }
-        return max({ans, mx[0][u], mx[0][v]});
-    };
-    while (q--) {
-        int u, v, w;
+    for (int query = 0; query < q; query++) {
+        int u = 0, v = 0, w = 0;
         cin >> u >> v >> w;
-        cout << (w < path_max(u, v) ? "Yes" : "No") << '\n';
+        if (w < path_max(u, v, depth, up, mx)) {
+            cout << "Yes" << '\n';
+        } else {
+            cout << "No" << '\n';
+        }
     }
+
+    return 0;
 }
 ```
 
@@ -4392,25 +5102,35 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int h, w, n;
+    int h = 0, w = 0, n = 0;
     cin >> h >> w >> n;
     // 行、列、各駒の入口と出口、始点、終点の順に番号を振る。
     int s = h + w + 2 * n, t = s + 1;
     atcoder::mf_graph<int> flow(t + 1);
-    for (int i = 0; i < h; ++i) flow.add_edge(s, i, 1);
-    for (int j = 0; j < w; ++j) flow.add_edge(h + j, t, 1);
-    for (int k = 0; k < n; ++k) {
-        int a, b, c, d;
+    for (int i = 0; i < h; i++) {
+        flow.add_edge(s, i, 1);
+    }
+    for (int j = 0; j < w; j++) {
+        flow.add_edge(h + j, t, 1);
+    }
+    for (int k = 0; k < n; k++) {
+        int a = 0, b = 0, c = 0, d = 0;
         cin >> a >> b >> c >> d;
         int in = h + w + 2 * k, out = in + 1;
-        flow.add_edge(in, out, 1);  // この駒を通る経路は最大 1 本。
-        for (int i = a; i < c; ++i) flow.add_edge(i, in, 1);
-        for (int j = b; j < d; ++j) flow.add_edge(out, h + j, 1);
+        flow.add_edge(in, out, 1); // この駒を通る経路は最大 1 本。
+        for (int i = a; i < c; i++) {
+            flow.add_edge(i, in, 1);
+        }
+        for (int j = b; j < d; j++) {
+            flow.add_edge(out, h + j, 1);
+        }
     }
-    cout << flow.flow(s, t) << '\n';
+    int result = flow.flow(s, t);
+    cout << result << '\n';
+
+    return 0;
 }
 ```
 
@@ -4448,27 +5168,39 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int l, r, m;
+    int l = 0, r = 0, m = 0;
     cin >> l >> r >> m;
     int s = l + r, t = s + 1;
     atcoder::mf_graph<int> flow(t + 1);
-    for (int u = 0; u < l; ++u) flow.add_edge(s, u, 1);
-    for (int v = 0; v < r; ++v) flow.add_edge(l + v, t, 1);
-    while (m--) {
-        int u, v;
+    for (int u = 0; u < l; u++) {
+        flow.add_edge(s, u, 1);
+    }
+    for (int v = 0; v < r; v++) {
+        flow.add_edge(l + v, t, 1);
+    }
+    for (int i = 0; i < m; i++) {
+        int u = 0, v = 0;
         cin >> u >> v;
         flow.add_edge(u, l + v, 1);
     }
-    cout << flow.flow(s, t) << '\n';
+    int result = flow.flow(s, t);
+    cout << result << '\n';
     // 残余グラフで始点から届かない左頂点と、届く右頂点を選ぶ。
-    auto reach = flow.min_cut(s);
-    for (int u = 0; u < l; ++u)
-        if (!reach[u]) cout << "L " << u << '\n';
-    for (int v = 0; v < r; ++v)
-        if (reach[l + v]) cout << "R " << v << '\n';
+    vector<bool> reach = flow.min_cut(s);
+    for (int u = 0; u < l; u++) {
+        if (!reach.at(u)) {
+            cout << "L " << u << '\n';
+        }
+    }
+    for (int v = 0; v < r; v++) {
+        if (reach.at(l + v)) {
+            cout << "R " << v << '\n';
+        }
+    }
+
+    return 0;
 }
 ```
 
@@ -4504,16 +5236,15 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, m;
+    int n = 0, m = 0;
     cin >> n >> m;
     int s = n, t = n + 1;
-    atcoder::mf_graph<ll> flow(n + 2);
-    ll profit = 0, inf = 1;
-    for (int u = 0; u < n; ++u) {
-        ll x;
+    atcoder::mf_graph<long long> flow(n + 2);
+    long long profit = 0, inf = 1;
+    for (int u = 0; u < n; u++) {
+        long long x = 0;
         cin >> x;
         inf += abs(x);
         if (x >= 0) {
@@ -4524,12 +5255,15 @@ int main() {
         }
     }
     // 始点側が採用。u を選び v を外すカットを禁止する。
-    while (m--) {
-        int u, v;
+    for (int i = 0; i < m; i++) {
+        int u = 0, v = 0;
         cin >> u >> v;
         flow.add_edge(u, v, inf);
     }
-    cout << profit - flow.flow(s, t) << '\n';
+    long long cut = flow.flow(s, t);
+    cout << profit - cut << '\n';
+
+    return 0;
 }
 ```
 
@@ -4550,25 +5284,25 @@ N が小さく、各位置で終わる長さも使いたい。手前にある小
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
-    int N;
+int main() {
+    int N = 0;
     cin >> N;
 
-    vector<int> A(N);
-    for(int i = 0;i < N;i++){
+    vector<int> A(N, 0);
+    for (int i = 0; i < N; i++) {
         cin >> A.at(i);
     }
     vector<int> dp(N, 1);
     int ans = 0;
-    for(int i = 0;i < N;i++){
-        for(int j = 0;j < i;j++){
-            if(A.at(j) < A.at(i)){
-                dp.at(i) = max(dp.at(i), dp.at(j)+1);
+    for (int i = 0; i < N; i++) {
+        for (int j = 0; j < i; j++) {
+            if (A.at(j) < A.at(i)) {
+                dp.at(i) = max(dp.at(i), dp.at(j) + 1);
             }
         }
         ans = max(ans, dp.at(i));
     }
-    cout << ans << endl;
+    cout << ans << '\n';
     return 0;
 }
 ```
@@ -4590,22 +5324,22 @@ int main(){
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
-    int N;
+int main() {
+    int N = 0;
     cin >> N;
 
     vector<int> tail;
-    for(int i = 0;i < N;i++){
-        int x;
+    for (int i = 0; i < N; i++) {
+        int x = 0;
         cin >> x;
-        auto it = lower_bound(tail.begin(), tail.end(), x);
-        if(it == tail.end()){
+        int pos = lower_bound(tail.begin(), tail.end(), x) - tail.begin();
+        if (pos == (int)tail.size()) {
             tail.push_back(x);
-        }else{
-            *it = x;
+        } else {
+            tail.at(pos) = x;
         }
     }
-    cout << tail.size() << endl;
+    cout << tail.size() << '\n';
     return 0;
 }
 ```
@@ -4625,22 +5359,21 @@ int main(){
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
-    int N;
+int main() {
+    int N = 0;
     cin >> N;
     vector<int> tail;
-    for(int i = 0;i < N;i++){
-        int x;
+    for (int i = 0; i < N; i++) {
+        int x = 0;
         cin >> x;
-        auto it = upper_bound(tail.begin(), tail.end(), x);
-        if(it == tail.end()){
+        int pos = upper_bound(tail.begin(), tail.end(), x) - tail.begin();
+        if (pos == (int)tail.size()) {
             tail.push_back(x);
-        }
-        else{
-            *it = x;
+        } else {
+            tail.at(pos) = x;
         }
     }
-    cout << tail.size() << endl;
+    cout << tail.size() << '\n';
     return 0;
 }
 ```
@@ -4676,24 +5409,38 @@ int main(){
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
+
+bool by_size(pair<long long, long long> p, pair<long long, long long> q) {
+    // 同じ幅のものを二度選ばないよう、高さは降順。
+    long long widthP = p.first, widthQ = q.first;
+    long long heightP = p.second, heightQ = q.second;
+    if (widthP != widthQ) {
+        return widthP < widthQ;
+    }
+    return heightP > heightQ;
+}
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<pair<ll,ll>> a(n);
-    for (auto& [x,y] : a) cin >> x >> y;
-    sort(a.begin(), a.end(), [](auto p, auto q) {
-        if (p.first != q.first) return p.first < q.first;
-        return p.second > q.second;
-    });
-    vector<ll> tail;
-    for (auto [x,y] : a) {
-        auto it = lower_bound(tail.begin(), tail.end(), y);
-        if (it == tail.end()) tail.push_back(y);
-        else *it = y;
+    vector<pair<long long, long long>> a(n);
+    for (int i = 0; i < (int)a.size(); i++) {
+        cin >> a.at(i).first >> a.at(i).second;
+    }
+    sort(a.begin(), a.end(), by_size);
+    vector<long long> tail;
+    for (int i = 0; i < n; i++) {
+        long long y = a.at(i).second;
+        int pos = lower_bound(tail.begin(), tail.end(), y) - tail.begin();
+        if (pos == (int)tail.size()) {
+            tail.push_back(y);
+        } else {
+            tail.at(pos) = y;
+        }
     }
     cout << tail.size() << '\n';
+
+    return 0;
 }
 ```
 
@@ -4729,57 +5476,91 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<int> a(n), parent(n, -1), len(n), ending(n);
-    for (int &x : a) cin >> x;
-    vector<vector<int>> g(n);
-    for (int i = 1; i < n; ++i) {
-        int u, v;
+    vector<int> a(n, 0), parent(n, -1), len(n, 0), ending(n, 0);
+    for (int i = 0; i < n; i++) {
+        cin >> a.at(i);
+    }
+    vector<vector<int>> g(n, vector<int>());
+    for (int i = 1; i < n; i++) {
+        int u = 0, v = 0;
         cin >> u >> v;
-        g[u].push_back(v);
-        g[v].push_back(u);
+        g.at(u).push_back(v);
+        g.at(v).push_back(u);
     }
 
     // 入る時に tails を更新し、帰る時に以前の値を戻す
     const int INF = 2'000'000'000;
     vector<int> tails(n, INF);
     int longest = 0;
-    struct Event { int v, pos, old, before; };
+
+    struct Event {
+        int v = 0;
+        int pos = -1;
+        int old = 0;
+        int before = 0;
+    };
+
     vector<Event> st = {{0, -1, 0, 0}};
     while (!st.empty()) {
-        auto [v, pos, old, before] = st.back();
+        Event event = st.back();
+        int v = event.v;
+        int pos = event.pos;
         st.pop_back();
         if (pos != -1) {
-            tails[pos] = old;
-            longest = before;
+            tails.at(pos) = event.old;
+            longest = event.before;
             continue;
         }
-        int p = lower_bound(tails.begin(), tails.end(), a[v]) - tails.begin();
-        st.push_back({v, p, tails[p], longest});
-        tails[p] = a[v];
-        ending[v] = p + 1;
-        len[v] = longest = max(longest, p + 1);
-        for (int u : g[v]) if (u != parent[v]) {
-            parent[u] = v;
+        int p = lower_bound(tails.begin(), tails.end(), a.at(v)) - tails.begin();
+        st.push_back({v, p, tails.at(p), longest});
+        tails.at(p) = a.at(v);
+        ending.at(v) = p + 1;
+        longest = max(longest, p + 1);
+        len.at(v) = longest;
+        for (int j = 0; j < (int)g.at(v).size(); j++) {
+            int u = g.at(v).at(j);
+            if (u == parent.at(v)) {
+                continue;
+            }
+            parent.at(u) = v;
             st.push_back({u, -1, 0, 0});
         }
     }
-    for (int i = 0; i < n; ++i) cout << len[i] << (i + 1 == n ? '\n' : ' ');
+    for (int i = 0; i < n; i++) {
+        if (i > 0) {
+            cout << ' ';
+        }
+        cout << len.at(i);
+    }
+    cout << '\n';
 
     // 逆順に符号反転して、v を先頭とする最長長を計算する
     vector<int> rev, chosen;
-    for (int v = n - 1; v != -1; v = parent[v]) {
-        int p = lower_bound(rev.begin(), rev.end(), -a[v]) - rev.begin();
-        if (p == (int)rev.size()) rev.push_back(-a[v]);
-        else rev[p] = -a[v];
-        if (ending[v] + (p + 1) - 1 == len[n - 1]) chosen.push_back(v);
+    for (int v = n - 1; v != -1; v = parent.at(v)) {
+        int p = lower_bound(rev.begin(), rev.end(), -a.at(v)) - rev.begin();
+        if (p == (int)rev.size()) {
+            rev.push_back(-a.at(v));
+        } else {
+            rev.at(p) = -a.at(v);
+        }
+        if (ending.at(v) + (p + 1) - 1 == len.at(n - 1)) {
+            chosen.push_back(v);
+        }
     }
     reverse(chosen.begin(), chosen.end());
-    for (int v : chosen) cout << v << (v == chosen.back() ? '\n' : ' ');
+    for (int i = 0; i < (int)chosen.size(); i++) {
+        if (i > 0) {
+            cout << ' ';
+        }
+        cout << chosen.at(i);
+    }
+    cout << '\n';
+
+    return 0;
 }
 ```
 
@@ -4813,23 +5594,29 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
-int op(int a, int b) { return max(a, b); }
-int e() { return 0; }
+int op(int a, int b) {
+    return max(a, b);
+}
+
+int e() {
+    return 0;
+}
 
 int main() {
-    int n, k, m;
+    int n = 0, k = 0, m = 0;
     cin >> n >> k >> m;
     atcoder::segtree<int, op, e> seg(m + 1);
-    while (n--) {
-        int x;
+    for (int i = 0; i < n; i++) {
+        int x = 0;
         cin >> x;
         int l = max(0, x - k), r = min(m, x + k);
-        int best = seg.prod(l, r + 1);  // x 自身も候補なので更新前に読む
+        int best = seg.prod(l, r + 1); // x 自身も候補なので更新前に読む
         seg.set(x, best + 1);
     }
     cout << seg.all_prod() << '\n';
+
+    return 0;
 }
 ```
 
@@ -4850,19 +5637,19 @@ int main() {
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
-    int N;
+int main() {
+    int N = 0;
     cin >> N;
-    vector<long long> A(N);
-    for(int i = 0;i < N;i++){
+    vector<long long> A(N, 0);
+    for (int i = 0; i < N; i++) {
         cin >> A.at(i);
     }
     vector<long long> B = A;
     sort(B.begin(), B.end());
     B.erase(unique(B.begin(), B.end()), B.end());
-    for(int i = 0;i < N;i++){
+    for (int i = 0; i < N; i++) {
         int p = lower_bound(B.begin(), B.end(), A.at(i)) - B.begin();
-        cout << p << endl;
+        cout << p << '\n';
     }
     return 0;
 }
@@ -4897,21 +5684,28 @@ int main(){
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<int> a(n), left(n + 1), right(n + 1);
-    for (int &x : a) cin >> x;
-    for (int i = 0; i < n; ++i) left[i + 1] = gcd(left[i], a[i]);
-    for (int i = n - 1; i >= 0; --i) right[i] = gcd(a[i], right[i + 1]);
+    vector<int> a(n, 0), left(n + 1, 0), right(n + 1, 0);
+    for (int i = 0; i < n; i++) {
+        cin >> a.at(i);
+    }
+    for (int i = 0; i < n; i++) {
+        left.at(i + 1) = gcd(left.at(i), a.at(i));
+    }
+    for (int i = n - 1; i >= 0; i--) {
+        right.at(i) = gcd(a.at(i), right.at(i + 1));
+    }
 
     int ans = 0;
-    for (int i = 0; i < n; ++i) {
-        ans = max(ans, gcd(left[i], right[i + 1]));
+    for (int i = 0; i < n; i++) {
+        ans = max(ans, gcd(left.at(i), right.at(i + 1)));
     }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -4943,14 +5737,13 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int m, d;
+    int m = 0, d = 0;
     cin >> m >> d;
     int r = 0;
     // 余りは m 種類。m 回で 0 に戻らなければ別の余りが再登場している
-    for (int len = 1; len <= m; ++len) {
+    for (int len = 1; len <= m; len++) {
         r = (10 * r + d) % m;
         if (r == 0) {
             cout << len << '\n';
@@ -4958,6 +5751,8 @@ int main() {
         }
     }
     cout << -1 << '\n';
+
+    return 0;
 }
 ```
 
@@ -4987,29 +5782,33 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int p;
-    string s;
+    int p = 0;
+    string s = "";
     cin >> p >> s;
-    int n = s.size();
-    ll ans = 0;
+    int n = (int)s.size();
+    long long ans = 0;
     if (p == 2 || p == 5) {
-        for (int i = 0; i < n; ++i) {
-            if ((s[i] - '0') % p == 0) ans += i + 1;
+        for (int i = 0; i < n; i++) {
+            if ((s.at(i) - '0') % p == 0) {
+                ans += i + 1;
+            }
         }
     } else {
-        vector<int> cnt(p);
-        cnt[0] = 1;  // 空の接尾辞
+        vector<int> cnt(p, 0);
+        cnt.at(0) = 1; // 空の接尾辞
         int rem = 0, power = 1;
-        for (int i = n - 1; i >= 0; --i) {
-            rem = (rem + (s[i] - '0') * power) % p;
-            ans += cnt[rem]++;
+        for (int i = n - 1; i >= 0; i--) {
+            rem = (rem + (s.at(i) - '0') * power) % p;
+            ans += cnt.at(rem);
+            cnt.at(rem)++;
             power = power * 10 % p;
         }
     }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -5030,30 +5829,29 @@ int main() {
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
-    int N;
-    long long K;
+int main() {
+    int N = 0;
+    long long K = 0;
     cin >> N >> K;
-    vector<long long> A(N);
-    for(int i = 0;i < N;i++){
+    vector<long long> A(N, 0);
+    for (int i = 0; i < N; i++) {
         cin >> A.at(i);
     }
     int r = 0;
     long long sum = 0, ans = 0;
-    for(int l = 0;l < N;l++){
-        while(r < N && A.at(r) <= K - sum){
+    for (int l = 0; l < N; l++) {
+        while (r < N && A.at(r) <= K - sum) {
             sum += A.at(r);
             r++;
         }
-        ans += r-l;
-        if(r == l){
+        ans += r - l;
+        if (r == l) {
             r++;
-        }
-        else{
+        } else {
             sum -= A.at(l);
         }
     }
-    cout << ans << endl;
+    cout << ans << '\n';
     return 0;
 }
 ```
@@ -5073,22 +5871,23 @@ int main(){
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
-    int N;
-    long long K;
+int main() {
+    int N = 0;
+    long long K = 0;
     cin >> N >> K;
-    vector<long long> A(N);
+    vector<long long> A(N, 0);
     int l = 0, ans = 0;
     __int128 sum = 0; // 左端を縮める前の和が long long を超える場合に備える
-    for(int r = 0;r < N;r++){
+    for (int r = 0; r < N; r++) {
         cin >> A.at(r);
         sum += A.at(r);
-        while(sum > K){
-            sum -= A.at(l++);
+        while (sum > K) {
+            sum -= A.at(l);
+            l++;
         }
-        ans = max(ans, r+1-l);
+        ans = max(ans, r + 1 - l);
     }
-    cout << ans << endl;
+    cout << ans << '\n';
     return 0;
 }
 ```
@@ -5108,22 +5907,26 @@ int main(){
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
-    int N;
-    long long K;
+int main() {
+    int N = 0;
+    long long K = 0;
     cin >> N >> K;
-    vector<long long> A(N);
-    int l = 0, ans = N+1;
+    vector<long long> A(N, 0);
+    int l = 0, ans = N + 1;
     __int128 sum = 0; // 左端を縮める前の和が long long を超える場合に備える
-    for(int r = 0;r < N;r++){
+    for (int r = 0; r < N; r++) {
         cin >> A.at(r);
         sum += A.at(r);
-        while(sum >= K){
-            ans = min(ans, r+1-l);
-            sum -= A.at(l++);
+        while (sum >= K) {
+            ans = min(ans, r + 1 - l);
+            sum -= A.at(l);
+            l++;
         }
     }
-    cout << (ans == N+1 ? -1 : ans) << endl;
+    if (ans == N + 1) {
+        ans = -1;
+    }
+    cout << ans << '\n';
     return 0;
 }
 ```
@@ -5154,22 +5957,23 @@ XX..X.XXX 1
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    string s;
-    int k;
+    string s = "";
+    int k = 0;
     cin >> s >> k;
     int l = 0, dots = 0, ans = 0;
-    for (int r = 0; r < (int)s.size(); ++r) {
-        dots += (s[r] == '.');
+    for (int r = 0; r < (int)s.size(); r++) {
+        dots += (s.at(r) == '.');
         while (dots > k) {
-            dots -= (s[l] == '.');
-            ++l;
+            dots -= (s.at(l) == '.');
+            l++;
         }
         ans = max(ans, r - l + 1);
     }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -5200,29 +6004,32 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<int> a(n);
-    for (int& x : a) cin >> x;
+    vector<int> a(n, 0);
+    for (int i = 0; i < n; i++) {
+        cin >> a.at(i);
+    }
     int ans = 0;
-    for (int start : {0, 1}) {
+    for (int start = 0; start < 2; start++) {
         vector<int> last(n + 1, -2);
         int l = start;
         for (int i = start; i + 1 < n; i += 2) {
-            int x = a[i];
-            if (x != a[i + 1]) {
-                l = i + 2;  // 不揃いの組をまたがない
+            int x = a.at(i);
+            if (x != a.at(i + 1)) {
+                l = i + 2; // 不揃いの組をまたがない
                 continue;
             }
-            l = max(l, last[x] + 2);
-            last[x] = i;
+            l = max(l, last.at(x) + 2);
+            last.at(x) = i;
             ans = max(ans, i + 2 - l);
         }
     }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -5253,33 +6060,39 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
-    ll k;
+    int n = 0;
+    long long k = 0;
     cin >> n >> k;
-    vector<ll> a(n);
-    for (ll& x : a) cin >> x;
+    vector<long long> a(n, 0);
+    for (int i = 0; i < n; i++) {
+        cin >> a.at(i);
+    }
     if (ranges::find(a, 0) != a.end()) {
         cout << n << '\n';
         return 0;
     }
-    ll product = 1;
+    long long product = 1;
     int l = 0, best = 0;
-    for (int r = 0; r < n; ++r) {
-        ll x = a[r];
+    for (int r = 0; r < n; r++) {
+        long long x = a.at(r);
         if (x > k) {
             l = r + 1;
             product = 1;
             continue;
         }
         // product * x を先に計算するとオーバーフローし得る
-        while (product > k / x) product /= a[l++];
+        while (product > k / x) {
+            product /= a.at(l);
+            l++;
+        }
         product *= x;
         best = max(best, r - l + 1);
     }
     cout << best << '\n';
+
+    return 0;
 }
 ```
 
@@ -5312,21 +6125,22 @@ ABC371 E は直前に同じ値が出た位置から、その要素が区間内�
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
     vector<int> last(n + 1, -1);
-    ll ans = 0;
-    for (int i = 0; i < n; ++i) {
-        int x;
+    long long ans = 0;
+    for (int i = 0; i < n; i++) {
+        int x = 0;
         cin >> x;
         // 初めて x が現れる位置を i にする。左端は last[x]+1～i、右端は i～n-1。
-        ans += 1LL * (i - last[x]) * (n - i);
-        last[x] = i;
+        ans += 1LL * (i - last.at(x)) * (n - i);
+        last.at(x) = i;
     }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -5362,26 +6176,40 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
+
+struct Edge {
+    int u = 0;
+    int v = 0;
+    int weight = 0;
+};
+
+bool lighter(const Edge& a, const Edge& b) {
+    return a.weight < b.weight;
+}
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<tuple<int, int, int>> edges(n - 1);
-    for (auto &[w, u, v] : edges) {
-        cin >> u >> v >> w;
-        --u;
-        --v;
+    vector<Edge> edges(n - 1, Edge{});
+    for (int i = 0; i < n - 1; i++) {
+        cin >> edges.at(i).u >> edges.at(i).v >> edges.at(i).weight;
+        edges.at(i).u--;
+        edges.at(i).v--;
     }
-    sort(edges.begin(), edges.end());
+    sort(edges.begin(), edges.end(), lighter);
     atcoder::dsu uf(n);
-    ll ans = 0;
-    for (auto [w, u, v] : edges) {
+    long long ans = 0;
+    for (int i = 0; i < n - 1; i++) {
+        int u = edges.at(i).u;
+        int v = edges.at(i).v;
+        int w = edges.at(i).weight;
         // 今初めてつながる頂点対の最大辺は、ちょうどこの重み
         ans += 1LL * w * uf.size(u) * uf.size(v);
         uf.merge(u, v);
     }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -5420,31 +6248,32 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<ll> freq(100001);
-    ll sum = 0;
-    while (n--) {
-        int x;
+    vector<long long> freq(100001, 0);
+    long long sum = 0;
+    for (int step = 0; step < n; step++) {
+        int x = 0;
         cin >> x;
-        ++freq[x];
+        freq.at(x)++;
         sum += x;
     }
-    int q;
+    int q = 0;
     cin >> q;
-    while (q--) {
-        int b, c;
+    for (int query = 0; query < q; query++) {
+        int b = 0, c = 0;
         cin >> b >> c;
         if (b != c) {
-            sum += (c - b) * freq[b];
-            freq[c] += freq[b];
-            freq[b] = 0;
+            sum += (c - b) * freq.at(b);
+            freq.at(c) += freq.at(b);
+            freq.at(b) = 0;
         }
         cout << sum << '\n';
     }
+
+    return 0;
 }
 ```
 
@@ -5478,25 +6307,31 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, k;
+    int n = 0, k = 0;
     cin >> n >> k;
     queue<int> window;
     map<int, int> freq;
-    for (int i = 0; i < n; ++i) {
-        int x;
+    for (int i = 0; i < n; i++) {
+        int x = 0;
         cin >> x;
         window.push(x);
-        ++freq[x];
+        freq[x]++;
         if (i >= k) {
             int old = window.front();
             window.pop();
-            if (--freq[old] == 0) freq.erase(old);
+            freq.at(old)--;
+            if (freq.at(old) == 0) {
+                freq.erase(old);
+            }
         }
-        if (i + 1 >= k) cout << freq.size() << '\n';
+        if (i + 1 >= k) {
+            cout << freq.size() << '\n';
+        }
     }
+
+    return 0;
 }
 ```
 
@@ -5527,27 +6362,32 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<int> a(n);
+    vector<int> a(n, 0);
     map<int, int> left, right;
-    for (int& x : a) {
-        cin >> x;
-        ++right[x];
+    for (int i = 0; i < n; i++) {
+        cin >> a.at(i);
+        int x = a.at(i);
+        right[x]++;
     }
     int total = right.size(), best = 0;
-    for (int i = 0; i + 1 < n; ++i) {
-        int x = a[i];
-        ++left[x];
-        if (--right[x] == 0) right.erase(x);
+    for (int i = 0; i + 1 < n; i++) {
+        int x = a.at(i);
+        left[x]++;
+        right.at(x)--;
+        if (right.at(x) == 0) {
+            right.erase(x);
+        }
         int sum = left.size() + right.size();
         best = max(best, sum);
     }
     // 両方にある値だけが 2 回数えられた
     cout << best << ' ' << best - total << '\n';
+
+    return 0;
 }
 ```
 
@@ -5585,29 +6425,46 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, q;
+    int n = 0, q = 0;
     cin >> n >> q;
-    vector<int> a(n), freq(n + 1);
-    for (int& x : a) {
-        cin >> x;
-        if (x <= n) ++freq[x];
+    vector<int> a(n, 0), freq(n + 1, 0);
+    for (int i = 0; i < n; i++) {
+        cin >> a.at(i);
+        int x = a.at(i);
+        if (x <= n) {
+            freq.at(x)++;
+        }
     }
     set<int> missing;
-    for (int x = 0; x <= n; ++x)
-        if (freq[x] == 0) missing.insert(x);
+    for (int x = 0; x <= n; x++) {
+        if (freq.at(x) == 0) {
+            missing.insert(x);
+        }
+    }
 
-    while (q--) {
-        int i, x;
+    for (int query = 0; query < q; query++) {
+        int i = 0, x = 0;
         cin >> i >> x;
-        int old = a[i];
-        if (old <= n && --freq[old] == 0) missing.insert(old);
-        if (x <= n && ++freq[x] == 1) missing.erase(x);
-        a[i] = x;
+        int old = a.at(i);
+        if (old <= n) {
+            freq.at(old)--;
+            if (freq.at(old) == 0) {
+                missing.insert(old);
+            }
+        }
+        if (x <= n) {
+            freq.at(x)++;
+            if (freq.at(x) == 1) {
+                missing.erase(x);
+            }
+        }
+        a.at(i) = x;
         cout << *missing.begin() << '\n';
     }
+
+    return 0;
 }
 ```
 
@@ -5638,23 +6495,30 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, x, y;
+    int n = 0, x = 0, y = 0;
     cin >> n >> x >> y;
     int last_x = -1, last_y = -1, bad = -1;
-    ll ans = 0;
-    for (int r = 0; r < n; ++r) {
-        int v;
+    long long ans = 0;
+    for (int r = 0; r < n; r++) {
+        int v = 0;
         cin >> v;
-        if (v == x) last_x = r;
-        if (v == y) last_y = r;
-        if (v > x || v < y) bad = r;
+        if (v == x) {
+            last_x = r;
+        }
+        if (v == y) {
+            last_y = r;
+        }
+        if (v > x || v < y) {
+            bad = r;
+        }
         // 許される左端は bad < l ≤ min(last_x, last_y)
         ans += max(0, min(last_x, last_y) - bad);
     }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -5662,7 +6526,7 @@ int main() {
 
 ### 値別に出現位置を持ち、区間内の個数を調べる
 
-値 x ごとに出現位置を昇順の配列 v に保存する。[l, r) 内の個数は v 上の lower_bound(r) と lower_bound(l) のイテレータの差。全体で K 回目の位置は、存在すれば v[K−1]。
+値 x ごとに出現位置を昇順の配列 v に保存する。lower_bound で l 以上の最初の添字 a と r 以上の最初の添字 b を求めると、[l, r) 内の個数は b − a。全体で k 回目の位置は、存在すれば v.at(k - 1)。
 
 **入出力**　N Q、配列 A の後、1 l r x は [l, r) 内の x の個数、2 x k は全体で k 回目の x の位置を出力。位置は 0 始まり、k ≥ 1、該当なしは −1。N, Q, k ≤ 2×10⁵、|値| ≤ 10⁹。
 
@@ -5694,34 +6558,48 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, q;
+    int n = 0, q = 0;
     cin >> n >> q;
     map<int, vector<int>> pos;
-    for (int i = 0; i < n; ++i) {
-        int x;
+    for (int i = 0; i < n; i++) {
+        int x = 0;
         cin >> x;
         pos[x].push_back(i);
     }
-    const vector<int> empty;
-    while (q--) {
-        int t, l, r, x, k;
+    for (int query = 0; query < q; query++) {
+        int t = 0, l = 0, r = 0, x = 0, k = 0;
         cin >> t;
-        if (t == 1) cin >> l >> r >> x;
-        else cin >> x >> k;
-        // 質問にしかない値を map に追加しない
-        auto it = pos.find(x);
-        const auto& v = it == pos.end() ? empty : it->second;
         if (t == 1) {
-            auto a = lower_bound(v.begin(), v.end(), l);
-            auto b = lower_bound(v.begin(), v.end(), r);
+            cin >> l >> r >> x;
+        } else {
+            cin >> x >> k;
+        }
+        // 質問にしかない値を map に追加しない
+        if (!pos.contains(x)) {
+            if (t == 1) {
+                cout << 0 << '\n';
+            } else {
+                cout << -1 << '\n';
+            }
+            continue;
+        }
+        const vector<int>& v = pos.at(x);
+        if (t == 1) {
+            int a = lower_bound(v.begin(), v.end(), l) - v.begin();
+            int b = lower_bound(v.begin(), v.end(), r) - v.begin();
             cout << b - a << '\n';
         } else {
-            cout << (k <= (int)v.size() ? v[k - 1] : -1) << '\n';
+            if (k <= (int)v.size()) {
+                cout << v.at(k - 1) << '\n';
+            } else {
+                cout << -1 << '\n';
+            }
         }
     }
+
+    return 0;
 }
 ```
 
@@ -5751,29 +6629,33 @@ abc cabc
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    string s,t;
+    string s = "", t = "";
     cin >> s >> t;
-    vector<vector<int>> pos(26);
-    for (int i = 0; i < (int)s.size(); ++i) pos[s[i]-'a'].push_back(i);
-    ll offset = 0;
+    vector<vector<int>> pos(26, vector<int>());
+    for (int i = 0; i < (int)s.size(); i++) {
+        pos.at(s.at(i) - 'a').push_back(i);
+    }
+    long long offset = 0;
     int last = -1;
-    for (char c : t) {
-        const auto& v = pos[c-'a'];
+    for (int i = 0; i < (int)t.size(); i++) {
+        char c = t.at(i);
+        const vector<int>& v = pos.at(c - 'a');
         if (v.empty()) {
             cout << -1 << '\n';
             return 0;
         }
-        auto it = upper_bound(v.begin(), v.end(), last);
-        if (it == v.end()) {
+        int j = upper_bound(v.begin(), v.end(), last) - v.begin();
+        if (j == (int)v.size()) {
             offset += s.size();
-            it = v.begin();
+            j = 0;
         }
-        last = *it;
+        last = v.at(j);
     }
-    cout << offset+last+1 << '\n';
+    cout << offset + last + 1 << '\n';
+
+    return 0;
 }
 ```
 
@@ -5815,15 +6697,14 @@ ABC241 D では K ≤ 5。X 以下の大きい方から K 番目なら upper_bou
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int q;
+    int q = 0;
     cin >> q;
-    multiset<ll> s;
-    while (q--) {
-        int t, k;
-        ll x;
+    multiset<long long> s;
+    for (int query = 0; query < q; query++) {
+        int t = 0, k = 0;
+        long long x = 0;
         cin >> t >> x;
         if (t == 1) {
             s.insert(x);
@@ -5831,21 +6712,31 @@ int main() {
         }
         cin >> k;
         if (t == 2) {
-            auto it = s.upper_bound(x);
+            multiset<long long>::iterator it = s.upper_bound(x);
             while (k > 0 && it != s.begin()) {
-                --it;
-                --k;
+                it--;
+                k--;
             }
-            cout << (k == 0 ? *it : -1) << '\n';
+            if (k == 0) {
+                cout << *it << '\n';
+            } else {
+                cout << -1 << '\n';
+            }
         } else {
-            auto it = s.lower_bound(x);
+            multiset<long long>::iterator it = s.lower_bound(x);
             while (k > 1 && it != s.end()) {
-                ++it;
-                --k;
+                it++;
+                k--;
             }
-            cout << (it != s.end() ? *it : -1) << '\n';
+            if (it != s.end()) {
+                cout << *it << '\n';
+            } else {
+                cout << -1 << '\n';
+            }
         }
     }
+
+    return 0;
 }
 ```
 
@@ -5884,41 +6775,47 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, k, q;
+    int n = 0, k = 0, q = 0;
     cin >> n >> k >> q;
-    vector<ll> a(n);
-    multiset<ll> high, low;
-    for (int i = 0; i < n; ++i) (i < k ? high : low).insert(0);
-    ll sum = 0;
-    while (q--) {
-        int i;
-        ll x;
-        cin >> i >> x;
-        auto it = high.find(a[i]);
-        if (it != high.end()) {
-            sum -= a[i];
-            high.erase(it);
+    vector<long long> a(n, 0);
+    multiset<long long> high, low;
+    for (int i = 0; i < n; i++) {
+        if (i < k) {
+            high.insert(0);
         } else {
-            low.erase(low.find(a[i]));
+            low.insert(0);
+        }
+    }
+    long long sum = 0;
+    for (int query = 0; query < q; query++) {
+        int i = 0;
+        long long x = 0;
+        cin >> i >> x;
+        if (high.contains(a.at(i))) {
+            sum -= a.at(i);
+            high.erase(high.find(a.at(i)));
+        } else {
+            low.erase(low.find(a.at(i)));
         }
         low.insert(x);
-        a[i] = x;
+        a.at(i) = x;
         // 一旦上位を K−1 個にし、残りの最大で補う
         if ((int)high.size() == k) {
-            ll y = *high.begin();
+            long long y = *high.begin();
             high.erase(high.begin());
             low.insert(y);
             sum -= y;
         }
-        auto best = prev(low.end());
+        multiset<long long>::iterator best = prev(low.end());
         sum += *best;
         high.insert(*best);
         low.erase(best);
         cout << sum << '\n';
     }
+
+    return 0;
 }
 ```
 
@@ -5957,41 +6854,53 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
+
+void remove_best(const multiset<int>& group, multiset<int>& best) {
+    if (group.empty()) {
+        return;
+    }
+    int score = *group.rbegin();
+    // 同点の他グループを残すために 1 個だけ消す。
+    best.erase(best.find(score));
+}
+
+void add_best(const multiset<int>& group, multiset<int>& best) {
+    if (!group.empty()) {
+        best.insert(*group.rbegin());
+    }
+}
 
 int main() {
-    int n, g, q;
+    int n = 0, g = 0, q = 0;
     cin >> n >> g >> q;
-    vector<int> score(n), group(n);
-    vector<multiset<int>> members(g);
+    vector<int> score(n, 0), group(n, 0);
+    vector<multiset<int>> members(g, multiset<int>{});
     multiset<int> best;
-    for (int i = 0; i < n; ++i) {
-        cin >> score[i] >> group[i];
-        members[group[i]].insert(score[i]);
+    for (int i = 0; i < n; i++) {
+        cin >> score.at(i) >> group.at(i);
+        members.at(group.at(i)).insert(score.at(i));
     }
-    auto remove_best = [&](int j) {
-        if (!members[j].empty()) best.erase(best.find(*members[j].rbegin()));
-    };
-    auto add_best = [&](int j) {
-        if (!members[j].empty()) best.insert(*members[j].rbegin());
-    };
-    for (int j = 0; j < g; ++j) add_best(j);
+    for (int j = 0; j < g; j++) {
+        add_best(members.at(j), best);
+    }
 
-    while (q--) {
-        int i, to;
+    for (int query = 0; query < q; query++) {
+        int i = 0, to = 0;
         cin >> i >> to;
-        int from = group[i];
+        int from = group.at(i);
         if (from != to) {
-            remove_best(from);
-            remove_best(to);
-            members[from].erase(members[from].find(score[i]));
-            members[to].insert(score[i]);
-            group[i] = to;
-            add_best(from);
-            add_best(to);
+            remove_best(members.at(from), best);
+            remove_best(members.at(to), best);
+            members.at(from).erase(members.at(from).find(score.at(i)));
+            members.at(to).insert(score.at(i));
+            group.at(i) = to;
+            add_best(members.at(from), best);
+            add_best(members.at(to), best);
         }
         cout << *best.begin() << '\n';
     }
+
+    return 0;
 }
 ```
 
@@ -6029,26 +6938,32 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, q;
+    int n = 0, q = 0;
     cin >> n >> q;
-    vector<set<int>> box(n);
-    for (auto& s : box) {
-        int c;
+    vector<set<int>> box(n, set<int>{});
+    for (int i = 0; i < n; i++) {
+        int c = 0;
         cin >> c;
-        s.insert(c);
+        box.at(i).insert(c);
     }
-    while (q--) {
-        int a, b;
+    for (int query = 0; query < q; query++) {
+        int a = 0, b = 0;
         cin >> a >> b;
         // 和集合の結果を b に残す。入れ物の交換は定数時間。
-        if (box[a].size() > box[b].size()) box[a].swap(box[b]);
-        for (int c : box[a]) box[b].insert(c);
-        box[a].clear();
-        cout << box[b].size() << '\n';
+        if (box.at(a).size() > box.at(b).size()) {
+            box.at(a).swap(box.at(b));
+        }
+        for (set<int>::iterator it = box.at(a).begin(); it != box.at(a).end(); it++) {
+            int color = *it;
+            box.at(b).insert(color);
+        }
+        box.at(a).clear();
+        cout << box.at(b).size() << '\n';
     }
+
+    return 0;
 }
 ```
 
@@ -6069,23 +6984,23 @@ int main() {
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
-    int N;
+int main() {
+    int N = 0;
     cin >> N;
-    vector<int> A(N);
-    for(int i = 0;i < N;i++){
+    vector<int> A(N, 0);
+    for (int i = 0; i < N; i++) {
         cin >> A.at(i);
     }
     sort(A.begin(), A.end());
-    do{
-        for(int i = 0;i < N;i++){
-            if(i > 0){
+    do {
+        for (int i = 0; i < N; i++) {
+            if (i > 0) {
                 cout << " ";
             }
             cout << A.at(i);
         }
-        cout << endl;
-    }while(next_permutation(A.begin(), A.end()));
+        cout << '\n';
+    } while (next_permutation(A.begin(), A.end()));
     return 0;
 }
 ```
@@ -6108,28 +7023,30 @@ int main(){
 using namespace std;
 
 // long long で安全な目安　N × 移動費用の絶対値の最大値 ≤ 2⁶³−1
-int main(){
-    int N;
+int main() {
+    int N = 0;
     cin >> N;
-    vector<vector<long long>> C(N, vector<long long>(N));
-    for(auto &row : C){
-        for(long long &x : row){
-            cin >> x;
+    vector<vector<long long>> C(N, vector<long long>(N, 0));
+    for (int i = 0; i < N; i++) {
+        for (int j = 0; j < N; j++) {
+            cin >> C.at(i).at(j);
         }
     }
-    vector<int> order(N);
+    vector<int> order(N, 0);
     iota(order.begin(), order.end(), 0);
-    optional<long long> best;
-    do{
-        long long cost = C[order.back()][0]; // 帰りの費用
-        for(int i = 1;i < N;i++){
-            cost += C[order[i-1]][order[i]];
+    long long best = 0;
+    bool found = false;
+    do {
+        long long cost = C.at(order.back()).at(0); // 帰りの費用
+        for (int i = 1; i < N; i++) {
+            cost += C.at(order.at(i - 1)).at(order.at(i));
         }
-        if(!best || cost < *best){
+        if (!found || cost < best) {
+            found = true;
             best = cost;
         }
-    }while(next_permutation(order.begin()+1, order.end()));
-    cout << *best << endl;
+    } while (next_permutation(order.begin() + 1, order.end()));
+    cout << best << '\n';
     return 0;
 }
 ```
@@ -6142,43 +7059,45 @@ int main(){
 using namespace std;
 
 // 128ビット整数を10進数で出力するための変換
-string decimal(__int128 value){
+string decimal(__int128 value) {
     bool negative = value < 0;
-    string digits;
-    do{
+    string digits = "";
+    do {
         int digit = static_cast<int>(value % 10);
         digits.push_back('0' + abs(digit));
         value /= 10;
-    }while(value != 0);
-    if(negative){
+    } while (value != 0);
+    if (negative) {
         digits.push_back('-');
     }
     reverse(digits.begin(), digits.end());
     return digits;
 }
 
-int main(){
-    int N;
+int main() {
+    int N = 0;
     cin >> N;
-    vector<vector<long long>> C(N, vector<long long>(N));
-    for(auto &row : C){
-        for(long long &x : row){
-            cin >> x;
+    vector<vector<long long>> C(N, vector<long long>(N, 0));
+    for (int i = 0; i < N; i++) {
+        for (int j = 0; j < N; j++) {
+            cin >> C.at(i).at(j);
         }
     }
-    vector<int> order(N);
+    vector<int> order(N, 0);
     iota(order.begin(), order.end(), 0);
-    optional<__int128> best;
-    do{
-        __int128 cost = C[order.back()][0]; // 帰りの費用
-        for(int i = 1;i < N;i++){
-            cost += C[order[i-1]][order[i]];
+    __int128 best = 0;
+    bool found = false;
+    do {
+        __int128 cost = C.at(order.back()).at(0); // 帰りの費用
+        for (int i = 1; i < N; i++) {
+            cost += C.at(order.at(i - 1)).at(order.at(i));
         }
-        if(!best || cost < *best){
+        if (!found || cost < best) {
+            found = true;
             best = cost;
         }
-    }while(next_permutation(order.begin()+1, order.end()));
-    cout << decimal(*best) << endl;
+    } while (next_permutation(order.begin() + 1, order.end()));
+    cout << decimal(best) << '\n';
     return 0;
 }
 ```
@@ -6214,23 +7133,24 @@ int main(){
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
     vector<int> st;
-    while (n--) {
-        int x;
+    for (int step = 0; step < n; step++) {
+        int x = 0;
         cin >> x;
         // x はこれから積む値。合体すると一つ前とも一致し得る。
         while (!st.empty() && st.back() == x) {
             st.pop_back();
-            ++x;
+            x++;
         }
         st.push_back(x);
     }
     cout << st.size() << '\n';
+
+    return 0;
 }
 ```
 
@@ -6260,22 +7180,26 @@ ae)f(g
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    string s, out;
+    string s = "", out = "";
     cin >> s;
     vector<int> open;
-    for (char c : s) {
+    for (int i = 0; i < (int)s.size(); i++) {
+        char c = s.at(i);
         if (c == ')' && !open.empty()) {
-            out.resize(open.back());  // 対応する '(' を積む前まで戻す
+            out.resize(open.back()); // 対応する '(' を積む前まで戻す
             open.pop_back();
         } else {
-            if (c == '(') open.push_back(out.size());
+            if (c == '(') {
+                open.push_back(out.size());
+            }
             out += c;
         }
     }
     cout << out << '\n';
+
+    return 0;
 }
 ```
 
@@ -6310,27 +7234,32 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<pair<ll, int>> st;  // 最大値と、その値を取る左端の個数
-    ll sum = 0;
-    while (n--) {
-        ll h;
+    vector<pair<long long, int>> st; // 最大値と、その値を取る左端の個数
+    long long sum = 0;
+    for (int step = 0; step < n; step++) {
+        long long h = 0;
         cin >> h;
-        int count = 1;  // 新しい要素だけの区間
-        while (!st.empty() && st.back().first <= h) {
-            auto [old, k] = st.back();
+        int count = 1; // 新しい要素だけの区間
+        while (!st.empty()) {
+            long long old = st.back().first;
+            if (old > h) {
+                break;
+            }
+            int k = st.back().second;
             st.pop_back();
             sum -= old * k;
             count += k;
         }
-        st.emplace_back(h, count);
+        st.push_back({h, count});
         sum += h * count;
         cout << sum << '\n';
     }
+
+    return 0;
 }
 ```
 
@@ -6362,15 +7291,16 @@ C++の整数除算は0方向への丸め。正の除数に対し、負の余り�
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    ll a, b;
+    long long a = 0, b = 0;
     cin >> a >> b;
-    ll q = a / b, r = a % b;
-    ll floor_q = q - (r < 0);
-    ll ceil_q = q + (r > 0);
+    long long q = a / b, r = a % b;
+    long long floor_q = q - (r < 0);
+    long long ceil_q = q + (r > 0);
     cout << floor_q << ' ' << ceil_q << '\n';
+
+    return 0;
 }
 ```
 
@@ -6400,27 +7330,31 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    ll a;
-    string s;
+    long long a = 0;
+    string s = "";
     cin >> a >> s;
-    s.erase(s.end() - 3);  // 小数点だけを除くと 100 倍の整数
-    ll b100 = stoll(s);
+    s.erase(s.end() - 3); // 小数点だけを除くと 100 倍の整数
+    long long b100 = stoll(s);
     __int128 product = (__int128)a * b100;
     if (product > (__int128)1'000'000'000'000'000'000LL * 100) {
         cout << -1 << '\n';
         return 0;
     }
 
-    ll ok = 0, ng = 1'000'000'001;
+    long long ok = 0, ng = 1'000'000'001;
     while (ng - ok > 1) {
-        ll mid = (ok + ng) / 2;
-        if ((__int128)mid * mid * 100 <= product) ok = mid;
-        else ng = mid;
+        long long mid = (ok + ng) / 2;
+        if ((__int128)mid * mid * 100 <= product) {
+            ok = mid;
+        } else {
+            ng = mid;
+        }
     }
     cout << ok << '\n';
+
+    return 0;
 }
 ```
 
@@ -6450,18 +7384,19 @@ q = ⌊N/l⌋ とすると ⌊N/i⌋ が q になる区間は右端 ⌊N/q⌋ �
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    ll n;
+    long long n = 0;
     cin >> n;
-    ll ans = 0;
-    for (ll l = 1; l <= n; ) {
-        ll q = n / l, r = n / q;
-        ans += (r - l + 1) * q;  // [l, r] では商が変わらない
+    long long ans = 0;
+    for (long long l = 1; l <= n;) {
+        long long q = n / l, r = n / q;
+        ans += (r - l + 1) * q; // [l, r] では商が変わらない
         l = r + 1;
     }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -6502,32 +7437,44 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
-unsigned op(unsigned a, unsigned b) { return a | b; }
-unsigned e() { return 0; }
-unsigned bit(char c) { return 1u << (c - 'a'); }
+// 英小文字を 1 ビットずつに割り当て、OR で区間内の文字を集める。
+unsigned op(unsigned a, unsigned b) {
+    return a | b;
+}
+
+unsigned e() {
+    return 0;
+}
+
+unsigned bit(char c) {
+    return 1u << (c - 'a');
+}
 
 int main() {
-    string s;
-    int q;
+    string s = "";
+    int q = 0;
     cin >> s >> q;
-    vector<unsigned> masks;
-    for (char c : s) masks.push_back(bit(c));
+    vector<unsigned> masks(s.size(), 0);
+    for (int i = 0; i < (int)s.size(); i++) {
+        masks.at(i) = bit(s.at(i));
+    }
     atcoder::segtree<unsigned, op, e> seg(masks);
-    while (q--) {
-        int t, l;
+    for (int query = 0; query < q; query++) {
+        int t = 0, l = 0;
         cin >> t >> l;
         if (t == 1) {
-            char c;
+            char c = ' ';
             cin >> c;
             seg.set(l, bit(c));
         } else {
-            int r;
+            int r = 0;
             cin >> r;
             cout << popcount(seg.prod(l, r)) << '\n';
         }
     }
+
+    return 0;
 }
 ```
 
@@ -6567,52 +7514,62 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
 struct Node {
     int first = -1, count1 = 0;
     int second = -1, count2 = 0;
 };
 
-Node e() { return {}; }
+Node e() {
+    return {};
+}
 
-Node op(Node a, Node b) {
-    Node res;
-    auto put = [&](int x, int count) {
-        if (count == 0) return;
-        if (x > res.first) {
-            res = {x, count, res.first, res.count1};
-        } else if (x == res.first) {
-            res.count1 += count;
-        } else if (x > res.second) {
-            res.second = x;
-            res.count2 = count;
-        } else if (x == res.second) {
-            res.count2 += count;
-        }
-    };
-    put(a.first, a.count1);
-    put(a.second, a.count2);
-    put(b.first, b.count1);
-    put(b.second, b.count2);
+void put(Node& res, int x, int count) {
+    if (count == 0) {
+        return;
+    }
+    if (x > res.first) {
+        res = {x, count, res.first, res.count1};
+    } else if (x == res.first) {
+        res.count1 += count;
+    } else if (x > res.second) {
+        res.second = x;
+        res.count2 = count;
+    } else if (x == res.second) {
+        res.count2 += count;
+    }
+}
+
+// 左右から 2 種類ずつ受け取り、同じ値の個数をまとめる。
+Node op(const Node& a, const Node& b) {
+    Node res = e();
+    put(res, a.first, a.count1);
+    put(res, a.second, a.count2);
+    put(res, b.first, b.count1);
+    put(res, b.second, b.count2);
     return res;
 }
 
 int main() {
-    int n, q;
+    int n = 0, q = 0;
     cin >> n >> q;
-    vector<Node> v(n);
-    for (Node& s : v) {
-        cin >> s.first;
-        s.count1 = 1;
+    vector<Node> v(n, e());
+    for (int i = 0; i < n; i++) {
+        cin >> v.at(i).first;
+        v.at(i).count1 = 1;
     }
     atcoder::segtree<Node, op, e> seg(v);
-    while (q--) {
-        int t, i, x;
+    for (int query = 0; query < q; query++) {
+        int t = 0, i = 0, x = 0;
         cin >> t >> i >> x;
-        if (t == 1) seg.set(i, Node{x, 1});
-        else cout << seg.prod(i, x).count2 << '\n';
+        if (t == 1) {
+            seg.set(i, Node{x, 1});
+        } else {
+            cout << seg.prod(i, x).count2 << '\n';
+        }
     }
+
+    return 0;
 }
 ```
 
@@ -6654,36 +7611,56 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
-int op(int x, int y) { return x + y; }
-int e() { return 0; }
+int op(int x, int y) {
+    return x + y;
+}
+
+int e() {
+    return 0;
+}
+
+struct LessThan {
+    int k = 1;
+
+    bool operator()(int count) const {
+        return count < k;
+    }
+};
 
 int main() {
-    int n, q;
-    string s;
+    int n = 0, q = 0;
+    string s = "";
     cin >> n >> q >> s;
-    vector<int> a(n);
-    for (int i = 0; i < n; ++i) a[i] = s[i] - '0';
+    vector<int> a(n, 0);
+    for (int i = 0; i < n; i++) {
+        a.at(i) = s.at(i) - '0';
+    }
     atcoder::segtree<int, op, e> seg(a);
-    while (q--) {
-        int t, i, k;
+    for (int query = 0; query < q; query++) {
+        int t = 0, i = 0, k = 0;
         cin >> t >> i;
         if (t == 3) {
             seg.set(i, 1 - seg.get(i));
             continue;
         }
         cin >> k;
-        auto less_than_k = [k](int count) { return count < k; };
+        // 空区間の和 0 は k 未満。k 個目の空席を含む直前まで伸ばす。
+        LessThan less_than_k{k};
         if (t == 1) {
             int r = seg.max_right(i, less_than_k);
-            cout << (r == n ? -1 : r) << '\n';
+            if (r == n) {
+                r = -1;
+            }
+            cout << r << '\n';
         } else {
             // [l, i) の左にもう 1 席足すと初めて k に達する
             int l = seg.min_left(i, less_than_k);
             cout << l - 1 << '\n';
         }
     }
+
+    return 0;
 }
 ```
 
@@ -6717,26 +7694,47 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
-int op(int x, int y) { return x + y; }
-int e() { return 0; }
+int op(int x, int y) {
+    return x + y;
+}
+
+int e() {
+    return 0;
+}
+
+struct LessThan {
+    int k = 1;
+
+    bool operator()(int count) const {
+        return count < k;
+    }
+};
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<int> p(n), ans(n);
-    for (int& k : p) cin >> k;
+    vector<int> p(n, 0), ans(n, 0);
+    for (int i = 0; i < n; i++) {
+        cin >> p.at(i);
+    }
     atcoder::segtree<int, op, e> free_pos(vector<int>(n, 1));
-    for (int i = n - 1; i >= 0; --i) {
-        int k = p[i];
+    for (int i = n - 1; i >= 0; i--) {
+        int k = p.at(i);
         // 空きが k 個になる直前までの長さが、置く位置の 0 始まりの添字
-        int j = free_pos.max_right(0, [k](int sum) { return sum < k; });
-        ans[j] = i + 1;
+        int j = free_pos.max_right(0, LessThan{k});
+        ans.at(j) = i + 1;
         free_pos.set(j, 0);
     }
-    for (int i = 0; i < n; ++i)
-        cout << ans[i] << (i + 1 == n ? '\n' : ' ');
+    for (int i = 0; i < n; i++) {
+        if (i > 0) {
+            cout << ' ';
+        }
+        cout << ans.at(i);
+    }
+    cout << '\n';
+
+    return 0;
 }
 ```
 
@@ -6772,19 +7770,25 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
 int main() {
-    string s, t;
+    string s = "", t = "";
     cin >> s >> t;
     int n = s.size();
-    auto z = atcoder::z_algorithm(t+'#'+s+s);
+    // 区切り文字を挟み、各回転位置で先頭との一致長を求める。
+    vector<int> z = atcoder::z_algorithm(t + '#' + s + s);
     bool found = false;
-    for (int k = 0; k < n; ++k) if (z[n+1+k] >= n) {
-        cout << k << '\n';
-        found = true;
+    for (int k = 0; k < n; k++) {
+        if (z.at(n + 1 + k) >= n) {
+            cout << k << '\n';
+            found = true;
+        }
     }
-    if (!found) cout << -1 << '\n';
+    if (!found) {
+        cout << -1 << '\n';
+    }
+
+    return 0;
 }
 ```
 
@@ -6819,24 +7823,30 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
-    string t;
+    int n = 0;
+    string t = "";
     cin >> n >> t;
-    string a = t.substr(0,n), b = t.substr(n);
+    string a = t.substr(0, n), b = t.substr(n);
     reverse(b.begin(), b.end());
-    auto ab = atcoder::z_algorithm(a+b);
-    auto ba = atcoder::z_algorithm(b+a);
-    for (int i = 0; i <= n; ++i) {
+    // z[i] は先頭と位置 i からの共通接頭辞の長さ。
+    vector<int> ab = atcoder::z_algorithm(a + b);
+    vector<int> ba = atcoder::z_algorithm(b + a);
+    for (int i = 0; i <= n; i++) {
         // A の先頭 i 文字 ≡ B の末尾 i 文字。残る n-i 文字は逆の関係。
-        if (i > 0 && ab[2*n-i] < i) continue;
-        if (i < n && ba[n+i] < n-i) continue;
-        cout << i << '\n' << t.substr(0,i) + t.substr(n+i) << '\n';
+        if (i > 0 && ab.at(2 * n - i) < i) {
+            continue;
+        }
+        if (i < n && ba.at(n + i) < n - i) {
+            continue;
+        }
+        cout << i << '\n' << t.substr(0, i) + t.substr(n + i) << '\n';
         return 0;
     }
     cout << -1 << '\n';
+
+    return 0;
 }
 ```
 
@@ -6873,33 +7883,48 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, m;
+    int n = 0, m = 0;
     cin >> n >> m;
-    vector<vector<pair<int, int>>> g(n);
-    while (m--) {
-        int u, v, w;
+    vector<vector<pair<int, int>>> g(n, vector<pair<int, int>>());
+    for (int i = 0; i < m; i++) {
+        int u = 0, v = 0, w = 0;
         cin >> u >> v >> w;
-        g[u].emplace_back(v, w);
+        g.at(u).push_back({v, w});
     }
     vector<int> dist(n, n);
     deque<pair<int, int>> dq;
-    dist[0] = 0;
-    dq.emplace_back(0, 0);
+    dist.at(0) = 0;
+    dq.push_back({0, 0});
     while (!dq.empty()) {
-        auto [d, u] = dq.front();
+        int d = dq.front().first;
+        int u = dq.front().second;
         dq.pop_front();
-        if (d != dist[u]) continue;  // より安い経路が見つかった。
-        for (auto [v, w] : g[u]) {
-            if (d + w >= dist[v]) continue;
-            dist[v] = d + w;
-            if (w == 0) dq.emplace_front(d, v);
-            else dq.emplace_back(d + 1, v);
+        if (d != dist.at(u)) {
+            continue; // より安い経路が見つかった。
+        }
+        for (int j = 0; j < int(g.at(u).size()); j++) {
+            int v = g.at(u).at(j).first;
+            int w = g.at(u).at(j).second;
+            if (d + w >= dist.at(v)) {
+                continue;
+            }
+            dist.at(v) = d + w;
+            if (w == 0) {
+                dq.push_front({d, v});
+            } else {
+                dq.push_back({d + 1, v});
+            }
         }
     }
-    cout << (dist.back() == n ? -1 : dist.back()) << '\n';
+    if (dist.back() == n) {
+        cout << -1 << '\n';
+    } else {
+        cout << dist.back() << '\n';
+    }
+
+    return 0;
 }
 ```
 
@@ -6920,20 +7945,20 @@ int main() {
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
-    long long N;
+int main() {
+    long long N = 0;
     cin >> N;
-    for(long long x = 2;x <= N/x;x++){
+    for (long long x = 2; x <= N / x; x++) {
         int cnt = 0;
-        while(N % x == 0){
+        while (N % x == 0) {
             N /= x;
             cnt++;
         }
-        if(cnt > 0){
+        if (cnt > 0) {
             cout << x << ' ' << cnt << '\n';
         }
     }
-    if(N > 1){
+    if (N > 1) {
         cout << N << " 1\n";
     }
     return 0;
@@ -6955,22 +7980,22 @@ int main(){
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
-    long long N;
+int main() {
+    long long N = 0;
     cin >> N;
     long long ans = 1;
-    for(long long x = 2;x <= N/x;x++){
+    for (long long x = 2; x <= N / x; x++) {
         int e = 0;
-        while(N % x == 0){
+        while (N % x == 0) {
             N /= x;
             e++;
         }
-        ans *= e+1;
+        ans *= e + 1;
     }
-    if(N > 1){
+    if (N > 1) {
         ans *= 2; // 残った素因数の指数は1
     }
-    cout << ans << endl;
+    cout << ans << '\n';
     return 0;
 }
 ```
@@ -7002,37 +8027,48 @@ int main(){
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<int> a(n);
-    for (int &x : a) cin >> x;
-    int m = *max_element(a.begin(), a.end());
-    vector<int> prime(m + 1), freq(m + 1);
-    for (int p = 2; p <= m; ++p) if (!prime[p]) {
-        for (int j = p; j <= m; j += p) prime[j] = p;
+    vector<int> a(n, 0);
+    for (int i = 0; i < n; i++) {
+        cin >> a.at(i);
     }
-    ll ans = 0, zeros = 0;
-    for (int x : a) {
+    int m = *max_element(a.begin(), a.end());
+    vector<int> prime(m + 1, 0), freq(m + 1, 0);
+    for (int p = 2; p <= m; p++) {
+        if (!prime.at(p)) {
+            for (int j = p; j <= m; j += p) {
+                prime.at(j) = p;
+            }
+        }
+    }
+    long long ans = 0, zeros = 0;
+    for (int i = 0; i < n; i++) {
+        int x = a.at(i);
         if (x == 0) {
-            ++zeros;
+            zeros++;
             continue;
         }
         int key = 1;
         while (x > 1) {
-            int p = prime[x], parity = 0;
+            int p = prime.at(x), parity = 0;
             while (x % p == 0) {
                 x /= p;
                 parity ^= 1;
             }
-            if (parity) key *= p;
+            if (parity) {
+                key *= p;
+            }
         }
-        ans += freq[key]++;
+        ans += freq.at(key);
+        freq.at(key)++;
     }
     ans += zeros * (n - zeros) + zeros * (zeros - 1) / 2;
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -7062,21 +8098,28 @@ N!に含まれる素数pの指数は、Nをp、p²、…で割った商の和。
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<bool> composite(n + 1);
-    ll ans = 1;
-    for (int p = 2; p <= n; ++p) if (!composite[p]) {
-        for (int j = 2 * p; j <= n; j += p) composite[j] = true;
-        int e = 0;
-        // p の累乗を掛ける代わりに N の方を繰り返し割る
-        for (int q = n / p; q; q /= p) e += q;
-        ans = ans * (e + 1) % 1'000'000'007;
+    vector<bool> composite(n + 1, false);
+    long long ans = 1;
+    for (int p = 2; p <= n; p++) {
+        if (!composite.at(p)) {
+            for (int j = 2 * p; j <= n; j += p) {
+                composite.at(j) = true;
+            }
+            int e = 0;
+            // p の累乗を掛ける代わりに N の方を繰り返し割る
+            for (int q = n / p; q; q /= p) {
+                e += q;
+            }
+            ans = ans * (e + 1) % 1'000'000'007;
+        }
     }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -7095,22 +8138,26 @@ int main() {
 #include <bits/stdc++.h>
 using namespace std;
 
-bool is_prime(long long N){
-    if(N < 2){
+bool is_prime(long long N) {
+    if (N < 2) {
         return false;
     }
-    for(long long x = 2;x <= N/x;x++){
-        if(N % x == 0){
+    for (long long x = 2; x <= N / x; x++) {
+        if (N % x == 0) {
             return false;
         }
     }
     return true;
 }
 
-int main(){
-    long long N;
+int main() {
+    long long N = 0;
     cin >> N;
-    cout << (is_prime(N) ? "Yes" : "No") << endl;
+    if (is_prime(N)) {
+        cout << "Yes" << '\n';
+    } else {
+        cout << "No" << '\n';
+    }
     return 0;
 }
 ```
@@ -7147,21 +8194,40 @@ int main(){
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
+
+struct Fraction {
+    long long a = 0, b = 0;
+    int id = 0;
+};
+
+bool larger(const Fraction& p, const Fraction& q) {
+    // 割り算の丸めを防ぎ、掛け算の前に型を広げる。
+    __int128 x = (__int128)p.a * q.b;
+    __int128 y = (__int128)q.a * p.b;
+    if (x == y) {
+        return p.id < q.id;
+    }
+    return x > y;
+}
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<ll> a(n), b(n);
-    vector<int> order(n);
-    iota(order.begin(), order.end(), 0);
-    for (int i = 0; i < n; ++i) cin >> a[i] >> b[i];
-    sort(order.begin(), order.end(), [&](int i, int j) {
-        __int128 x = (__int128)a[i] * b[j], y = (__int128)a[j] * b[i];
-        return x == y ? i < j : x > y;
-    });
-    for (int i = 0; i < n; ++i) cout << (i ? " " : "") << order[i]+1;
+    vector<Fraction> fractions(n);
+    for (int i = 0; i < n; i++) {
+        cin >> fractions.at(i).a >> fractions.at(i).b;
+        fractions.at(i).id = i + 1;
+    }
+    sort(fractions.begin(), fractions.end(), larger);
+    for (int i = 0; i < n; i++) {
+        if (i > 0) {
+            cout << ' ';
+        }
+        cout << fractions.at(i).id;
+    }
     cout << '\n';
+
+    return 0;
 }
 ```
 
@@ -7194,18 +8260,25 @@ abbab
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
+
+bool concat_less(const string& x, const string& y) {
+    return x + y < y + x; // 同じ連結結果なら同順位
+}
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<string> a(n);
-    for (auto& s : a) cin >> s;
-    sort(a.begin(),a.end(),[](const string& x, const string& y) {
-        return x+y < y+x;  // 同じ連結結果なら同順位
-    });
-    for (const auto& s : a) cout << s;
+    vector<string> a(n, "");
+    for (int i = 0; i < (int)a.size(); i++) {
+        cin >> a.at(i);
+    }
+    sort(a.begin(), a.end(), concat_less);
+    for (int i = 0; i < n; i++) {
+        cout << a.at(i);
+    }
     cout << '\n';
+
+    return 0;
 }
 ```
 
@@ -7232,15 +8305,16 @@ using namespace std;
 // N >= 1、cost >= 0（各辺のコストはlong long）
 // 出力: 頂点1から各頂点への最短距離。到達不可は-1
 // long long で安全な目安　N × 辺の最大コスト ≤ 2⁶³−1（次の辺を足す分も含む）
-int main(){
-    int N, M;
+int main() {
+    int N = 0, M = 0;
     cin >> N >> M;
-    vector<vector<pair<int, long long>>> G(N);
-    for(int i = 0;i < M;i++){
-        int a, b;
-        long long cost;
+    vector<vector<pair<int, long long>>> G(N, vector<pair<int, long long>>());
+    for (int i = 0; i < M; i++) {
+        int a = 0, b = 0;
+        long long cost = 0;
         cin >> a >> b >> cost;
-        a--; b--;
+        a--;
+        b--;
         G.at(a).push_back({b, cost});
         // 無向グラフなら次の行も有効にする
         // G.at(b).push_back({a, cost});
@@ -7250,23 +8324,29 @@ int main(){
     priority_queue<State, vector<State>, greater<State>> Q;
     dist.at(0) = 0;
     Q.push({0, 0});
-    while(!Q.empty()){
-        auto [d, v] = Q.top();
+    while (!Q.empty()) {
+        long long d = Q.top().first;
+        int v = Q.top().second; // pop の前に両方取り出す
         Q.pop();
-        if(d != dist.at(v)){
+        if (d != dist.at(v)) {
             continue;
         }
-        for(const auto& [to, cost] : G.at(v)){
-            auto candidate = d + cost;
-            if(dist.at(to) == -1 || candidate < dist.at(to)){
+        for (int i = 0; i < (int)G.at(v).size(); i++) {
+            int to = G.at(v).at(i).first;
+            long long cost = G.at(v).at(i).second;
+            long long candidate = d + cost;
+            if (dist.at(to) == -1 || candidate < dist.at(to)) {
                 dist.at(to) = candidate;
                 Q.push({dist.at(to), to});
             }
         }
     }
-    for(auto d : dist){
+    for (int i = 0; i < N; i++) {
+        long long d = dist.at(i);
         cout << d << '\n';
     }
+
+    return 0;
 }
 ```
 
@@ -7278,15 +8358,15 @@ int main(){
 using namespace std;
 
 // 128ビット整数を10進数で出力するための変換
-string decimal(__int128 value){
+string decimal(__int128 value) {
     bool negative = value < 0;
-    string digits;
-    do{
+    string digits = "";
+    do {
         int digit = static_cast<int>(value % 10);
         digits.push_back('0' + abs(digit));
         value /= 10;
-    }while(value != 0);
-    if(negative){
+    } while (value != 0);
+    if (negative) {
         digits.push_back('-');
     }
     reverse(digits.begin(), digits.end());
@@ -7296,15 +8376,16 @@ string decimal(__int128 value){
 // 入力: N M、続いてM本の有向辺 a b cost (頂点は1始まり)
 // N >= 1、cost >= 0（各辺のコストはlong long）
 // 出力: 頂点1から各頂点への最短距離。到達不可は-1
-int main(){
-    int N, M;
+int main() {
+    int N = 0, M = 0;
     cin >> N >> M;
-    vector<vector<pair<int, long long>>> G(N);
-    for(int i = 0;i < M;i++){
-        int a, b;
-        long long cost;
+    vector<vector<pair<int, long long>>> G(N, vector<pair<int, long long>>());
+    for (int i = 0; i < M; i++) {
+        int a = 0, b = 0;
+        long long cost = 0;
         cin >> a >> b >> cost;
-        a--; b--;
+        a--;
+        b--;
         G.at(a).push_back({b, cost});
         // 無向グラフなら次の行も有効にする
         // G.at(b).push_back({a, cost});
@@ -7314,23 +8395,29 @@ int main(){
     priority_queue<State, vector<State>, greater<State>> Q;
     dist.at(0) = 0;
     Q.push({0, 0});
-    while(!Q.empty()){
-        auto [d, v] = Q.top();
+    while (!Q.empty()) {
+        __int128 d = Q.top().first;
+        int v = Q.top().second; // pop の前に両方取り出す
         Q.pop();
-        if(d != dist.at(v)){
+        if (d != dist.at(v)) {
             continue;
         }
-        for(const auto& [to, cost] : G.at(v)){
-            auto candidate = d + cost;
-            if(dist.at(to) == -1 || candidate < dist.at(to)){
+        for (int i = 0; i < (int)G.at(v).size(); i++) {
+            int to = G.at(v).at(i).first;
+            long long cost = G.at(v).at(i).second;
+            __int128 candidate = d + cost;
+            if (dist.at(to) == -1 || candidate < dist.at(to)) {
                 dist.at(to) = candidate;
                 Q.push({dist.at(to), to});
             }
         }
     }
-    for(auto d : dist){
+    for (int i = 0; i < N; i++) {
+        __int128 d = dist.at(i);
         cout << decimal(d) << '\n';
     }
+
+    return 0;
 }
 ```
 
@@ -7354,16 +8441,16 @@ int main(){
 using namespace std;
 
 // long long で安全な目安　N × 辺の最大コスト ≤ 2⁶³−1（次の辺を足す分も含む）
-int main(){
+int main() {
     // N M、M本の有向辺 a b cost。頂点は1始まり、N ≥ 1
-    int N, M;
+    int N = 0, M = 0;
     cin >> N >> M;
-    vector<vector<pair<int, long long>>> G(N);
-    for(int i = 0;i < M;i++){
-        int a, b;
-        long long cost;
+    vector<vector<pair<int, long long>>> G(N, vector<pair<int, long long>>());
+    for (int i = 0; i < M; i++) {
+        int a = 0, b = 0;
+        long long cost = 0;
         cin >> a >> b >> cost;
-        G.at(a-1).push_back({b-1, cost});
+        G.at(a - 1).push_back({b - 1, cost});
     }
     vector<long long> dist(N, -1);
     vector<int> parent(N, -1);
@@ -7371,35 +8458,40 @@ int main(){
     priority_queue<State, vector<State>, greater<State>> Q;
     dist.at(0) = 0;
     Q.push({0, 0});
-    while(!Q.empty()){
-        auto [d, v] = Q.top();
+    while (!Q.empty()) {
+        long long d = Q.top().first;
+        int v = Q.top().second; // pop の前に両方取り出す
         Q.pop();
-        if(d != dist.at(v)){
+        if (d != dist.at(v)) {
             continue;
         }
-        for(const auto& [to, cost] : G.at(v)){
-            auto candidate = d + cost;
-            if(dist.at(to) == -1 || candidate < dist.at(to)){
+        for (int i = 0; i < (int)G.at(v).size(); i++) {
+            int to = G.at(v).at(i).first;
+            long long cost = G.at(v).at(i).second;
+            long long candidate = d + cost;
+            if (dist.at(to) == -1 || candidate < dist.at(to)) {
                 dist.at(to) = candidate;
                 parent.at(to) = v;
                 Q.push({dist.at(to), to});
             }
         }
     }
-    if(dist.at(N-1) == -1){
-        cout << -1 << endl;
+    if (dist.at(N - 1) == -1) {
+        cout << -1 << '\n';
         return 0;
     }
     vector<int> path;
-    for(int v = N-1;v != -1;v = parent.at(v)){
-        path.push_back(v+1);
+    for (int v = N - 1; v != -1; v = parent.at(v)) {
+        path.push_back(v + 1);
     }
     reverse(path.begin(), path.end());
-    for(int i = 0;i < (int)path.size();i++){
-        if(i > 0) cout << " ";
+    for (int i = 0; i < (int)path.size(); i++) {
+        if (i > 0) {
+            cout << " ";
+        }
         cout << path.at(i);
     }
-    cout << endl;
+    cout << '\n';
     return 0;
 }
 ```
@@ -7411,16 +8503,16 @@ int main(){
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
+int main() {
     // N M、M本の有向辺 a b cost。頂点は1始まり、N ≥ 1
-    int N, M;
+    int N = 0, M = 0;
     cin >> N >> M;
-    vector<vector<pair<int, long long>>> G(N);
-    for(int i = 0;i < M;i++){
-        int a, b;
-        long long cost;
+    vector<vector<pair<int, long long>>> G(N, vector<pair<int, long long>>());
+    for (int i = 0; i < M; i++) {
+        int a = 0, b = 0;
+        long long cost = 0;
         cin >> a >> b >> cost;
-        G.at(a-1).push_back({b-1, cost});
+        G.at(a - 1).push_back({b - 1, cost});
     }
     vector<__int128> dist(N, -1);
     vector<int> parent(N, -1);
@@ -7428,35 +8520,40 @@ int main(){
     priority_queue<State, vector<State>, greater<State>> Q;
     dist.at(0) = 0;
     Q.push({0, 0});
-    while(!Q.empty()){
-        auto [d, v] = Q.top();
+    while (!Q.empty()) {
+        __int128 d = Q.top().first;
+        int v = Q.top().second; // pop の前に両方取り出す
         Q.pop();
-        if(d != dist.at(v)){
+        if (d != dist.at(v)) {
             continue;
         }
-        for(const auto& [to, cost] : G.at(v)){
-            auto candidate = d + cost;
-            if(dist.at(to) == -1 || candidate < dist.at(to)){
+        for (int i = 0; i < (int)G.at(v).size(); i++) {
+            int to = G.at(v).at(i).first;
+            long long cost = G.at(v).at(i).second;
+            __int128 candidate = d + cost;
+            if (dist.at(to) == -1 || candidate < dist.at(to)) {
                 dist.at(to) = candidate;
                 parent.at(to) = v;
                 Q.push({dist.at(to), to});
             }
         }
     }
-    if(dist.at(N-1) == -1){
-        cout << -1 << endl;
+    if (dist.at(N - 1) == -1) {
+        cout << -1 << '\n';
         return 0;
     }
     vector<int> path;
-    for(int v = N-1;v != -1;v = parent.at(v)){
-        path.push_back(v+1);
+    for (int v = N - 1; v != -1; v = parent.at(v)) {
+        path.push_back(v + 1);
     }
     reverse(path.begin(), path.end());
-    for(int i = 0;i < (int)path.size();i++){
-        if(i > 0) cout << " ";
+    for (int i = 0; i < (int)path.size(); i++) {
+        if (i > 0) {
+            cout << " ";
+        }
         cout << path.at(i);
     }
-    cout << endl;
+    cout << '\n';
     return 0;
 }
 ```
@@ -7496,43 +8593,57 @@ int main(){
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
+
+vector<long long> dijkstra(const vector<vector<pair<int, int>>>& graph) {
+    int n = int(graph.size());
+    const long long INF = 1LL << 60;
+    using State = pair<long long, int>;
+    priority_queue<State, vector<State>, greater<State>> pq;
+    vector<long long> dist(n, INF);
+    dist.at(0) = 0;
+    pq.push({0, 0});
+    while (!pq.empty()) {
+        long long d = pq.top().first;
+        int u = pq.top().second;
+        pq.pop();
+        if (d != dist.at(u)) {
+            continue;
+        }
+        for (int j = 0; j < int(graph.at(u).size()); j++) {
+            int v = graph.at(u).at(j).first;
+            int w = graph.at(u).at(j).second;
+            if (d + w >= dist.at(v)) {
+                continue;
+            }
+            dist.at(v) = d + w;
+            pq.push({dist.at(v), v});
+        }
+    }
+    return dist;
+}
 
 int main() {
-    int n, m;
+    int n = 0, m = 0;
     cin >> n >> m;
-    using Graph = vector<vector<pair<int, int>>>;
-    Graph g(n), rev(n);
-    while (m--) {
-        int u, v, w;
+    vector<vector<pair<int, int>>> g(n), rev(n);
+    for (int i = 0; i < m; i++) {
+        int u = 0, v = 0, w = 0;
         cin >> u >> v >> w;
-        g[u].emplace_back(v, w);
-        rev[v].emplace_back(u, w);
+        g.at(u).push_back({v, w});
+        rev.at(v).push_back({u, w});
     }
-    const ll INF = 1LL << 60;
-    auto dijkstra = [&](const Graph& graph) {
-        using State = pair<ll, int>;
-        priority_queue<State, vector<State>, greater<State>> pq;
-        vector<ll> dist(n, INF);
-        dist[0] = 0;
-        pq.emplace(0, 0);
-        while (!pq.empty()) {
-            auto [d, u] = pq.top();
-            pq.pop();
-            if (d != dist[u]) continue;
-            for (auto [v, w] : graph[u]) {
-                if (d + w >= dist[v]) continue;
-                dist[v] = d + w;
-                pq.emplace(dist[v], v);
-            }
+    const long long INF = 1LL << 60;
+    vector<long long> go = dijkstra(g);
+    vector<long long> back = dijkstra(rev);
+    for (int i = 0; i < n; i++) {
+        if (go.at(i) == INF || back.at(i) == INF) {
+            cout << -1 << '\n';
+        } else {
+            cout << go.at(i) + back.at(i) << '\n';
         }
-        return dist;
-    };
-    auto go = dijkstra(g), back = dijkstra(rev);
-    for (int i = 0; i < n; ++i) {
-        if (go[i] == INF || back[i] == INF) cout << -1 << '\n';
-        else cout << go[i] + back[i] << '\n';
     }
+
+    return 0;
 }
 ```
 
@@ -7565,36 +8676,55 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
+
+struct Train {
+    int to = 0;
+    int time = 0;
+    int interval = 0;
+};
 
 int main() {
-    int n, m;
+    int n = 0, m = 0;
     cin >> n >> m;
-    vector<vector<tuple<int, int, int>>> g(n);
-    while (m--) {
-        int u, v, t, k;
+    vector<vector<Train>> g(n, vector<Train>());
+    for (int i = 0; i < m; i++) {
+        int u = 0, v = 0, t = 0, k = 0;
         cin >> u >> v >> t >> k;
-        g[u].emplace_back(v, t, k);
-        g[v].emplace_back(u, t, k);
+        g.at(u).push_back({v, t, k});
+        g.at(v).push_back({u, t, k});
     }
-    const ll INF = 1LL << 60;
-    vector<ll> dist(n, INF);
-    using State = pair<ll, int>;
+    const long long INF = 1LL << 60;
+    vector<long long> dist(n, INF);
+    using State = pair<long long, int>;
     priority_queue<State, vector<State>, greater<State>> pq;
-    dist[0] = 0;
-    pq.emplace(0, 0);
+    dist.at(0) = 0;
+    pq.push({0, 0});
     while (!pq.empty()) {
-        auto [now, u] = pq.top();
+        long long now = pq.top().first;
+        int u = pq.top().second;
         pq.pop();
-        if (now != dist[u]) continue;
-        for (auto [v, t, k] : g[u]) {
-            ll depart = (now + k - 1) / k * k;
-            if (depart + t >= dist[v]) continue;
-            dist[v] = depart + t;
-            pq.emplace(dist[v], v);
+        if (now != dist.at(u)) {
+            continue;
+        }
+        for (int i = 0; i < int(g.at(u).size()); i++) {
+            int v = g.at(u).at(i).to;
+            int t = g.at(u).at(i).time;
+            int k = g.at(u).at(i).interval;
+            long long depart = (now + k - 1) / k * k;
+            if (depart + t >= dist.at(v)) {
+                continue;
+            }
+            dist.at(v) = depart + t;
+            pq.push({dist.at(v), v});
         }
     }
-    cout << (dist.back() == INF ? -1 : dist.back()) << '\n';
+    if (dist.back() == INF) {
+        cout << -1 << '\n';
+    } else {
+        cout << dist.back() << '\n';
+    }
+
+    return 0;
 }
 ```
 
@@ -7632,45 +8762,75 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
+
+struct State {
+    long long distance = 0;
+    int vertex = 0;
+    int group = 0;
+
+    bool operator>(const State& other) const {
+        return distance > other.distance;
+    }
+};
 
 int main() {
-    int n, m, k;
+    int n = 0, m = 0, k = 0;
     cin >> n >> m >> k;
-    vector<int> group(n);
-    for (int& c : group) cin >> c;
-    using State = tuple<ll, int, int>;  // 距離、現在地、出発点の所属
+    vector<int> group(n, 0);
+    for (int i = 0; i < n; i++) {
+        cin >> group.at(i);
+    }
     priority_queue<State, vector<State>, greater<State>> pq;
-    while (k--) {
-        int s;
+    for (int step = 0; step < k; step++) {
+        int s = 0;
         cin >> s;
-        pq.emplace(0, s, group[s]);
+        pq.push({0, s, group.at(s)});
     }
-    vector<vector<pair<int, int>>> g(n);
-    while (m--) {
-        int u, v, w;
+    vector<vector<pair<int, int>>> g(n, vector<pair<int, int>>());
+    for (int i = 0; i < m; i++) {
+        int u = 0, v = 0, w = 0;
         cin >> u >> v >> w;
-        g[u].emplace_back(v, w);
-        g[v].emplace_back(u, w);
+        g.at(u).push_back({v, w});
+        g.at(v).push_back({u, w});
     }
-    vector<vector<pair<ll, int>>> best(n);
+    vector<vector<pair<long long, int>>> best(n, vector<pair<long long, int>>());
     while (!pq.empty()) {
-        auto [d, u, c] = pq.top();
+        long long d = pq.top().distance;
+        int u = pq.top().vertex;
+        int c = pq.top().group;
         pq.pop();
-        if (best[u].size() == 2) continue;
-        if (!best[u].empty() && best[u][0].second == c) continue;
-        best[u].emplace_back(d, c);
-        for (auto [v, w] : g[u]) pq.emplace(d + w, v, c);
+        // 到着順に所属の異なる最短候補だけを 2 件確定する。
+        if (best.at(u).size() == 2) {
+            continue;
+        }
+        if (!best.at(u).empty()) {
+            int firstGroup = best.at(u).at(0).second;
+            if (firstGroup == c) {
+                continue;
+            }
+        }
+        best.at(u).push_back({d, c});
+        for (int j = 0; j < int(g.at(u).size()); j++) {
+            int v = g.at(u).at(j).first;
+            int w = g.at(u).at(j).second;
+            pq.push({d + w, v, c});
+        }
     }
-    for (int u = 0; u < n; ++u) {
-        ll ans = -1;
-        for (auto [d, c] : best[u]) {
-            if (c == group[u]) continue;
+    for (int u = 0; u < n; u++) {
+        long long ans = -1;
+        for (int i = 0; i < int(best.at(u).size()); i++) {
+            long long d = best.at(u).at(i).first;
+            int c = best.at(u).at(i).second;
+            if (c == group.at(u)) {
+                continue;
+            }
             ans = d;
             break;
         }
         cout << ans << '\n';
     }
+
+    return 0;
 }
 ```
 
@@ -7711,75 +8871,114 @@ None
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
+
+vector<long long> dijkstra(int s, const vector<vector<pair<int, int>>>& g) {
+    int n = int(g.size());
+    const long long INF = 1LL << 60;
+    using State = pair<long long, int>;
+    priority_queue<State, vector<State>, greater<State>> pq;
+    vector<long long> d(n, INF);
+    d.at(s) = 0;
+    pq.push({0, s});
+    while (!pq.empty()) {
+        long long cost = pq.top().first;
+        int u = pq.top().second;
+        pq.pop();
+        if (cost != d.at(u)) {
+            continue;
+        }
+        for (int j = 0; j < int(g.at(u).size()); j++) {
+            int v = g.at(u).at(j).first;
+            int w = g.at(u).at(j).second;
+            if (cost + w >= d.at(v)) {
+                continue;
+            }
+            d.at(v) = cost + w;
+            pq.push({d.at(v), v});
+        }
+    }
+    return d;
+}
+
+struct Edge {
+    int from = 0;
+    int to = 0;
+    int weight = 0;
+};
 
 int main() {
-    int n, m;
+    int n = 0, m = 0;
     cin >> n >> m;
-    vector<tuple<int, int, int>> edges(m);
-    vector<vector<pair<int, int>>> g(n);
-    for (auto& [u, v, w] : edges) {
+    vector<Edge> edges(m);
+    vector<vector<pair<int, int>>> g(n, vector<pair<int, int>>());
+    for (int i = 0; i < m; i++) {
+        int u = 0, v = 0, w = 0;
         cin >> u >> v >> w;
-        g[u].emplace_back(v, w);
-        g[v].emplace_back(u, w);
+        edges.at(i) = {u, v, w};
+        g.at(u).push_back({v, w});
+        g.at(v).push_back({u, w});
     }
-    const ll INF = 1LL << 60;
-    auto dijkstra = [&](int s) {
-        using State = pair<ll, int>;
-        priority_queue<State, vector<State>, greater<State>> pq;
-        vector<ll> d(n, INF);
-        d[s] = 0;
-        pq.emplace(0, s);
-        while (!pq.empty()) {
-            auto [cost, u] = pq.top();
-            pq.pop();
-            if (cost != d[u]) continue;
-            for (auto [v, w] : g[u]) {
-                if (cost + w >= d[v]) continue;
-                d[v] = cost + w;
-                pq.emplace(d[v], v);
-            }
-        }
-        return d;
-    };
-    auto a = dijkstra(0), b = dijkstra(n - 1);
+    const long long INF = 1LL << 60;
+    vector<long long> a = dijkstra(0, g);
+    vector<long long> b = dijkstra(n - 1, g);
     vector<string> ans(m, "None");
-    vector<vector<pair<int, int>>> sub(n);
-    for (int i = 0; i < m; ++i) {
-        auto [u, v, w] = edges[i];
-        if (a.back() == INF) continue;
-        if (min(a[u] + b[v], a[v] + b[u]) + w != a.back()) continue;
-        ans[i] = "Some";
-        sub[u].emplace_back(v, i);
-        sub[v].emplace_back(u, i);
+    vector<vector<pair<int, int>>> sub(n, vector<pair<int, int>>());
+    for (int i = 0; i < m; i++) {
+        int u = edges.at(i).from;
+        int v = edges.at(i).to;
+        int w = edges.at(i).weight;
+        if (a.back() == INF) {
+            continue;
+        }
+        if (min(a.at(u) + b.at(v), a.at(v) + b.at(u)) + w != a.back()) {
+            continue;
+        }
+        ans.at(i) = "Some";
+        sub.at(u).push_back({v, i});
+        sub.at(v).push_back({u, i});
     }
     // 最短路に使える辺だけで橋を探す。多重辺は辺番号で区別する。
-    vector<int> ord(n, -1), low(n), parent(n, -1), edge(n, -1), pos(n);
+    vector<int> ord(n, -1), low(n, 0), parent(n, -1), edge(n, -1), pos(n, 0);
     vector<int> stack{0};
-    ord[0] = low[0] = 0;
+    ord.at(0) = 0;
+    low.at(0) = 0;
     int timer = 1;
     while (!stack.empty()) {
         int u = stack.back();
-        if (pos[u] == int(sub[u].size())) {
+        if (pos.at(u) == int(sub.at(u).size())) {
             stack.pop_back();
-            int p = parent[u];
-            if (p == -1) continue;
-            if (ord[p] < low[u]) ans[edge[u]] = "All";
-            low[p] = min(low[p], low[u]);
+            int p = parent.at(u);
+            if (p == -1) {
+                continue;
+            }
+            if (ord.at(p) < low.at(u)) {
+                ans.at(edge.at(u)) = "All";
+            }
+            low.at(p) = min(low.at(p), low.at(u));
             continue;
         }
-        auto [v, id] = sub[u][pos[u]++];
-        if (id == edge[u]) continue;
-        if (ord[v] == -1) {
-            ord[v] = low[v] = timer++;
-            parent[v] = u;
-            edge[v] = id;
+        int v = sub.at(u).at(pos.at(u)).first;
+        int id = sub.at(u).at(pos.at(u)).second;
+        pos.at(u)++;
+        if (id == edge.at(u)) {
+            continue;
+        }
+        if (ord.at(v) == -1) {
+            ord.at(v) = timer;
+            low.at(v) = timer;
+            timer++;
+            parent.at(v) = u;
+            edge.at(v) = id;
             stack.push_back(v);
         } else {
-            low[u] = min(low[u], ord[v]);
+            low.at(u) = min(low.at(u), ord.at(v));
         }
     }
-    for (const auto& s : ans) cout << s << '\n';
+    for (int i = 0; i < int(ans.size()); i++) {
+        cout << ans.at(i) << '\n';
+    }
+
+    return 0;
 }
 ```
 
@@ -7814,22 +9013,31 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
 int main() {
-    string s, t;
+    string s = "", t = "";
     cin >> s >> t;
     int n = s.size(), m = t.size();
-    reverse(t.begin(),t.end());
-    vector<int> diff(n-m+1);
-    for (char c : {'0','1'}) {
-        vector<int> a(n), b(m);
-        for (int i = 0; i < n; ++i) a[i] = s[i] == c;
-        for (int j = 0; j < m; ++j) b[j] = t[j] != c;
-        auto v = atcoder::convolution(a,b);
-        for (int k = 0; k <= n-m; ++k) diff[k] += v[k+m-1];
+    reverse(t.begin(), t.end());
+    vector<int> diff(n - m + 1, 0);
+    for (int bit = 0; bit < 2; bit++) {
+        char c = '0' + bit;
+        vector<int> a(n, 0), b(m, 0);
+        for (int i = 0; i < n; i++) {
+            a.at(i) = s.at(i) == c;
+        }
+        for (int j = 0; j < m; j++) {
+            b.at(j) = t.at(j) != c;
+        }
+        // 畳み込みの k + m - 1 番目が、ずらし幅 k の不一致数に対応。
+        vector<int> v = atcoder::convolution(a, b);
+        for (int k = 0; k <= n - m; k++) {
+            diff.at(k) += v.at(k + m - 1);
+        }
     }
-    cout << *min_element(diff.begin(),diff.end()) << '\n';
+    cout << *min_element(diff.begin(), diff.end()) << '\n';
+
+    return 0;
 }
 ```
 
@@ -7850,32 +9058,32 @@ int main() {
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
-    int N, Q;
+int main() {
+    int N = 0, Q = 0;
     cin >> N >> Q;
     const int LOG = 61;
-    vector<vector<int>> jump(LOG, vector<int>(N));
-    for(int v = 0;v < N;v++){
-        cin >> jump[0][v];
-        jump[0][v]--; // 1回の移動先を0始まりにする
+    vector<vector<int>> jump(LOG, vector<int>(N, 0));
+    for (int v = 0; v < N; v++) {
+        cin >> jump.at(0).at(v);
+        jump.at(0).at(v)--; // 1回の移動先を0始まりにする
     }
-    for(int bit = 1;bit < LOG;bit++){
-        for(int v = 0;v < N;v++){
-            int mid = jump[bit-1][v];
-            jump[bit][v] = jump[bit-1][mid];
+    for (int bit = 1; bit < LOG; bit++) {
+        for (int v = 0; v < N; v++) {
+            int mid = jump.at(bit - 1).at(v);
+            jump.at(bit).at(v) = jump.at(bit - 1).at(mid);
         }
     }
-    for(int q = 0;q < Q;q++){
-        int v;
-        long long K;
+    for (int q = 0; q < Q; q++) {
+        int v = 0;
+        long long K = 0;
         cin >> v >> K;
         v--;
-        for(int bit = 0;bit < LOG;bit++){
-            if((K >> bit) & 1LL){
-                v = jump[bit][v];
+        for (int bit = 0; bit < LOG; bit++) {
+            if ((K >> bit) & 1LL) {
+                v = jump.at(bit).at(v);
             }
         }
-        cout << v+1 << '\n';
+        cout << v + 1 << '\n';
     }
     return 0;
 }
@@ -7897,53 +9105,53 @@ int main(){
 using namespace std;
 
 // 128ビット整数を10進数で出力するための変換
-string decimal(__int128 value){
+string decimal(__int128 value) {
     bool negative = value < 0;
-    string digits;
-    do{
+    string digits = "";
+    do {
         int digit = static_cast<int>(value % 10);
         digits.push_back('0' + abs(digit));
         value /= 10;
-    }while(value != 0);
-    if(negative){
+    } while (value != 0);
+    if (negative) {
         digits.push_back('-');
     }
     reverse(digits.begin(), digits.end());
     return digits;
 }
 
-int main(){
-    int N, Q;
+int main() {
+    int N = 0, Q = 0;
     cin >> N >> Q;
     const int LOG = 61;
-    vector<vector<int>> jump(LOG, vector<int>(N));
-    vector<vector<__int128>> gain(LOG, vector<__int128>(N));
-    for(int v = 0;v < N;v++){
-        cin >> jump[0][v];
-        jump[0][v]--;
+    vector<vector<int>> jump(LOG, vector<int>(N, 0));
+    vector<vector<__int128>> gain(LOG, vector<__int128>(N, 0));
+    for (int v = 0; v < N; v++) {
+        cin >> jump.at(0).at(v);
+        jump.at(0).at(v)--;
     }
-    for(int v = 0;v < N;v++){
-        long long x;
+    for (int v = 0; v < N; v++) {
+        long long x = 0;
         cin >> x;
-        gain[0][v] = x; // 移動の直前にいる頂点の得点
+        gain.at(0).at(v) = x; // 移動の直前にいる頂点の得点
     }
-    for(int b = 1;b < LOG;b++){
-        for(int v = 0;v < N;v++){
-            int mid = jump[b-1][v];
-            jump[b][v] = jump[b-1][mid];
-            gain[b][v] = gain[b-1][v] + gain[b-1][mid];
+    for (int b = 1; b < LOG; b++) {
+        for (int v = 0; v < N; v++) {
+            int mid = jump.at(b - 1).at(v);
+            jump.at(b).at(v) = jump.at(b - 1).at(mid);
+            gain.at(b).at(v) = gain.at(b - 1).at(v) + gain.at(b - 1).at(mid);
         }
     }
-    for(int q = 0;q < Q;q++){
-        int v;
-        long long K;
+    for (int q = 0; q < Q; q++) {
+        int v = 0;
+        long long K = 0;
         cin >> v >> K;
         v--;
         __int128 sum = 0;
-        for(int b = 0;b < LOG;b++){
-            if((K >> b) & 1LL){
-                sum += gain[b][v];
-                v = jump[b][v];
+        for (int b = 0; b < LOG; b++) {
+            if ((K >> b) & 1LL) {
+                sum += gain.at(b).at(v);
+                v = jump.at(b).at(v);
             }
         }
         cout << decimal(sum) << '\n';
@@ -7984,29 +9192,42 @@ int main(){
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, q;
-    ll x;
+    int n = 0, q = 0;
+    long long x = 0;
     cin >> n >> q >> x;
-    vector<ll> a(n), s(2*n+1);
-    for (ll& w : a) cin >> w;
-    for (int i = 0; i < 2*n; ++i) s[i+1] = s[i] + a[i%n];
-    vector jump(60, vector<int>(n));
-    for (int i = 0; i < n; ++i) {
-        int j = lower_bound(s.begin()+i, s.end(), s[i]+x) - s.begin();
-        jump[0][i] = j%n;
+    vector<long long> a(n, 0), s(2 * n + 1, 0);
+    for (int i = 0; i < (int)a.size(); i++) {
+        cin >> a.at(i);
     }
-    for (int b = 1; b < 60; ++b)
-        for (int i = 0; i < n; ++i) jump[b][i] = jump[b-1][jump[b-1][i]];
-    while (q--) {
-        int i;
-        ll k;
+    for (int i = 0; i < 2 * n; i++) {
+        s.at(i + 1) = s.at(i) + a.at(i % n);
+    }
+    vector<vector<int>> jump(60, vector<int>(n, 0));
+    for (int i = 0; i < n; i++) {
+        int j = lower_bound(s.begin() + i, s.end(), s.at(i) + x) - s.begin();
+        jump.at(0).at(i) = j % n;
+    }
+    for (int b = 1; b < 60; b++) {
+        for (int i = 0; i < n; i++) {
+            jump.at(b).at(i) = jump.at(b - 1).at(jump.at(b - 1).at(i));
+        }
+    }
+    for (int step = 0; step < q; step++) {
+        int i = 0;
+        long long k = 0;
         cin >> i >> k;
-        for (int b = 0; b < 60; ++b) if ((k>>b)&1) i = jump[b][i];
+        // K の b ビット目が 1 なら 2 の b 乗回進む。
+        for (int b = 0; b < 60; b++) {
+            if (((k >> b) & 1) != 0) {
+                i = jump.at(b).at(i);
+            }
+        }
         cout << i << '\n';
     }
+
+    return 0;
 }
 ```
 
@@ -8050,44 +9271,63 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
-struct Node { ll sum, len; };
-struct Tag { ll mul, add; };  // 各要素 x を mul*x + add に写す
+struct Node {
+    long long sum = 0, len = 0;
+};
 
-Node op(Node a, Node b) { return {a.sum + b.sum, a.len + b.len}; }
-Node e() { return {0, 0}; }
+struct Tag {
+    long long mul = 1, add = 0;
+}; // 各要素 x を mul*x + add に写す
 
-Node apply_tag(Tag f, Node a) {
+Node op(const Node& a, const Node& b) {
+    return {a.sum + b.sum, a.len + b.len};
+}
+
+Node e() {
+    return {0, 0};
+}
+
+Node apply_tag(const Tag& f, const Node& a) {
     return {f.mul * a.sum + f.add * a.len, a.len};
 }
 
-Tag compose(Tag f, Tag g) {
+Tag compose(const Tag& f, const Tag& g) {
     // ACL の composition(f, g) は古い g の後に新しい f を作用させる
     return {f.mul * g.mul, f.mul * g.add + f.add};
 }
-Tag id() { return {1, 0}; }
+
+Tag id() {
+    return {1, 0};
+}
 
 int main() {
-    int n, q;
+    int n = 0, q = 0;
     cin >> n >> q;
-    vector<Node> v(n);
-    for (auto& a : v) {
-        cin >> a.sum;
-        a.len = 1;
+    vector<Node> v(n, e());
+    for (int i = 0; i < n; i++) {
+        cin >> v.at(i).sum;
+        v.at(i).len = 1;
     }
     atcoder::lazy_segtree<Node, op, e, Tag, apply_tag, compose, id> seg(v);
-    while (q--) {
-        int t, l, r;
+    for (int query = 0; query < q; query++) {
+        int t = 0, l = 0, r = 0;
         cin >> t >> l >> r;
         if (t == 3) {
             cout << seg.prod(l, r).sum << '\n';
         } else {
-            ll x;
+            long long x = 0;
             cin >> x;
-            seg.apply(l, r, Tag{t == 1 ? 1 : 0, x});
+            // 加算は元の値を残す。代入は元の値に 0 を掛ける。
+            if (t == 1) {
+                seg.apply(l, r, Tag{1, x});
+            } else {
+                seg.apply(l, r, Tag{0, x});
+            }
         }
     }
+
+    return 0;
 }
 ```
 
@@ -8128,55 +9368,78 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
 struct Node {
     int len = 0;
-    int pref[2]{}, suff[2]{}, best[2]{};
+    array<int, 2> pref = {0, 0};
+    array<int, 2> suff = {0, 0};
+    array<int, 2> best = {0, 0};
 };
 
-Node e() { return {}; }
+Node e() {
+    return {};
+}
 
-Node op(Node a, Node b) {
-    Node c;
+Node op(const Node& a, const Node& b) {
+    Node c = e();
     c.len = a.len + b.len;
-    for (int x : {0, 1}) {
-        c.pref[x] = a.pref[x] + (a.pref[x] == a.len ? b.pref[x] : 0);
-        c.suff[x] = b.suff[x] + (b.suff[x] == b.len ? a.suff[x] : 0);
-        c.best[x] = max({a.best[x], b.best[x], a.suff[x] + b.pref[x]});
+    for (int x = 0; x < 2; x++) {
+        // 片側全体が同じ文字のときだけ、反対側まで連続する。
+        c.pref.at(x) = a.pref.at(x);
+        if (a.pref.at(x) == a.len) {
+            c.pref.at(x) += b.pref.at(x);
+        }
+        c.suff.at(x) = b.suff.at(x);
+        if (b.suff.at(x) == b.len) {
+            c.suff.at(x) += a.suff.at(x);
+        }
+        c.best.at(x) = max({a.best.at(x), b.best.at(x), a.suff.at(x) + b.pref.at(x)});
     }
     return c;
 }
 
 Node flip(bool f, Node a) {
     if (f) {
-        swap(a.pref[0], a.pref[1]);
-        swap(a.suff[0], a.suff[1]);
-        swap(a.best[0], a.best[1]);
+        swap(a.pref.at(0), a.pref.at(1));
+        swap(a.suff.at(0), a.suff.at(1));
+        swap(a.best.at(0), a.best.at(1));
     }
     return a;
 }
 
-bool compose(bool f, bool g) { return f != g; }
-bool id() { return false; }
+// 反転を 2 回すると元に戻る。
+bool compose(bool f, bool g) {
+    return f != g;
+}
+
+bool id() {
+    return false;
+}
 
 int main() {
-    int n, q;
-    string s;
+    int n = 0, q = 0;
+    string s = "";
     cin >> n >> q >> s;
-    vector<Node> v(n);
-    for (int i = 0; i < n; ++i) {
-        int x = s[i] - '0';
-        v[i].len = 1;
-        v[i].pref[x] = v[i].suff[x] = v[i].best[x] = 1;
+    vector<Node> v(n, e());
+    for (int i = 0; i < n; i++) {
+        int x = s.at(i) - '0';
+        v.at(i).len = 1;
+        v.at(i).pref.at(x) = 1;
+        v.at(i).suff.at(x) = 1;
+        v.at(i).best.at(x) = 1;
     }
     atcoder::lazy_segtree<Node, op, e, bool, flip, compose, id> seg(v);
-    while (q--) {
-        int t, l, r;
+    for (int query = 0; query < q; query++) {
+        int t = 0, l = 0, r = 0;
         cin >> t >> l >> r;
-        if (t == 1) seg.apply(l, r, true);
-        else cout << seg.prod(l, r).best[1] << '\n';
+        if (t == 1) {
+            seg.apply(l, r, true);
+        } else {
+            cout << seg.prod(l, r).best.at(1) << '\n';
+        }
     }
+
+    return 0;
 }
 ```
 
@@ -8209,20 +9472,23 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<ll> a(n);
-    for (int i = 0; i < n; ++i) {
-        cin >> a[i];
-        a[i] -= i;  // 移動先が t+i なので、|x[i]-i-t| を足す問題になる
+    vector<long long> a(n, 0);
+    for (int i = 0; i < n; i++) {
+        cin >> a.at(i);
+        a.at(i) -= i; // 移動先が t+i なので、|x[i]-i-t| を足す問題になる
     }
     // 元の間隔が 1 以上なので、i を引いても非減少
-    ll median = a[n / 2], ans = 0;
-    for (ll x : a) ans += abs(x - median);
+    long long median = a.at(n / 2), ans = 0;
+    for (int i = 0; i < n; i++) {
+        ans += abs(a.at(i) - median);
+    }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -8247,17 +9513,19 @@ using mint = atcoder::modint998244353;
 
 // 入力: N (0 <= N <= 10^6 を想定)
 // 出力: 1段/2段ずつN段上る方法の数を998244353で割った余り
-int main(){
-    int N;
+int main() {
+    int N = 0;
     cin >> N;
     // ゴールから逆に計算。ゴールは1通り、1段先は0通り。
     mint one = 1, two = 0;
-    for(int i = N-1;i >= 0;i--){
+    for (int i = N - 1; i >= 0; i--) {
         mint ways = one + two; // 1段先と2段先の通り数
         two = one;
         one = ways;
     }
     cout << one.val() << '\n';
+
+    return 0;
 }
 ```
 
@@ -8277,20 +9545,26 @@ int main(){
 #include <atcoder/modint>
 using namespace std;
 
-int main(){
+int main() {
     using mint = atcoder::modint998244353;
-    int N, M;
+    int N = 0, M = 0;
     cin >> N >> M;
-    vector<bool> broken(N+1, false);
-    for(int i = 0;i < M;i++){
-        int a;
+    vector<bool> broken(N + 1, false);
+    for (int i = 0; i < M; i++) {
+        int a = 0;
         cin >> a;
         broken.at(a) = true;
     }
-    mint one = broken.at(N) ? 0 : 1; // ゴールに立てるときだけ1通り
+    mint one = 0;
+    if (!broken.at(N)) {
+        one = 1;
+    } // ゴールに立てるときだけ1通り
     mint two = 0;
-    for(int i = N-1;i >= 0;i--){
-        mint ways = broken.at(i) ? mint(0) : one + two;
+    for (int i = N - 1; i >= 0; i--) {
+        mint ways = 0;
+        if (!broken.at(i)) {
+            ways = one + two;
+        }
         two = one;
         one = ways;
     }
@@ -8327,24 +9601,25 @@ ABC248 C はサイコロの合計値ごとに列の個数を加算する。ABC28
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, m, k;
+    int n = 0, m = 0, k = 0;
     cin >> n >> m >> k;
     const int MOD = 998244353;
-    vector<int> dp(k + 1);
-    dp[0] = 1;
-    for (int i = 0; i < n; ++i) {
-        vector<int> next(k + 1);  // 今回は必ず 1 回投げる
-        for (int s = 0; s <= k; ++s) {
-            for (int x = 1; x <= m && s + x <= k; ++x) {
-                next[s + x] = (next[s + x] + dp[s]) % MOD;
+    vector<int> dp(k + 1, 0);
+    dp.at(0) = 1;
+    for (int i = 0; i < n; i++) {
+        vector<int> next(k + 1, 0); // 今回は必ず 1 回投げる
+        for (int s = 0; s <= k; s++) {
+            for (int x = 1; x <= m && s + x <= k; x++) {
+                next.at(s + x) = (next.at(s + x) + dp.at(s)) % MOD;
             }
         }
         dp.swap(next);
     }
     cout << accumulate(dp.begin(), dp.end(), 0LL) % MOD << '\n';
+
+    return 0;
 }
 ```
 
@@ -8375,20 +9650,25 @@ Yes
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, t;
+    int n = 0, t = 0;
     cin >> n >> t;
-    bitset<100001> dp;
-    dp[0] = true;
-    while (n--) {
-        int x;
+    bitset<100001> dp(0);
+    dp.set(0);
+    for (int i = 0; i < n; i++) {
+        int x = 0;
         cin >> x;
-        dp |= dp << x;
+        dp |= dp << x; // 使わない場合と、和を x だけ増やす場合を合わせる
         // a と b のどちらかを必ず選ぶなら dp = (dp << a) | (dp << b);
     }
-    cout << (dp[t] ? "Yes" : "No") << '\n';
+    if (dp.test(t)) {
+        cout << "Yes\n";
+    } else {
+        cout << "No\n";
+    }
+
+    return 0;
 }
 ```
 
@@ -8427,26 +9707,31 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int q, k;
+    int q = 0, k = 0;
     cin >> q >> k;
     const int MOD = 998244353;
-    vector<int> dp(k + 1);
-    dp[0] = 1;
-    while (q--) {
-        char op;
-        int x;
+    vector<int> dp(k + 1, 0);
+    dp.at(0) = 1;
+    for (int qi = 0; qi < q; qi++) {
+        char op = '\0';
+        int x = 0;
         cin >> op >> x;
         if (op == '+') {
-            for (int s = k; s >= x; --s) dp[s] = (dp[s] + dp[s - x]) % MOD;
+            for (int s = k; s >= x; s--) {
+                dp.at(s) = (dp.at(s) + dp.at(s - x)) % MOD;
+            }
         } else {
             // 小さい和から、既に x を取り除いた後の個数を引く
-            for (int s = x; s <= k; ++s) dp[s] = (dp[s] - dp[s - x] + MOD) % MOD;
+            for (int s = x; s <= k; s++) {
+                dp.at(s) = (dp.at(s) - dp.at(s - x) + MOD) % MOD;
+            }
         }
-        cout << dp[k] << '\n';
+        cout << dp.at(k) << '\n';
     }
+
+    return 0;
 }
 ```
 
@@ -8481,27 +9766,34 @@ Yes
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, k;
+    int n = 0, k = 0;
     cin >> n >> k;
-    int prev[2];
-    cin >> prev[0] >> prev[1];
-    bool ok[2] = {true, true};
-    for (int i = 1; i < n; ++i) {
-        int cur[2];
-        cin >> cur[0] >> cur[1];
-        bool next[2] = {};
-        for (int u = 0; u < 2; ++u) {
-            for (int v = 0; v < 2; ++v) {
-                if (ok[u] && abs(prev[u] - cur[v]) <= k) next[v] = true;
+    array<int, 2> prev = {0, 0};
+    cin >> prev.at(0) >> prev.at(1);
+    array<bool, 2> ok = {true, true};
+    for (int i = 1; i < n; i++) {
+        array<int, 2> cur = {0, 0};
+        cin >> cur.at(0) >> cur.at(1);
+        array<bool, 2> next = {false, false};
+        for (int u = 0; u < 2; u++) {
+            for (int v = 0; v < 2; v++) {
+                if (ok.at(u) && abs(prev.at(u) - cur.at(v)) <= k) {
+                    next.at(v) = true;
+                }
             }
         }
-        copy(cur, cur + 2, prev);
-        copy(next, next + 2, ok);
+        prev = cur;
+        ok = next;
     }
-    cout << (ok[0] || ok[1] ? "Yes" : "No") << '\n';
+    if (ok.at(0) || ok.at(1)) {
+        cout << "Yes\n";
+    } else {
+        cout << "No\n";
+    }
+
+    return 0;
 }
 ```
 
@@ -8534,31 +9826,32 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int h, w;
+    int h = 0, w = 0;
     cin >> h >> w;
-    vector<int> ways(w + 1);
-    vector<ll> best(w + 1, -1);
-    ways[1] = 1;
-    best[1] = 0;  // 左上の直上に仮の出発点を置く
-    for (int i = 0; i < h; ++i) {
-        for (int j = 1; j <= w; ++j) {
-            int x;
+    vector<int> ways(w + 1, 0);
+    vector<long long> best(w + 1, -1);
+    ways.at(1) = 1;
+    best.at(1) = 0; // 左上の直上に仮の出発点を置く
+    for (int i = 0; i < h; i++) {
+        for (int j = 1; j <= w; j++) {
+            int x = 0;
             cin >> x;
-            ll before = max(best[j], best[j - 1]);
+            long long before = max(best.at(j), best.at(j - 1));
             if (x == -1 || before == -1) {
-                ways[j] = 0;
-                best[j] = -1;
+                ways.at(j) = 0;
+                best.at(j) = -1;
             } else {
                 // 更新前の j は上、更新済みの j−1 は左
-                ways[j] = (ways[j] + ways[j - 1]) % 998244353;
-                best[j] = before + x;
+                ways.at(j) = (ways.at(j) + ways.at(j - 1)) % 998244353;
+                best.at(j) = before + x;
             }
         }
     }
-    cout << ways[w] << ' ' << best[w] << '\n';
+    cout << ways.at(w) << ' ' << best.at(w) << '\n';
+
+    return 0;
 }
 ```
 
@@ -8592,29 +9885,36 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int t, n;
+    int t = 0, n = 0;
     cin >> t >> n;
-    vector<array<ll, 5>> reward(t + 1);
-    while (n--) {
-        int time, x, value;
+    vector<array<long long, 5>> reward(t + 1, array<long long, 5>{0, 0, 0, 0, 0});
+    for (int i = 0; i < n; i++) {
+        int time = 0, x = 0, value = 0;
         cin >> time >> x >> value;
-        reward[time][x] += value;
+        reward.at(time).at(x) += value;
     }
 
-    array<ll, 5> dp = {0, -1, -1, -1, -1};
-    for (int i = 1; i <= t; ++i) {
-        auto next = dp;
-        for (int x = 0; x < 5; ++x) {
-            if (x > 0) next[x] = max(next[x], dp[x - 1]);
-            if (x < 4) next[x] = max(next[x], dp[x + 1]);
-            if (next[x] != -1) next[x] += reward[i][x];
+    array<long long, 5> dp = {0, -1, -1, -1, -1};
+    for (int i = 1; i <= t; i++) {
+        array<long long, 5> next = dp;
+        for (int x = 0; x < 5; x++) {
+            if (x > 0) {
+                next.at(x) = max(next.at(x), dp.at(x - 1));
+            }
+            if (x < 4) {
+                next.at(x) = max(next.at(x), dp.at(x + 1));
+            }
+            if (next.at(x) != -1) {
+                next.at(x) += reward.at(i).at(x);
+            }
         }
         dp = next;
     }
     cout << *max_element(dp.begin(), dp.end()) << '\n';
+
+    return 0;
 }
 ```
 
@@ -8645,28 +9945,38 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<ll> a(n);
-    for (ll &x : a) cin >> x;
-    const ll INF = 1LL << 60;
-    ll ans = INF;
-    for (int first : {0, 1}) {
-        ll skip = first ? INF : 0;
-        ll take = first ? a[0] : INF;
-        for (int i = 1; i < n; ++i) {
-            ll next_skip = take;
-            ll next_take = min(skip, take) + a[i];
+    vector<long long> a(n, 0);
+    for (int i = 0; i < n; i++) {
+        cin >> a.at(i);
+    }
+    const long long INF = 1LL << 60;
+    long long ans = INF;
+    for (int first = 0; first < 2; first++) {
+        long long skip = 0;
+        long long take = INF;
+        if (first == 1) {
+            skip = INF;
+            take = a.at(0);
+        }
+        for (int i = 1; i < n; i++) {
+            long long next_skip = take;
+            long long next_take = min(skip, take) + a.at(i);
             skip = next_skip;
             take = next_take;
         }
         // 先頭を選んでいなければ末尾は必須
-        ans = min(ans, first ? min(skip, take) : take);
+        ans = min(ans, take);
+        if (first == 1) {
+            ans = min(ans, skip);
+        }
     }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -8700,18 +10010,17 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
 using mint = atcoder::modint998244353;
 
 int main() {
-    int h, w, k, r, c, x, y;
+    int h = 0, w = 0, k = 0, r = 0, c = 0, x = 0, y = 0;
     cin >> h >> w >> k >> r >> c >> x >> y;
     mint goal = r == x && c == y;
-    mint row = r == x && c != y;  // 行だけ一致
-    mint col = r != x && c == y;  // 列だけ一致
+    mint row = r == x && c != y; // 行だけ一致
+    mint col = r != x && c == y; // 列だけ一致
     mint other = r != x && c != y;
-    while (k--) {
+    for (int i = 0; i < k; i++) {
         mint ng = row + col;
         mint nr = goal * (w - 1) + row * (w - 2) + other;
         mint nc = goal * (h - 1) + col * (h - 2) + other;
@@ -8722,6 +10031,8 @@ int main() {
         other = no;
     }
     cout << goal.val() << '\n';
+
+    return 0;
 }
 ```
 
@@ -8756,24 +10067,30 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
 using mint = atcoder::modint998244353;
 
 int main() {
-    int n, m, k;
+    int n = 0, m = 0, k = 0;
     cin >> n >> m >> k;
     vector<mint> dp(m, 1);
-    for (int i = 1; i < n; ++i) {
-        vector<mint> sum(m + 1);
-        for (int x = 0; x < m; ++x) sum[x + 1] = sum[x] + dp[x];
-        for (int x = 0; x < m; ++x) {
+    for (int i = 1; i < n; i++) {
+        vector<mint> sum(m + 1, 0);
+        for (int x = 0; x < m; x++) {
+            sum.at(x + 1) = sum.at(x) + dp.at(x);
+        }
+        for (int x = 0; x < m; x++) {
             // K=0 では左右を足すと x が二重になるので分ける
-            if (k == 0) dp[x] = sum[m];
-            else dp[x] = sum[max(0, x - k + 1)] + sum[m] - sum[min(m, x + k)];
+            if (k == 0) {
+                dp.at(x) = sum.at(m);
+            } else {
+                dp.at(x) = sum.at(max(0, x - k + 1)) + sum.at(m) - sum.at(min(m, x + k));
+            }
         }
     }
     cout << accumulate(dp.begin(), dp.end(), mint(0)).val() << '\n';
+
+    return 0;
 }
 ```
 
@@ -8806,42 +10123,55 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
 using mint = atcoder::modint998244353;
 using Matrix = vector<vector<mint>>;
 
-Matrix multiply(const Matrix &a, const Matrix &b) {
-    int m = a.size();
-    Matrix c(m, vector<mint>(m));
-    for (int i = 0; i < m; ++i) for (int k = 0; k < m; ++k) {
-        for (int j = 0; j < m; ++j) c[i][j] += a[i][k] * b[k][j];
+Matrix multiply(const Matrix& a, const Matrix& b) {
+    int m = (int)a.size();
+    Matrix c(m, vector<mint>(m, 0));
+    for (int i = 0; i < m; i++) {
+        for (int k = 0; k < m; k++) {
+            for (int j = 0; j < m; j++) {
+                c.at(i).at(j) += a.at(i).at(k) * b.at(k).at(j);
+            }
+        }
     }
     return c;
 }
 
 int main() {
-    ll n;
-    string word;
+    long long n = 0;
+    string word = "";
     cin >> n >> word;
-    int m = word.size();
-    Matrix step(m, vector<mint>(m)), result(m, vector<mint>(m));
-    for (int i = 0; i < m; ++i) {
-        result[i][i] = 1;
-        for (char c : string("ab")) {
+    int m = (int)word.size();
+    Matrix step(m, vector<mint>(m, 0)), result(m, vector<mint>(m, 0));
+    for (int i = 0; i < m; i++) {
+        result.at(i).at(i) = 1;
+        for (int j = 0; j < 2; j++) {
+            char c = 'a' + j;
             // 現在の末尾が禁止語の先頭 i 文字に一致。1 文字加えた後を調べる
             string s = word.substr(0, i) + c;
-            int j = i + 1;
-            while (!s.ends_with(word.substr(0, j))) --j;
-            if (j < m) step[i][j] += 1;
+            int next = i + 1;
+            while (!s.ends_with(word.substr(0, next))) {
+                next--;
+            }
+            if (next < m) {
+                step.at(i).at(next) += 1;
+            }
         }
     }
+    // 下位ビットから、必要な長さの遷移だけを結果に掛ける
     while (n > 0) {
-        if (n & 1) result = multiply(result, step);
+        if (n & 1) {
+            result = multiply(result, step);
+        }
         step = multiply(step, step);
         n >>= 1;
     }
-    cout << accumulate(result[0].begin(), result[0].end(), mint(0)).val() << '\n';
+    cout << accumulate(result.at(0).begin(), result.at(0).end(), mint(0)).val() << '\n';
+
+    return 0;
 }
 ```
 
@@ -8875,26 +10205,34 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
 int main() {
+    // modint は加算・減算のたびに 998244353 を法とする値を保つ。
     using mint = atcoder::modint998244353;
-    int n, m, k;
+    int n = 0, m = 0, k = 0;
     cin >> n >> m >> k;
     vector<pair<int, int>> ban(m);
-    for (auto& [u, v] : ban) cin >> u >> v;
-    vector<mint> dp(n), next(n);
-    dp[0] = 1;
-    while (k--) {
+    for (int i = 0; i < m; i++) {
+        cin >> ban.at(i).first >> ban.at(i).second;
+    }
+    vector<mint> dp(n, 0), next(n, 0);
+    dp.at(0) = 1;
+    for (int step = 0; step < k; step++) {
         mint total = accumulate(dp.begin(), dp.end(), mint(0));
-        for (int u = 0; u < n; ++u) next[u] = total - dp[u];
-        for (auto [u, v] : ban) {
-            next[u] -= dp[v];
-            next[v] -= dp[u];
+        for (int u = 0; u < n; u++) {
+            next.at(u) = total - dp.at(u);
+        }
+        for (int j = 0; j < int(ban.size()); j++) {
+            int u = ban.at(j).first;
+            int v = ban.at(j).second;
+            next.at(u) -= dp.at(v);
+            next.at(v) -= dp.at(u);
         }
         dp.swap(next);
     }
-    cout << dp[0].val() << '\n';
+    cout << dp.at(0).val() << '\n';
+
+    return 0;
 }
 ```
 
@@ -8918,19 +10256,19 @@ int main() {
 using namespace std;
 
 // long long で安全な目安　N × 価値の絶対値の最大値 ≤ 2⁶³−1
-int main(){
-    int N, W;
+int main() {
+    int N = 0, W = 0;
     cin >> N >> W;
-    vector<long long> dp(W+1, 0);
-    for(int i = 0;i < N;i++){
-        int weight;
-        long long value;
+    vector<long long> dp(W + 1, 0);
+    for (int i = 0; i < N; i++) {
+        int weight = 0;
+        long long value = 0;
         cin >> weight >> value;
-        for(int w = W;w >= weight;w--){
-            dp.at(w) = max(dp.at(w), dp.at(w-weight)+value);
+        for (int w = W; w >= weight; w--) {
+            dp.at(w) = max(dp.at(w), dp.at(w - weight) + value);
         }
     }
-    cout << dp.at(W) << endl;
+    cout << dp.at(W) << '\n';
     return 0;
 }
 ```
@@ -8943,34 +10281,34 @@ int main(){
 using namespace std;
 
 // 128ビット整数を10進数で出力するための変換
-string decimal(__int128 value){
+string decimal(__int128 value) {
     bool negative = value < 0;
-    string digits;
-    do{
+    string digits = "";
+    do {
         int digit = static_cast<int>(value % 10);
         digits.push_back('0' + abs(digit));
         value /= 10;
-    }while(value != 0);
-    if(negative){
+    } while (value != 0);
+    if (negative) {
         digits.push_back('-');
     }
     reverse(digits.begin(), digits.end());
     return digits;
 }
 
-int main(){
-    int N, W;
+int main() {
+    int N = 0, W = 0;
     cin >> N >> W;
-    vector<__int128> dp(W+1, 0);
-    for(int i = 0;i < N;i++){
-        int weight;
-        long long value;
+    vector<__int128> dp(W + 1, 0);
+    for (int i = 0; i < N; i++) {
+        int weight = 0;
+        long long value = 0;
         cin >> weight >> value;
-        for(int w = W;w >= weight;w--){
-            dp.at(w) = max(dp.at(w), dp.at(w-weight)+value);
+        for (int w = W; w >= weight; w--) {
+            dp.at(w) = max(dp.at(w), dp.at(w - weight) + value);
         }
     }
-    cout << decimal(dp.at(W)) << endl;
+    cout << decimal(dp.at(W)) << '\n';
     return 0;
 }
 ```
@@ -8995,19 +10333,19 @@ int main(){
 using namespace std;
 
 // long long で安全な目安　W × 価値の絶対値の最大値 ≤ 2⁶³−1（重さは1以上）
-int main(){
-    int N, W;
+int main() {
+    int N = 0, W = 0;
     cin >> N >> W;
-    vector<long long> dp(W+1, 0);
-    for(int i = 0;i < N;i++){
-        int weight;
-        long long value;
+    vector<long long> dp(W + 1, 0);
+    for (int i = 0; i < N; i++) {
+        int weight = 0;
+        long long value = 0;
         cin >> weight >> value;
-        for(int w = weight;w <= W;w++){
-            dp.at(w) = max(dp.at(w), dp.at(w-weight)+value);
+        for (int w = weight; w <= W; w++) {
+            dp.at(w) = max(dp.at(w), dp.at(w - weight) + value);
         }
     }
-    cout << dp.at(W) << endl;
+    cout << dp.at(W) << '\n';
     return 0;
 }
 ```
@@ -9020,34 +10358,34 @@ int main(){
 using namespace std;
 
 // 128ビット整数を10進数で出力するための変換
-string decimal(__int128 value){
+string decimal(__int128 value) {
     bool negative = value < 0;
-    string digits;
-    do{
+    string digits = "";
+    do {
         int digit = static_cast<int>(value % 10);
         digits.push_back('0' + abs(digit));
         value /= 10;
-    }while(value != 0);
-    if(negative){
+    } while (value != 0);
+    if (negative) {
         digits.push_back('-');
     }
     reverse(digits.begin(), digits.end());
     return digits;
 }
 
-int main(){
-    int N, W;
+int main() {
+    int N = 0, W = 0;
     cin >> N >> W;
-    vector<__int128> dp(W+1, 0);
-    for(int i = 0;i < N;i++){
-        int weight;
-        long long value;
+    vector<__int128> dp(W + 1, 0);
+    for (int i = 0; i < N; i++) {
+        int weight = 0;
+        long long value = 0;
         cin >> weight >> value;
-        for(int w = weight;w <= W;w++){
-            dp.at(w) = max(dp.at(w), dp.at(w-weight)+value);
+        for (int w = weight; w <= W; w++) {
+            dp.at(w) = max(dp.at(w), dp.at(w - weight) + value);
         }
     }
-    cout << decimal(dp.at(W)) << endl;
+    cout << decimal(dp.at(W)) << '\n';
     return 0;
 }
 ```
@@ -9069,29 +10407,31 @@ int main(){
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
-    int N;
-    long long W;
+int main() {
+    int N = 0;
+    long long W = 0;
     cin >> N >> W;
     vector<long long> dp(1, 0); // 価値vを達成する最小の重さ。上限内で作れないときは -1
     int V = 0;
-    for(int i = 0;i < N;i++){
-        long long weight;
-        int value;
+    for (int i = 0; i < N; i++) {
+        long long weight = 0;
+        int value = 0;
         cin >> weight >> value;
         V += value;
-        dp.resize(V+1, -1);
-        for(int v = V;v >= value;v--){
-            long long prev = dp.at(v-value);
-            if(prev == -1 || weight > W-prev) continue; // 足す前に上限を確認
-            if(dp.at(v) == -1 || prev+weight < dp.at(v)){
-                dp.at(v) = prev+weight;
+        dp.resize(V + 1, -1);
+        for (int v = V; v >= value; v--) {
+            long long prev = dp.at(v - value);
+            if (prev == -1 || weight > W - prev) {
+                continue; // 足す前に上限を確認
+            }
+            if (dp.at(v) == -1 || prev + weight < dp.at(v)) {
+                dp.at(v) = prev + weight;
             }
         }
     }
-    for(int v = V;v >= 0;v--){
-        if(dp.at(v) != -1){
-            cout << v << endl;
+    for (int v = V; v >= 0; v--) {
+        if (dp.at(v) != -1) {
+            cout << v << '\n';
             break;
         }
     }
@@ -9128,35 +10468,42 @@ HHH
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, s;
+    int n = 0, s = 0;
     cin >> n >> s;
-    vector<int> h(n), t(n);
-    vector dp(n + 1, vector<bool>(s + 1));
-    dp[0][0] = true;
-    for (int i = 0; i < n; ++i) {
-        cin >> h[i] >> t[i];
-        for (int x = 0; x <= s; ++x) if (dp[i][x]) {
-            if (x + h[i] <= s) dp[i + 1][x + h[i]] = true;
-            if (x + t[i] <= s) dp[i + 1][x + t[i]] = true;
+    vector<int> h(n, 0), t(n, 0);
+    vector<vector<bool>> dp(n + 1, vector<bool>(s + 1, false));
+    dp.at(0).at(0) = true;
+    for (int i = 0; i < n; i++) {
+        cin >> h.at(i) >> t.at(i);
+        for (int x = 0; x <= s; x++) {
+            if (dp.at(i).at(x)) {
+                if (x + h.at(i) <= s) {
+                    dp.at(i + 1).at(x + h.at(i)) = true;
+                }
+                if (x + t.at(i) <= s) {
+                    dp.at(i + 1).at(x + t.at(i)) = true;
+                }
+            }
         }
     }
-    if (!dp[n][s]) {
+    if (!dp.at(n).at(s)) {
         cout << "No\n";
         return 0;
     }
     string ans(n, 'T');
-    for (int i = n - 1; i >= 0; --i) {
-        if (s >= h[i] && dp[i][s - h[i]]) {
-            ans[i] = 'H';
-            s -= h[i];
+    for (int i = n - 1; i >= 0; i--) {
+        if (s >= h.at(i) && dp.at(i).at(s - h.at(i))) {
+            ans.at(i) = 'H';
+            s -= h.at(i);
         } else {
-            s -= t[i];
+            s -= t.at(i);
         }
     }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -9189,32 +10536,39 @@ i より前と後の最適値を、容量 W の分け方ごとに足して最大
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, W;
+    int n = 0, W = 0;
     cin >> n >> W;
-    vector<int> w(n), v(n);
-    vector left(n + 1, vector<ll>(W + 1));
-    for (int i = 0; i < n; ++i) {
-        cin >> w[i] >> v[i];
-        left[i + 1] = left[i];
-        for (int c = w[i]; c <= W; ++c) {
-            left[i + 1][c] = max(left[i][c], left[i][c - w[i]] + v[i]);
+    vector<int> w(n, 0), v(n, 0);
+    vector<vector<long long>> left(n + 1, vector<long long>(W + 1, 0));
+    for (int i = 0; i < n; i++) {
+        cin >> w.at(i) >> v.at(i);
+        left.at(i + 1) = left.at(i);
+        for (int c = w.at(i); c <= W; c++) {
+            left.at(i + 1).at(c) = max(left.at(i).at(c), left.at(i).at(c - w.at(i)) + v.at(i));
         }
     }
 
-    vector<ll> right(W + 1), ans(n);
-    for (int i = n - 1; i >= 0; --i) {
+    vector<long long> right(W + 1, 0), ans(n, 0);
+    for (int i = n - 1; i >= 0; i--) {
         // right にはまだ i を入れない
-        for (int c = 0; c <= W; ++c) {
-            ans[i] = max(ans[i], left[i][c] + right[W - c]);
+        for (int c = 0; c <= W; c++) {
+            ans.at(i) = max(ans.at(i), left.at(i).at(c) + right.at(W - c));
         }
-        for (int c = W; c >= w[i]; --c) {
-            right[c] = max(right[c], right[c - w[i]] + v[i]);
+        for (int c = W; c >= w.at(i); c--) {
+            right.at(c) = max(right.at(c), right.at(c - w.at(i)) + v.at(i));
         }
     }
-    for (int i = 0; i < n; ++i) cout << ans[i] << (i + 1 == n ? '\n' : ' ');
+    for (int i = 0; i < n; i++) {
+        if (i > 0) {
+            cout << ' ';
+        }
+        cout << ans.at(i);
+    }
+    cout << '\n';
+
+    return 0;
 }
 ```
 
@@ -9248,32 +10602,44 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, k, p, limit;
+    int n = 0, k = 0, p = 0, limit = 0;
     cin >> n >> k >> p >> limit;
     int base = p + 1, size = 1;
-    for (int j = 0; j < k; ++j) size *= base;
+    for (int j = 0; j < k; j++) {
+        size *= base;
+    }
     vector<int> dp(size, n + 1);
-    dp[0] = 0;
-    for (int i = 0; i < n; ++i) {
-        vector<int> a(k);
-        for (int &x : a) cin >> x;
-        auto next = dp;
-        for (int s = 0; s < size; ++s) if (dp[s] < limit) {
-            int to = 0, unit = 1;
-            for (int x : a) {
-                int digit = s / unit % base;
-                to += min(p, digit + x) * unit;
-                unit *= base;
+    dp.at(0) = 0;
+    for (int i = 0; i < n; i++) {
+        vector<int> a(k, 0);
+        for (int j = 0; j < k; j++) {
+            cin >> a.at(j);
+        }
+        vector<int> next = dp;
+        for (int s = 0; s < size; s++) {
+            if (dp.at(s) < limit) {
+                int to = 0, unit = 1;
+                for (int j = 0; j < k; j++) {
+                    int x = a.at(j);
+                    int digit = s / unit % base;
+                    to += min(p, digit + x) * unit;
+                    unit *= base;
+                }
+                next.at(to) = min(next.at(to), dp.at(s) + 1);
             }
-            next[to] = min(next[to], dp[s] + 1);
         }
         dp.swap(next);
     }
     // 全桁が P の状態は size−1
-    cout << (dp.back() <= limit ? dp.back() : -1) << '\n';
+    if (dp.back() <= limit) {
+        cout << dp.back() << '\n';
+    } else {
+        cout << -1 << '\n';
+    }
+
+    return 0;
 }
 ```
 
@@ -9305,20 +10671,24 @@ ababa aba
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    string s, t;
+    string s = "", t = "";
     cin >> s >> t;
-    int m = t.size();
-    vector<int> dp(m + 1);
-    dp[0] = 1;
-    for (char c : s) {
-        for (int j = m - 1; j >= 0; --j) {
-            if (t[j] == c) dp[j + 1] = (dp[j + 1] + dp[j]) % 1'000'000'007;
+    int m = (int)t.size();
+    vector<int> dp(m + 1, 0);
+    dp.at(0) = 1;
+    for (int i = 0; i < (int)s.size(); i++) {
+        char c = s.at(i);
+        for (int j = m - 1; j >= 0; j--) {
+            if (t.at(j) == c) {
+                dp.at(j + 1) = (dp.at(j + 1) + dp.at(j)) % 1'000'000'007;
+            }
         }
     }
-    cout << dp[m] << '\n';
+    cout << dp.at(m) << '\n';
+
+    return 0;
 }
 ```
 
@@ -9348,27 +10718,36 @@ aba aa
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    string a, b;
+    string a = "", b = "";
     cin >> a >> b;
-    int n = a.size(), m = b.size();
-    const ll MOD = 1'000'000'007;
-    vector dist(n + 1, vector<int>(m + 1));
-    vector ways(n + 1, vector<ll>(m + 1, 1));  // 片方が空なら空列だけ
-    for (int i = 0; i <= n; ++i) dist[i][0] = i;
-    for (int j = 0; j <= m; ++j) dist[0][j] = j;
-    for (int i = 1; i <= n; ++i) for (int j = 1; j <= m; ++j) {
-        bool same = a[i - 1] == b[j - 1];
-        dist[i][j] = min({dist[i - 1][j] + 1, dist[i][j - 1] + 1,
-                          dist[i - 1][j - 1] + !same});
-
-        ll x = ways[i - 1][j] + ways[i][j - 1] - ways[i - 1][j - 1];
-        if (same) x += ways[i - 1][j - 1];  // 両方の末尾を使う組
-        ways[i][j] = (x + MOD) % MOD;
+    int n = (int)a.size(), m = (int)b.size();
+    const long long MOD = 1'000'000'007;
+    vector<vector<int>> dist(n + 1, vector<int>(m + 1, 0));
+    vector<vector<long long>> ways(n + 1, vector<long long>(m + 1, 1)); // 片方が空なら空列だけ
+    for (int i = 0; i <= n; i++) {
+        dist.at(i).at(0) = i;
     }
-    cout << dist[n][m] << ' ' << ways[n][m] << '\n';
+    for (int j = 0; j <= m; j++) {
+        dist.at(0).at(j) = j;
+    }
+    for (int i = 1; i <= n; i++) {
+        for (int j = 1; j <= m; j++) {
+            bool same = a.at(i - 1) == b.at(j - 1);
+            dist.at(i).at(j) = min({dist.at(i - 1).at(j) + 1, dist.at(i).at(j - 1) + 1,
+                                    dist.at(i - 1).at(j - 1) + !same});
+
+            long long x = ways.at(i - 1).at(j) + ways.at(i).at(j - 1) - ways.at(i - 1).at(j - 1);
+            if (same) {
+                x += ways.at(i - 1).at(j - 1); // 両方の末尾を使う組
+            }
+            ways.at(i).at(j) = (x + MOD) % MOD;
+        }
+    }
+    cout << dist.at(n).at(m) << ' ' << ways.at(n).at(m) << '\n';
+
+    return 0;
 }
 ```
 
@@ -9398,36 +10777,45 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, k;
-    string s;
+    int n = 0, k = 0;
+    string s = "";
     cin >> n >> k >> s;
     int size = 1 << (k - 1);
     vector<bool> palindrome(1 << k, true);
-    for (int mask = 0; mask < (1 << k); ++mask) {
-        for (int j = 0; j < k / 2; ++j) {
+    for (int mask = 0; mask < (1 << k); mask++) {
+        for (int j = 0; j < k / 2; j++) {
             int left = mask >> (k - 1 - j) & 1;
             int right = mask >> j & 1;
-            if (left != right) palindrome[mask] = false;
+            if (left != right) {
+                palindrome.at(mask) = false;
+            }
         }
     }
     const int MOD = 998244353;
-    vector<int> dp(size);
-    dp[0] = 1;
-    for (int i = 0; i < n; ++i) {
-        vector<int> next(size);
-        for (int m = 0; m < size; ++m) for (int b : {0, 1}) {
-            if (s[i] != '?' && s[i] != 'A' + b) continue;
-            int last = 2 * m + b;
-            if (i + 1 >= k && palindrome[last]) continue;
-            int to = last & (size - 1);  // 直近 K−1 文字だけ残す
-            next[to] = (next[to] + dp[m]) % MOD;
+    vector<int> dp(size, 0);
+    dp.at(0) = 1;
+    for (int i = 0; i < n; i++) {
+        vector<int> next(size, 0);
+        for (int m = 0; m < size; m++) {
+            for (int b = 0; b < 2; b++) {
+                if (s.at(i) != '?' && s.at(i) != 'A' + b) {
+                    continue;
+                }
+                int last = 2 * m + b;
+                if (i + 1 >= k && palindrome.at(last)) {
+                    continue;
+                }
+                int to = last & (size - 1); // 直近 K−1 文字だけ残す
+                next.at(to) = (next.at(to) + dp.at(m)) % MOD;
+            }
         }
         dp.swap(next);
     }
     cout << accumulate(dp.begin(), dp.end(), 0LL) % MOD << '\n';
+
+    return 0;
 }
 ```
 
@@ -9446,42 +10834,43 @@ int main() {
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
-    int N, M;
+int main() {
+    int N = 0, M = 0;
     cin >> N >> M;
-    vector<vector<int>> G(N);
+    vector<vector<int>> G(N, vector<int>());
     vector<int> indeg(N, 0);
-    for(int i = 0;i < M;i++){
-        int a, b;
+    for (int i = 0; i < M; i++) {
+        int a = 0, b = 0;
         cin >> a >> b;
-        a--; b--;
+        a--;
+        b--;
         G.at(a).push_back(b);
         indeg.at(b)++;
     }
     queue<int> Q;
-    for(int v = 0;v < N;v++){
-        if(indeg.at(v) == 0){
+    for (int v = 0; v < N; v++) {
+        if (indeg.at(v) == 0) {
             Q.push(v);
         }
     }
     vector<int> order;
-    while(!Q.empty()){
+    while (!Q.empty()) {
         int v = Q.front();
         Q.pop();
         order.push_back(v);
-        for(int to : G.at(v)){
+        for (int i = 0; i < (int)G.at(v).size(); i++) {
+            int to = G.at(v).at(i);
             indeg.at(to)--;
-            if(indeg.at(to) == 0){
+            if (indeg.at(to) == 0) {
                 Q.push(to);
             }
         }
     }
-    if((int)order.size() != N){
-        cout << -1 << endl;
-    }
-    else{
-        for(int i = 0;i < N;i++){
-            cout << order.at(i)+1 << endl;
+    if ((int)order.size() != N) {
+        cout << -1 << '\n';
+    } else {
+        for (int i = 0; i < N; i++) {
+            cout << order.at(i) + 1 << '\n';
         }
     }
     return 0;
@@ -9501,43 +10890,45 @@ int main(){
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
+int main() {
     // N M、M本の有向辺 a b（aをbより先に処理）。頂点は1始まり
-    int N, M;
+    int N = 0, M = 0;
     cin >> N >> M;
-    vector<vector<int>> G(N);
+    vector<vector<int>> G(N, vector<int>());
     vector<int> indeg(N, 0);
-    for(int i = 0;i < M;i++){
-        int a, b;
+    for (int i = 0; i < M; i++) {
+        int a = 0, b = 0;
         cin >> a >> b;
-        a--; b--;
+        a--;
+        b--;
         G.at(a).push_back(b);
         indeg.at(b)++;
     }
     priority_queue<int, vector<int>, greater<int>> Q;
-    for(int v = 0;v < N;v++){
-        if(indeg.at(v) == 0){
+    for (int v = 0; v < N; v++) {
+        if (indeg.at(v) == 0) {
             Q.push(v);
         }
     }
     vector<int> order;
-    while(!Q.empty()){
+    while (!Q.empty()) {
         int v = Q.top();
         Q.pop();
         order.push_back(v);
-        for(int to : G.at(v)){
+        for (int i = 0; i < (int)G.at(v).size(); i++) {
+            int to = G.at(v).at(i);
             indeg.at(to)--;
-            if(indeg.at(to) == 0){
+            if (indeg.at(to) == 0) {
                 Q.push(to);
             }
         }
     }
-    if((int)order.size() != N){
-        cout << -1 << endl; // 閉路があって並べられない
-    }
-    else{
-        for(int v : order){
-            cout << v+1 << endl;
+    if ((int)order.size() != N) {
+        cout << -1 << '\n'; // 閉路があって並べられない
+    } else {
+        for (int i = 0; i < N; i++) {
+            int v = order.at(i);
+            cout << v + 1 << '\n';
         }
     }
     return 0;
@@ -9574,37 +10965,54 @@ Multiple 3
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, m;
+    int n = 0, m = 0;
     cin >> n >> m;
-    vector<vector<int>> g(n);
-    vector<int> deg(n), day(n, 1);
-    while (m--) {
-        int u, v;
+    vector<vector<int>> g(n, vector<int>());
+    vector<int> deg(n, 0), day(n, 1);
+    for (int i = 0; i < m; i++) {
+        int u = 0, v = 0;
         cin >> u >> v;
-        g[u].push_back(v);
-        ++deg[v];
+        g.at(u).push_back(v);
+        deg.at(v)++;
     }
     queue<int> q;
-    for (int u = 0; u < n; ++u)
-        if (deg[u] == 0) q.push(u);
+    for (int u = 0; u < n; u++) {
+        if (deg.at(u) == 0) {
+            q.push(u);
+        }
+    }
     bool unique = true;
     int done = 0;
     while (!q.empty()) {
-        if (q.size() > 1) unique = false;
+        if (q.size() > 1) {
+            unique = false;
+        }
         int u = q.front();
         q.pop();
-        ++done;
-        for (int v : g[u]) {
-            day[v] = max(day[v], day[u] + 1);
-            if (--deg[v] == 0) q.push(v);
+        done++;
+        for (int j = 0; j < int(g.at(u).size()); j++) {
+            int v = g.at(u).at(j);
+            day.at(v) = max(day.at(v), day.at(u) + 1);
+            deg.at(v)--;
+            if (deg.at(v) == 0) {
+                q.push(v);
+            }
         }
     }
-    if (done < n) cout << "Cycle\n";
-    else cout << (unique ? "Unique " : "Multiple ")
-              << *max_element(day.begin(), day.end()) << '\n';
+    if (done < n) {
+        cout << "Cycle\n";
+    } else {
+        if (unique) {
+            cout << "Unique ";
+        } else {
+            cout << "Multiple ";
+        }
+        cout << *max_element(day.begin(), day.end()) << '\n';
+    }
+
+    return 0;
 }
 ```
 
@@ -9628,24 +11036,24 @@ int main() {
 using namespace std;
 
 // long long で安全な目安　H × W × マスの絶対値の最大値 ≤ 2⁶³−1
-int main(){
-    int H, W, Q;
+int main() {
+    int H = 0, W = 0, Q = 0;
     cin >> H >> W >> Q;
-    vector<vector<long long>> S(H+1, vector<long long>(W+1, 0));
-    for(int h = 1;h <= H;h++){
+    vector<vector<long long>> S(H + 1, vector<long long>(W + 1, 0));
+    for (int h = 1; h <= H; h++) {
         long long row = 0;
-        for(int w = 1;w <= W;w++){
-            long long x;
+        for (int w = 1; w <= W; w++) {
+            long long x = 0;
             cin >> x;
             row += x;
-            S[h][w] = S[h-1][w] + row; // 上の長方形と、この行の左からw個
+            S.at(h).at(w) = S.at(h - 1).at(w) + row; // 上の長方形と、この行の左からw個
         }
     }
-    for(int i = 0;i < Q;i++){
-        int h1, w1, h2, w2;
+    for (int i = 0; i < Q; i++) {
+        int h1 = 0, w1 = 0, h2 = 0, w2 = 0;
         cin >> h1 >> w1 >> h2 >> w2; // 行[h1,h2)、列[w1,w2)
         // 同じ行範囲の左端からの和を2つ求め、差を取る
-        long long ans = (S[h2][w2] - S[h1][w2]) - (S[h2][w1] - S[h1][w1]);
+        long long ans = (S.at(h2).at(w2) - S.at(h1).at(w2)) - (S.at(h2).at(w1) - S.at(h1).at(w1));
         cout << ans << '\n';
     }
     return 0;
@@ -9660,39 +11068,39 @@ int main(){
 using namespace std;
 
 // 128ビット整数を10進数で出力するための変換
-string decimal(__int128 value){
+string decimal(__int128 value) {
     bool negative = value < 0;
-    string digits;
-    do{
+    string digits = "";
+    do {
         int digit = static_cast<int>(value % 10);
         digits.push_back('0' + abs(digit));
         value /= 10;
-    }while(value != 0);
-    if(negative){
+    } while (value != 0);
+    if (negative) {
         digits.push_back('-');
     }
     reverse(digits.begin(), digits.end());
     return digits;
 }
 
-int main(){
-    int H, W, Q;
+int main() {
+    int H = 0, W = 0, Q = 0;
     cin >> H >> W >> Q;
-    vector<vector<__int128>> S(H+1, vector<__int128>(W+1, 0));
-    for(int h = 1;h <= H;h++){
+    vector<vector<__int128>> S(H + 1, vector<__int128>(W + 1, 0));
+    for (int h = 1; h <= H; h++) {
         __int128 row = 0;
-        for(int w = 1;w <= W;w++){
-            long long x;
+        for (int w = 1; w <= W; w++) {
+            long long x = 0;
             cin >> x;
             row += x;
-            S[h][w] = S[h-1][w] + row; // 上の長方形と、この行の左からw個
+            S.at(h).at(w) = S.at(h - 1).at(w) + row; // 上の長方形と、この行の左からw個
         }
     }
-    for(int i = 0;i < Q;i++){
-        int h1, w1, h2, w2;
+    for (int i = 0; i < Q; i++) {
+        int h1 = 0, w1 = 0, h2 = 0, w2 = 0;
         cin >> h1 >> w1 >> h2 >> w2; // 行[h1,h2)、列[w1,w2)
         // 同じ行範囲の左端からの和を2つ求め、差を取る
-        __int128 ans = (S[h2][w2] - S[h1][w2]) - (S[h2][w1] - S[h1][w1]);
+        __int128 ans = (S.at(h2).at(w2) - S.at(h1).at(w2)) - (S.at(h2).at(w1) - S.at(h1).at(w1));
         cout << decimal(ans) << '\n';
     }
     return 0;
@@ -9719,27 +11127,28 @@ int main(){
 using namespace std;
 
 // long long で安全な目安　H × W × マスの絶対値の最大値 ≤ 2⁶³−1
-int main(){
-    int H, W, A, B;
+int main() {
+    int H = 0, W = 0, A = 0, B = 0;
     cin >> H >> W >> A >> B;
-    vector<vector<long long>> S(H+1, vector<long long>(W+1));
-    for(int h = 1;h <= H;h++){
+    vector<vector<long long>> S(H + 1, vector<long long>(W + 1, 0));
+    for (int h = 1; h <= H; h++) {
         long long row = 0;
-        for(int w = 1;w <= W;w++){
-            long long x;
+        for (int w = 1; w <= W; w++) {
+            long long x = 0;
             cin >> x;
             row += x;
-            S[h][w] = S[h-1][w] + row;
+            S.at(h).at(w) = S.at(h - 1).at(w) + row;
         }
     }
-    long long best = S[A][B];
-    for(int h = A;h <= H;h++){
-        for(int w = B;w <= W;w++){
-            long long sum = (S[h][w] - S[h-A][w]) - (S[h][w-B] - S[h-A][w-B]);
+    long long best = S.at(A).at(B);
+    for (int h = A; h <= H; h++) {
+        for (int w = B; w <= W; w++) {
+            long long sum =
+                (S.at(h).at(w) - S.at(h - A).at(w)) - (S.at(h).at(w - B) - S.at(h - A).at(w - B));
             best = max(best, sum);
         }
     }
-    cout << best << endl;
+    cout << best << '\n';
     return 0;
 }
 ```
@@ -9752,42 +11161,43 @@ int main(){
 using namespace std;
 
 // 128ビット整数を10進数で出力するための変換
-string decimal(__int128 value){
+string decimal(__int128 value) {
     bool negative = value < 0;
-    string digits;
-    do{
+    string digits = "";
+    do {
         int digit = static_cast<int>(value % 10);
         digits.push_back('0' + abs(digit));
         value /= 10;
-    }while(value != 0);
-    if(negative){
+    } while (value != 0);
+    if (negative) {
         digits.push_back('-');
     }
     reverse(digits.begin(), digits.end());
     return digits;
 }
 
-int main(){
-    int H, W, A, B;
+int main() {
+    int H = 0, W = 0, A = 0, B = 0;
     cin >> H >> W >> A >> B;
-    vector<vector<__int128>> S(H+1, vector<__int128>(W+1));
-    for(int h = 1;h <= H;h++){
+    vector<vector<__int128>> S(H + 1, vector<__int128>(W + 1, 0));
+    for (int h = 1; h <= H; h++) {
         __int128 row = 0;
-        for(int w = 1;w <= W;w++){
-            long long x;
+        for (int w = 1; w <= W; w++) {
+            long long x = 0;
             cin >> x;
             row += x;
-            S[h][w] = S[h-1][w] + row;
+            S.at(h).at(w) = S.at(h - 1).at(w) + row;
         }
     }
-    __int128 best = S[A][B];
-    for(int h = A;h <= H;h++){
-        for(int w = B;w <= W;w++){
-            __int128 sum = (S[h][w] - S[h-A][w]) - (S[h][w-B] - S[h-A][w-B]);
+    __int128 best = S.at(A).at(B);
+    for (int h = A; h <= H; h++) {
+        for (int w = B; w <= W; w++) {
+            __int128 sum =
+                (S.at(h).at(w) - S.at(h - A).at(w)) - (S.at(h).at(w - B) - S.at(h - A).at(w - B));
             best = max(best, sum);
         }
     }
-    cout << decimal(best) << endl;
+    cout << decimal(best) << '\n';
     return 0;
 }
 ```
@@ -9809,41 +11219,47 @@ int main(){
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
+int main() {
     // N M、M本の無向辺（頂点1始まり）。塗り分け可能ならYes。
-    int N, M;
+    int N = 0, M = 0;
     cin >> N >> M;
-    vector<vector<int>> G(N);
-    for(int i = 0;i < M;i++){
-        int a, b;
+    vector<vector<int>> G(N, vector<int>());
+    for (int i = 0; i < M; i++) {
+        int a = 0, b = 0;
         cin >> a >> b;
-        a--; b--;
+        a--;
+        b--;
         G.at(a).push_back(b);
         G.at(b).push_back(a);
     }
     vector<int> color(N, -1);
     bool ok = true;
-    for(int s = 0;s < N;s++){
-        if(color.at(s) != -1){continue;}
+    for (int s = 0; s < N; s++) {
+        if (color.at(s) != -1) {
+            continue;
+        }
         queue<int> Q;
         color.at(s) = 0;
         Q.push(s);
-        while(!Q.empty()){
+        while (!Q.empty()) {
             int v = Q.front();
             Q.pop();
-            for(int i = 0;i < (int)G.at(v).size();i++){
+            for (int i = 0; i < (int)G.at(v).size(); i++) {
                 int to = G.at(v).at(i);
-                if(color.at(to) == -1){
-                    color.at(to) = 1-color.at(v);
+                if (color.at(to) == -1) {
+                    color.at(to) = 1 - color.at(v);
                     Q.push(to);
-                }
-                else if(color.at(to) == color.at(v)){
+                } else if (color.at(to) == color.at(v)) {
                     ok = false;
                 }
             }
         }
     }
-    cout << (ok ? "Yes" : "No") << endl;
+    if (ok) {
+        cout << "Yes" << '\n';
+    } else {
+        cout << "No" << '\n';
+    }
     return 0;
 }
 ```
@@ -9877,45 +11293,51 @@ int main(){
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, m;
+    int n = 0, m = 0;
     cin >> n >> m;
-    vector<vector<int>> g(n);
-    for (int i = 0; i < m; ++i) {
-        int u, v;
+    vector<vector<int>> g(n, vector<int>());
+    for (int i = 0; i < m; i++) {
+        int u = 0, v = 0;
         cin >> u >> v;
-        g[u].push_back(v);
-        g[v].push_back(u);
+        g.at(u).push_back(v);
+        g.at(v).push_back(u);
     }
     vector<int> color(n, -1);
-    ll ans = -ll(m), seen = 0;
-    for (int s = 0; s < n; ++s) {
-        if (color[s] != -1) continue;
+    long long ans = -static_cast<long long>(m), seen = 0;
+    for (int s = 0; s < n; s++) {
+        if (color.at(s) != -1) {
+            continue;
+        }
         queue<int> q;
-        color[s] = 0;
+        color.at(s) = 0;
         q.push(s);
-        ll count[2] = {};
+        vector<long long> count(2, 0);
         while (!q.empty()) {
             int u = q.front();
             q.pop();
-            ++count[color[u]];
-            for (int v : g[u]) {
-                if (color[v] == color[u]) {
+            count.at(color.at(u))++;
+            for (int j = 0; j < int(g.at(u).size()); j++) {
+                int v = g.at(u).at(j);
+                if (color.at(v) == color.at(u)) {
                     cout << 0 << '\n';
                     return 0;
                 }
-                if (color[v] != -1) continue;
-                color[v] = color[u] ^ 1;
+                if (color.at(v) != -1) {
+                    continue;
+                }
+                color.at(v) = color.at(u) ^ 1; // 0 と 1 を入れ替えて隣と異なる色にする。
                 q.push(v);
             }
         }
-        ll size = count[0] + count[1];
-        ans += count[0] * count[1] + seen * size;
+        long long size = count.at(0) + count.at(1);
+        ans += count.at(0) * count.at(1) + seen * size;
         seen += size;
     }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -9948,25 +11370,30 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<ll> a(n);
-    for (ll& x : a) cin >> x;
+    vector<long long> a(n, 0);
+    for (int i = 0; i < (int)a.size(); i++) {
+        cin >> a.at(i);
+    }
     sort(a.begin(), a.end());
-    ll ans = 0;
-    for (int k = 2; k < n; ++k) {  // 最長辺を固定
-        int i = 0, j = k-1;
+    long long ans = 0;
+    for (int k = 2; k < n; k++) { // 最長辺を固定
+        int i = 0, j = k - 1;
         while (i < j) {
-            if (a[i] + a[j] > a[k]) {
-                ans += j-i;  // i から j-1 まで全部成立
-                --j;
-            } else ++i;
+            if (a.at(i) + a.at(j) > a.at(k)) {
+                ans += j - i; // i から j-1 まで全部成立
+                j--;
+            } else {
+                i++;
+            }
         }
     }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -10002,27 +11429,36 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, q;
+    int n = 0, q = 0;
     cin >> n >> q;
-    vector<int> a(n), pos(n + 1);
-    for (int i = 0; i < n; ++i) {
-        cin >> a[i];
-        pos[a[i]] = i;
+    vector<int> a(n, 0), pos(n + 1, 0);
+    for (int i = 0; i < n; i++) {
+        cin >> a.at(i);
+        pos.at(a.at(i)) = i;
     }
-    while (q--) {
-        int x;
+    for (int query = 0; query < q; query++) {
+        int x = 0;
         cin >> x;
-        int i = pos[x];
-        int j = (i + 1 < n ? i + 1 : i - 1);
-        swap(a[i], a[j]);
-        pos[a[i]] = i;
-        pos[a[j]] = j;
+        int i = pos.at(x);
+        int j = i + 1;
+        if (j == n) {
+            j = i - 1;
+        }
+        swap(a.at(i), a.at(j));
+        pos.at(a.at(i)) = i;
+        pos.at(a.at(j)) = j;
     }
-    for (int i = 0; i < n; ++i)
-        cout << a[i] << (i + 1 == n ? '\n' : ' ');
+    for (int i = 0; i < n; i++) {
+        if (i > 0) {
+            cout << ' ';
+        }
+        cout << a.at(i);
+    }
+    cout << '\n';
+
+    return 0;
 }
 ```
 
@@ -10057,28 +11493,33 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, q;
+    int n = 0, q = 0;
     cin >> n >> q;
-    vector<ll> a(n), s(2*n+1);
-    for (ll& x : a) cin >> x;
-    for (int i = 0; i < 2*n; ++i) s[i+1] = s[i]+a[i%n];
+    vector<long long> a(n, 0), s(2 * n + 1, 0);
+    for (int i = 0; i < (int)a.size(); i++) {
+        cin >> a.at(i);
+    }
+    for (int i = 0; i < 2 * n; i++) {
+        s.at(i + 1) = s.at(i) + a.at(i % n);
+    }
     int head = 0;
-    while (q--) {
-        int type;
+    for (int step = 0; step < q; step++) {
+        int type = 0;
         cin >> type;
         if (type == 1) {
-            ll k;
+            long long k = 0;
             cin >> k;
-            head = (head-k%n+n)%n;
+            head = (head - k % n + n) % n;
         } else {
-            int l, r;
+            int l = 0, r = 0;
             cin >> l >> r;
-            cout << s[head+r]-s[head+l] << '\n';
+            cout << s.at(head + r) - s.at(head + l) << '\n';
         }
     }
+
+    return 0;
 }
 ```
 
@@ -10119,38 +11560,41 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, q;
+    int n = 0, q = 0;
     cin >> n >> q;
-    vector<ll> extra(n);
-    for (ll& x : extra) cin >> x;
+    vector<long long> extra(n, 0);
+    for (int i = 0; i < n; i++) {
+        cin >> extra.at(i);
+    }
     vector<int> stamp(n, 0);
-    ll base = 0;
+    long long base = 0;
     int version = 0;
-    while (q--) {
-        int t;
+    for (int query = 0; query < q; query++) {
+        int t = 0;
         cin >> t;
         if (t == 1) {
             cin >> base;
-            ++version;
+            version++;
             continue;
         }
-        int i;
+        int i = 0;
         cin >> i;
-        if (stamp[i] != version) {
-            extra[i] = 0;
-            stamp[i] = version;
+        if (stamp.at(i) != version) {
+            extra.at(i) = 0;
+            stamp.at(i) = version;
         }
         if (t == 2) {
-            ll x;
+            long long x = 0;
             cin >> x;
-            extra[i] += x;
+            extra.at(i) += x;
         } else {
-            cout << base + extra[i] << '\n';
+            cout << base + extra.at(i) << '\n';
         }
     }
+
+    return 0;
 }
 ```
 
@@ -10185,42 +11629,46 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
+
+void connect(vector<int>& left, vector<int>& right, int x, int y) {
+    right.at(x) = y;
+    left.at(y) = x;
+}
 
 int main() {
-    int n, q;
+    int n = 0, q = 0;
     cin >> n >> q;
     const int head = 0, tail = 400001;
-    vector<int> left(tail + 1), right(tail + 1);
-    auto link = [&](int x, int y) {
-        right[x] = y;
-        left[y] = x;
-    };
+    vector<int> left(tail + 1, 0), right(tail + 1, 0);
     int last = head;
-    while (n--) {
-        int x;
+    for (int step = 0; step < n; step++) {
+        int x = 0;
         cin >> x;
-        link(last, x);
+        connect(left, right, last, x);
         last = x;
     }
-    link(last, tail);
-    while (q--) {
-        int t, x;
+    connect(left, right, last, tail);
+    for (int query = 0; query < q; query++) {
+        int t = 0, x = 0;
         cin >> t >> x;
         if (t == 1) {
-            int y;
+            int y = 0;
             cin >> y;
-            link(y, right[x]);  // right[x] を書き換える前につなぐ
-            link(x, y);
+            connect(left, right, y, right.at(x)); // 先に y と元の右隣をつなぐ
+            connect(left, right, x, y);
         } else {
-            link(left[x], right[x]);
+            connect(left, right, left.at(x), right.at(x));
         }
     }
-    for (int x = right[head]; x != tail; x = right[x]) {
-        if (x != right[head]) cout << ' ';
+    for (int x = right.at(head); x != tail; x = right.at(x)) {
+        if (x != right.at(head)) {
+            cout << ' ';
+        }
         cout << x;
     }
     cout << '\n';
+
+    return 0;
 }
 ```
 
@@ -10255,39 +11703,53 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, m;
+    int n = 0, m = 0;
     cin >> n >> m;
-    vector<bitset<501>> a(m);
-    for (auto &row : a) {
-        string s;
-        int b;
+    vector<bitset<501>> a(m, bitset<501>(0));
+    for (int i = 0; i < m; i++) {
+        string s = "";
+        int b = 0;
         cin >> s >> b;
-        for (int j = 0; j < n; ++j) row[j] = s[j] == '1';
-        row[n] = b;
+        for (int j = 0; j < n; j++) {
+            a.at(i).set(j, s.at(j) == '1');
+        }
+        a.at(i).set(n, b);
     }
     vector<int> pivot;
-    for (int j = 0; j < n; ++j) {
-        int r = pivot.size(), k = r;
-        while (k < m && !a[k][j]) ++k;
-        if (k == m) continue;
-        swap(a[r], a[k]);
-        for (int i = 0; i < m; ++i) {
-            if (i != r && a[i][j]) a[i] ^= a[r];
+    for (int j = 0; j < n; j++) {
+        int r = (int)pivot.size(), k = r;
+        while (k < m && !a.at(k).test(j)) {
+            k++;
+        }
+        if (k == m) {
+            continue;
+        }
+        swap(a.at(r), a.at(k));
+        // 列 j に 1 がある他の行から、XOR でこの変数を消す
+        for (int i = 0; i < m; i++) {
+            if (i != r && a.at(i).test(j)) {
+                a.at(i) ^= a.at(r);
+            }
         }
         pivot.push_back(j);
     }
-    for (int i = pivot.size(); i < m; ++i) if (a[i][n]) {
-        cout << "No\n";  // 左辺がすべて 0 なのに右辺が 1
-        return 0;
+    for (int i = (int)pivot.size(); i < m; i++) {
+        if (a.at(i).test(n)) {
+            cout << "No\n"; // 左辺がすべて 0 なのに右辺が 1
+            return 0;
+        }
     }
-    string x(n, '0');  // 自由変数は 0 にする
-    for (int i = 0; i < (int)pivot.size(); ++i) {
-        if (a[i][n]) x[pivot[i]] = '1';
+    string x(n, '0'); // 自由変数は 0 にする
+    for (int i = 0; i < (int)pivot.size(); i++) {
+        if (a.at(i).test(n)) {
+            x.at(pivot.at(i)) = '1';
+        }
     }
     cout << x << '\n';
+
+    return 0;
 }
 ```
 
@@ -10310,14 +11772,15 @@ using namespace std;
 
 // 入力: N M、続いてM本の無向辺 a b (頂点は1始まり)。N >= 1
 // 出力: 頂点1から各頂点への最短距離。到達不可は-1
-int main(){
-    int N, M;
+int main() {
+    int N = 0, M = 0;
     cin >> N >> M;
-    vector<vector<int>> G(N);
-    for(int i = 0;i < M;i++){
-        int a, b;
+    vector<vector<int>> G(N, vector<int>());
+    for (int i = 0; i < M; i++) {
+        int a = 0, b = 0;
         cin >> a >> b;
-        a--; b--;
+        a--;
+        b--;
         G.at(a).push_back(b);
         G.at(b).push_back(a);
     }
@@ -10325,20 +11788,24 @@ int main(){
     queue<int> Q;
     dist.at(0) = 0;
     Q.push(0);
-    while(!Q.empty()){
+    while (!Q.empty()) {
         int v = Q.front();
         Q.pop();
-        for(int to : G.at(v)){
-            if(dist.at(to) != -1){
+        for (int i = 0; i < (int)G.at(v).size(); i++) {
+            int to = G.at(v).at(i);
+            if (dist.at(to) != -1) {
                 continue;
             }
-            dist.at(to) = dist.at(v)+1;
+            dist.at(to) = dist.at(v) + 1;
             Q.push(to);
         }
     }
-    for(int d : dist){
+    for (int i = 0; i < N; i++) {
+        int d = dist.at(i);
         cout << d << '\n';
     }
+
+    return 0;
 }
 ```
 
@@ -10357,42 +11824,45 @@ int main(){
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
+int main() {
     // N M K、K個の始点（K ≤ N）、M本の無向辺。頂点は1始まり
-    int N, M, K;
+    int N = 0, M = 0, K = 0;
     cin >> N >> M >> K;
     vector<int> dist(N, -1);
     queue<int> Q;
-    for(int i = 0;i < K;i++){
-        int s;
+    for (int i = 0; i < K; i++) {
+        int s = 0;
         cin >> s;
         s--;
-        if(dist.at(s) == -1){
+        if (dist.at(s) == -1) {
             dist.at(s) = 0;
             Q.push(s);
         }
     }
-    vector<vector<int>> G(N);
-    for(int i = 0;i < M;i++){
-        int a, b;
+    vector<vector<int>> G(N, vector<int>());
+    for (int i = 0; i < M; i++) {
+        int a = 0, b = 0;
         cin >> a >> b;
-        a--; b--;
+        a--;
+        b--;
         G.at(a).push_back(b);
         G.at(b).push_back(a);
     }
-    while(!Q.empty()){
+    while (!Q.empty()) {
         int v = Q.front();
         Q.pop();
-        for(int to : G.at(v)){
-            if(dist.at(to) != -1){
+        for (int i = 0; i < (int)G.at(v).size(); i++) {
+            int to = G.at(v).at(i);
+            if (dist.at(to) != -1) {
                 continue;
             }
-            dist.at(to) = dist.at(v)+1;
+            dist.at(to) = dist.at(v) + 1;
             Q.push(to);
         }
     }
-    for(int d : dist){
-        cout << d << endl; // どの始点からも届かなければ-1
+    for (int i = 0; i < N; i++) {
+        int d = dist.at(i);
+        cout << d << '\n'; // どの始点からも届かなければ-1
     }
     return 0;
 }
@@ -10413,15 +11883,16 @@ int main(){
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
+int main() {
     // N M、M本の無向辺。頂点は1始まり、N ≥ 1
-    int N, M;
+    int N = 0, M = 0;
     cin >> N >> M;
-    vector<vector<int>> G(N);
-    for(int i = 0;i < M;i++){
-        int a, b;
+    vector<vector<int>> G(N, vector<int>());
+    for (int i = 0; i < M; i++) {
+        int a = 0, b = 0;
         cin >> a >> b;
-        a--; b--;
+        a--;
+        b--;
         G.at(a).push_back(b);
         G.at(b).push_back(a);
     }
@@ -10429,32 +11900,35 @@ int main(){
     queue<int> Q;
     parent.at(0) = 0; // 始点も訪問済みにする
     Q.push(0);
-    while(!Q.empty()){
+    while (!Q.empty()) {
         int v = Q.front();
         Q.pop();
-        for(int to : G.at(v)){
-            if(parent.at(to) != -1){
+        for (int i = 0; i < (int)G.at(v).size(); i++) {
+            int to = G.at(v).at(i);
+            if (parent.at(to) != -1) {
                 continue;
             }
             parent.at(to) = v;
             Q.push(to);
         }
     }
-    if(parent.at(N-1) == -1){
-        cout << -1 << endl;
+    if (parent.at(N - 1) == -1) {
+        cout << -1 << '\n';
         return 0;
     }
     vector<int> path;
-    for(int v = N-1;v != 0;v = parent.at(v)){
-        path.push_back(v+1);
+    for (int v = N - 1; v != 0; v = parent.at(v)) {
+        path.push_back(v + 1);
     }
     path.push_back(1);
     reverse(path.begin(), path.end());
-    for(int i = 0;i < (int)path.size();i++){
-        if(i > 0) cout << " ";
+    for (int i = 0; i < (int)path.size(); i++) {
+        if (i > 0) {
+            cout << " ";
+        }
         cout << path.at(i);
     }
-    cout << endl;
+    cout << '\n';
     return 0;
 }
 ```
@@ -10489,38 +11963,41 @@ int main(){
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
     const int MOD = 1'000'000'007;
-    int n, m;
+    int n = 0, m = 0;
     cin >> n >> m;
-    vector<vector<int>> g(n);
-    while (m--) {
-        int u, v;
+    vector<vector<int>> g(n, vector<int>());
+    for (int i = 0; i < m; i++) {
+        int u = 0, v = 0;
         cin >> u >> v;
-        g[u].push_back(v);
-        g[v].push_back(u);
+        g.at(u).push_back(v);
+        g.at(v).push_back(u);
     }
-    vector<int> dist(n, -1), ways(n);
+    vector<int> dist(n, -1), ways(n, 0);
     queue<int> q;
-    dist[0] = 0;
-    ways[0] = 1;
+    dist.at(0) = 0;
+    ways.at(0) = 1;
     q.push(0);
     while (!q.empty()) {
         int u = q.front();
         q.pop();
-        for (int v : g[u]) {
-            if (dist[v] == -1) {
-                dist[v] = dist[u] + 1;
+        for (int j = 0; j < int(g.at(u).size()); j++) {
+            int v = g.at(u).at(j);
+            if (dist.at(v) == -1) {
+                dist.at(v) = dist.at(u) + 1;
                 q.push(v);
             }
             // 初訪問も含め、最短距離を保つ辺からだけ足す。
-            if (dist[v] == dist[u] + 1)
-                ways[v] = (ways[v] + ways[u]) % MOD;
+            if (dist.at(v) == dist.at(u) + 1) {
+                ways.at(v) = (ways.at(v) + ways.at(u)) % MOD;
+            }
         }
     }
     cout << dist.back() << ' ' << ways.back() << '\n';
+
+    return 0;
 }
 ```
 
@@ -10552,37 +12029,45 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, m;
+    int n = 0, m = 0;
     cin >> n >> m;
-    vector<vector<int>> g(n + m);
-    for (int i = 0; i < m; ++i) {
-        int k;
+    vector<vector<int>> g(n + m, vector<int>());
+    for (int i = 0; i < m; i++) {
+        int k = 0;
         cin >> k;
-        while (k--) {
-            int u;
+        for (int j = 0; j < k; j++) {
+            int u = 0;
             cin >> u;
-            g[u].push_back(n + i);
-            g[n + i].push_back(u);
+            g.at(u).push_back(n + i);
+            g.at(n + i).push_back(u);
         }
     }
     vector<int> d(n + m, -1);
     queue<int> q;
     q.push(0);
-    d[0] = 0;
+    d.at(0) = 0;
     while (!q.empty()) {
         int u = q.front();
         q.pop();
-        for (int v : g[u]) {
-            if (d[v] != -1) continue;
-            d[v] = d[u] + 1;
+        for (int j = 0; j < int(g.at(u).size()); j++) {
+            int v = g.at(u).at(j);
+            if (d.at(v) != -1) {
+                continue;
+            }
+            d.at(v) = d.at(u) + 1;
             q.push(v);
         }
     }
     // 人 → 組 → 人 の 2 辺で 1 手。
-    cout << (d[n - 1] == -1 ? -1 : d[n - 1] / 2) << '\n';
+    if (d.at(n - 1) == -1) {
+        cout << -1 << '\n';
+    } else {
+        cout << d.at(n - 1) / 2 << '\n';
+    }
+
+    return 0;
 }
 ```
 
@@ -10616,46 +12101,58 @@ ABC277 E は頂点とスイッチを押した回数の偶奇を組にし、切�
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, m, k;
+    int n = 0, m = 0, k = 0;
     cin >> n >> m >> k;
     // 状態の番号は 2 × 頂点 + モード。
-    vector<vector<int>> g(2 * n);
-    while (m--) {
-        int u, v, b;
+    vector<vector<int>> g(2 * n, vector<int>());
+    for (int i = 0; i < m; i++) {
+        int u = 0, v = 0, b = 0;
         cin >> u >> v >> b;
-        g[2 * u + b].push_back(2 * v + b);
-        g[2 * v + b].push_back(2 * u + b);
+        g.at(2 * u + b).push_back(2 * v + b);
+        g.at(2 * v + b).push_back(2 * u + b);
     }
-    vector<bool> sw(n);
-    while (k--) {
-        int u;
+    vector<bool> sw(n, false);
+    for (int step = 0; step < k; step++) {
+        int u = 0;
         cin >> u;
-        sw[u] = true;
+        sw.at(u) = true;
     }
     const int INF = 2 * n;
     vector<int> d(2 * n, INF);
     deque<pair<int, int>> dq;
-    dq.emplace_back(0, 0);
-    d[0] = 0;
+    dq.push_back({0, 0});
+    d.at(0) = 0;
     while (!dq.empty()) {
-        auto [cost, u] = dq.front();
+        int cost = dq.front().first;
+        int u = dq.front().second;
         dq.pop_front();
-        if (cost != d[u]) continue;
-        if (sw[u / 2] && d[u ^ 1] > cost) {
-            d[u ^ 1] = cost;
-            dq.emplace_front(cost, u ^ 1);
+        if (cost != d.at(u)) {
+            continue;
         }
-        for (int v : g[u]) {
-            if (d[v] <= cost + 1) continue;
-            d[v] = cost + 1;
-            dq.emplace_back(cost + 1, v);
+        // 最下位ビットの反転で、同じ頂点の別モードへ切り替える。
+        if (sw.at(u / 2) && d.at(u ^ 1) > cost) {
+            d.at(u ^ 1) = cost;
+            dq.push_front({cost, u ^ 1});
+        }
+        for (int j = 0; j < int(g.at(u).size()); j++) {
+            int v = g.at(u).at(j);
+            if (d.at(v) <= cost + 1) {
+                continue;
+            }
+            d.at(v) = cost + 1;
+            dq.push_back({cost + 1, v});
         }
     }
-    int ans = min(d[2 * n - 2], d[2 * n - 1]);
-    cout << (ans == INF ? -1 : ans) << '\n';
+    int ans = min(d.at(2 * n - 2), d.at(2 * n - 1));
+    if (ans == INF) {
+        cout << -1 << '\n';
+    } else {
+        cout << ans << '\n';
+    }
+
+    return 0;
 }
 ```
 
@@ -10689,36 +12186,44 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, m;
+    int n = 0, m = 0;
     cin >> n >> m;
-    vector<int> color(n);
-    for (int& c : color) cin >> c;
-    vector<vector<int>> g(n);
-    while (m--) {
-        int u, v;
-        cin >> u >> v;
-        g[u].push_back(v);
-        g[v].push_back(u);
+    vector<int> color(n, 0);
+    for (int i = 0; i < n; i++) {
+        cin >> color.at(i);
     }
-    vector d(n, vector<int>(n, -1));
+    vector<vector<int>> g(n, vector<int>());
+    for (int i = 0; i < m; i++) {
+        int u = 0, v = 0;
+        cin >> u >> v;
+        g.at(u).push_back(v);
+        g.at(v).push_back(u);
+    }
+    vector<vector<int>> d(n, vector<int>(n, -1));
     queue<pair<int, int>> q;
-    d[0][n - 1] = 0;
-    q.emplace(0, n - 1);
+    d.at(0).at(n - 1) = 0;
+    q.push({0, n - 1});
     while (!q.empty()) {
-        auto [u, v] = q.front();
+        int u = q.front().first;
+        int v = q.front().second;
         q.pop();
-        for (int x : g[u]) {
-            for (int y : g[v]) {
-                if (color[x] == color[y] || d[x][y] != -1) continue;
-                d[x][y] = d[u][v] + 1;
-                q.emplace(x, y);
+        for (int j = 0; j < int(g.at(u).size()); j++) {
+            int x = g.at(u).at(j);
+            for (int k = 0; k < int(g.at(v).size()); k++) {
+                int y = g.at(v).at(k);
+                if (color.at(x) == color.at(y) || d.at(x).at(y) != -1) {
+                    continue;
+                }
+                d.at(x).at(y) = d.at(u).at(v) + 1;
+                q.push({x, y});
             }
         }
     }
-    cout << d[n - 1][0] << '\n';
+    cout << d.at(n - 1).at(0) << '\n';
+
+    return 0;
 }
 ```
 
@@ -10759,39 +12264,49 @@ Yes
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, m, q;
+    int n = 0, m = 0, q = 0;
     cin >> n >> m >> q;
-    vector<vector<int>> rev(n);
-    while (m--) {
-        int u, v;
+    vector<vector<int>> rev(n, vector<int>());
+    for (int i = 0; i < m; i++) {
+        int u = 0, v = 0;
         cin >> u >> v;
-        rev[v].push_back(u);
+        rev.at(v).push_back(u);
     }
-    vector<bool> ok(n);
-    while (q--) {
-        int t, s;
+    vector<bool> ok(n, false);
+    for (int query = 0; query < q; query++) {
+        int t = 0, s = 0;
         cin >> t >> s;
         if (t == 2) {
-            cout << (ok[s] ? "Yes" : "No") << '\n';
+            if (ok.at(s)) {
+                cout << "Yes" << '\n';
+            } else {
+                cout << "No" << '\n';
+            }
             continue;
         }
-        if (ok[s]) continue;
+        if (ok.at(s)) {
+            continue;
+        }
         queue<int> que;
-        ok[s] = true;
+        ok.at(s) = true;
         que.push(s);
         while (!que.empty()) {
             int u = que.front();
             que.pop();
-            for (int v : rev[u]) {
-                if (ok[v]) continue;
-                ok[v] = true;
+            for (int j = 0; j < int(rev.at(u).size()); j++) {
+                int v = rev.at(u).at(j);
+                if (ok.at(v)) {
+                    continue;
+                }
+                ok.at(v) = true;
                 que.push(v);
             }
         }
     }
+
+    return 0;
 }
 ```
 
@@ -10828,43 +12343,53 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
+
+int bfs(int skip, const vector<vector<pair<int, int>>>& g, vector<int>& parent, vector<int>& edge) {
+    int n = int(g.size());
+    queue<int> q;
+    vector<int> d(n, -1);
+    q.push(0);
+    d.at(0) = 0;
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+        for (int j = 0; j < int(g.at(u).size()); j++) {
+            int v = g.at(u).at(j).first;
+            int id = g.at(u).at(j).second;
+            if (id == skip || d.at(v) != -1) {
+                continue;
+            }
+            d.at(v) = d.at(u) + 1;
+            if (skip == -1) {
+                parent.at(v) = u;
+                edge.at(v) = id;
+            }
+            q.push(v);
+        }
+    }
+    return d.back();
+}
 
 int main() {
-    int n, m;
+    int n = 0, m = 0;
     cin >> n >> m;
-    vector<vector<pair<int, int>>> g(n);
-    for (int i = 0; i < m; ++i) {
-        int u, v;
+    vector<vector<pair<int, int>>> g(n, vector<pair<int, int>>());
+    for (int i = 0; i < m; i++) {
+        int u = 0, v = 0;
         cin >> u >> v;
-        g[u].emplace_back(v, i);
+        g.at(u).push_back({v, i});
     }
     vector<int> parent(n, -1), edge(n, -1);
-    auto bfs = [&](int skip) {
-        queue<int> q;
-        vector<int> d(n, -1);
-        q.push(0);
-        d[0] = 0;
-        while (!q.empty()) {
-            int u = q.front();
-            q.pop();
-            for (auto [v, id] : g[u]) {
-                if (id == skip || d[v] != -1) continue;
-                d[v] = d[u] + 1;
-                if (skip == -1) {
-                    parent[v] = u;
-                    edge[v] = id;
-                }
-                q.push(v);
-            }
-        }
-        return d.back();
-    };
-    int base = bfs(-1);
+    int base = bfs(-1, g, parent, edge);
     vector<int> ans(m, base);
-    for (int u = n - 1; parent[u] != -1; u = parent[u])
-        ans[edge[u]] = bfs(edge[u]);
-    for (int x : ans) cout << x << '\n';
+    for (int u = n - 1; parent.at(u) != -1; u = parent.at(u)) {
+        ans.at(edge.at(u)) = bfs(edge.at(u), g, parent, edge);
+    }
+    for (int i = 0; i < int(ans.size()); i++) {
+        cout << ans.at(i) << '\n';
+    }
+
+    return 0;
 }
 ```
 
@@ -10899,34 +12424,42 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, m, k;
+    int n = 0, m = 0, k = 0;
     cin >> n >> m >> k;
-    vector<vector<int>> g(n);
-    while (m--) {
-        int u, v;
+    vector<vector<int>> g(n, vector<int>());
+    for (int i = 0; i < m; i++) {
+        int u = 0, v = 0;
         cin >> u >> v;
-        g[u].push_back(v);
+        g.at(u).push_back(v);
     }
     vector<int> d(n * k, -1);
     queue<int> q;
-    d[0] = 0;
+    d.at(0) = 0;
     q.push(0);
     while (!q.empty()) {
         int state = q.front();
         q.pop();
         int u = state / k, r = state % k;
-        for (int v : g[u]) {
+        for (int j = 0; j < int(g.at(u).size()); j++) {
+            int v = g.at(u).at(j);
             int next = v * k + (r + 1) % k;
-            if (d[next] != -1) continue;
-            d[next] = d[state] + 1;
+            if (d.at(next) != -1) {
+                continue;
+            }
+            d.at(next) = d.at(state) + 1;
             q.push(next);
         }
     }
-    int steps = d[(n - 1) * k];  // 余り 0 の状態で到着する。
-    cout << (steps == -1 ? -1 : steps / k) << '\n';
+    int steps = d.at((n - 1) * k); // 余り 0 の状態で到着する。
+    if (steps == -1) {
+        cout << -1 << '\n';
+    } else {
+        cout << steps / k << '\n';
+    }
+
+    return 0;
 }
 ```
 
@@ -10959,30 +12492,41 @@ ABC184 F は集合を二分し、片側の部分和をソートして予算内�
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
-vector<ll> sums(const vector<ll>& a, int l, int r) {
-    vector<ll> s{0};
-    for (int i = l; i < r; ++i) {
+vector<long long> sums(const vector<long long>& a, int l, int r) {
+    vector<long long> s{0};
+    for (int i = l; i < r; i++) {
         int size = s.size();
-        for (int j = 0; j < size; ++j) s.push_back(s[j] + a[i]);
+        for (int j = 0; j < size; j++) {
+            s.push_back(s.at(j) + a.at(i));
+        }
     }
     return s;
 }
+
 int main() {
-    int n;
-    ll t;
+    int n = 0;
+    long long t = 0;
     cin >> n >> t;
-    vector<ll> a(n);
-    for (ll& x : a) cin >> x;
-    auto left = sums(a, 0, n/2), right = sums(a, n/2, n);
+    vector<long long> a(n, 0);
+    for (int i = 0; i < (int)a.size(); i++) {
+        cin >> a.at(i);
+    }
+    vector<long long> left = sums(a, 0, n / 2);
+    vector<long long> right = sums(a, n / 2, n);
     sort(right.begin(), right.end());
-    ll ans = 0;
-    for (ll x : left) if (x <= t) {
-        auto it = upper_bound(right.begin(), right.end(), t - x);
-        ans = max(ans, x + *prev(it));  // 空集合の和 0 が必ず候補に残る
+    long long ans = 0;
+    for (int i = 0; i < (int)left.size(); i++) {
+        long long x = left.at(i);
+        if (x > t) {
+            continue;
+        }
+        int pos = upper_bound(right.begin(), right.end(), t - x) - right.begin();
+        ans = max(ans, x + right.at(pos - 1)); // 空集合の和 0 が必ず候補に残る
     }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -11003,27 +12547,28 @@ int main() {
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
-    int N;
-    long long K;
+int main() {
+    int N = 0;
+    long long K = 0;
     cin >> N >> K;
-    vector<long long> A(N);
-    for(int i = 0;i < N;i++){
+    vector<long long> A(N, 0);
+    for (int i = 0; i < N; i++) {
         cin >> A.at(i);
     }
     long long ans = 0;
-    for(long long bit = 0;bit < (1LL << N);bit++){
+    for (long long bit = 0; bit < (1LL << N); bit++) {
         __int128 sum = 0; // 選んだ値の合計だけは long long を超える場合がある
-        for(int i = 0;i < N;i++){
-            if((bit >> i) & 1LL){
+        for (int i = 0; i < N; i++) {
+            // 右から i 番目のビットが 1 なら i 番目の要素を選ぶ。
+            if (((bit >> i) & 1LL) != 0) {
                 sum += A.at(i);
             }
         }
-        if(sum == K){
+        if (sum == K) {
             ans++;
         }
     }
-    cout << ans << endl;
+    cout << ans << '\n';
     return 0;
 }
 ```
@@ -11043,30 +12588,31 @@ int main(){
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
-    int N, R;
-    long long K;
+int main() {
+    int N = 0, R = 0;
+    long long K = 0;
     cin >> N >> R >> K;
-    vector<long long> A(N);
-    for(long long &x : A){
-        cin >> x;
+    vector<long long> A(N, 0);
+    for (int i = 0; i < N; i++) {
+        cin >> A.at(i);
     }
     long long ans = 0;
-    for(unsigned long long bit = 0;bit < (1ULL << N);bit++){
-        if(popcount(bit) != R){
+    for (unsigned long long bit = 0; bit < (1ULL << N); bit++) {
+        // 立っているビットの個数が選んだ要素数。
+        if (popcount(bit) != R) {
             continue;
         }
         __int128 sum = 0; // 選んだ値の合計だけは long long を超える場合がある
-        for(int i = 0;i < N;i++){
-            if((bit >> i) & 1ULL){
+        for (int i = 0; i < N; i++) {
+            if (((bit >> i) & 1ULL) != 0) {
                 sum += A.at(i);
             }
         }
-        if(sum == K){
+        if (sum == K) {
             ans++;
         }
     }
-    cout << ans << endl;
+    cout << ans << '\n';
     return 0;
 }
 ```
@@ -11102,28 +12648,39 @@ ABC180 E は訪問済み集合と最後の都市ごとに最小費用を持ち�
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector cost(n, vector<int>(n));
-    for (auto &row : cost) for (int &x : row) cin >> x;
-    const ll INF = 1LL << 60;
+    vector<vector<int>> cost(n, vector<int>(n, 0));
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            cin >> cost.at(i).at(j);
+        }
+    }
+    const long long INF = 1LL << 60;
     int all = (1 << n) - 1;
-    vector dp(1 << n, vector<ll>(n, INF));
-    dp[1][0] = 0;
-    for (int s = 1; s <= all; ++s) {
-        for (int u = 0; u < n; ++u) if (dp[s][u] < INF) {
-            for (int v = 0; v < n; ++v) if (!(s >> v & 1)) {
-                ll &next = dp[s | (1 << v)][v];
-                next = min(next, dp[s][u] + cost[u][v]);
+    vector<vector<long long>> dp(1 << n, vector<long long>(n, INF));
+    dp.at(1).at(0) = 0; // 訪問済みのビットは、出発点の 0 番だけ
+    for (int s = 1; s <= all; s++) {
+        for (int u = 0; u < n; u++) {
+            if (dp.at(s).at(u) < INF) {
+                for (int v = 0; v < n; v++) {
+                    if (!(s >> v & 1)) {
+                        long long& next = dp.at(s | (1 << v)).at(v);
+                        next = min(next, dp.at(s).at(u) + cost.at(u).at(v));
+                    }
+                }
             }
         }
     }
-    ll ans = INF;
-    for (int u = 1; u < n; ++u) ans = min(ans, dp[all][u] + cost[u][0]);
+    long long ans = INF;
+    for (int u = 1; u < n; u++) {
+        ans = min(ans, dp.at(all).at(u) + cost.at(u).at(0));
+    }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -11156,61 +12713,82 @@ o....
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int h, w, t;
+    int h = 0, w = 0, t = 0;
     cin >> h >> w >> t;
-    vector<string> board(h);
+    vector<string> board(h, "");
     vector<pair<int, int>> points;
-    for (auto &row : board) cin >> row;
-    for (char mark : string("oSG")) {
-        for (int i = 0; i < h; ++i) for (int j = 0; j < w; ++j) {
-            if (board[i][j] == mark) points.emplace_back(i, j);
-        }
+    for (int i = 0; i < h; i++) {
+        cin >> board.at(i);
     }
-    int k = (int)points.size() - 2;  // S は k、G は k+1
-    const int INF = 1'000'000'000;
-    vector dist(k + 2, vector<int>(k + 2));
-    for (int from = 0; from < k + 2; ++from) {
-        vector d(h, vector<int>(w, INF));
-        queue<pair<int, int>> q;
-        auto [si, sj] = points[from];
-        d[si][sj] = 0;
-        q.push(points[from]);
-        while (!q.empty()) {
-            auto [i, j] = q.front();
-            q.pop();
-            int step[] = {0, 1, 0, -1, 0};
-            for (int r = 0; r < 4; ++r) {
-                int x = i + step[r], y = j + step[r + 1];
-                if (x < 0 || x >= h || y < 0 || y >= w) continue;
-                if (board[x][y] == '#' || d[x][y] != INF) continue;
-                d[x][y] = d[i][j] + 1;
-                q.emplace(x, y);
+    const string marks = "oSG";
+    for (int index = 0; index < (int)marks.size(); index++) {
+        char mark = marks.at(index);
+        for (int i = 0; i < h; i++) {
+            for (int j = 0; j < w; j++) {
+                if (board.at(i).at(j) == mark) {
+                    points.push_back({i, j});
+                }
             }
         }
-        for (int j = 0; j < k + 2; ++j) {
-            auto [x, y] = points[j];
-            dist[from][j] = d[x][y];
+    }
+    int k = (int)points.size() - 2; // S は k、G は k+1
+    const int INF = 1'000'000'000;
+    vector<vector<int>> dist(k + 2, vector<int>(k + 2, 0));
+    for (int from = 0; from < k + 2; from++) {
+        vector<vector<int>> d(h, vector<int>(w, INF));
+        queue<pair<int, int>> q;
+        int si = points.at(from).first;
+        int sj = points.at(from).second;
+        d.at(si).at(sj) = 0;
+        q.push(points.at(from));
+        while (!q.empty()) {
+            int i = q.front().first;
+            int j = q.front().second;
+            q.pop();
+            const array<int, 5> step = {0, 1, 0, -1, 0};
+            for (int r = 0; r < 4; r++) {
+                int x = i + step.at(r), y = j + step.at(r + 1);
+                if (x < 0 || x >= h || y < 0 || y >= w) {
+                    continue;
+                }
+                if (board.at(x).at(y) == '#' || d.at(x).at(y) != INF) {
+                    continue;
+                }
+                d.at(x).at(y) = d.at(i).at(j) + 1;
+                q.push({x, y});
+            }
+        }
+        for (int j = 0; j < k + 2; j++) {
+            int x = points.at(j).first;
+            int y = points.at(j).second;
+            dist.at(from).at(j) = d.at(x).at(y);
         }
     }
 
     int ans = -1;
-    vector dp(1 << k, vector<int>(k + 1, INF));
-    dp[0][k] = 0;
-    for (int s = 0; s < (1 << k); ++s) {
-        for (int i = 0; i <= k; ++i) if (dp[s][i] <= t) {
-            if (dp[s][i] + dist[i][k + 1] <= t) {
-                ans = max(ans, popcount((unsigned)s));
-            }
-            for (int j = 0; j < k; ++j) if (!(s >> j & 1)) {
-                int &next = dp[s | (1 << j)][j];
-                next = min(next, dp[s][i] + dist[i][j]);
+    // s の各ビットは、回収済みの地点を表す
+    vector<vector<int>> dp(1 << k, vector<int>(k + 1, INF));
+    dp.at(0).at(k) = 0;
+    for (int s = 0; s < (1 << k); s++) {
+        for (int i = 0; i <= k; i++) {
+            if (dp.at(s).at(i) <= t) {
+                if (dp.at(s).at(i) + dist.at(i).at(k + 1) <= t) {
+                    ans = max(ans, popcount((unsigned)s));
+                }
+                for (int j = 0; j < k; j++) {
+                    if (!(s >> j & 1)) {
+                        int& next = dp.at(s | (1 << j)).at(j);
+                        next = min(next, dp.at(s).at(i) + dist.at(i).at(j));
+                    }
+                }
             }
         }
     }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -11243,26 +12821,34 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector w(n, vector<int>(n));
-    for (auto &row : w) for (int &x : row) cin >> x;
-    int all = (1 << n) - 1;
-    vector<ll> dp(1 << n, -(1LL << 60));
-    dp[0] = 0;
-    for (int s = 0; s < all; ++s) {
-        int i = countr_zero((unsigned)(all ^ s));
-        int skip = s | (1 << i);
-        dp[skip] = max(dp[skip], dp[s]);  // i を使わない
-        for (int j = i + 1; j < n; ++j) if (!(s >> j & 1)) {
-            int next = skip | (1 << j);
-            dp[next] = max(dp[next], dp[s] + w[i][j]);
+    vector<vector<int>> w(n, vector<int>(n, 0));
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            cin >> w.at(i).at(j);
         }
     }
-    cout << dp[all] << '\n';
+    int all = (1 << n) - 1;
+    vector<long long> dp(1 << n, -(1LL << 60));
+    dp.at(0) = 0;
+    for (int s = 0; s < all; s++) {
+        // 未処理の集合を作り、最下位の 1 の位置を得る
+        int i = countr_zero((unsigned)(all ^ s));
+        int skip = s | (1 << i);
+        dp.at(skip) = max(dp.at(skip), dp.at(s)); // i を使わない
+        for (int j = i + 1; j < n; j++) {
+            if (!(s >> j & 1)) {
+                int next = skip | (1 << j);
+                dp.at(next) = max(dp.at(next), dp.at(s) + w.at(i).at(j));
+            }
+        }
+    }
+    cout << dp.at(all) << '\n';
+
+    return 0;
 }
 ```
 
@@ -11295,31 +12881,37 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
 using mint = atcoder::modint998244353;
 
 int main() {
-    int k;
-    string s;
+    int k = 0;
+    string s = "";
     cin >> k >> s;
-    vector dp(1 << k, vector<mint>(k));
-    for (char c : s) {
-        int x = c - 'A';
-        auto next = dp;  // この文字を使わない
-        next[1 << x][x] += 1;  // ここから部分列を始める
-        for (int mask = 1; mask < (1 << k); ++mask) {
-            for (int last = 0; last < k; ++last) {
+    vector<vector<mint>> dp(1 << k, vector<mint>(k, 0));
+    for (int i = 0; i < (int)s.size(); i++) {
+        char c = s.at(i);
+        int x = c - 'A'; // x 番目のビットは種類 x の使用済みフラグ
+        vector<vector<mint>> next = dp; // この文字を使わない
+        next.at(1 << x).at(x) += 1; // ここから部分列を始める
+        for (int mask = 1; mask < (1 << k); mask++) {
+            for (int last = 0; last < k; last++) {
                 if (x == last || !(mask >> x & 1)) {
-                    next[mask | (1 << x)][x] += dp[mask][last];
+                    next.at(mask | (1 << x)).at(x) += dp.at(mask).at(last);
                 }
             }
         }
         dp.swap(next);
     }
     mint ans = 0;
-    for (const auto &row : dp) for (mint x : row) ans += x;
+    for (int mask = 1; mask < (1 << k); mask++) {
+        for (int last = 0; last < k; last++) {
+            ans += dp.at(mask).at(last);
+        }
+    }
     cout << ans.val() << '\n';
+
+    return 0;
 }
 ```
 
@@ -11354,36 +12946,42 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, m;
+    int n = 0, m = 0;
     cin >> n >> m;
-    vector<int> adj(n);
-    while (m--) {
-        int u, v;
+    vector<int> adj(n, 0);
+    for (int i = 0; i < m; i++) {
+        int u = 0, v = 0;
         cin >> u >> v;
-        adj[u] |= 1 << v;
-        adj[v] |= 1 << u;
+        adj.at(u) |= 1 << v;
+        adj.at(v) |= 1 << u;
     }
 
-    vector<bool> clique(1 << n);
+    vector<bool> clique(1 << n, false);
     vector<int> dp(1 << n, n);
-    clique[0] = true;
-    dp[0] = 0;
-    for (int s = 1; s < (1 << n); ++s) {
+    clique.at(0) = true;
+    dp.at(0) = 0;
+    for (int s = 1; s < (1 << n); s++) {
+        // 最下位の 1 を含む組に限定して、同じ分割の重複を防ぐ
         int v = countr_zero((unsigned)s);
         int rest = s ^ (1 << v);
-        clique[s] = clique[rest] && (adj[v] & rest) == rest;
+        clique.at(s) = clique.at(rest) && (adj.at(v) & rest) == rest;
 
         // v を含む最初の組だけ決め、残りを既に計算した最適値に任せる
-        for (int t = rest; ; t = (t - 1) & rest) {
+        for (int t = rest;; t = (t - 1) & rest) {
             int group = t | (1 << v);
-            if (clique[group]) dp[s] = min(dp[s], 1 + dp[s ^ group]);
-            if (t == 0) break;
+            if (clique.at(group)) {
+                dp.at(s) = min(dp.at(s), 1 + dp.at(s ^ group));
+            }
+            if (t == 0) {
+                break;
+            }
         }
     }
     cout << dp.back() << '\n';
+
+    return 0;
 }
 ```
 
@@ -11416,37 +13014,51 @@ ABC296 E は入次数 0 の頂点を繰り返し除き、閉路上の頂点数�
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<int> to(n), deg(n), order;
-    for (int& v : to) {
-        cin >> v;
-        ++deg[v];
+    vector<int> to(n, 0), deg(n, 0), order;
+    for (int i = 0; i < n; i++) {
+        cin >> to.at(i);
+        int v = to.at(i);
+        deg.at(v)++;
     }
-    for (int i = 0; i < n; ++i)
-        if (deg[i] == 0) order.push_back(i);
-    for (int i = 0; i < int(order.size()); ++i) {
-        int v = to[order[i]];
-        if (--deg[v] == 0) order.push_back(v);
+    for (int i = 0; i < n; i++) {
+        if (deg.at(i) == 0) {
+            order.push_back(i);
+        }
     }
-    vector<int> reach(n);
-    for (int s = 0; s < n; ++s) {
-        if (deg[s] == 0 || reach[s]) continue;
+    for (int i = 0; i < int(order.size()); i++) {
+        int v = to.at(order.at(i));
+        deg.at(v)--;
+        if (deg.at(v) == 0) {
+            order.push_back(v);
+        }
+    }
+    vector<int> reach(n, 0);
+    for (int s = 0; s < n; s++) {
+        if (deg.at(s) == 0 || reach.at(s) > 0) {
+            continue;
+        }
         int len = 1;
-        for (int v = to[s]; v != s; v = to[v]) ++len;
+        for (int v = to.at(s); v != s; v = to.at(v)) {
+            len++;
+        }
         int v = s;
         do {
-            reach[v] = len;
-            v = to[v];
+            reach.at(v) = len;
+            v = to.at(v);
         } while (v != s);
     }
     reverse(order.begin(), order.end());
-    for (int u : order) reach[u] = 1 + reach[to[u]];
-    cout << n - order.size() << ' '
-         << accumulate(reach.begin(), reach.end(), 0LL) << '\n';
+    for (int i = 0; i < int(order.size()); i++) {
+        int u = order.at(i);
+        reach.at(u) = 1 + reach.at(to.at(u));
+    }
+    cout << n - int(order.size()) << ' ' << accumulate(reach.begin(), reach.end(), 0LL) << '\n';
+
+    return 0;
 }
 ```
 
@@ -11478,30 +13090,35 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
-    ll k;
+    int n = 0;
+    long long k = 0;
     cin >> n >> k;
-    vector<int> to(n), point(n), first(n, -1), path;
-    for (int& v : to) cin >> v;
-    for (int& x : point) cin >> x;
-    vector<ll> sum{0};
-    int u = 0;
-    while (first[u] == -1) {
-        first[u] = int(path.size());
-        path.push_back(u);
-        sum.push_back(sum.back() + point[u]);
-        u = to[u];
+    vector<int> to(n, 0), point(n, 0), first(n, -1), path;
+    for (int i = 0; i < n; i++) {
+        cin >> to.at(i);
     }
-    int start = first[u], period = int(path.size()) - start;
-    ll extra = 0;
+    for (int i = 0; i < n; i++) {
+        cin >> point.at(i);
+    }
+    vector<long long> sum{0};
+    int u = 0;
+    while (first.at(u) == -1) {
+        first.at(u) = int(path.size());
+        path.push_back(u);
+        sum.push_back(sum.back() + point.at(u));
+        u = to.at(u);
+    }
+    int start = first.at(u), period = int(path.size()) - start;
+    long long extra = 0;
     if (k >= start) {
-        extra = (k - start) / period * (sum.back() - sum[start]);
+        extra = (k - start) / period * (sum.back() - sum.at(start));
         k = start + (k - start) % period;
     }
-    cout << path[k] << ' ' << sum[k] + extra << '\n';
+    cout << path.at(k) << ' ' << sum.at(k) + extra << '\n';
+
+    return 0;
 }
 ```
 
@@ -11543,27 +13160,28 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, q;
+    int n = 0, q = 0;
     cin >> n >> q;
-    vector<ll> a(n);
-    atcoder::fenwick_tree<ll> bit(n);
-    for (int i = 0; i < n; ++i) {
-        cin >> a[i];
-        bit.add(i, a[i]);
+    vector<long long> a(n, 0);
+    atcoder::fenwick_tree<long long> bit(n);
+    for (int i = 0; i < n; i++) {
+        cin >> a.at(i);
+        bit.add(i, a.at(i));
     }
-    while (q--) {
-        int t, i, x;
+    for (int query = 0; query < q; query++) {
+        int t = 0, i = 0, x = 0;
         cin >> t >> i >> x;
         if (t == 1) {
-            bit.add(i, x - a[i]);  // 代入を差分の加算に直す
-            a[i] = x;
+            bit.add(i, x - a.at(i)); // 代入を差分の加算に直す
+            a.at(i) = x;
         } else {
             cout << bit.sum(i, x) << '\n';
         }
     }
+
+    return 0;
 }
 ```
 
@@ -11600,23 +13218,27 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<int> a(n);
+    vector<int> a(n, 0);
     atcoder::fenwick_tree<int> bit(n);
-    ll inv = 0;
-    for (int& x : a) {
-        cin >> x;
+    long long inv = 0;
+    for (int i = 0; i < n; i++) {
+        cin >> a.at(i);
+        int x = a.at(i);
+        // 値を添字として、自分より大きい既出の値を数える。
         inv += bit.sum(x + 1, n);
         bit.add(x, 1);
     }
-    for (int x : a) {
+    for (int i = 0; i < n; i++) {
+        int x = a.at(i);
         cout << inv << '\n';
-        inv += (n - 1 - x) - x;  // 大きい値との転倒が増え、小さい値との転倒が減る
+        inv += (n - 1 - x) - x; // 大きい値との転倒が増え、小さい値との転倒が減る
     }
+
+    return 0;
 }
 ```
 
@@ -11650,23 +13272,24 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
 using mint = atcoder::modint998244353;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<int> a(n);
-    for (int& x : a) cin >> x;
-    auto vals = a;
+    vector<int> a(n, 0);
+    for (int i = 0; i < n; i++) {
+        cin >> a.at(i);
+    }
+    vector<int> vals = a;
     sort(vals.begin(), vals.end());
     vals.erase(unique(vals.begin(), vals.end()), vals.end());
     atcoder::fenwick_tree<mint> bit(vals.size());
     mint half = mint(2).inv(), ans = 0;
     mint scale = half, weight = 1;
-    for (int j = 0; j < n; ++j) {
-        int k = lower_bound(vals.begin(), vals.end(), a[j]) - vals.begin();
+    for (int j = 0; j < n; j++) {
+        int k = lower_bound(vals.begin(), vals.end(), a.at(j)) - vals.begin();
         // scale = 2^(j−1)。既に見た i の重み 2^(−i) を集める。
         ans += scale * bit.sum(0, k + 1);
         bit.add(k, weight);
@@ -11674,6 +13297,8 @@ int main() {
         weight *= half;
     }
     cout << ans.val() << '\n';
+
+    return 0;
 }
 ```
 
@@ -11692,32 +13317,35 @@ int main() {
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
+int main() {
     // N M、M本の無向辺（頂点1始まり）、開始頂点。訪問順を出力。
-    int N, M;
+    int N = 0, M = 0;
     cin >> N >> M;
-    vector<vector<int>> G(N);
-    for(int i = 0;i < M;i++){
-        int a, b;
+    vector<vector<int>> G(N, vector<int>());
+    for (int i = 0; i < M; i++) {
+        int a = 0, b = 0;
         cin >> a >> b;
-        a--; b--;
+        a--;
+        b--;
         G.at(a).push_back(b);
         G.at(b).push_back(a);
     }
-    int start;
+    int start = 0;
     cin >> start;
     start--;
     vector<char> seen(N, false);
     vector<int> st = {start};
-    while(!st.empty()){
+    while (!st.empty()) {
         int v = st.back();
         st.pop_back();
-        if(seen.at(v)){continue;}
+        if (seen.at(v)) {
+            continue;
+        }
         seen.at(v) = true;
-        cout << v+1 << endl;
-        for(int i = (int)G.at(v).size()-1;i >= 0;i--){
+        cout << v + 1 << '\n';
+        for (int i = (int)G.at(v).size() - 1; i >= 0; i--) {
             int to = G.at(v).at(i);
-            if(!seen.at(to)){
+            if (!seen.at(to)) {
                 st.push_back(to);
             }
         }
@@ -11756,29 +13384,39 @@ int main(){
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
+
+void dfs(int u, long long cost, const vector<vector<pair<int, int>>>& g, vector<bool>& used,
+         long long& best) {
+    best = max(best, cost);
+    used.at(u) = true;
+    for (int j = 0; j < int(g.at(u).size()); j++) {
+        int v = g.at(u).at(j).first;
+        int w = g.at(u).at(j).second;
+        if (!used.at(v)) {
+            dfs(v, cost + w, g, used, best);
+        }
+    }
+    used.at(u) = false; // 別の経路では u を使ってよい。
+}
 
 int main() {
-    int n, m;
+    int n = 0, m = 0;
     cin >> n >> m;
-    vector<vector<pair<int, int>>> g(n);
-    while (m--) {
-        int u, v, w;
+    vector<vector<pair<int, int>>> g(n, vector<pair<int, int>>());
+    for (int i = 0; i < m; i++) {
+        int u = 0, v = 0, w = 0;
         cin >> u >> v >> w;
-        g[u].emplace_back(v, w);
-        g[v].emplace_back(u, w);
+        g.at(u).push_back({v, w});
+        g.at(v).push_back({u, w});
     }
-    vector<bool> used(n);
-    ll best = 0;
-    auto dfs = [&](auto& self, int u, ll cost) -> void {
-        best = max(best, cost);
-        used[u] = true;
-        for (auto [v, w] : g[u])
-            if (!used[v]) self(self, v, cost + w);
-        used[u] = false;  // 別の経路では u を使ってよい。
-    };
-    for (int s = 0; s < n; ++s) dfs(dfs, s, 0);
+    vector<bool> used(n, false);
+    long long best = 0;
+    for (int s = 0; s < n; s++) {
+        dfs(s, 0, g, used, best);
+    }
     cout << best << '\n';
+
+    return 0;
 }
 ```
 
@@ -11814,34 +13452,39 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<vector<int>> g(n);
-    for (int i = 1; i < n; ++i) {
-        int u, v;
+    vector<vector<int>> g(n, vector<int>());
+    for (int i = 1; i < n; i++) {
+        int u = 0, v = 0;
         cin >> u >> v;
-        g[u].push_back(v);
-        g[v].push_back(u);
+        g.at(u).push_back(v);
+        g.at(v).push_back(u);
     }
-    vector<int> parent(n, -1), depth(n), size(n, 1), order{0};
-    for (int i = 0; i < n; ++i) {
-        int u = order[i];
-        for (int v : g[u]) {
-            if (v == parent[u]) continue;
-            parent[v] = u;
-            depth[v] = depth[u] + 1;
+    vector<int> parent(n, -1), depth(n, 0), size(n, 1), order{0};
+    for (int i = 0; i < n; i++) {
+        int u = order.at(i);
+        for (int j = 0; j < int(g.at(u).size()); j++) {
+            int v = g.at(u).at(j);
+            if (v == parent.at(u)) {
+                continue;
+            }
+            parent.at(v) = u;
+            depth.at(v) = depth.at(u) + 1;
             order.push_back(v);
         }
     }
-    for (int i = n - 1; i > 0; --i) {
-        int u = order[i];
-        size[parent[u]] += size[u];
+    for (int i = n - 1; i > 0; i--) {
+        int u = order.at(i);
+        size.at(parent.at(u)) += size.at(u);
     }
-    for (int v = 0; v < n; ++v)
-        cout << parent[v] << ' ' << depth[v] << ' ' << size[v] << '\n';
+    for (int v = 0; v < n; v++) {
+        cout << parent.at(v) << ' ' << depth.at(v) << ' ' << size.at(v) << '\n';
+    }
+
+    return 0;
 }
 ```
 
@@ -11860,19 +13503,20 @@ int main() {
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
-    int N;
+int main() {
+    int N = 0;
     cin >> N;
     map<long long, int> cnt;
     long long ans = 0;
-    for(int i = 0;i < N;i++){
-        long long x;
+    for (int i = 0; i < N; i++) {
+        long long x = 0;
         cin >> x;
-        auto& count = cnt[x];
-        ans += count; // これまでに読んだ同じ値の個数
-        count++;
+        if (cnt.contains(x)) {
+            ans += cnt.at(x); // これまでに読んだ同じ値の個数
+        }
+        cnt[x]++;
     }
-    cout << ans << endl;
+    cout << ans << '\n';
     return 0;
 }
 ```
@@ -11890,20 +13534,23 @@ int main(){
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
-    int N;
+int main() {
+    int N = 0;
     cin >> N;
-    vector<long long> A(N);
+    vector<long long> A(N, 0);
     map<long long, long long> freq;
     long long pairs = 0;
-    for(long long &x : A){
-        cin >> x;
-        auto& count = freq[x];
-        pairs += count;
-        count++;
+    for (int i = 0; i < N; i++) {
+        cin >> A.at(i);
+        long long x = A.at(i);
+        if (freq.contains(x)) {
+            pairs += freq.at(x);
+        }
+        freq[x]++;
     }
-    for(long long x : A){
-        cout << pairs - (freq[x]-1) << '\n';
+    for (int i = 0; i < N; i++) {
+        long long x = A.at(i);
+        cout << pairs - (freq.at(x) - 1) << '\n';
     }
     return 0;
 }
@@ -11936,20 +13583,23 @@ i < j の条件 j−i = A[i]+A[j] を i+A[i] = j−A[j] に直す。j を左か�
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    map<ll, int> cnt;
-    ll ans = 0;
-    for (int j = 0; j < n; ++j) {
-        ll a;
+    map<long long, int> cnt;
+    long long ans = 0;
+    for (int j = 0; j < n; j++) {
+        long long a = 0;
         cin >> a;
-        ans += cnt[j - a];
-        ++cnt[j + a];  // 先に足すと a=0 で自分も数えてしまう
+        if (cnt.contains(j - a)) {
+            ans += cnt.at(j - a);
+        }
+        cnt[j + a]++; // 先に足すと a=0 で自分も数えてしまう
     }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -11983,21 +13633,27 @@ ate
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    map<array<int,26>,ll> freq;
-    ll pairs = 0;
-    while (n--) {
-        string s;
+    map<array<int, 26>, long long> freq;
+    long long pairs = 0;
+    for (int step = 0; step < n; step++) {
+        string s = "";
         cin >> s;
-        array<int,26> count{};
-        for (char c : s) ++count[c-'a'];
-        pairs += freq[count]++;
+        array<int, 26> count{};
+        for (int i = 0; i < (int)s.size(); i++) {
+            count.at(s.at(i) - 'a')++;
+        }
+        if (freq.contains(count)) {
+            pairs += freq.at(count);
+        }
+        freq[count]++;
     }
     cout << pairs << '\n';
+
+    return 0;
 }
 ```
 
@@ -12035,47 +13691,58 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, m;
+    int n = 0, m = 0;
     cin >> n >> m;
-    vector<vector<int>> g(n);
-    while (m--) {
-        int u, v;
+    vector<vector<int>> g(n, vector<int>());
+    for (int i = 0; i < m; i++) {
+        int u = 0, v = 0;
         cin >> u >> v;
-        g[u].push_back(v);
+        g.at(u).push_back(v);
     }
     // 色 0 は未訪問、1 は探索中、2 は処理済み。
-    vector<int> color(n), parent(n, -1), pos(n);
-    for (int s = 0; s < n; ++s) {
-        if (color[s]) continue;
+    vector<int> color(n, 0), parent(n, -1), pos(n, 0);
+    for (int s = 0; s < n; s++) {
+        if (color.at(s) != 0) {
+            continue;
+        }
         vector<int> stack{s};
-        color[s] = 1;
+        color.at(s) = 1;
         while (!stack.empty()) {
             int u = stack.back();
-            if (pos[u] == int(g[u].size())) {
-                color[u] = 2;
+            if (pos.at(u) == int(g.at(u).size())) {
+                color.at(u) = 2;
                 stack.pop_back();
                 continue;
             }
-            int v = g[u][pos[u]++];
-            if (color[v] == 0) {
-                color[v] = 1;
-                parent[v] = u;
+            int v = g.at(u).at(pos.at(u));
+            pos.at(u)++;
+            if (color.at(v) == 0) {
+                color.at(v) = 1;
+                parent.at(v) = u;
                 stack.push_back(v);
-            } else if (color[v] == 1) {
+            } else if (color.at(v) == 1) {
                 vector<int> cycle{u};
-                while (cycle.back() != v)
-                    cycle.push_back(parent[cycle.back()]);
+                while (cycle.back() != v) {
+                    cycle.push_back(parent.at(cycle.back()));
+                }
                 reverse(cycle.begin(), cycle.end());
                 cout << cycle.size() << '\n';
-                for (int x : cycle) cout << x << (x == u ? '\n' : ' ');
+                for (int i = 0; i < int(cycle.size()); i++) {
+                    if (i > 0) {
+                        cout << ' ';
+                    }
+                    cout << cycle.at(i);
+                }
+                cout << '\n';
                 return 0;
             }
         }
     }
     cout << -1 << '\n';
+
+    return 0;
 }
 ```
 
@@ -12118,40 +13785,54 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, q;
+    int n = 0, q = 0;
     cin >> n >> q;
-    vector<vector<int>> g(n);
-    vector<int> deg(n);
-    for (int i = 0; i < n; ++i) {
-        int u, v;
+    vector<vector<int>> g(n, vector<int>());
+    vector<int> deg(n, 0);
+    for (int i = 0; i < n; i++) {
+        int u = 0, v = 0;
         cin >> u >> v;
-        g[u].push_back(v);
-        g[v].push_back(u);
-        ++deg[u];
-        ++deg[v];
+        g.at(u).push_back(v);
+        g.at(v).push_back(u);
+        deg.at(u)++;
+        deg.at(v)++;
     }
     queue<int> leaves;
-    for (int u = 0; u < n; ++u)
-        if (deg[u] == 1) leaves.push(u);
+    for (int u = 0; u < n; u++) {
+        if (deg.at(u) == 1) {
+            leaves.push(u);
+        }
+    }
     atcoder::dsu uf(n);
     while (!leaves.empty()) {
         int u = leaves.front();
         leaves.pop();
-        deg[u] = 0;
-        for (int v : g[u]) {
-            if (deg[v] == 0) continue;
-            uf.merge(u, v);  // 葉の辺だけ結び、閉路の辺は残す。
-            if (--deg[v] == 1) leaves.push(v);
+        deg.at(u) = 0;
+        for (int j = 0; j < int(g.at(u).size()); j++) {
+            int v = g.at(u).at(j);
+            if (deg.at(v) == 0) {
+                continue;
+            }
+            uf.merge(u, v); // 葉の辺だけ結び、閉路の辺は残す。
+            deg.at(v)--;
+            if (deg.at(v) == 1) {
+                leaves.push(v);
+            }
         }
     }
-    while (q--) {
-        int a, b;
+    for (int query = 0; query < q; query++) {
+        int a = 0, b = 0;
         cin >> a >> b;
-        cout << (uf.same(a, b) ? "Yes" : "No") << '\n';
+        if (uf.same(a, b)) {
+            cout << "Yes" << '\n';
+        } else {
+            cout << "No" << '\n';
+        }
     }
+
+    return 0;
 }
 ```
 
@@ -12185,28 +13866,31 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<int> p(n);
-    for (int& x : p) {
-        cin >> x;
-        --x;
+    vector<int> p(n, 0);
+    for (int i = 0; i < n; i++) {
+        cin >> p.at(i);
+        p.at(i)--; // 0 始まりにそろえる
     }
-    vector<bool> used(n);
+    vector<bool> used(n, false);
     int moves = 0;
-    for (int i = 0; i < n; ++i) if (!used[i]) {
-        int len = 0;
-        for (int v = i; !used[v]; v = p[v]) {
-            used[v] = true;
-            ++len;
+    for (int i = 0; i < n; i++) {
+        if (!used.at(i)) {
+            int len = 0;
+            for (int v = i; !used.at(v); v = p.at(v)) {
+                used.at(v) = true;
+                len++;
+            }
+            cout << len << '\n';
+            moves += len - 1;
         }
-        cout << len << '\n';
-        moves += len-1;
     }
     cout << moves << '\n';
+
+    return 0;
 }
 ```
 
@@ -12242,49 +13926,73 @@ inf
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
+
+struct Edge {
+    int from = 0;
+    int to = 0;
+    int profit = 0;
+};
 
 int main() {
-    int n, m;
+    int n = 0, m = 0;
     cin >> n >> m;
-    vector<tuple<int, int, int>> edges(m);
-    vector<vector<int>> rev(n);
-    for (auto& [u, v, w] : edges) {
+    vector<Edge> edges(m);
+    vector<vector<int>> rev(n, vector<int>());
+    for (int i = 0; i < m; i++) {
+        int u = 0, v = 0, w = 0;
         cin >> u >> v >> w;
-        rev[v].push_back(u);
+        edges.at(i) = {u, v, w};
+        rev.at(v).push_back(u);
     }
-    vector<bool> goal(n);
+    vector<bool> goal(n, false);
     queue<int> q;
-    goal[n - 1] = true;
+    goal.at(n - 1) = true;
     q.push(n - 1);
     while (!q.empty()) {
         int u = q.front();
         q.pop();
-        for (int v : rev[u]) {
-            if (goal[v]) continue;
-            goal[v] = true;
+        for (int j = 0; j < int(rev.at(u).size()); j++) {
+            int v = rev.at(u).at(j);
+            if (goal.at(v)) {
+                continue;
+            }
+            goal.at(v) = true;
             q.push(v);
         }
     }
-    const ll INF = 1LL << 60;
-    vector<ll> d(n, INF);
-    d[0] = 0;
-    for (int i = 0; i < n; ++i) {
+    const long long INF = 1LL << 60;
+    vector<long long> d(n, INF);
+    d.at(0) = 0;
+    for (int i = 0; i < n; i++) {
         bool changed = false;
-        for (auto [u, v, w] : edges) {
-            if (d[u] == INF || !goal[v]) continue;
-            if (d[u] - w >= d[v]) continue;
-            d[v] = d[u] - w;  // 利益 w を費用 −w とする。
+        for (int j = 0; j < m; j++) {
+            int u = edges.at(j).from;
+            int v = edges.at(j).to;
+            int w = edges.at(j).profit;
+            if (d.at(u) == INF || !goal.at(v)) {
+                continue;
+            }
+            if (d.at(u) - w >= d.at(v)) {
+                continue;
+            }
+            d.at(v) = d.at(u) - w; // 利益 w を費用 −w とする。
             changed = true;
         }
-        if (!changed) break;
+        if (!changed) {
+            break;
+        }
         if (i == n - 1) {
             cout << "inf\n";
             return 0;
         }
     }
-    if (d.back() == INF) cout << "unreachable\n";
-    else cout << -d.back() << '\n';
+    if (d.back() == INF) {
+        cout << "unreachable\n";
+    } else {
+        cout << -d.back() << '\n';
+    }
+
+    return 0;
 }
 ```
 
@@ -12317,26 +14025,36 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    ll n;
-    int k;
+    long long n = 0;
+    int k = 0;
     cin >> n >> k;
-    vector<ll> a(k);
-    for (ll &x : a) cin >> x;
+    vector<long long> a(k, 0);
+    for (int i = 0; i < k; i++) {
+        cin >> a.at(i);
+    }
 
-    ll ans = 0;
-    for (int mask = 1; mask < (1 << k); ++mask) {
-        ll d = 1;
-        for (int i = 0; i < k; ++i) if (mask >> i & 1) {
-            d = lcm(d, a[i]);  // 更新前の d と a[i] はともに 10^9 以下
-            if (d > n) break;
+    long long ans = 0;
+    for (int mask = 1; mask < (1 << k); mask++) {
+        long long d = 1; // ビットが立った条件の最小公倍数
+        for (int i = 0; i < k; i++) {
+            if ((mask >> i & 1) != 0) {
+                d = lcm(d, a.at(i)); // 更新前の d と a.at(i) はともに 10^9 以下
+                if (d > n) {
+                    break;
+                }
+            }
         }
-        if (popcount((unsigned)mask) % 2) ans += n / d;
-        else ans -= n / d;
+        if (popcount((unsigned)mask) % 2) {
+            ans += n / d;
+        } else {
+            ans -= n / d;
+        }
     }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -12371,22 +14089,23 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    ll umin = LLONG_MAX, umax = LLONG_MIN;
-    ll vmin = LLONG_MAX, vmax = LLONG_MIN;
-    while (n--) {
-        ll x, y;
+    long long umin = LLONG_MAX, umax = LLONG_MIN;
+    long long vmin = LLONG_MAX, vmax = LLONG_MIN;
+    for (int step = 0; step < n; step++) {
+        long long x = 0, y = 0;
         cin >> x >> y;
-        umin = min(umin, x+y);
-        umax = max(umax, x+y);
-        vmin = min(vmin, x-y);
-        vmax = max(vmax, x-y);
+        umin = min(umin, x + y);
+        umax = max(umax, x + y);
+        vmin = min(vmin, x - y);
+        vmax = max(vmax, x - y);
     }
-    cout << max(umax-umin, vmax-vmin) << '\n';
+    cout << max(umax - umin, vmax - vmin) << '\n';
+
+    return 0;
 }
 ```
 
@@ -12420,31 +14139,35 @@ ABC351 E は x+y と x−y に変換し、偶奇の合う点どうしで各軸�
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
-ll distances(vector<ll>& a) {
+long long distances(vector<long long>& a) {
     sort(a.begin(), a.end());
-    ll sum = 0, ans = 0;
-    for (int i = 0; i < (int)a.size(); ++i) {
-        ans += i*a[i] - sum;  // 左側の i 点との距離
-        sum += a[i];
+    long long sum = 0, ans = 0;
+    for (int i = 0; i < (int)a.size(); i++) {
+        ans += i * a.at(i) - sum; // 左側の i 点との距離
+        sum += a.at(i);
     }
     return ans;
 }
+
 int main() {
-    int n;
+    int n = 0;
     cin >> n;
-    vector<ll> u[2], v[2];
-    while (n--) {
-        ll x, y;
+    vector<vector<long long>> u(2), v(2);
+    for (int step = 0; step < n; step++) {
+        long long x = 0, y = 0;
         cin >> x >> y;
-        int b = abs(x+y)%2;
-        u[b].push_back(x+y);
-        v[b].push_back(x-y);
+        int b = abs(x + y) % 2;
+        u.at(b).push_back(x + y);
+        v.at(b).push_back(x - y);
     }
-    ll ans = 0;
-    for (int b : {0,1}) ans += (distances(u[b])+distances(v[b]))/2;
+    long long ans = 0;
+    for (int b = 0; b < 2; b++) {
+        ans += (distances(u.at(b)) + distances(v.at(b))) / 2;
+    }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -12476,20 +14199,24 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
-map<ll, ll> memo = {{0, 1}};
+map<long long, long long> memo = {{0, 1}};
 
-ll solve(ll n) {
-    auto it = memo.find(n);
-    if (it != memo.end()) return it->second;
-    return memo[n] = solve(n / 2) + solve(n / 3);
+long long solve(long long n) {
+    if (memo.contains(n)) {
+        return memo.at(n);
+    }
+    long long ans = solve(n / 2) + solve(n / 3);
+    memo[n] = ans;
+    return ans;
 }
 
 int main() {
-    ll n;
+    long long n = 0;
     cin >> n;
     cout << solve(n) << '\n';
+
+    return 0;
 }
 ```
 
@@ -12508,21 +14235,21 @@ int main() {
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
-    long long N;
+int main() {
+    long long N = 0;
     cin >> N;
     vector<long long> D;
-    for(long long x = 1;x <= N/x;x++){
-        if(N % x == 0){
+    for (long long x = 1; x <= N / x; x++) {
+        if (N % x == 0) {
             D.push_back(x);
-            if(x != N/x){
-                D.push_back(N/x);
+            if (x != N / x) {
+                D.push_back(N / x);
             }
         }
     }
     sort(D.begin(), D.end());
-    for(int i = 0;i < (int)D.size();i++){
-        cout << D.at(i) << endl;
+    for (int i = 0; i < (int)D.size(); i++) {
+        cout << D.at(i) << '\n';
     }
     return 0;
 }
@@ -12564,26 +14291,31 @@ int main(){
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int q;
+    int q = 0;
     cin >> q;
-    priority_queue<ll, vector<ll>, greater<ll>> heap;
-    ll offset = 0;
-    while (q--) {
-        int t;
+    priority_queue<long long, vector<long long>, greater<long long>> heap;
+    long long offset = 0;
+    for (int query = 0; query < q; query++) {
+        int t = 0;
         cin >> t;
         if (t == 3) {
             cout << heap.top() + offset << '\n';
             heap.pop();
         } else {
-            ll x;
+            long long x = 0;
             cin >> x;
-            if (t == 1) heap.push(x - offset);
-            if (t == 2) offset += x;
+            if (t == 1) {
+                heap.push(x - offset);
+            }
+            if (t == 2) {
+                offset += x;
+            }
         }
     }
+
+    return 0;
 }
 ```
 
@@ -12623,18 +14355,17 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int q;
+    int q = 0;
     cin >> q;
     queue<int> tail;
     priority_queue<int, vector<int>, greater<int>> sorted;
-    while (q--) {
-        int t;
+    for (int query = 0; query < q; query++) {
+        int t = 0;
         cin >> t;
         if (t == 1) {
-            int x;
+            int x = 0;
             cin >> x;
             tail.push(x);
         } else if (t == 2) {
@@ -12652,6 +14383,8 @@ int main() {
             }
         }
     }
+
+    return 0;
 }
 ```
 
@@ -12682,30 +14415,33 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
-    ll rest;
+    int n = 0;
+    long long rest = 0;
     cin >> n >> rest;
-    priority_queue<ll, vector<ll>, greater<ll>> pq;
-    while (n--) {
-        ll x;
+    priority_queue<long long, vector<long long>, greater<long long>> pq;
+    for (int step = 0; step < n; step++) {
+        long long x = 0;
         cin >> x;
         pq.push(x);
         rest -= x;
     }
-    if (rest > 0) pq.push(rest);
-    ll cost = 0;
+    if (rest > 0) {
+        pq.push(rest);
+    }
+    long long cost = 0;
     while (pq.size() >= 2) {
-        ll x = pq.top();
+        long long x = pq.top();
         pq.pop();
-        ll y = pq.top();
+        long long y = pq.top();
         pq.pop();
         cost += x + y;
         pq.push(x + y);
     }
     cout << cost << '\n';
+
+    return 0;
 }
 ```
 
@@ -12744,42 +14480,43 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int q;
+    int q = 0;
     cin >> q;
-    priority_queue<ll> low;
-    priority_queue<ll, vector<ll>, greater<ll>> high;
-    ll a = 0, b = 0;  // 下半分と上半分の和
-    while (q--) {
-        int t;
+    priority_queue<long long> low;
+    priority_queue<long long, vector<long long>, greater<long long>> high;
+    long long a = 0, b = 0; // 下半分と上半分の和
+    for (int query = 0; query < q; query++) {
+        int t = 0;
         cin >> t;
         if (t == 2) {
-            ll m = low.top();
-            ll left = m * (ll)low.size() - a;
-            ll right = b - m * (ll)high.size();
+            long long m = low.top();
+            long long left = m * (long long)low.size() - a;
+            long long right = b - m * (long long)high.size();
             cout << m << ' ' << left + right << '\n';
             continue;
         }
-        ll x;
+        long long x = 0;
         cin >> x;
         low.push(x);
         a += x;
         // 下半分の最大を上半分へ。下半分を同数か 1 個多くする。
-        ll y = low.top();
+        long long y = low.top();
         low.pop();
         high.push(y);
         a -= y;
         b += y;
         if (low.size() < high.size()) {
-            ll z = high.top();
+            long long z = high.top();
             high.pop();
             low.push(z);
             a += z;
             b -= z;
         }
     }
+
+    return 0;
 }
 ```
 
@@ -12814,31 +14551,74 @@ int main() {
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
+
+struct Candidate {
+    long long value = 0;
+    int i = 0, j = 0, h = 0;
+
+    bool operator<(const Candidate& other) const {
+        return value < other.value;
+    }
+};
+
+struct Index {
+    int i = 0, j = 0, h = 0;
+
+    bool operator<(const Index& other) const {
+        if (i != other.i) {
+            return i < other.i;
+        }
+        if (j != other.j) {
+            return j < other.j;
+        }
+        return h < other.h;
+    }
+};
+
+void read_desc(vector<long long>& a) {
+    for (int i = 0; i < (int)a.size(); i++) {
+        cin >> a.at(i);
+    }
+    sort(a.rbegin(), a.rend());
+}
+
+void add(int i, int j, int h, const vector<long long>& a, const vector<long long>& b,
+         const vector<long long>& c, set<Index>& seen, priority_queue<Candidate>& pq) {
+    int n = a.size();
+    if (i == n || j == n || h == n) {
+        return;
+    }
+    Index pos = {i, j, h};
+    if (seen.contains(pos)) {
+        return;
+    }
+    seen.insert(pos);
+    long long value = a.at(i) * b.at(j) + b.at(j) * c.at(h) + c.at(h) * a.at(i);
+    pq.push({value, i, j, h});
+}
 
 int main() {
-    int n, k;
+    int n = 0, k = 0;
     cin >> n >> k;
-    vector<ll> a(n), b(n), c(n);
-    for (auto p : {&a, &b, &c}) {
-        for (ll& x : *p) cin >> x;
-        sort(p->rbegin(), p->rend());
-    }
-    set<array<int,3>> seen;
-    priority_queue<tuple<ll,int,int,int>> pq;
-    auto add = [&](int i, int j, int h) {
-        if (i == n || j == n || h == n || !seen.insert({i,j,h}).second) return;
-        pq.emplace(a[i]*b[j] + b[j]*c[h] + c[h]*a[i], i, j, h);
-    };
-    add(0, 0, 0);
-    while (k--) {
-        auto [value, i, j, h] = pq.top();
+    vector<long long> a(n, 0), b(n, 0), c(n, 0);
+    read_desc(a);
+    read_desc(b);
+    read_desc(c);
+    set<Index> seen;
+    priority_queue<Candidate> pq;
+    add(0, 0, 0, a, b, c, seen, pq);
+    for (int rank = 0; rank < k; rank++) {
+        Candidate cur = pq.top();
         pq.pop();
-        cout << value << '\n';
-        add(i+1, j, h);
-        add(i, j+1, h);
-        add(i, j, h+1);
+        cout << cur.value << '\n';
+        int i = cur.i, j = cur.j, h = cur.h;
+        // 1つの添字だけ進めた3通りを候補に加える。
+        add(i + 1, j, h, a, b, c, seen, pq);
+        add(i, j + 1, h, a, b, c, seen, pq);
+        add(i, j, h + 1, a, b, c, seen, pq);
     }
+
+    return 0;
 }
 ```
 
@@ -12881,15 +14661,14 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, q;
+    int n = 0, q = 0;
     cin >> n >> q;
-    atcoder::dsu uf(n);
+    atcoder::dsu uf(n); // 最初は各頂点が別々の成分。
     int groups = n;
-    while (q--) {
-        int t, u, v;
+    for (int query = 0; query < q; query++) {
+        int t = 0, u = 0, v = 0;
         cin >> t >> u;
         if (t == 2) {
             cout << uf.size(u) << ' ' << groups << '\n';
@@ -12900,9 +14679,11 @@ int main() {
             cout << uf.same(u, v) << '\n';
         } else if (!uf.same(u, v)) {
             uf.merge(u, v);
-            --groups;
+            groups--;
         }
     }
+
+    return 0;
 }
 ```
 
@@ -12940,25 +14721,33 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, m;
+    int n = 0, m = 0;
     cin >> n >> m;
     vector<pair<int, int>> edges(m);
-    for (auto& [u, v] : edges) cin >> u >> v;
+    for (int i = 0; i < m; i++) {
+        cin >> edges.at(i).first >> edges.at(i).second;
+    }
 
-    atcoder::dsu uf(n);
-    vector<ll> ans(m);
-    ll pairs = 1LL * n * (n - 1) / 2;
-    for (int i = m - 1; i >= 0; --i) {
-        ans[i] = pairs;  // 辺 i を戻す直前が、削除直後の状態。
-        auto [u, v] = edges[i];
-        if (uf.same(u, v)) continue;
+    atcoder::dsu uf(n); // 辺を戻すごとに、成分の併合とサイズの取得を行う。
+    vector<long long> ans(m, 0);
+    long long pairs = 1LL * n * (n - 1) / 2;
+    for (int i = m - 1; i >= 0; i--) {
+        ans.at(i) = pairs; // 辺 i を戻す直前が、削除直後の状態。
+        int u = edges.at(i).first;
+        int v = edges.at(i).second;
+        if (uf.same(u, v)) {
+            continue;
+        }
         pairs -= 1LL * uf.size(u) * uf.size(v);
         uf.merge(u, v);
     }
-    for (ll x : ans) cout << x << '\n';
+    for (int i = 0; i < int(ans.size()); i++) {
+        cout << ans.at(i) << '\n';
+    }
+
+    return 0;
 }
 ```
 
@@ -13001,41 +14790,64 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, q;
+    int n = 0, q = 0;
     cin >> n >> q;
     atcoder::dsu uf(n);
     vector<map<int, int>> freq(n);
-    vector<vector<int>> top(n);
-    for (int u = 0; u < n; ++u) {
-        int c;
+    vector<vector<int>> top(n, vector<int>());
+    for (int u = 0; u < n; u++) {
+        int c = 0;
         cin >> c;
-        freq[u][c] = 1;
-        top[u].push_back(u);
+        freq.at(u)[c] = 1;
+        top.at(u).push_back(u);
     }
-    while (q--) {
-        int t, u, x;
+    for (int query = 0; query < q; query++) {
+        int t = 0, u = 0, x = 0;
         cin >> t >> u >> x;
         int a = uf.leader(u);
         if (t == 1) {
             // 存在しない色を map に登録しない。
-            cout << (freq[a].contains(x) ? freq[a].at(x) : 0) << '\n';
+            if (freq.at(a).contains(x)) {
+                cout << freq.at(a).at(x) << '\n';
+            } else {
+                cout << 0 << '\n';
+            }
         } else if (t == 2) {
-            cout << (int(top[a].size()) < x ? -1 : top[a][x - 1]) << '\n';
+            if (int(top.at(a).size()) < x) {
+                cout << -1 << '\n';
+            } else {
+                cout << top.at(a).at(x - 1) << '\n';
+            }
         } else {
             int b = uf.leader(x);
-            if (a == b) continue;
-            if (uf.merge(a, b) == b) swap(a, b);
+            if (a == b) {
+                continue;
+            }
+            int root = uf.merge(a, b); // ACL の merge は併合後の代表を返す。
+            if (root == b) {
+                swap(a, b);
+            }
             // a が新しい代表。小さい成分のデータを a に移す。
-            for (auto [c, count] : freq[b]) freq[a][c] += count;
-            freq[b].clear();
-            for (int v : top[b]) top[a].push_back(v);
-            sort(top[a].begin(), top[a].end(), greater<int>());
-            if (top[a].size() > 10) top[a].resize(10);
+            const map<int, int>& small = freq.at(b);
+            for (map<int, int>::const_iterator it = small.begin(); it != small.end(); it++) {
+                int c = it->first;
+                int count = it->second;
+                freq.at(a)[c] += count;
+            }
+            freq.at(b).clear();
+            for (int i = 0; i < int(top.at(b).size()); i++) {
+                top.at(a).push_back(top.at(b).at(i));
+            }
+            sort(top.at(a).begin(), top.at(a).end(), greater<int>());
+            if (top.at(a).size() > 10) {
+                top.at(a).resize(10);
+            }
         }
     }
+
+    return 0;
 }
 ```
 
@@ -13072,46 +14884,60 @@ Yes
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 struct WeightedDSU {
     vector<int> parent;
-    vector<ll> diff;  // 値[x] − 値[親]。根では 0。
-    explicit WeightedDSU(int n) : parent(n, -1), diff(n) {}
+    vector<long long> diff; // 値[x] − 値[親]。根では 0。
 
-    int root(int x) {
-        if (parent[x] < 0) return x;
-        int p = parent[x];
-        int r = root(p);
-        diff[x] += diff[p];
-        return parent[x] = r;
+    explicit WeightedDSU(int n) : parent(n, -1), diff(n, 0) {
     }
 
-    bool add(int u, int v, ll w) {
-        int a = root(u), b = root(v);
-        w += diff[u] - diff[v];  // 値[b] − 値[a] に換算。
-        if (a == b) return w == 0;
-        if (-parent[a] < -parent[b]) {
+    int root(int x) {
+        if (parent.at(x) < 0) {
+            return x;
+        }
+        int p = parent.at(x);
+        int r = root(p);
+        diff.at(x) += diff.at(p);
+        parent.at(x) = r;
+        return r;
+    }
+
+    bool add(int u, int v, long long w) {
+        int a = root(u);
+        int b = root(v);
+        w += diff.at(u) - diff.at(v); // 値[b] − 値[a] に換算。
+        if (a == b) {
+            return w == 0;
+        }
+        if (-parent.at(a) < -parent.at(b)) {
             swap(a, b);
             w = -w;
         }
-        parent[a] += parent[b];
-        parent[b] = a;
-        diff[b] = w;
+        parent.at(a) += parent.at(b);
+        parent.at(b) = a;
+        diff.at(b) = w;
         return true;
     }
 };
 
 int main() {
-    int n, q;
+    int n = 0, q = 0;
     cin >> n >> q;
     WeightedDSU uf(n);
-    while (q--) {
-        int u, v;
-        ll w;
+    for (int query = 0; query < q; query++) {
+        int u = 0, v = 0;
+        long long w = 0;
         cin >> u >> v >> w;
-        cout << (uf.add(u, v, w) ? "Yes" : "No") << '\n';
+        bool accepted = uf.add(u, v, w);
+        if (accepted) {
+            cout << "Yes\n";
+        } else {
+            cout << "No\n";
+        }
     }
+
+    return 0;
 }
 ```
 
@@ -13132,16 +14958,16 @@ int main() {
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
-    string S;
+int main() {
+    string S = "";
     cin >> S;
     int N = S.size();
-    for(int l = 0;l < N;){
-        int r = l+1;
-        while(r < N && S[r] == S[l]){
+    for (int l = 0; l < N;) {
+        int r = l + 1;
+        while (r < N && S.at(r) == S.at(l)) {
             r++;
         }
-        cout << S[l] << ' ' << r-l << '\n'; // [l,r) が1つのまとまり
+        cout << S.at(l) << ' ' << r - l << '\n'; // [l,r) が1つのまとまり
         l = r;
     }
     return 0;
@@ -13161,21 +14987,21 @@ int main(){
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
-    string S;
+int main() {
+    string S = "";
     cin >> S;
     int N = S.size();
     long long ans = 0;
-    for(int l = 0;l < N;){
-        int r = l+1;
-        while(r < N && S.at(r) == S.at(l)){
+    for (int l = 0; l < N;) {
+        int r = l + 1;
+        while (r < N && S.at(r) == S.at(l)) {
             r++;
         }
-        long long len = r-l;
-        ans += len*(len+1)/2;
+        long long len = r - l;
+        ans += len * (len + 1) / 2;
         l = r;
     }
-    cout << ans << endl;
+    cout << ans << '\n';
     return 0;
 }
 ```
@@ -13211,23 +15037,39 @@ int main(){
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, m;
+    int n = 0, m = 0;
     cin >> n >> m;
-    vector<pair<ll,ll>> a(n), b(m);
-    for (auto& [x,y] : a) cin >> x >> y;
-    for (auto& [x,y] : b) cin >> x >> y;
-    ll ans = 0;
+    vector<pair<long long, long long>> a(n), b(m);
+    for (int i = 0; i < (int)a.size(); i++) {
+        cin >> a.at(i).first >> a.at(i).second;
+    }
+    for (int i = 0; i < (int)b.size(); i++) {
+        cin >> b.at(i).first >> b.at(i).second;
+    }
+    long long ans = 0;
     int i = 0, j = 0;
     while (i < n && j < m) {
-        ll step = min(a[i].second,b[j].second);
-        if (a[i].first == b[j].first) ans += step;
-        if ((a[i].second -= step) == 0) ++i;
-        if ((b[j].second -= step) == 0) ++j;
+        long long valueA = a.at(i).first, valueB = b.at(j).first;
+        long long& leftA = a.at(i).second;
+        long long& leftB = b.at(j).second;
+        long long step = min(leftA, leftB);
+        if (valueA == valueB) {
+            ans += step;
+        }
+        leftA -= step;
+        if (leftA == 0) {
+            i++;
+        }
+        leftB -= step;
+        if (leftB == 0) {
+            j++;
+        }
     }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -13257,27 +15099,44 @@ Yes
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
-vector<pair<char,int>> encode(const string& s) {
-    vector<pair<char,int>> v;
-    for (char c : s) {
-        if (v.empty() || v.back().first != c) v.emplace_back(c,0);
-        ++v.back().second;
+vector<pair<char, int>> encode(const string& s) {
+    vector<pair<char, int>> v;
+    for (int i = 0; i < (int)s.size(); i++) {
+        char c = s.at(i);
+        if (!v.empty()) {
+            char last = v.back().first;
+            if (last == c) {
+                int& count = v.back().second;
+                count++;
+                continue;
+            }
+        }
+        v.push_back({c, 1});
     }
     return v;
 }
+
 int main() {
-    string s,t;
+    string s = "", t = "";
     cin >> s >> t;
-    auto a = encode(s), b = encode(t);
+    vector<pair<char, int>> a = encode(s);
+    vector<pair<char, int>> b = encode(t);
     bool ok = a.size() == b.size();
-    for (int i = 0; ok && i < (int)a.size(); ++i) {
-        auto [c,x] = a[i];
-        auto [d,y] = b[i];
+    for (int i = 0; ok && i < (int)a.size(); i++) {
+        char c = a.at(i).first;
+        int x = a.at(i).second;
+        char d = b.at(i).first;
+        int y = b.at(i).second;
         ok = c == d && x <= y && (x >= 2 || x == y);
     }
-    cout << (ok ? "Yes" : "No") << '\n';
+    if (ok) {
+        cout << "Yes\n";
+    } else {
+        cout << "No" << '\n';
+    }
+
+    return 0;
 }
 ```
 
@@ -13301,19 +15160,19 @@ int main() {
 using namespace std;
 
 // long long で安全な目安　N × 最大の |A[i]| ≤ 2⁶³−1
-int main(){
-    int N, Q;
+int main() {
+    int N = 0, Q = 0;
     cin >> N >> Q;
-    vector<long long> S(N+1, 0);
-    for(int i = 0;i < N;i++){
-        long long x;
+    vector<long long> S(N + 1, 0);
+    for (int i = 0; i < N; i++) {
+        long long x = 0;
         cin >> x;
-        S.at(i+1) = S.at(i) + x;
+        S.at(i + 1) = S.at(i) + x;
     }
-    for(int i = 0;i < Q;i++){
-        int l, r;
+    for (int i = 0; i < Q; i++) {
+        int l = 0, r = 0;
         cin >> l >> r; // 添字l以上r未満
-        cout << S.at(r)-S.at(l) << '\n';
+        cout << S.at(r) - S.at(l) << '\n';
     }
     return 0;
 }
@@ -13327,34 +15186,34 @@ int main(){
 using namespace std;
 
 // 128ビット整数を10進数で出力するための変換
-string decimal(__int128 value){
+string decimal(__int128 value) {
     bool negative = value < 0;
-    string digits;
-    do{
+    string digits = "";
+    do {
         int digit = static_cast<int>(value % 10);
         digits.push_back('0' + abs(digit));
         value /= 10;
-    }while(value != 0);
-    if(negative){
+    } while (value != 0);
+    if (negative) {
         digits.push_back('-');
     }
     reverse(digits.begin(), digits.end());
     return digits;
 }
 
-int main(){
-    int N, Q;
+int main() {
+    int N = 0, Q = 0;
     cin >> N >> Q;
-    vector<__int128> S(N+1, 0);
-    for(int i = 0;i < N;i++){
-        long long x;
+    vector<__int128> S(N + 1, 0);
+    for (int i = 0; i < N; i++) {
+        long long x = 0;
         cin >> x;
-        S.at(i+1) = S.at(i) + x;
+        S.at(i + 1) = S.at(i) + x;
     }
-    for(int i = 0;i < Q;i++){
-        int l, r;
+    for (int i = 0; i < Q; i++) {
+        int l = 0, r = 0;
         cin >> l >> r; // 添字l以上r未満
-        cout << decimal(S.at(r)-S.at(l)) << '\n';
+        cout << decimal(S.at(r) - S.at(l)) << '\n';
     }
     return 0;
 }
@@ -13380,17 +15239,17 @@ int main(){
 using namespace std;
 
 // long long で安全な目安　N × 最大の |A[i]| ≤ 2⁶³−1（窓の外も含む）
-int main(){
-    int N, K;
+int main() {
+    int N = 0, K = 0;
     cin >> N >> K;
-    vector<long long> S(N+1, 0);
-    for(int i = 0;i < N;i++){
-        long long x;
+    vector<long long> S(N + 1, 0);
+    for (int i = 0; i < N; i++) {
+        long long x = 0;
         cin >> x;
-        S.at(i+1) = S.at(i) + x;
+        S.at(i + 1) = S.at(i) + x;
     }
-    for(int l = 0;l <= N-K;l++){
-        long long sum = S.at(l+K) - S.at(l);
+    for (int l = 0; l <= N - K; l++) {
+        long long sum = S.at(l + K) - S.at(l);
         cout << sum << '\n';
     }
     return 0;
@@ -13405,32 +15264,32 @@ int main(){
 using namespace std;
 
 // 128ビット整数を10進数で出力するための変換
-string decimal(__int128 value){
+string decimal(__int128 value) {
     bool negative = value < 0;
-    string digits;
-    do{
+    string digits = "";
+    do {
         int digit = static_cast<int>(value % 10);
         digits.push_back('0' + abs(digit));
         value /= 10;
-    }while(value != 0);
-    if(negative){
+    } while (value != 0);
+    if (negative) {
         digits.push_back('-');
     }
     reverse(digits.begin(), digits.end());
     return digits;
 }
 
-int main(){
-    int N, K;
+int main() {
+    int N = 0, K = 0;
     cin >> N >> K;
-    vector<__int128> S(N+1, 0);
-    for(int i = 0;i < N;i++){
-        long long x;
+    vector<__int128> S(N + 1, 0);
+    for (int i = 0; i < N; i++) {
+        long long x = 0;
         cin >> x;
-        S.at(i+1) = S.at(i) + x;
+        S.at(i + 1) = S.at(i) + x;
     }
-    for(int l = 0;l <= N-K;l++){
-        __int128 sum = S.at(l+K) - S.at(l);
+    for (int l = 0; l <= N - K; l++) {
+        __int128 sum = S.at(l + K) - S.at(l);
         cout << decimal(sum) << '\n';
     }
     return 0;
@@ -13454,17 +15313,17 @@ int main(){
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
-    int N, Q;
+int main() {
+    int N = 0, Q = 0;
     cin >> N >> Q;
-    vector<int> S(N+1, 0);
-    for(int i = 0;i < N;i++){
-        long long x;
+    vector<int> S(N + 1, 0);
+    for (int i = 0; i < N; i++) {
+        long long x = 0;
         cin >> x;
-        S.at(i+1) = S.at(i) + (x % 2 == 0); // ここを数えたい条件に替える
+        S.at(i + 1) = S.at(i) + (x % 2 == 0); // ここを数えたい条件に替える
     }
-    for(int i = 0;i < Q;i++){
-        int l, r;
+    for (int i = 0; i < Q; i++) {
+        int l = 0, r = 0;
         cin >> l >> r; // 0始まりの [l, r)
         cout << S.at(r) - S.at(l) << '\n';
     }
@@ -13488,25 +15347,25 @@ int main(){
 using namespace std;
 
 // long long で安全な目安　N × 最大の |A[i]| ＋ |K| ≤ 2⁶³−1（sum − K も計算）
-int main(){
-    int N;
-    long long K;
+int main() {
+    int N = 0;
+    long long K = 0;
     cin >> N >> K;
     map<long long, long long> freq;
     freq[0] = 1; // 先頭から始まる区間のために S[0] を登録
     long long sum = 0;
     long long ans = 0;
-    for(int r = 1;r <= N;r++){
-        long long x;
+    for (int r = 1; r <= N; r++) {
+        long long x = 0;
         cin >> x;
         sum += x;
-        auto it = freq.find(sum-K);
-        if(it != freq.end()){
+        map<long long, long long>::iterator it = freq.find(sum - K);
+        if (it != freq.end()) {
             ans += it->second;
         }
         freq[sum]++; // K=0 で空区間を数えないよう、調べた後に登録
     }
-    cout << ans << endl;
+    cout << ans << '\n';
     return 0;
 }
 ```
@@ -13518,25 +15377,25 @@ int main(){
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
-    int N;
-    long long K;
+int main() {
+    int N = 0;
+    long long K = 0;
     cin >> N >> K;
     map<__int128, long long> freq;
     freq[0] = 1; // 先頭から始まる区間のために S[0] を登録
     __int128 sum = 0;
     long long ans = 0;
-    for(int r = 1;r <= N;r++){
-        long long x;
+    for (int r = 1; r <= N; r++) {
+        long long x = 0;
         cin >> x;
         sum += x;
-        auto it = freq.find(sum-K);
-        if(it != freq.end()){
+        map<__int128, long long>::iterator it = freq.find(sum - K);
+        if (it != freq.end()) {
             ans += it->second;
         }
         freq[sum]++; // K=0 で空区間を数えないよう、調べた後に登録
     }
-    cout << ans << endl;
+    cout << ans << '\n';
     return 0;
 }
 ```
@@ -13570,24 +15429,29 @@ int main(){
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n;
-    ll m;
+    int n = 0;
+    long long m = 0;
     cin >> n >> m;
-    map<ll, ll> freq;
-    freq[0] = 1;  // 先頭からの区間も数える
-    ll rem = 0, ans = 0;
-    for (int i = 0; i < n; ++i) {
-        ll x;
+    map<long long, long long> freq;
+    freq[0] = 1; // 先頭からの区間も数える
+    long long rem = 0, ans = 0;
+    for (int i = 0; i < n; i++) {
+        long long x = 0;
         cin >> x;
         rem = (rem + x) % m;
-        if (rem < 0) rem += m;
-        ans += freq[rem];
-        ++freq[rem];
+        if (rem < 0) {
+            rem += m;
+        }
+        if (freq.contains(rem)) {
+            ans += freq.at(rem);
+        }
+        freq[rem]++;
     }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -13623,23 +15487,28 @@ x未満と以上の境界を二分探索し、左をx×個数−和、右を和�
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, q;
+    int n = 0, q = 0;
     cin >> n >> q;
-    vector<ll> a(n), sum(n + 1);
-    for (ll& x : a) cin >> x;
+    vector<long long> a(n, 0), sum(n + 1, 0);
+    for (int i = 0; i < n; i++) {
+        cin >> a.at(i);
+    }
     sort(a.begin(), a.end());
-    for (int i = 0; i < n; ++i) sum[i + 1] = sum[i] + a[i];
-    while (q--) {
-        ll x;
+    for (int i = 0; i < n; i++) {
+        sum.at(i + 1) = sum.at(i) + a.at(i);
+    }
+    for (int query = 0; query < q; query++) {
+        long long x = 0;
         cin >> x;
         int k = lower_bound(a.begin(), a.end(), x) - a.begin();
-        ll left = x * k - sum[k];
-        ll right = sum[n] - sum[k] - x * (n - k);
+        long long left = x * k - sum.at(k);
+        long long right = sum.at(n) - sum.at(k) - x * (n - k);
         cout << left + right << '\n';
     }
+
+    return 0;
 }
 ```
 
@@ -13677,26 +15546,28 @@ K個飛びに足すときは、同じ剰余の位置だけで累積和を作る�
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
+
+// x 以上で余りが d になる最初の添字を求める。
+int next_pos(int x, int d, int k) {
+    return x + (d - x % k + k) % k;
+}
 
 int main() {
-    int n, k, q;
+    int n = 0, k = 0, q = 0;
     cin >> n >> k >> q;
-    vector<ll> sum(n + k);
-    for (int i = 0; i < n; ++i) {
-        ll x;
+    vector<long long> sum(n + k, 0);
+    for (int i = 0; i < n; i++) {
+        long long x = 0;
         cin >> x;
-        sum[i + k] = sum[i] + x;
+        sum.at(i + k) = sum.at(i) + x;
     }
-    // x 以上で余りが d になる最初の添字。配列の外まで延長しておく。
-    auto next_pos = [k](int x, int d) {
-        return x + (d - x % k + k) % k;
-    };
-    while (q--) {
-        int l, r, d;
+    for (int query = 0; query < q; query++) {
+        int l = 0, r = 0, d = 0;
         cin >> l >> r >> d;
-        cout << sum[next_pos(r, d)] - sum[next_pos(l, d)] << '\n';
+        cout << sum.at(next_pos(r, d, k)) - sum.at(next_pos(l, d, k)) << '\n';
     }
+
+    return 0;
 }
 ```
 
@@ -13730,26 +15601,27 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, m;
+    int n = 0, m = 0;
     cin >> n >> m;
     atcoder::fenwick_tree<int> freq(m);
     freq.add(0, 1);
     int rem = 0;
-    ll sum_rem = 0, ans = 0;
-    for (int r = 1; r <= n; ++r) {
-        int x;
+    long long sum_rem = 0, ans = 0;
+    for (int r = 1; r <= n; r++) {
+        int x = 0;
         cin >> x;
         rem = (rem + x) % m;
         // 左端の候補は r 個。このうち rem より大きい余りだけ補正。
-        ll bigger = freq.sum(rem + 1, m);
+        long long bigger = freq.sum(rem + 1, m);
         ans += 1LL * r * rem - sum_rem + bigger * m;
         freq.add(rem, 1);
         sum_rem += rem;
     }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -13781,23 +15653,31 @@ min(a+b,P) の全組を足すとき、片側の b をソートして累積和を
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, m;
-    ll p;
+    int n = 0, m = 0;
+    long long p = 0;
     cin >> n >> m >> p;
-    vector<ll> a(n), b(m), s(m+1);
-    for (auto& x : a) cin >> x;
-    for (auto& x : b) cin >> x;
+    vector<long long> a(n, 0), b(m, 0), s(m + 1, 0);
+    for (int i = 0; i < (int)a.size(); i++) {
+        cin >> a.at(i);
+    }
+    for (int i = 0; i < (int)b.size(); i++) {
+        cin >> b.at(i);
+    }
     sort(b.begin(), b.end());
-    for (int j = 0; j < m; ++j) s[j+1] = s[j] + b[j];
-    ll ans = 0;
-    for (ll x : a) {
-        ll k = lower_bound(b.begin(), b.end(), p-x) - b.begin();
-        ans += k*x + s[k] + (m-k)*p;
+    for (int j = 0; j < m; j++) {
+        s.at(j + 1) = s.at(j) + b.at(j);
+    }
+    long long ans = 0;
+    for (int i = 0; i < n; i++) {
+        long long x = a.at(i);
+        long long k = lower_bound(b.begin(), b.end(), p - x) - b.begin();
+        ans += k * x + s.at(k) + (m - k) * p;
     }
     cout << ans << '\n';
+
+    return 0;
 }
 ```
 
@@ -13816,30 +15696,33 @@ int main() {
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(){
+int main() {
     // N M、M本の無向辺（頂点1始まり）。成分数と各頂点のグループ番号を出力。
-    int N, M;
+    int N = 0, M = 0;
     cin >> N >> M;
-    vector<vector<int>> G(N);
-    for(int i = 0;i < M;i++){
-        int a, b;
+    vector<vector<int>> G(N, vector<int>());
+    for (int i = 0; i < M; i++) {
+        int a = 0, b = 0;
         cin >> a >> b;
-        a--; b--;
+        a--;
+        b--;
         G.at(a).push_back(b);
         G.at(b).push_back(a);
     }
     vector<int> component(N, -1);
     int count = 0;
-    for(int s = 0;s < N;s++){
-        if(component.at(s) != -1){continue;}
+    for (int s = 0; s < N; s++) {
+        if (component.at(s) != -1) {
+            continue;
+        }
         vector<int> st = {s};
         component.at(s) = count;
-        while(!st.empty()){
+        while (!st.empty()) {
             int v = st.back();
             st.pop_back();
-            for(int i = 0;i < (int)G.at(v).size();i++){
+            for (int i = 0; i < (int)G.at(v).size(); i++) {
                 int to = G.at(v).at(i);
-                if(component.at(to) == -1){
+                if (component.at(to) == -1) {
                     component.at(to) = count;
                     st.push_back(to);
                 }
@@ -13847,9 +15730,14 @@ int main(){
         }
         count++;
     }
-    cout << count << endl;
-    for(int v = 0;v < N;v++){
-        cout << component.at(v)+1 << (v+1 == N ? '\n' : ' ');
+    cout << count << '\n';
+    for (int v = 0; v < N; v++) {
+        cout << component.at(v) + 1;
+        if (v + 1 == N) {
+            cout << '\n';
+        } else {
+            cout << ' ';
+        }
     }
     return 0;
 }
@@ -13884,44 +15772,65 @@ int main(){
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
+
+void fill_area(int i, int j, vector<string>& a) {
+    int h = int(a.size()) - 2;
+    int w = int(a.at(0).size()) - 2;
+    char c = a.at(i).at(j);
+    queue<pair<int, int>> q;
+    q.push({i, j});
+    a.at(i).at(j) = '*';
+    while (!q.empty()) {
+        int x = q.front().first;
+        int y = q.front().second;
+        q.pop();
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                if (c == '.' && dx != 0 && dy != 0) {
+                    continue;
+                }
+                int r = x + dx, s = y + dy;
+                if (r < 0 || r > h + 1 || s < 0 || s > w + 1) {
+                    continue;
+                }
+                if (a.at(r).at(s) != c) {
+                    continue;
+                }
+                a.at(r).at(s) = '*';
+                q.push({r, s});
+            }
+        }
+    }
+}
 
 int main() {
-    int h, w;
+    int h = 0, w = 0;
     cin >> h >> w;
     vector<string> a(h + 2, string(w + 2, '.'));
-    for (int i = 1; i <= h; ++i)
-        for (int j = 1; j <= w; ++j) cin >> a[i][j];
+    for (int i = 1; i <= h; i++) {
+        for (int j = 1; j <= w; j++) {
+            cin >> a.at(i).at(j);
+        }
+    }
 
-    auto fill_area = [&](int i, int j) {
-        char c = a[i][j];
-        queue<pair<int, int>> q;
-        q.emplace(i, j);
-        a[i][j] = '*';
-        while (!q.empty()) {
-            auto [x, y] = q.front();
-            q.pop();
-            for (int dx = -1; dx <= 1; ++dx)
-                for (int dy = -1; dy <= 1; ++dy) {
-                    if (c == '.' && dx && dy) continue;
-                    int r = x + dx, s = y + dy;
-                    if (r < 0 || r > h + 1 || s < 0 || s > w + 1) continue;
-                    if (a[r][s] != c) continue;
-                    a[r][s] = '*';
-                    q.emplace(r, s);
-                }
-        }
-    };
-    fill_area(0, 0);  // 外とつながる空白を先に消す。
+    fill_area(0, 0, a); // 外とつながる空白を先に消す。
     int islands = 0, holes = 0;
-    for (int i = 1; i <= h; ++i)
-        for (int j = 1; j <= w; ++j) {
-            if (a[i][j] == '*') continue;
-            if (a[i][j] == '#') ++islands;
-            else ++holes;
-            fill_area(i, j);
+    for (int i = 1; i <= h; i++) {
+        for (int j = 1; j <= w; j++) {
+            if (a.at(i).at(j) == '*') {
+                continue;
+            }
+            if (a.at(i).at(j) == '#') {
+                islands++;
+            } else {
+                holes++;
+            }
+            fill_area(i, j, a);
         }
+    }
     cout << islands << ' ' << holes << '\n';
+
+    return 0;
 }
 ```
 
@@ -13959,29 +15868,45 @@ AtCoder Library（ACL）を使用。
 #include <bits/stdc++.h>
 #include <atcoder/all>
 using namespace std;
-using ll = long long;
 
 int main() {
-    int n, m;
+    int n = 0, m = 0;
     cin >> n >> m;
-    atcoder::dsu uf(n);
+    atcoder::dsu uf(n); // 連結成分ごとに代表を一つ決める。
     vector<pair<int, int>> edges(m);
-    for (auto& [u, v] : edges) {
+    for (int i = 0; i < m; i++) {
+        int u = 0, v = 0;
         cin >> u >> v;
+        edges.at(i) = {u, v};
         uf.merge(u, v);
     }
     // 代表が確定してから 1 辺につき 1 回数える。
-    vector<int> count(n);
-    for (auto [u, v] : edges) ++count[uf.leader(u)];
-    bool ok = true;
-    ll missing = 0;
-    for (int u = 0; u < n; ++u) {
-        if (uf.leader(u) != u) continue;
-        ll size = uf.size(u);
-        if (size != count[u]) ok = false;
-        missing += size * (size - 1) / 2 - count[u];
+    vector<int> count(n, 0);
+    for (int i = 0; i < m; i++) {
+        int u = edges.at(i).first;
+        int root = uf.leader(u);
+        count.at(root)++;
     }
-    cout << (ok ? "Yes" : "No") << '\n' << missing << '\n';
+    bool ok = true;
+    long long missing = 0;
+    for (int u = 0; u < n; u++) {
+        if (uf.leader(u) != u) {
+            continue;
+        }
+        long long size = uf.size(u);
+        if (size != count.at(u)) {
+            ok = false;
+        }
+        missing += size * (size - 1) / 2 - count.at(u);
+    }
+    if (ok) {
+        cout << "Yes\n";
+    } else {
+        cout << "No\n";
+    }
+    cout << missing << '\n';
+
+    return 0;
 }
 ```
 
@@ -14005,36 +15930,45 @@ int main() {
 using namespace std;
 
 // long long で安全な目安　2 × N × 辺の最大コスト ≤ 2⁶³−1（経由地の前後を足すため）
-int main(){
+int main() {
     // N M、M本の有向辺 a b cost（頂点1始まり）。距離行列を出力、到達不可は-1。
-    int N, M;
+    int N = 0, M = 0;
     cin >> N >> M;
     vector<vector<long long>> dist(N, vector<long long>(N, -1));
-    for(int v = 0;v < N;v++){dist.at(v).at(v) = 0;}
-    for(int i = 0;i < M;i++){
-        int a, b;
-        long long cost;
+    for (int v = 0; v < N; v++) {
+        dist.at(v).at(v) = 0;
+    }
+    for (int i = 0; i < M; i++) {
+        int a = 0, b = 0;
+        long long cost = 0;
         cin >> a >> b >> cost;
-        a--; b--;
-        if(dist.at(a).at(b) == -1 || cost < dist.at(a).at(b)){
+        a--;
+        b--;
+        if (dist.at(a).at(b) == -1 || cost < dist.at(a).at(b)) {
             dist.at(a).at(b) = cost;
         }
     }
-    for(int k = 0;k < N;k++){
-        for(int i = 0;i < N;i++){
-            for(int j = 0;j < N;j++){
-                if(dist.at(i).at(k) == -1 || dist.at(k).at(j) == -1){continue;}
+    for (int k = 0; k < N; k++) {
+        for (int i = 0; i < N; i++) {
+            for (int j = 0; j < N; j++) {
+                if (dist.at(i).at(k) == -1 || dist.at(k).at(j) == -1) {
+                    continue;
+                }
                 long long candidate = dist.at(i).at(k) + dist.at(k).at(j);
-                if(dist.at(i).at(j) == -1 || candidate < dist.at(i).at(j)){
+                if (dist.at(i).at(j) == -1 || candidate < dist.at(i).at(j)) {
                     dist.at(i).at(j) = candidate;
                 }
             }
         }
     }
-    for(int i = 0;i < N;i++){
-        for(int j = 0;j < N;j++){
+    for (int i = 0; i < N; i++) {
+        for (int j = 0; j < N; j++) {
             cout << dist.at(i).at(j);
-            cout << (j+1 == N ? '\n' : ' ');
+            if (j + 1 == N) {
+                cout << '\n';
+            } else {
+                cout << ' ';
+            }
         }
     }
     return 0;
@@ -14049,51 +15983,60 @@ int main(){
 using namespace std;
 
 // 128ビット整数を10進数で出力するための変換
-string decimal(__int128 value){
+string decimal(__int128 value) {
     bool negative = value < 0;
-    string digits;
-    do{
+    string digits = "";
+    do {
         int digit = static_cast<int>(value % 10);
         digits.push_back('0' + abs(digit));
         value /= 10;
-    }while(value != 0);
-    if(negative){
+    } while (value != 0);
+    if (negative) {
         digits.push_back('-');
     }
     reverse(digits.begin(), digits.end());
     return digits;
 }
 
-int main(){
+int main() {
     // N M、M本の有向辺 a b cost（頂点1始まり）。距離行列を出力、到達不可は-1。
-    int N, M;
+    int N = 0, M = 0;
     cin >> N >> M;
     vector<vector<__int128>> dist(N, vector<__int128>(N, -1));
-    for(int v = 0;v < N;v++){dist.at(v).at(v) = 0;}
-    for(int i = 0;i < M;i++){
-        int a, b;
-        long long cost;
+    for (int v = 0; v < N; v++) {
+        dist.at(v).at(v) = 0;
+    }
+    for (int i = 0; i < M; i++) {
+        int a = 0, b = 0;
+        long long cost = 0;
         cin >> a >> b >> cost;
-        a--; b--;
-        if(dist.at(a).at(b) == -1 || cost < dist.at(a).at(b)){
+        a--;
+        b--;
+        if (dist.at(a).at(b) == -1 || cost < dist.at(a).at(b)) {
             dist.at(a).at(b) = cost;
         }
     }
-    for(int k = 0;k < N;k++){
-        for(int i = 0;i < N;i++){
-            for(int j = 0;j < N;j++){
-                if(dist.at(i).at(k) == -1 || dist.at(k).at(j) == -1){continue;}
+    for (int k = 0; k < N; k++) {
+        for (int i = 0; i < N; i++) {
+            for (int j = 0; j < N; j++) {
+                if (dist.at(i).at(k) == -1 || dist.at(k).at(j) == -1) {
+                    continue;
+                }
                 __int128 candidate = dist.at(i).at(k) + dist.at(k).at(j);
-                if(dist.at(i).at(j) == -1 || candidate < dist.at(i).at(j)){
+                if (dist.at(i).at(j) == -1 || candidate < dist.at(i).at(j)) {
                     dist.at(i).at(j) = candidate;
                 }
             }
         }
     }
-    for(int i = 0;i < N;i++){
-        for(int j = 0;j < N;j++){
+    for (int i = 0; i < N; i++) {
+        for (int j = 0; j < N; j++) {
             cout << decimal(dist.at(i).at(j));
-            cout << (j+1 == N ? '\n' : ' ');
+            if (j + 1 == N) {
+                cout << '\n';
+            } else {
+                cout << ' ';
+            }
         }
     }
     return 0;
@@ -14138,47 +16081,92 @@ int main(){
 // Reference: https://github.com/NEZIKI2149/github-test/tree/master/competitive-programming-reference
 #include <bits/stdc++.h>
 using namespace std;
-using ll = long long;
+
+struct Edge {
+    int from = 0;
+    int to = 0;
+    int weight = 0;
+};
+
+struct Query {
+    int type = 0;
+    int a = 0;
+    int b = 0;
+};
 
 int main() {
-    int n, m, q;
+    int n = 0, m = 0, q = 0;
     cin >> n >> m >> q;
-    vector<tuple<int, int, int>> edges(m), queries(q);
-    for (auto& [u, v, w] : edges) cin >> u >> v >> w;
-    vector<bool> erased(m);
-    for (auto& [t, a, b] : queries) {
-        cin >> t >> a;
-        if (t == 1) erased[a] = true;
-        else cin >> b;
+    vector<Edge> edges(m);
+    vector<Query> queries(q);
+    for (int i = 0; i < m; i++) {
+        cin >> edges.at(i).from >> edges.at(i).to >> edges.at(i).weight;
     }
-    const ll INF = 1LL << 60;
-    vector d(n, vector<ll>(n, INF));
-    for (int i = 0; i < n; ++i) d[i][i] = 0;
-    for (int i = 0; i < m; ++i) {
-        if (erased[i]) continue;
-        auto [u, v, w] = edges[i];
-        d[u][v] = d[v][u] = min(d[u][v], ll(w));
+    vector<bool> erased(m, false);
+    for (int i = 0; i < q; i++) {
+        Query& query = queries.at(i);
+        cin >> query.type >> query.a;
+        if (query.type == 1) {
+            erased.at(query.a) = true;
+        } else {
+            cin >> query.b;
+        }
     }
-    for (int k = 0; k < n; ++k)
-        for (int i = 0; i < n; ++i)
-            for (int j = 0; j < n; ++j)
-                d[i][j] = min(d[i][j], d[i][k] + d[k][j]);
-
-    reverse(queries.begin(), queries.end());
-    vector<ll> ans;
-    for (auto [t, a, b] : queries) {
-        if (t == 2) {
-            ans.push_back(d[a][b] == INF ? -1 : d[a][b]);
+    const long long INF = 1LL << 60;
+    vector<vector<long long>> d(n, vector<long long>(n, INF));
+    for (int i = 0; i < n; i++) {
+        d.at(i).at(i) = 0;
+    }
+    for (int i = 0; i < m; i++) {
+        if (erased.at(i)) {
             continue;
         }
-        auto [u, v, w] = edges[a];
-        auto du = d[u], dv = d[v];  // 追加前の距離を保存。
-        for (int i = 0; i < n; ++i)
-            for (int j = 0; j < n; ++j)
-                d[i][j] = min({d[i][j], du[i] + w + dv[j],
-                                dv[i] + w + du[j]});
+        int u = edges.at(i).from;
+        int v = edges.at(i).to;
+        int w = edges.at(i).weight;
+        d.at(u).at(v) = min(d.at(u).at(v), static_cast<long long>(w));
+        d.at(v).at(u) = d.at(u).at(v);
+    }
+    for (int k = 0; k < n; k++) {
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                d.at(i).at(j) = min(d.at(i).at(j), d.at(i).at(k) + d.at(k).at(j));
+            }
+        }
+    }
+
+    reverse(queries.begin(), queries.end());
+    vector<long long> ans;
+    for (int index = 0; index < q; index++) {
+        int t = queries.at(index).type;
+        int a = queries.at(index).a;
+        int b = queries.at(index).b;
+        if (t == 2) {
+            if (d.at(a).at(b) == INF) {
+                ans.push_back(-1);
+            } else {
+                ans.push_back(d.at(a).at(b));
+            }
+            continue;
+        }
+        int u = edges.at(a).from;
+        int v = edges.at(a).to;
+        int w = edges.at(a).weight;
+        // 更新中の値が混ざらないよう、追加前の距離をコピーしておく。
+        vector<long long> du = d.at(u);
+        vector<long long> dv = d.at(v);
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                d.at(i).at(j) =
+                    min({d.at(i).at(j), du.at(i) + w + dv.at(j), dv.at(i) + w + du.at(j)});
+            }
+        }
     }
     reverse(ans.begin(), ans.end());
-    for (ll v : ans) cout << v << '\n';
+    for (int i = 0; i < int(ans.size()); i++) {
+        cout << ans.at(i) << '\n';
+    }
+
+    return 0;
 }
 ```

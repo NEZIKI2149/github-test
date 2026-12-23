@@ -19,16 +19,16 @@ PUBLIC = "https://github.com/NEZIKI2149/github-test/tree/master/competitive-prog
 GROUPS = []
 
 
-WIDE_DECIMAL = """// 128ビット整数を10進数で出力するための変換
-string decimal(__int128 value){
+WIDE_DECIMAL = r"""// 128ビット整数を10進数で出力するための変換
+string decimal(__int128 value) {
     bool negative = value < 0;
-    string digits;
-    do{
+    string digits = "";
+    do {
         int digit = static_cast<int>(value % 10);
         digits.push_back('0' + abs(digit));
         value /= 10;
-    }while(value != 0);
-    if(negative){
+    } while (value != 0);
+    if (negative) {
         digits.push_back('-');
     }
     reverse(digits.begin(), digits.end());
@@ -50,8 +50,13 @@ def program(body, before="", includes=""):
             + "int main(){\n" + textwrap.indent(body, "    ") + "\n    return 0;\n}\n")
 
 
+def algorithm_program(body, before="", includes=""):
+    return program(body, before, includes).replace("int main(){", "int main() {", 1)
+
+
 def add(g, desc, code, cost, setup="", note="", body=None, before="", includes="", input="", expected=None):
-    full = program(body if body is not None else setup + "\n" + code, before, includes)
+    render_program = algorithm_program if g["page"] == "algo" else program
+    full = render_program(body if body is not None else setup + "\n" + code, before, includes)
     key = g["key"] + "-" + str(len(g["items"])+1)
     g["items"].append(dict(id=key, desc=desc, code=code, cost=cost, note=note,
                            full=full, input=input, expected=expected))
@@ -349,160 +354,161 @@ add(g, "各位置からの接尾辞と先頭が一致する長さを求める", 
 
 # 定番実装。説明と全体コードのみを表示する。
 g = group("algo", "prefix", "累積和・いもす法", "添字と区間は0始まり。各要素・各加算値はlong longで入力する。")
-add(g, "更新なしの配列で、区間の和を繰り返し求める", "S.at(r) - S.at(l)", "前処理 O(N) / 質問 O(1) / メモリ O(N)", body="""
-int N, Q;
+add(g, "更新なしの配列で、区間の和を繰り返し求める", "S.at(r) - S.at(l)", "前処理 O(N) / 質問 O(1) / メモリ O(N)", body=r"""
+int N = 0, Q = 0;
 cin >> N >> Q;
-vector<__int128> S(N+1, 0);
-for(int i = 0;i < N;i++){
-    long long x;
+vector<__int128> S(N + 1, 0);
+for (int i = 0; i < N; i++) {
+    long long x = 0;
     cin >> x;
-    S.at(i+1) = S.at(i) + x;
+    S.at(i + 1) = S.at(i) + x;
 }
-for(int i = 0;i < Q;i++){
-    int l, r;
+for (int i = 0; i < Q; i++) {
+    int l = 0, r = 0;
     cin >> l >> r; // 添字l以上r未満
-    cout << decimal(S.at(r)-S.at(l)) << '\\n';
+    cout << decimal(S.at(r) - S.at(l)) << '\n';
 }
 """, before=WIDE_DECIMAL, input="4 3\n3 1 4 2\n1 3\n0 4\n2 2\n", expected="5\n10\n0\n")
-add(g, "二次元配列の長方形内の和を求める", "(S[h2][w2] - S[h1][w2]) - (S[h2][w1] - S[h1][w1])", "前処理 O(HW) / 質問 O(1) / メモリ O(HW)", body="""
-int H, W, Q;
+add(g, "二次元配列の長方形内の和を求める", "(S.at(h2).at(w2) - S.at(h1).at(w2)) - (S.at(h2).at(w1) - S.at(h1).at(w1))", "前処理 O(HW) / 質問 O(1) / メモリ O(HW)", body=r"""
+int H = 0, W = 0, Q = 0;
 cin >> H >> W >> Q;
-vector<vector<__int128>> S(H+1, vector<__int128>(W+1, 0));
-for(int h = 1;h <= H;h++){
+vector<vector<__int128>> S(H + 1, vector<__int128>(W + 1, 0));
+for (int h = 1; h <= H; h++) {
     __int128 row = 0;
-    for(int w = 1;w <= W;w++){
-        long long x;
+    for (int w = 1; w <= W; w++) {
+        long long x = 0;
         cin >> x;
         row += x;
-        S[h][w] = S[h-1][w] + row; // 上の長方形と、この行の左からw個
+        S.at(h).at(w) = S.at(h - 1).at(w) + row; // 上の長方形と、この行の左からw個
     }
 }
-for(int i = 0;i < Q;i++){
-    int h1, w1, h2, w2;
+for (int i = 0; i < Q; i++) {
+    int h1 = 0, w1 = 0, h2 = 0, w2 = 0;
     cin >> h1 >> w1 >> h2 >> w2; // 行[h1,h2)、列[w1,w2)
     // 同じ行範囲の左端からの和を2つ求め、差を取る
-    __int128 ans = (S[h2][w2] - S[h1][w2]) - (S[h2][w1] - S[h1][w1]);
-    cout << decimal(ans) << '\\n';
+    __int128 ans = (S.at(h2).at(w2) - S.at(h1).at(w2)) - (S.at(h2).at(w1) - S.at(h1).at(w1));
+    cout << decimal(ans) << '\n';
 }
 """, before=WIDE_DECIMAL, input="2 2 1\n1 2\n3 4\n0 1 2 2\n", expected="6\n")
-add(g, "区間への加算をすべて行った後、各要素の値を求める", "D.at(l) += x; D.at(r) -= x;", "更新合計 O(Q) / 復元 O(N) / メモリ O(N)", body="""
-int N, Q;
+add(g, "区間への加算をすべて行った後、各要素の値を求める", "D.at(l) += x; D.at(r) -= x;", "更新合計 O(Q) / 復元 O(N) / メモリ O(N)", body=r"""
+int N = 0, Q = 0;
 cin >> N >> Q;
-vector<__int128> D(N+1, 0);
-for(int i = 0;i < Q;i++){
-    int l, r;
-    long long x;
+vector<__int128> D(N + 1, 0);
+for (int i = 0; i < Q; i++) {
+    int l = 0, r = 0;
+    long long x = 0;
     cin >> l >> r >> x; // 添字l以上r未満
     D.at(l) += x;
     D.at(r) -= x;
 }
-for(int i = 0;i < N;i++){
-    if(i > 0){
-        D.at(i) += D.at(i-1);
+for (int i = 0; i < N; i++) {
+    if (i > 0) {
+        D.at(i) += D.at(i - 1);
     }
-    cout << decimal(D.at(i)) << '\\n';
+    cout << decimal(D.at(i)) << '\n';
 }
 """, before=WIDE_DECIMAL, input="5 1\n1 4 3\n", expected="0\n3\n3\n3\n0\n")
 
 g = group("algo", "enumeration", "全探索・座標圧縮・数え上げ")
-add(g, "各要素を選ぶ・選ばない全組合せで、和がKになる数を数える", "if((bit >> i) & 1LL)", "時間 O(N × 2ᴺ) / メモリ O(N)", note="空集合も含む。Nは典型的には20前後。", body="""
-int N;
-long long K;
+add(g, "各要素を選ぶ・選ばない全組合せで、和がKになる数を数える", "if((bit >> i) & 1LL)", "時間 O(N × 2ᴺ) / メモリ O(N)", note="空集合も含む。Nは典型的には20前後。", body=r"""
+int N = 0;
+long long K = 0;
 cin >> N >> K;
-vector<long long> A(N);
-for(int i = 0;i < N;i++){
+vector<long long> A(N, 0);
+for (int i = 0; i < N; i++) {
     cin >> A.at(i);
 }
 long long ans = 0;
-for(long long bit = 0;bit < (1LL << N);bit++){
+for (long long bit = 0; bit < (1LL << N); bit++) {
     __int128 sum = 0; // 選んだ値の合計だけは long long を超える場合がある
-    for(int i = 0;i < N;i++){
-        if((bit >> i) & 1LL){
+    for (int i = 0; i < N; i++) {
+        // 右から i 番目のビットが 1 なら i 番目の要素を選ぶ。
+        if (((bit >> i) & 1LL) != 0) {
             sum += A.at(i);
         }
     }
-    if(sum == K){
+    if (sum == K) {
         ans++;
     }
 }
-cout << ans << endl;
+cout << ans << '\n';
 """, input="3 5\n2 3 5\n", expected="2\n")
-add(g, "配列の値の全順列を列挙する", "do{ ... }while(next_permutation(A.begin(), A.end()));", "時間 O(N × N!) / メモリ O(N)", note="同じ値の並びは重複して出力しない。", body="""
-int N;
+add(g, "配列の値の全順列を列挙する", "do{ ... }while(next_permutation(A.begin(), A.end()));", "時間 O(N × N!) / メモリ O(N)", note="同じ値の並びは重複して出力しない。", body=r"""
+int N = 0;
 cin >> N;
-vector<int> A(N);
-for(int i = 0;i < N;i++){
+vector<int> A(N, 0);
+for (int i = 0; i < N; i++) {
     cin >> A.at(i);
 }
 sort(A.begin(), A.end());
-do{
-    for(int i = 0;i < N;i++){
-        if(i > 0){
+do {
+    for (int i = 0; i < N; i++) {
+        if (i > 0) {
             cout << " ";
         }
         cout << A.at(i);
     }
-    cout << endl;
-}while(next_permutation(A.begin(), A.end()));
+    cout << '\n';
+} while (next_permutation(A.begin(), A.end()));
 """, input="2\n2 1\n", expected="1 2\n2 1\n")
-add(g, "値の大小関係を保ったまま、0始まりの順位へ置き換える", "lower_bound(B.begin(), B.end(), A.at(i)) - B.begin()", "時間 O(N log N) / メモリ O(N)", note="値の差・距離は保たない。", body="""
-int N;
+add(g, "値の大小関係を保ったまま、0始まりの順位へ置き換える", "lower_bound(B.begin(), B.end(), A.at(i)) - B.begin()", "時間 O(N log N) / メモリ O(N)", note="値の差・距離は保たない。", body=r"""
+int N = 0;
 cin >> N;
-vector<long long> A(N);
-for(int i = 0;i < N;i++){
+vector<long long> A(N, 0);
+for (int i = 0; i < N; i++) {
     cin >> A.at(i);
 }
 vector<long long> B = A;
 sort(B.begin(), B.end());
 B.erase(unique(B.begin(), B.end()), B.end());
-for(int i = 0;i < N;i++){
+for (int i = 0; i < N; i++) {
     int p = lower_bound(B.begin(), B.end(), A.at(i)) - B.begin();
-    cout << p << endl;
+    cout << p << '\n';
 }
 """, input="4\n100 5 100 20\n", expected="2\n0\n2\n1\n")
-add(g, "同じ値を持つ添字のペア数を求める", "ans += count;", "時間 O(N log N) / メモリ O(値の種類数)", body="""
-int N;
+add(g, "同じ値を持つ添字のペア数を求める", "ans += cnt.at(x);", "時間 O(N log N) / メモリ O(値の種類数)", body=r"""
+int N = 0;
 cin >> N;
 map<long long, int> cnt;
 long long ans = 0;
-for(int i = 0;i < N;i++){
-    long long x;
+for (int i = 0; i < N; i++) {
+    long long x = 0;
     cin >> x;
-    auto& count = cnt[x];
-    ans += count; // これまでに読んだ同じ値の個数
-    count++;
+    if (cnt.contains(x)) {
+        ans += cnt.at(x); // これまでに読んだ同じ値の個数
+    }
+    cnt[x]++;
 }
-cout << ans << endl;
+cout << ans << '\n';
 """, input="5\n2 2 2 3 3\n", expected="4\n")
 
 g = group("algo", "answer-search", "答えの二分探索・しゃくとり法")
 binary = (ROOT / "examples/binary_search.cpp").read_text(encoding="utf-8")
 add(g, "0以上の整数のうち、2乗するとK以上になる最小の数を求める", "while(ok-ng > 1)", "時間 O(log K) / メモリ O(1)", note="1 ≤ K ≤ 10¹⁸。一般の問題では判定と初期ok/ngを両方変更する。", body="")
 g["items"][-1].update(full=binary, input="20\n", expected="5\n")
-add(g, "非負配列で、区間和がK以下の空でない連続部分列を数える", "ans += r-l;", "時間 O(N) / メモリ O(N)", note="Aの全要素 ≥ 0、K ≥ 0。", body="""
-int N;
-long long K;
+add(g, "非負配列で、区間和がK以下の空でない連続部分列を数える", "ans += r-l;", "時間 O(N) / メモリ O(N)", note="Aの全要素 ≥ 0、K ≥ 0。", body=r"""
+int N = 0;
+long long K = 0;
 cin >> N >> K;
-vector<long long> A(N);
-for(int i = 0;i < N;i++){
+vector<long long> A(N, 0);
+for (int i = 0; i < N; i++) {
     cin >> A.at(i);
 }
 int r = 0;
 long long sum = 0, ans = 0;
-for(int l = 0;l < N;l++){
-    while(r < N && A.at(r) <= K - sum){
+for (int l = 0; l < N; l++) {
+    while (r < N && A.at(r) <= K - sum) {
         sum += A.at(r);
         r++;
     }
-    ans += r-l;
-    if(r == l){
+    ans += r - l;
+    if (r == l) {
         r++;
-    }
-    else{
+    } else {
         sum -= A.at(l);
     }
 }
-cout << ans << endl;
+cout << ans << '\n';
 """, input="3 3\n2 1 3\n", expected="4\n")
 
 g = group("algo", "graph", "BFS・Dijkstra・トポロジカルソート")
@@ -512,139 +518,141 @@ for desc, name, cost, note, inp, exp in [
 ]:
     add(g, desc, name, cost, note=note, body="")
     g["items"][-1].update(full=(ROOT / f"examples/{name}.cpp").read_text(encoding="utf-8"), input=inp, expected=exp)
-add(g, "壁のある盤面で、上下左右移動の最短距離を求める", "queue<pair<int,int>> Q;", "時間 O(HW) / メモリ O(HW)", note="入力はH W、開始h w、目標h w、盤面。座標0始まり、#は壁。", body="""
-int H, W, sh, sw, gh, gw;
+add(g, "壁のある盤面で、上下左右移動の最短距離を求める", "queue<pair<int,int>> Q;", "時間 O(HW) / メモリ O(HW)", note="入力はH W、開始h w、目標h w、盤面。座標0始まり、#は壁。", body=r"""
+int H = 0, W = 0, sh = 0, sw = 0, gh = 0, gw = 0;
 // 開始座標 (sh, sw) と目標座標 (gh, gw) はどちらも0始まり
 cin >> H >> W >> sh >> sw >> gh >> gw;
-vector<string> S(H);
-for(int h = 0;h < H;h++){
+vector<string> S(H, "");
+for (int h = 0; h < H; h++) {
     cin >> S.at(h);
 }
 vector<vector<int>> dist(H, vector<int>(W, -1));
-queue<pair<int,int>> Q;
-if(S.at(sh).at(sw) != '#'){
+queue<pair<int, int>> Q;
+if (S.at(sh).at(sw) != '#') {
     dist.at(sh).at(sw) = 0;
     Q.push({sh, sw});
 }
-vector<int> dh = {1,0,-1,0}, dw = {0,1,0,-1};
-while(!Q.empty()){
-    int h = Q.front().first, w = Q.front().second;
+vector<int> dh = {1, 0, -1, 0}, dw = {0, 1, 0, -1};
+while (!Q.empty()) {
+    int h = Q.front().first;
+    int w = Q.front().second;
     Q.pop();
-    for(int k = 0;k < 4;k++){
-        int nh = h+dh.at(k), nw = w+dw.at(k);
-        if(nh < 0 || nh >= H || nw < 0 || nw >= W){
+    for (int k = 0; k < 4; k++) {
+        int nh = h + dh.at(k), nw = w + dw.at(k);
+        if (nh < 0 || nh >= H || nw < 0 || nw >= W) {
             continue;
         }
-        if(S.at(nh).at(nw) == '#' || dist.at(nh).at(nw) != -1){
+        if (S.at(nh).at(nw) == '#' || dist.at(nh).at(nw) != -1) {
             continue;
         }
-        dist.at(nh).at(nw) = dist.at(h).at(w)+1;
-        Q.push({nh,nw});
+        dist.at(nh).at(nw) = dist.at(h).at(w) + 1;
+        Q.push({nh, nw});
     }
 }
-cout << dist.at(gh).at(gw) << endl;
+cout << dist.at(gh).at(gw) << '\n';
 """, input="2 3 0 0 1 2\n.#.\n...\n", expected="3\n")
-add(g, "有向辺の前後関係を守る順番を求める", "入次数0の頂点からqueueで取り出す", "時間 O(N+M) / メモリ O(N+M)", note="N M、M本の有向辺a b（1始まり）を入力。閉路があれば−1。", body="""
-int N, M;
+add(g, "有向辺の前後関係を守る順番を求める", "入次数0の頂点からqueueで取り出す", "時間 O(N+M) / メモリ O(N+M)", note="N M、M本の有向辺a b（1始まり）を入力。閉路があれば−1。", body=r"""
+int N = 0, M = 0;
 cin >> N >> M;
-vector<vector<int>> G(N);
+vector<vector<int>> G(N, vector<int>());
 vector<int> indeg(N, 0);
-for(int i = 0;i < M;i++){
-    int a, b;
+for (int i = 0; i < M; i++) {
+    int a = 0, b = 0;
     cin >> a >> b;
-    a--; b--;
+    a--;
+    b--;
     G.at(a).push_back(b);
     indeg.at(b)++;
 }
 queue<int> Q;
-for(int v = 0;v < N;v++){
-    if(indeg.at(v) == 0){
+for (int v = 0; v < N; v++) {
+    if (indeg.at(v) == 0) {
         Q.push(v);
     }
 }
 vector<int> order;
-while(!Q.empty()){
+while (!Q.empty()) {
     int v = Q.front();
     Q.pop();
     order.push_back(v);
-    for(int to : G.at(v)){
+    for (int i = 0; i < (int)G.at(v).size(); i++) {
+        int to = G.at(v).at(i);
         indeg.at(to)--;
-        if(indeg.at(to) == 0){
+        if (indeg.at(to) == 0) {
             Q.push(to);
         }
     }
 }
-if((int)order.size() != N){
-    cout << -1 << endl;
-}
-else{
-    for(int i = 0;i < N;i++){
-        cout << order.at(i)+1 << endl;
+if ((int)order.size() != N) {
+    cout << -1 << '\n';
+} else {
+    for (int i = 0; i < N; i++) {
+        cout << order.at(i) + 1 << '\n';
     }
 }
 """, input="3 2\n1 2\n2 3\n", expected="1\n2\n3\n")
 
-add(g, "各頂点から決まった回数だけ移動した先を求める", "jump[bit][v]", "時間 O(61 × (N+Q)) / メモリ O(61N)", note="⚠︎ 移動回数Kは0以上10¹⁸以下。各頂点の移動先が1つに決まるとき限定", body="""
-int N, Q;
+add(g, "各頂点から決まった回数だけ移動した先を求める", "jump.at(bit).at(v)", "時間 O(61 × (N+Q)) / メモリ O(61N)", note="⚠︎ 移動回数Kは0以上10¹⁸以下。各頂点の移動先が1つに決まるとき限定", body=r"""
+int N = 0, Q = 0;
 cin >> N >> Q;
 const int LOG = 61;
-vector<vector<int>> jump(LOG, vector<int>(N));
-for(int v = 0;v < N;v++){
-    cin >> jump[0][v];
-    jump[0][v]--; // 1回の移動先を0始まりにする
+vector<vector<int>> jump(LOG, vector<int>(N, 0));
+for (int v = 0; v < N; v++) {
+    cin >> jump.at(0).at(v);
+    jump.at(0).at(v)--; // 1回の移動先を0始まりにする
 }
-for(int bit = 1;bit < LOG;bit++){
-    for(int v = 0;v < N;v++){
-        int mid = jump[bit-1][v];
-        jump[bit][v] = jump[bit-1][mid];
+for (int bit = 1; bit < LOG; bit++) {
+    for (int v = 0; v < N; v++) {
+        int mid = jump.at(bit - 1).at(v);
+        jump.at(bit).at(v) = jump.at(bit - 1).at(mid);
     }
 }
-for(int q = 0;q < Q;q++){
-    int v;
-    long long K;
+for (int q = 0; q < Q; q++) {
+    int v = 0;
+    long long K = 0;
     cin >> v >> K;
     v--;
-    for(int bit = 0;bit < LOG;bit++){
-        if((K >> bit) & 1LL){
-            v = jump[bit][v];
+    for (int bit = 0; bit < LOG; bit++) {
+        if ((K >> bit) & 1LL) {
+            v = jump.at(bit).at(v);
         }
     }
-    cout << v+1 << '\\n';
+    cout << v + 1 << '\n';
 }
 """, input="4 3\n2 3 4 2\n1 0\n1 3\n4 10\n", expected="1\n4\n2\n")
 
-add(g, "有向グラフを、互いに行き来できる頂点ごとに分ける", "component.at(v)", "時間 O(N+M) / メモリ O(N+M)", note="同じグループ番号の頂点どうしは、有向辺をたどって互いに行き来できる。", body="""
-int N, M;
+add(g, "有向グラフを、互いに行き来できる頂点ごとに分ける", "component.at(v)", "時間 O(N+M) / メモリ O(N+M)", note="同じグループ番号の頂点どうしは、有向辺をたどって互いに行き来できる。", body=r"""
+int N = 0, M = 0;
 cin >> N >> M;
 vector<vector<int>> G(N), revG(N);
-for(int i = 0;i < M;i++){
-    int a, b;
+for (int i = 0; i < M; i++) {
+    int a = 0, b = 0;
     cin >> a >> b;
-    a--; b--;
+    a--;
+    b--;
     G.at(a).push_back(b);
     revG.at(b).push_back(a);
 }
 vector<char> seen(N, false);
 vector<int> order;
-for(int s = 0;s < N;s++){
-    if(seen.at(s)){
+for (int s = 0; s < N; s++) {
+    if (seen.at(s)) {
         continue;
     }
-    vector<pair<int,int>> st;
+    vector<pair<int, int>> st;
     seen.at(s) = true;
     st.push_back({s, 0});
-    while(!st.empty()){
+    while (!st.empty()) {
         int v = st.back().first;
-        int &i = st.back().second;
-        if(i < (int)G.at(v).size()){
+        int& i = st.back().second;
+        if (i < (int)G.at(v).size()) {
             int to = G.at(v).at(i);
             i++;
-            if(!seen.at(to)){
+            if (!seen.at(to)) {
                 seen.at(to) = true;
                 st.push_back({to, 0});
             }
-        }
-        else{
+        } else {
             order.push_back(v);
             st.pop_back();
         }
@@ -652,19 +660,19 @@ for(int s = 0;s < N;s++){
 }
 vector<int> component(N, -1);
 int group_count = 0;
-for(int i = N-1;i >= 0;i--){
+for (int i = N - 1; i >= 0; i--) {
     int s = order.at(i);
-    if(component.at(s) != -1){
+    if (component.at(s) != -1) {
         continue;
     }
     vector<int> st = {s};
     component.at(s) = group_count;
-    while(!st.empty()){
+    while (!st.empty()) {
         int v = st.back();
         st.pop_back();
-        for(int j = 0;j < (int)revG.at(v).size();j++){
+        for (int j = 0; j < (int)revG.at(v).size(); j++) {
             int to = revG.at(v).at(j);
-            if(component.at(to) == -1){
+            if (component.at(to) == -1) {
                 component.at(to) = group_count;
                 st.push_back(to);
             }
@@ -672,211 +680,345 @@ for(int i = N-1;i >= 0;i--){
     }
     group_count++;
 }
-cout << group_count << endl;
-for(int v = 0;v < N;v++){
-    cout << component.at(v)+1;
-    if(v+1 < N){
+cout << group_count << '\n';
+for (int v = 0; v < N; v++) {
+    cout << component.at(v) + 1;
+    if (v + 1 < N) {
         cout << " ";
     }
 }
-cout << endl;
+cout << '\n';
 """, input="5 6\n1 2\n2 1\n2 3\n3 4\n4 3\n4 5\n", expected="3\n1 1 2 2 3\n")
 
 g = group("algo", "dp", "DP：階段・LIS・ナップサック")
 add(g, "1段・2段ずつN段上る方法の数を余りで求める", "mint ways = one + two;", "時間 O(N) / メモリ O(1)", body="")
 g["items"][-1].update(full=(ROOT / "examples/acl_modint.cpp").read_text(encoding="utf-8"), input="5\n", expected="8\n", note="法998244353。ACLが必要。")
 for fast in [False, True]:
-    body = """
-int N;
+    body = r"""
+int N = 0;
 cin >> N;
 """
-    body += """
+    body += r"""
 vector<int> tail;
-for(int i = 0;i < N;i++){
-    int x;
+for (int i = 0; i < N; i++) {
+    int x = 0;
     cin >> x;
-    auto it = lower_bound(tail.begin(), tail.end(), x);
-    if(it == tail.end()){
+    int pos = lower_bound(tail.begin(), tail.end(), x) - tail.begin();
+    if (pos == (int)tail.size()) {
         tail.push_back(x);
-    }else{
-        *it = x;
+    } else {
+        tail.at(pos) = x;
     }
 }
-cout << tail.size() << endl;
-""" if fast else """
-vector<int> A(N);
-for(int i = 0;i < N;i++){
+cout << tail.size() << '\n';
+""" if fast else r"""
+vector<int> A(N, 0);
+for (int i = 0; i < N; i++) {
     cin >> A.at(i);
 }
 vector<int> dp(N, 1);
 int ans = 0;
-for(int i = 0;i < N;i++){
-    for(int j = 0;j < i;j++){
-        if(A.at(j) < A.at(i)){
-            dp.at(i) = max(dp.at(i), dp.at(j)+1);
+for (int i = 0; i < N; i++) {
+    for (int j = 0; j < i; j++) {
+        if (A.at(j) < A.at(i)) {
+            dp.at(i) = max(dp.at(i), dp.at(j) + 1);
         }
     }
     ans = max(ans, dp.at(i));
 }
-cout << ans << endl;
+cout << ans << '\n';
 """
     add(g, "狭義単調増加部分列の最大長を求める"+("（高速版）" if fast else "（二重ループ版）"), "LIS", "時間 "+("O(N log N)" if fast else "O(N²)")+" / メモリ O(N)", note="同じ値を連続して選ばない。高速版のtail全体は実際の部分列とは限らない。", body=body, input="4\n3 1 2 5\n", expected="3\n")
-add(g, "各品物を1個まで選び、重さW以下で価値の和を最大化する", "dp.at(w) = max(dp.at(w), dp.at(w-weight)+value);", "時間 O(N(W+1)) / メモリ O(W+1)", note="N W、各品物の重さ・価値を入力。重さは0以上の整数。", body="""
-int N, W;
+add(g, "各品物を1個まで選び、重さW以下で価値の和を最大化する", "dp.at(w) = max(dp.at(w), dp.at(w-weight)+value);", "時間 O(N(W+1)) / メモリ O(W+1)", note="N W、各品物の重さ・価値を入力。重さは0以上の整数。", body=r"""
+int N = 0, W = 0;
 cin >> N >> W;
-vector<__int128> dp(W+1, 0);
-for(int i = 0;i < N;i++){
-    int weight;
-    long long value;
+vector<__int128> dp(W + 1, 0);
+for (int i = 0; i < N; i++) {
+    int weight = 0;
+    long long value = 0;
     cin >> weight >> value;
-    for(int w = W;w >= weight;w--){
-        dp.at(w) = max(dp.at(w), dp.at(w-weight)+value);
+    for (int w = W; w >= weight; w--) {
+        dp.at(w) = max(dp.at(w), dp.at(w - weight) + value);
     }
 }
-cout << decimal(dp.at(W)) << endl;
+cout << decimal(dp.at(W)) << '\n';
 """, before=WIDE_DECIMAL, input="3 5\n2 3\n3 4\n4 5\n", expected="7\n")
 
 g = group("algo", "number", "約数・素数・素因数分解")
-add(g, "正整数Nの約数を昇順に列挙する", "for(long long x = 1;x <= N/x;x++)", "時間 O(√N + D log D) / メモリ O(D)", note="Dは約数の個数。N ≥ 1。", body="""
-long long N;
+add(g, "正整数Nの約数を昇順に列挙する", "for(long long x = 1;x <= N/x;x++)", "時間 O(√N + D log D) / メモリ O(D)", note="Dは約数の個数。N ≥ 1。", body=r"""
+long long N = 0;
 cin >> N;
 vector<long long> D;
-for(long long x = 1;x <= N/x;x++){
-    if(N % x == 0){
+for (long long x = 1; x <= N / x; x++) {
+    if (N % x == 0) {
         D.push_back(x);
-        if(x != N/x){
-            D.push_back(N/x);
+        if (x != N / x) {
+            D.push_back(N / x);
         }
     }
 }
 sort(D.begin(), D.end());
-for(int i = 0;i < (int)D.size();i++){
-    cout << D.at(i) << endl;
+for (int i = 0; i < (int)D.size(); i++) {
+    cout << D.at(i) << '\n';
 }
 """, input="12\n", expected="1\n2\n3\n4\n6\n12\n")
-add(g, "整数Nが素数か判定する", "is_prime(N)", "時間 O(√N) / 追加メモリ O(1)", before="""bool is_prime(long long N){
-    if(N < 2){
+add(g, "整数Nが素数か判定する", "is_prime(N)", "時間 O(√N) / 追加メモリ O(1)", before=r"""bool is_prime(long long N) {
+    if (N < 2) {
         return false;
     }
-    for(long long x = 2;x <= N/x;x++){
-        if(N % x == 0){
+    for (long long x = 2; x <= N / x; x++) {
+        if (N % x == 0) {
             return false;
         }
     }
     return true;
 }
 
-""", body="long long N;\ncin >> N;\ncout << (is_prime(N) ? \"Yes\" : \"No\") << endl;", input="97\n", expected="Yes\n")
-add(g, "N以下の整数が素数かをまとめて求める", "エラトステネスの篩", "時間 O(N log log N) / メモリ O(N)", note="N ≥ 0。vector<char>の0/1で管理する。", body="""
-int N;
+""", body=r"""
+long long N = 0;
 cin >> N;
-vector<char> prime(N+1, true);
+if (is_prime(N)) {
+    cout << "Yes" << '\n';
+} else {
+    cout << "No" << '\n';
+}
+""", input="97\n", expected="Yes\n")
+add(g, "N以下の整数が素数かをまとめて求める", "エラトステネスの篩", "時間 O(N log log N) / メモリ O(N)", note="N ≥ 0。vector<char>の0/1で管理する。", body=r"""
+int N = 0;
+cin >> N;
+vector<char> prime(N + 1, true);
 prime.at(0) = false;
-if(N >= 1){
+if (N >= 1) {
     prime.at(1) = false;
 }
-for(long long x = 2;x*x <= N;x++){
-    if(!prime.at(x)){
+for (long long x = 2; x * x <= N; x++) {
+    if (!prime.at(x)) {
         continue;
     }
-    for(long long y = x*x;y <= N;y += x){
+    for (long long y = x * x; y <= N; y += x) {
         prime.at(y) = false;
     }
 }
-for(int x = 2;x <= N;x++){
-    if(prime.at(x)){
-        cout << x << '\\n';
+for (int x = 2; x <= N; x++) {
+    if (prime.at(x)) {
+        cout << x << '\n';
     }
 }
 """, input="10\n", expected="2\n3\n5\n7\n")
-add(g, "正整数Nを素因数と指数に分解する", "while(N % x == 0)", "時間 O(√N) / メモリ O(1)", note="N ≥ 1。N自体を途中で変更する。", body="""
-long long N;
+add(g, "正整数Nを素因数と指数に分解する", "while(N % x == 0)", "時間 O(√N) / メモリ O(1)", note="N ≥ 1。N自体を途中で変更する。", body=r"""
+long long N = 0;
 cin >> N;
-for(long long x = 2;x <= N/x;x++){
+for (long long x = 2; x <= N / x; x++) {
     int cnt = 0;
-    while(N % x == 0){
+    while (N % x == 0) {
         N /= x;
         cnt++;
     }
-    if(cnt > 0){
-        cout << x << ' ' << cnt << '\\n';
+    if (cnt > 0) {
+        cout << x << ' ' << cnt << '\n';
     }
 }
-if(N > 1){
-    cout << N << " 1\\n";
+if (N > 1) {
+    cout << N << " 1\n";
 }
 """, input="360\n", expected="2 3\n3 2\n5 1\n")
 
 
 g = group("algo", 'dfs', '深さ優先探索（DFS）')
-add(g, '開始地点から、行ける頂点を順番に調べる', 'dfs', '時間 O(N+M) / メモリ O(N+M)', body='// N M、M本の無向辺（頂点1始まり）、開始頂点。訪問順を出力。\nint N, M;\ncin >> N >> M;\nvector<vector<int>> G(N);\nfor(int i = 0;i < M;i++){\n    int a, b;\n    cin >> a >> b;\n    a--; b--;\n    G.at(a).push_back(b);\n    G.at(b).push_back(a);\n}\nint start;\ncin >> start;\nstart--;\nvector<char> seen(N, false);\nvector<int> st = {start};\nwhile(!st.empty()){\n    int v = st.back();\n    st.pop_back();\n    if(seen.at(v)){continue;}\n    seen.at(v) = true;\n    cout << v+1 << endl;\n    for(int i = (int)G.at(v).size()-1;i >= 0;i--){\n        int to = G.at(v).at(i);\n        if(!seen.at(to)){\n            st.push_back(to);\n        }\n    }\n}\n',
+add(g, '開始地点から、行ける頂点を順番に調べる', 'dfs', '時間 O(N+M) / メモリ O(N+M)', body=r"""
+// N M、M本の無向辺（頂点1始まり）、開始頂点。訪問順を出力。
+int N = 0, M = 0;
+cin >> N >> M;
+vector<vector<int>> G(N, vector<int>());
+for (int i = 0; i < M; i++) {
+    int a = 0, b = 0;
+    cin >> a >> b;
+    a--;
+    b--;
+    G.at(a).push_back(b);
+    G.at(b).push_back(a);
+}
+int start = 0;
+cin >> start;
+start--;
+vector<char> seen(N, false);
+vector<int> st = {start};
+while (!st.empty()) {
+    int v = st.back();
+    st.pop_back();
+    if (seen.at(v)) {
+        continue;
+    }
+    seen.at(v) = true;
+    cout << v + 1 << '\n';
+    for (int i = (int)G.at(v).size() - 1; i >= 0; i--) {
+        int to = G.at(v).at(i);
+        if (!seen.at(to)) {
+            st.push_back(to);
+        }
+    }
+}
+""",
     input="4 2\n1 2\n2 3\n2\n", expected="2\n1\n3\n")
 g = group("algo", 'connected-components', '連結成分分解（無向グラフ）')
-add(g, '道でつながっている頂点ごとにグループ分けする', 'connected-components', '時間 O(N+M) / メモリ O(N+M)', body="// N M、M本の無向辺（頂点1始まり）。成分数と各頂点のグループ番号を出力。\nint N, M;\ncin >> N >> M;\nvector<vector<int>> G(N);\nfor(int i = 0;i < M;i++){\n    int a, b;\n    cin >> a >> b;\n    a--; b--;\n    G.at(a).push_back(b);\n    G.at(b).push_back(a);\n}\nvector<int> component(N, -1);\nint count = 0;\nfor(int s = 0;s < N;s++){\n    if(component.at(s) != -1){continue;}\n    vector<int> st = {s};\n    component.at(s) = count;\n    while(!st.empty()){\n        int v = st.back();\n        st.pop_back();\n        for(int i = 0;i < (int)G.at(v).size();i++){\n            int to = G.at(v).at(i);\n            if(component.at(to) == -1){\n                component.at(to) = count;\n                st.push_back(to);\n            }\n        }\n    }\n    count++;\n}\ncout << count << endl;\nfor(int v = 0;v < N;v++){\n    cout << component.at(v)+1 << (v+1 == N ? '\\n' : ' ');\n}\n",
+add(g, '道でつながっている頂点ごとにグループ分けする', 'connected-components', '時間 O(N+M) / メモリ O(N+M)', body=r"""
+// N M、M本の無向辺（頂点1始まり）。成分数と各頂点のグループ番号を出力。
+int N = 0, M = 0;
+cin >> N >> M;
+vector<vector<int>> G(N, vector<int>());
+for (int i = 0; i < M; i++) {
+    int a = 0, b = 0;
+    cin >> a >> b;
+    a--;
+    b--;
+    G.at(a).push_back(b);
+    G.at(b).push_back(a);
+}
+vector<int> component(N, -1);
+int count = 0;
+for (int s = 0; s < N; s++) {
+    if (component.at(s) != -1) {
+        continue;
+    }
+    vector<int> st = {s};
+    component.at(s) = count;
+    while (!st.empty()) {
+        int v = st.back();
+        st.pop_back();
+        for (int i = 0; i < (int)G.at(v).size(); i++) {
+            int to = G.at(v).at(i);
+            if (component.at(to) == -1) {
+                component.at(to) = count;
+                st.push_back(to);
+            }
+        }
+    }
+    count++;
+}
+cout << count << '\n';
+for (int v = 0; v < N; v++) {
+    cout << component.at(v) + 1;
+    if (v + 1 == N) {
+        cout << '\n';
+    } else {
+        cout << ' ';
+    }
+}
+""",
     input="3 1\n2 3\n", expected="2\n1 2 2\n")
 g = group("algo", 'bipartite', '二部グラフ判定')
-add(g, 'つながっている頂点同士を違う色にして、2色で塗り分けられるか調べる', 'bipartite', '時間 O(N+M) / メモリ O(N+M)', body='// N M、M本の無向辺（頂点1始まり）。塗り分け可能ならYes。\nint N, M;\ncin >> N >> M;\nvector<vector<int>> G(N);\nfor(int i = 0;i < M;i++){\n    int a, b;\n    cin >> a >> b;\n    a--; b--;\n    G.at(a).push_back(b);\n    G.at(b).push_back(a);\n}\nvector<int> color(N, -1);\nbool ok = true;\nfor(int s = 0;s < N;s++){\n    if(color.at(s) != -1){continue;}\n    queue<int> Q;\n    color.at(s) = 0;\n    Q.push(s);\n    while(!Q.empty()){\n        int v = Q.front();\n        Q.pop();\n        for(int i = 0;i < (int)G.at(v).size();i++){\n            int to = G.at(v).at(i);\n            if(color.at(to) == -1){\n                color.at(to) = 1-color.at(v);\n                Q.push(to);\n            }\n            else if(color.at(to) == color.at(v)){\n                ok = false;\n            }\n        }\n    }\n}\ncout << (ok ? "Yes" : "No") << endl;\n',
+add(g, 'つながっている頂点同士を違う色にして、2色で塗り分けられるか調べる', 'bipartite', '時間 O(N+M) / メモリ O(N+M)', body=r"""
+// N M、M本の無向辺（頂点1始まり）。塗り分け可能ならYes。
+int N = 0, M = 0;
+cin >> N >> M;
+vector<vector<int>> G(N, vector<int>());
+for (int i = 0; i < M; i++) {
+    int a = 0, b = 0;
+    cin >> a >> b;
+    a--;
+    b--;
+    G.at(a).push_back(b);
+    G.at(b).push_back(a);
+}
+vector<int> color(N, -1);
+bool ok = true;
+for (int s = 0; s < N; s++) {
+    if (color.at(s) != -1) {
+        continue;
+    }
+    queue<int> Q;
+    color.at(s) = 0;
+    Q.push(s);
+    while (!Q.empty()) {
+        int v = Q.front();
+        Q.pop();
+        for (int i = 0; i < (int)G.at(v).size(); i++) {
+            int to = G.at(v).at(i);
+            if (color.at(to) == -1) {
+                color.at(to) = 1 - color.at(v);
+                Q.push(to);
+            } else if (color.at(to) == color.at(v)) {
+                ok = false;
+            }
+        }
+    }
+}
+if (ok) {
+    cout << "Yes" << '\n';
+} else {
+    cout << "No" << '\n';
+}
+""",
     input="3 3\n1 2\n2 3\n3 1\n", expected="No\n")
 g = group("algo", 'floyd-warshall', 'ワーシャルフロイド法')
 add(g, 'すべての頂点の組合せについて、最短距離をまとめて求める', 'floyd-warshall', '時間 O(N³+M) / メモリ O(N²)', before=WIDE_DECIMAL, body=r"""
 // N M、M本の有向辺 a b cost（頂点1始まり）。距離行列を出力、到達不可は-1。
-int N, M;
+int N = 0, M = 0;
 cin >> N >> M;
 vector<vector<__int128>> dist(N, vector<__int128>(N, -1));
-for(int v = 0;v < N;v++){dist.at(v).at(v) = 0;}
-for(int i = 0;i < M;i++){
-    int a, b;
-    long long cost;
+for (int v = 0; v < N; v++) {
+    dist.at(v).at(v) = 0;
+}
+for (int i = 0; i < M; i++) {
+    int a = 0, b = 0;
+    long long cost = 0;
     cin >> a >> b >> cost;
-    a--; b--;
-    if(dist.at(a).at(b) == -1 || cost < dist.at(a).at(b)){
+    a--;
+    b--;
+    if (dist.at(a).at(b) == -1 || cost < dist.at(a).at(b)) {
         dist.at(a).at(b) = cost;
     }
 }
-for(int k = 0;k < N;k++){
-    for(int i = 0;i < N;i++){
-        for(int j = 0;j < N;j++){
-            if(dist.at(i).at(k) == -1 || dist.at(k).at(j) == -1){continue;}
+for (int k = 0; k < N; k++) {
+    for (int i = 0; i < N; i++) {
+        for (int j = 0; j < N; j++) {
+            if (dist.at(i).at(k) == -1 || dist.at(k).at(j) == -1) {
+                continue;
+            }
             __int128 candidate = dist.at(i).at(k) + dist.at(k).at(j);
-            if(dist.at(i).at(j) == -1 || candidate < dist.at(i).at(j)){
+            if (dist.at(i).at(j) == -1 || candidate < dist.at(i).at(j)) {
                 dist.at(i).at(j) = candidate;
             }
         }
     }
 }
-for(int i = 0;i < N;i++){
-    for(int j = 0;j < N;j++){
+for (int i = 0; i < N; i++) {
+    for (int j = 0; j < N; j++) {
         cout << decimal(dist.at(i).at(j));
-        cout << (j+1 == N ? '\n' : ' ');
+        if (j + 1 == N) {
+            cout << '\n';
+        } else {
+            cout << ' ';
+        }
     }
 }
 """,
     input="2 1\n1 2 4\n", expected="0 4\n-1 0\n")
 g = group("algo", 'run-length', 'ランレングス圧縮')
 add(g, '同じ文字が連続する部分を、文字と個数にまとめる', 'run-length', '時間 O(N) / メモリ O(N)', body=r"""
-string S;
+string S = "";
 cin >> S;
 int N = S.size();
-for(int l = 0;l < N;){
-    int r = l+1;
-    while(r < N && S[r] == S[l]){
+for (int l = 0; l < N;) {
+    int r = l + 1;
+    while (r < N && S.at(r) == S.at(l)) {
         r++;
     }
-    cout << S[l] << ' ' << r-l << '\n'; // [l,r) が1つのまとまり
+    cout << S.at(l) << ' ' << r - l << '\n'; // [l,r) が1つのまとまり
     l = r;
 }
 """,
     input="aaabbc\n", expected="a 3\nb 2\nc 1\n")
 
 g = group("algo", "factorial", "階乗")
-add(g, "1からNまでの整数をすべて掛けた値を求める", "ans *= i;", "時間 O(N) / メモリ O(1)", body="""
-int N;
+add(g, "1からNまでの整数をすべて掛けた値を求める", "ans *= i;", "時間 O(N) / メモリ O(1)", body=r"""
+int N = 0;
 cin >> N;
 long long ans = 1;
-for(int i = 1;i < N+1;i++){
+for (int i = 1; i < N + 1; i++) {
     ans *= i;
 }
-cout << ans << endl;
+cout << ans << '\n';
 """, input="5\n", expected="120\n")
 
 def table(headers, rows):
@@ -1114,7 +1256,7 @@ def add_integer_choice(item):
     # Keep the units and explanatory suffix outside the inequality.
     value, sep, suffix = bound.partition("（")
     condition = value + " ≤ 2⁶³−1" + sep + suffix
-    normal = normal.replace("int main(){", "// long long で安全な目安　" + condition + "\nint main(){")
+    normal = normal.replace("int main() {", "// long long で安全な目安　" + condition + "\nint main() {")
     item.update(full=normal, wide=wide, bound=condition)
 
 
@@ -1141,7 +1283,7 @@ def generate():
             g["keywords"] = "doubling 2乗前計算 関数合成 K回移動"
         elif g["key"] == "scc":
             g["keywords"] = "強連結成分 strongly connected components Kosaraju"
-    add_patterns(groups, program, PUBLIC, WIDE_DECIMAL)
+    add_patterns(groups, algorithm_program, PUBLIC, WIDE_DECIMAL)
     add_abc_patterns(groups, PUBLIC, gojuon_key)
     enrich(groups)
     limits = limits_sections()

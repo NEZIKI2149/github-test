@@ -168,18 +168,18 @@ def add_patterns(groups, program, public, wide_decimal):
             "長さ K は固定で、開始位置を選べる。S[i] を先頭 i 個の和とし、左端 l を 0 から N−K まで動かして S[l+K] − S[l] を求める。",
             "[3, 1, 4, 2]、K=2 → 3+1, 1+4, 4+2 の順に 4, 5, 6。最大は6",
             "O(N)", "O(N)", "固定長K 長さK 連続するK個 連続K日 区間和 全区間 窓 スライド スライディングウィンドウ sliding window 最大和",
-            "4 2\n3 1 4 2\n", "4\n5\n6\n", """
-    int N, K;
+            "4 2\n3 1 4 2\n", "4\n5\n6\n", r"""
+    int N = 0, K = 0;
     cin >> N >> K;
-    vector<__int128> S(N+1, 0);
-    for(int i = 0;i < N;i++){
-        long long x;
+    vector<__int128> S(N + 1, 0);
+    for (int i = 0; i < N; i++) {
+        long long x = 0;
         cin >> x;
-        S.at(i+1) = S.at(i) + x;
+        S.at(i + 1) = S.at(i) + x;
     }
-    for(int l = 0;l <= N-K;l++){
-        __int128 sum = S.at(l+K) - S.at(l);
-        cout << decimal(sum) << '\\n';
+    for (int l = 0; l <= N - K; l++) {
+        __int128 sum = S.at(l + K) - S.at(l);
+        cout << decimal(sum) << '\n';
     }
     """, before=wide_decimal, note="⚠︎ 1 ≤ K ≤ N。最大値だけなら、最初の窓の和で初期化すると全要素が負でも正しく求まる。")
 
@@ -187,19 +187,19 @@ def add_patterns(groups, program, public, wide_decimal):
             "条件に合う要素だけを数えたい。条件を満たせば1、ほかは0に置き換えて区間和を取る。",
             "[3, 1, 4, 2] の偶数なら [0, 0, 1, 1]。区間 [1, 3), [0, 4) → 1個, 2個",
             "O(N+Q)", "O(N)", "区間クエリ 出現回数 区間内の個数 範囲内 偶数 0/1 カウント",
-            "4 2\n3 1 4 2\n1 3\n0 4\n", "1\n2\n", """
-    int N, Q;
+            "4 2\n3 1 4 2\n1 3\n0 4\n", "1\n2\n", r"""
+    int N = 0, Q = 0;
     cin >> N >> Q;
-    vector<int> S(N+1, 0);
-    for(int i = 0;i < N;i++){
-        long long x;
+    vector<int> S(N + 1, 0);
+    for (int i = 0; i < N; i++) {
+        long long x = 0;
         cin >> x;
-        S.at(i+1) = S.at(i) + (x % 2 == 0); // ここを数えたい条件に替える
+        S.at(i + 1) = S.at(i) + (x % 2 == 0); // ここを数えたい条件に替える
     }
-    for(int i = 0;i < Q;i++){
-        int l, r;
+    for (int i = 0; i < Q; i++) {
+        int l = 0, r = 0;
         cin >> l >> r; // 0始まりの [l, r)
-        cout << S.at(r) - S.at(l) << '\\n';
+        cout << S.at(r) - S.at(l) << '\n';
     }
     """, note="⚠︎ 配列も数える条件も途中で変わらないときに使う。")
 
@@ -207,82 +207,88 @@ def add_patterns(groups, program, public, wide_decimal):
             "両端も長さも自由。先頭 i 個の和を S[i] とし、右端 r ごとに S[l] = S[r] − K を満たす l < r の個数を足す。負の値も使える。",
             "[1, −1, 1]、K=1 → [0, 1), [2, 3), [0, 3) の3区間",
             "O(N log N)", "O(N)", "和がK 区間和 部分配列 連続部分列 負数 負の数 個数 map 長さ不定",
-            "3 1\n1 -1 1\n", "3\n", """
-    int N;
-    long long K;
+            "3 1\n1 -1 1\n", "3\n", r"""
+    int N = 0;
+    long long K = 0;
     cin >> N >> K;
     map<__int128, long long> freq;
     freq[0] = 1; // 先頭から始まる区間のために S[0] を登録
     __int128 sum = 0;
     long long ans = 0;
-    for(int r = 1;r <= N;r++){
-        long long x;
+    for (int r = 1; r <= N; r++) {
+        long long x = 0;
         cin >> x;
         sum += x;
-        auto it = freq.find(sum-K);
-        if(it != freq.end()){
+        map<__int128, long long>::iterator it = freq.find(sum - K);
+        if (it != freq.end()) {
             ans += it->second;
         }
         freq[sum]++; // K=0 で空区間を数えないよう、調べた後に登録
     }
-    cout << ans << endl;
+    cout << ans << '\n';
     """)
 
     variant("prefix-sum-2d", "prefix-sum-2d-window", "同じ大きさの長方形で和を最大化する",
             "高さ A と幅 B が固定で位置だけが自由。左上を1マスずつずらし、各長方形の和を定数時間で比べる。",
             "上段 [1, 2, 3]、下段 [4, 5, 6] で 2×2 → 左が12、右が16なので最大16",
             "O(HW)", "O(HW)", "矩形 最大和 固定サイズ 固定長 2次元累積和 部分行列",
-            "2 3 2 2\n1 2 3\n4 5 6\n", "16\n", """
-    int H, W, A, B;
+            "2 3 2 2\n1 2 3\n4 5 6\n", "16\n", r"""
+    int H = 0, W = 0, A = 0, B = 0;
     cin >> H >> W >> A >> B;
-    vector<vector<__int128>> S(H+1, vector<__int128>(W+1));
-    for(int h = 1;h <= H;h++){
+    vector<vector<__int128>> S(H + 1, vector<__int128>(W + 1, 0));
+    for (int h = 1; h <= H; h++) {
         __int128 row = 0;
-        for(int w = 1;w <= W;w++){
-            long long x;
+        for (int w = 1; w <= W; w++) {
+            long long x = 0;
             cin >> x;
             row += x;
-            S[h][w] = S[h-1][w] + row;
+            S.at(h).at(w) = S.at(h - 1).at(w) + row;
         }
     }
-    __int128 best = S[A][B];
-    for(int h = A;h <= H;h++){
-        for(int w = B;w <= W;w++){
-            __int128 sum = (S[h][w] - S[h-A][w]) - (S[h][w-B] - S[h-A][w-B]);
+    __int128 best = S.at(A).at(B);
+    for (int h = A; h <= H; h++) {
+        for (int w = B; w <= W; w++) {
+            __int128 sum =
+                (S.at(h).at(w) - S.at(h - A).at(w)) - (S.at(h).at(w - B) - S.at(h - A).at(w - B));
             best = max(best, sum);
         }
     }
-    cout << decimal(best) << endl;
+    cout << decimal(best) << '\n';
     """, before=wide_decimal, note="⚠︎ 1 ≤ A ≤ H、1 ≤ B ≤ W。")
 
     variant("imos", "imos-2d", "長方形に加算して最後に盤面を求める",
             "まとめて加算する範囲が縦と横に広がる。四隅に符号を変えて記録し、横、縦の順に累積和を取る。",
             "2×3の盤面で左2列に +1、上段の右2マスに +2 → 上段 [1, 3, 2]、下段 [1, 1, 0]",
             "O(HW+Q)", "O(HW)", "二次元いもす法 2次元いもす 矩形加算 長方形 範囲更新 重なり",
-            "2 3 2\n0 0 2 2 1\n0 1 1 3 2\n", "1 3 2\n1 1 0\n", """
-    int H, W, Q;
+            "2 3 2\n0 0 2 2 1\n0 1 1 3 2\n", "1 3 2\n1 1 0\n", r"""
+    int H = 0, W = 0, Q = 0;
     cin >> H >> W >> Q;
-    vector<vector<__int128>> D(H+1, vector<__int128>(W+1, 0));
-    for(int i = 0;i < Q;i++){
-        int h1, w1, h2, w2;
-        long long x;
+    vector<vector<__int128>> D(H + 1, vector<__int128>(W + 1, 0));
+    for (int i = 0; i < Q; i++) {
+        int h1 = 0, w1 = 0, h2 = 0, w2 = 0;
+        long long x = 0;
         cin >> h1 >> w1 >> h2 >> w2 >> x; // 行 [h1,h2)、列 [w1,w2)
-        D[h1][w1] += x;
-        D[h1][w2] -= x;
-        D[h2][w1] -= x;
-        D[h2][w2] += x;
+        D.at(h1).at(w1) += x;
+        D.at(h1).at(w2) -= x;
+        D.at(h2).at(w1) -= x;
+        D.at(h2).at(w2) += x;
     }
-    for(int h = 0;h < H;h++){
-        for(int w = 1;w < W;w++){
-            D[h][w] += D[h][w-1];
+    for (int h = 0; h < H; h++) {
+        for (int w = 1; w < W; w++) {
+            D.at(h).at(w) += D.at(h).at(w - 1);
         }
     }
-    for(int h = 0;h < H;h++){
-        for(int w = 0;w < W;w++){
-            if(h > 0){
-                D[h][w] += D[h-1][w];
+    for (int h = 0; h < H; h++) {
+        for (int w = 0; w < W; w++) {
+            if (h > 0) {
+                D.at(h).at(w) += D.at(h - 1).at(w);
             }
-            cout << decimal(D[h][w]) << (w+1 == W ? '\\n' : ' ');
+            cout << decimal(D.at(h).at(w));
+            if (w + 1 == W) {
+                cout << '\n';
+            } else {
+                cout << ' ';
+            }
         }
     }
     """, before=wide_decimal)
@@ -291,122 +297,133 @@ def add_patterns(groups, program, public, wide_decimal):
             "予算内でできるだけ長く取りたい。右端を伸ばし、上限を超えたら左端を進め、残った長さの最大値を取る。",
             "[2, 1, 3]、K=3 → [2, 1] が最長で長さ2",
             "O(N)", "O(N)", "尺取り法 最長 最大長 区間和 可変長 スライディングウィンドウ",
-            "3 3\n2 1 3\n", "2\n", """
-    int N;
-    long long K;
+            "3 3\n2 1 3\n", "2\n", r"""
+    int N = 0;
+    long long K = 0;
     cin >> N >> K;
-    vector<long long> A(N);
+    vector<long long> A(N, 0);
     int l = 0, ans = 0;
     __int128 sum = 0; // 左端を縮める前の和が long long を超える場合に備える
-    for(int r = 0;r < N;r++){
+    for (int r = 0; r < N; r++) {
         cin >> A.at(r);
         sum += A.at(r);
-        while(sum > K){
-            sum -= A.at(l++);
+        while (sum > K) {
+            sum -= A.at(l);
+            l++;
         }
-        ans = max(ans, r+1-l);
+        ans = max(ans, r + 1 - l);
     }
-    cout << ans << endl;
+    cout << ans << '\n';
     """, note="⚠︎ 各要素と K は0以上。条件を満たす空でない区間がなければ0。")
 
     variant("two-pointers", "two-pointers-shortest", "和がK以上の最短区間を求める",
             "目標に届く最短の長さが欲しい。和が K 以上の間は長さを記録してから左端を進め、どこまで縮むか試す。",
             "[2, 1, 3]、K=4 → [1, 3] が最短で長さ2",
             "O(N)", "O(N)", "尺取り法 最短 最小長 区間和 可変長 スライディングウィンドウ",
-            "3 4\n2 1 3\n", "2\n", """
-    int N;
-    long long K;
+            "3 4\n2 1 3\n", "2\n", r"""
+    int N = 0;
+    long long K = 0;
     cin >> N >> K;
-    vector<long long> A(N);
-    int l = 0, ans = N+1;
+    vector<long long> A(N, 0);
+    int l = 0, ans = N + 1;
     __int128 sum = 0; // 左端を縮める前の和が long long を超える場合に備える
-    for(int r = 0;r < N;r++){
+    for (int r = 0; r < N; r++) {
         cin >> A.at(r);
         sum += A.at(r);
-        while(sum >= K){
-            ans = min(ans, r+1-l);
-            sum -= A.at(l++);
+        while (sum >= K) {
+            ans = min(ans, r + 1 - l);
+            sum -= A.at(l);
+            l++;
         }
     }
-    cout << (ans == N+1 ? -1 : ans) << endl;
+    if (ans == N + 1) {
+        ans = -1;
+    }
+    cout << ans << '\n';
     """, note="⚠︎ 各要素は0以上、K は正。目標に届かなければ −1。")
 
     variant("bit-enumeration", "bit-enumeration-size", "ちょうどR個を選んで和をKにする",
             "個数にも制限がある。立っているビットの数が R の集合だけを調べて、合計が K になる選び方を数える。",
             "[2, 3, 5]、R=2、K=5 → {5} は1個なので除き、{2, 3} の1通り",
             "O(N × 2ᴺ)", "O(N)", "個数指定 部分集合 組合せ popcount R個選ぶ",
-            "3 2 5\n2 3 5\n", "1\n", """
-    int N, R;
-    long long K;
+            "3 2 5\n2 3 5\n", "1\n", r"""
+    int N = 0, R = 0;
+    long long K = 0;
     cin >> N >> R >> K;
-    vector<long long> A(N);
-    for(long long &x : A){
-        cin >> x;
+    vector<long long> A(N, 0);
+    for (int i = 0; i < N; i++) {
+        cin >> A.at(i);
     }
     long long ans = 0;
-    for(unsigned long long bit = 0;bit < (1ULL << N);bit++){
-        if(popcount(bit) != R){
+    for (unsigned long long bit = 0; bit < (1ULL << N); bit++) {
+        // 立っているビットの個数が選んだ要素数。
+        if (popcount(bit) != R) {
             continue;
         }
         __int128 sum = 0; // 選んだ値の合計だけは long long を超える場合がある
-        for(int i = 0;i < N;i++){
-            if((bit >> i) & 1ULL){
+        for (int i = 0; i < N; i++) {
+            if (((bit >> i) & 1ULL) != 0) {
                 sum += A.at(i);
             }
         }
-        if(sum == K){
+        if (sum == K) {
             ans++;
         }
     }
-    cout << ans << endl;
+    cout << ans << '\n';
     """, note="⚠︎ N は20前後までが目安。同じ値でも添字が違えば別の選び方。")
 
     variant("permutation-enumeration", "permutation-tour", "出発点を固定して最小の巡回費用を求める",
             "全地点に1回ずつ寄って最初の地点に戻る。地点0を固定し、残りの訪問順だけを変えて費用を比べる。",
             "0→1→2→0 が 2+3+1、0→2→1→0 が 4+5+2 → 最小は6",
             "O(N × (N−1)!)", "O(N²)", "巡回セールスマン TSP 全都市 順列 最短経路",
-            "3\n0 2 4\n2 0 3\n1 5 0\n", "6\n", """
-    int N;
+            "3\n0 2 4\n2 0 3\n1 5 0\n", "6\n", r"""
+    int N = 0;
     cin >> N;
-    vector<vector<long long>> C(N, vector<long long>(N));
-    for(auto &row : C){
-        for(long long &x : row){
-            cin >> x;
+    vector<vector<long long>> C(N, vector<long long>(N, 0));
+    for (int i = 0; i < N; i++) {
+        for (int j = 0; j < N; j++) {
+            cin >> C.at(i).at(j);
         }
     }
-    vector<int> order(N);
+    vector<int> order(N, 0);
     iota(order.begin(), order.end(), 0);
-    optional<__int128> best;
-    do{
-        __int128 cost = C[order.back()][0]; // 帰りの費用
-        for(int i = 1;i < N;i++){
-            cost += C[order[i-1]][order[i]];
+    __int128 best = 0;
+    bool found = false;
+    do {
+        __int128 cost = C.at(order.back()).at(0); // 帰りの費用
+        for (int i = 1; i < N; i++) {
+            cost += C.at(order.at(i - 1)).at(order.at(i));
         }
-        if(!best || cost < *best){
+        if (!found || cost < best) {
+            found = true;
             best = cost;
         }
-    }while(next_permutation(order.begin()+1, order.end()));
-    cout << decimal(*best) << endl;
+    } while (next_permutation(order.begin() + 1, order.end()));
+    cout << decimal(best) << '\n';
     """, before=wide_decimal, note="⚠︎ N ≥ 2。全地点間の費用が与えられ、順列をすべて試せる小さな N 向け。")
 
     variant("equal-pair-count", "equal-pair-remove", "1個ずつ除いた後のペア数を返す",
             "各添字について、その1個だけを除く独立した質問。値が c 個あるなら、取り除いた1個が組んでいた c−1 組だけ減る。",
             "[2, 2, 2, 3, 3] は計4組。2を1個除くと2組、3を1個除くと3組",
             "O(N log N)", "O(N)", "ペア数 取り除く 削除 頻度 差し引く",
-            "5\n2 2 2 3 3\n", "2\n2\n2\n3\n3\n", """
-    int N;
+            "5\n2 2 2 3 3\n", "2\n2\n2\n3\n3\n", r"""
+    int N = 0;
     cin >> N;
-    vector<long long> A(N);
+    vector<long long> A(N, 0);
     map<long long, long long> freq;
     long long pairs = 0;
-    for(long long &x : A){
-        cin >> x;
-        auto& count = freq[x];
-        pairs += count;
-        count++;
+    for (int i = 0; i < N; i++) {
+        cin >> A.at(i);
+        long long x = A.at(i);
+        if (freq.contains(x)) {
+            pairs += freq.at(x);
+        }
+        freq[x]++;
     }
-    for(long long x : A){
-        cout << pairs - (freq[x]-1) << '\\n';
+    for (int i = 0; i < N; i++) {
+        long long x = A.at(i);
+        cout << pairs - (freq.at(x) - 1) << '\n';
     }
     """)
 
@@ -414,29 +431,29 @@ def add_patterns(groups, program, public, wide_decimal):
             "同じ上限のもとで範囲を何度も聞かれる。素数の表を作り、素数なら1として累積和を取る。",
             "N=10 で [0, 5), [5, 11) → {2, 3} と {5, 7} で各2個",
             "O(N log log N + Q)", "O(N)", "素数の個数 区間クエリ 範囲 素数表",
-            "10 2\n0 5\n5 11\n", "2\n2\n", """
-    int N, Q;
+            "10 2\n0 5\n5 11\n", "2\n2\n", r"""
+    int N = 0, Q = 0;
     cin >> N >> Q;
-    vector<bool> prime(N+1, true);
+    vector<bool> prime(N + 1, true);
     prime.at(0) = false;
-    if(N >= 1){
+    if (N >= 1) {
         prime.at(1) = false;
     }
-    for(long long x = 2;x*x <= N;x++){
-        if(prime.at(x)){
-            for(long long y = x*x;y <= N;y += x){
+    for (long long x = 2; x * x <= N; x++) {
+        if (prime.at(x)) {
+            for (long long y = x * x; y <= N; y += x) {
                 prime.at(y) = false;
             }
         }
     }
-    vector<int> S(N+2, 0);
-    for(int x = 0;x <= N;x++){
-        S.at(x+1) = S.at(x) + prime.at(x);
+    vector<int> S(N + 2, 0);
+    for (int x = 0; x <= N; x++) {
+        S.at(x + 1) = S.at(x) + prime.at(x);
     }
-    for(int i = 0;i < Q;i++){
-        int l, r;
+    for (int i = 0; i < Q; i++) {
+        int l = 0, r = 0;
         cin >> l >> r;
-        cout << S.at(r)-S.at(l) << endl;
+        cout << S.at(r) - S.at(l) << '\n';
     }
     """, note="⚠︎ 0 ≤ l ≤ r ≤ N+1。右端 r 自体は含めない。")
 
@@ -444,84 +461,84 @@ def add_patterns(groups, program, public, wide_decimal):
             "約数そのものを並べる必要はない。素因数の指数が e なら、約数に含める個数は0から e までの e+1 通り。",
             "360 = 2³ × 3² × 5 → 約数は (3+1) × (2+1) × (1+1) = 24個",
             "O(√N)", "O(1)", "約数の個数 約数の数 指数 数え上げ",
-            "360\n", "24\n", """
-    long long N;
+            "360\n", "24\n", r"""
+    long long N = 0;
     cin >> N;
     long long ans = 1;
-    for(long long x = 2;x <= N/x;x++){
+    for (long long x = 2; x <= N / x; x++) {
         int e = 0;
-        while(N % x == 0){
+        while (N % x == 0) {
             N /= x;
             e++;
         }
-        ans *= e+1;
+        ans *= e + 1;
     }
-    if(N > 1){
+    if (N > 1) {
         ans *= 2; // 残った素因数の指数は1
     }
-    cout << ans << endl;
+    cout << ans << '\n';
     """, note="⚠︎ N は正の整数。N=1 の約数は1だけ。")
 
     variant("run-length", "run-length-substrings", "同じ文字だけの連続部分を数える",
             "まとまりの中の短い部分もすべて数える。長さ L のまとまりからは L(L+1)/2 個の空でない部分文字列が取れる。",
             "aaabbc → aaa から6個、bb から3個、c から1個で計10個",
             "O(N)", "O(N)", "連続部分文字列 個数 同じ文字 連続区間",
-            "aaabbc\n", "10\n", """
-    string S;
+            "aaabbc\n", "10\n", r"""
+    string S = "";
     cin >> S;
     int N = S.size();
     long long ans = 0;
-    for(int l = 0;l < N;){
-        int r = l+1;
-        while(r < N && S.at(r) == S.at(l)){
+    for (int l = 0; l < N;) {
+        int r = l + 1;
+        while (r < N && S.at(r) == S.at(l)) {
             r++;
         }
-        long long len = r-l;
-        ans += len*(len+1)/2;
+        long long len = r - l;
+        ans += len * (len + 1) / 2;
         l = r;
     }
-    cout << ans << endl;
+    cout << ans << '\n';
     """)
 
     variant("doubling", "doubling-sum", "K回移動する間の得点を合計する",
             "移動先に加えて途中の合計も必要。2の累乗回の移動先と、その間の得点を対にして保存する。",
             "1→2→3→1、出発時の得点が順に [4, 2, 7]。1から4回 → 4+2+7+4 = 17点、2から0回 → 0点",
             "O(61 × (N+Q))", "O(61N)", "関数合成 K回移動 経路和 報酬 合計",
-            "3 2\n2 3 1\n4 2 7\n1 4\n2 0\n", "17\n0\n", """
-    int N, Q;
+            "3 2\n2 3 1\n4 2 7\n1 4\n2 0\n", "17\n0\n", r"""
+    int N = 0, Q = 0;
     cin >> N >> Q;
     const int LOG = 61;
-    vector<vector<int>> jump(LOG, vector<int>(N));
-    vector<vector<__int128>> gain(LOG, vector<__int128>(N));
-    for(int v = 0;v < N;v++){
-        cin >> jump[0][v];
-        jump[0][v]--;
+    vector<vector<int>> jump(LOG, vector<int>(N, 0));
+    vector<vector<__int128>> gain(LOG, vector<__int128>(N, 0));
+    for (int v = 0; v < N; v++) {
+        cin >> jump.at(0).at(v);
+        jump.at(0).at(v)--;
     }
-    for(int v = 0;v < N;v++){
-        long long x;
+    for (int v = 0; v < N; v++) {
+        long long x = 0;
         cin >> x;
-        gain[0][v] = x; // 移動の直前にいる頂点の得点
+        gain.at(0).at(v) = x; // 移動の直前にいる頂点の得点
     }
-    for(int b = 1;b < LOG;b++){
-        for(int v = 0;v < N;v++){
-            int mid = jump[b-1][v];
-            jump[b][v] = jump[b-1][mid];
-            gain[b][v] = gain[b-1][v] + gain[b-1][mid];
+    for (int b = 1; b < LOG; b++) {
+        for (int v = 0; v < N; v++) {
+            int mid = jump.at(b - 1).at(v);
+            jump.at(b).at(v) = jump.at(b - 1).at(mid);
+            gain.at(b).at(v) = gain.at(b - 1).at(v) + gain.at(b - 1).at(mid);
         }
     }
-    for(int q = 0;q < Q;q++){
-        int v;
-        long long K;
+    for (int q = 0; q < Q; q++) {
+        int v = 0;
+        long long K = 0;
         cin >> v >> K;
         v--;
         __int128 sum = 0;
-        for(int b = 0;b < LOG;b++){
-            if((K >> b) & 1LL){
-                sum += gain[b][v];
-                v = jump[b][v];
+        for (int b = 0; b < LOG; b++) {
+            if ((K >> b) & 1LL) {
+                sum += gain.at(b).at(v);
+                v = jump.at(b).at(v);
             }
         }
-        cout << decimal(sum) << '\\n';
+        cout << decimal(sum) << '\n';
     }
     """, before=wide_decimal, note="⚠︎ 頂点は1始まりで、各頂点の移動先は1つ。0 ≤ K ≤ 10¹⁸。最後の到着点の得点は含めない。10¹⁸回分の得点を扱うので、合計には __int128 を使う。")
 
@@ -529,42 +546,45 @@ def add_patterns(groups, program, public, wide_decimal):
             "どの拠点からでも出発できるなら、全拠点を距離0で先にキューへ入れる。",
             "道が 1–2–3–4–5、拠点が 1 と 5 → 各頂点までの距離は 0, 1, 2, 1, 0",
             "O(N+M)", "O(N+M)", "多始点BFS 複数始点BFS 多点スタート 最寄り 同時に広がる",
-            "5 4 2\n1 5\n1 2\n2 3\n3 4\n4 5\n", "0\n1\n2\n1\n0\n", """
+            "5 4 2\n1 5\n1 2\n2 3\n3 4\n4 5\n", "0\n1\n2\n1\n0\n", r"""
     // N M K、K個の始点（K ≤ N）、M本の無向辺。頂点は1始まり
-    int N, M, K;
+    int N = 0, M = 0, K = 0;
     cin >> N >> M >> K;
     vector<int> dist(N, -1);
     queue<int> Q;
-    for(int i = 0;i < K;i++){
-        int s;
+    for (int i = 0; i < K; i++) {
+        int s = 0;
         cin >> s;
         s--;
-        if(dist.at(s) == -1){
+        if (dist.at(s) == -1) {
             dist.at(s) = 0;
             Q.push(s);
         }
     }
-    vector<vector<int>> G(N);
-    for(int i = 0;i < M;i++){
-        int a, b;
+    vector<vector<int>> G(N, vector<int>());
+    for (int i = 0; i < M; i++) {
+        int a = 0, b = 0;
         cin >> a >> b;
-        a--; b--;
+        a--;
+        b--;
         G.at(a).push_back(b);
         G.at(b).push_back(a);
     }
-    while(!Q.empty()){
+    while (!Q.empty()) {
         int v = Q.front();
         Q.pop();
-        for(int to : G.at(v)){
-            if(dist.at(to) != -1){
+        for (int i = 0; i < (int)G.at(v).size(); i++) {
+            int to = G.at(v).at(i);
+            if (dist.at(to) != -1) {
                 continue;
             }
-            dist.at(to) = dist.at(v)+1;
+            dist.at(to) = dist.at(v) + 1;
             Q.push(to);
         }
     }
-    for(int d : dist){
-        cout << d << endl; // どの始点からも届かなければ-1
+    for (int i = 0; i < N; i++) {
+        int d = dist.at(i);
+        cout << d << '\n'; // どの始点からも届かなければ-1
     }
     """, note="⚠︎ どの辺も1回の移動として数えられるとき限定")
 
@@ -572,15 +592,16 @@ def add_patterns(groups, program, public, wide_decimal):
             "最少の移動回数で通る頂点を答えるなら、最初に到達したときの直前の頂点を記録する。",
             "道が 1–2, 2–3, 3–4, 1–3 → 最短経路は 1 → 3 → 4",
             "O(N+M)", "O(N+M)", "経路復元 最短経路 道順 通る頂点 親配列",
-            "4 4\n1 2\n2 3\n3 4\n1 3\n", "1 3 4\n", """
+            "4 4\n1 2\n2 3\n3 4\n1 3\n", "1 3 4\n", r"""
     // N M、M本の無向辺。頂点は1始まり、N ≥ 1
-    int N, M;
+    int N = 0, M = 0;
     cin >> N >> M;
-    vector<vector<int>> G(N);
-    for(int i = 0;i < M;i++){
-        int a, b;
+    vector<vector<int>> G(N, vector<int>());
+    for (int i = 0; i < M; i++) {
+        int a = 0, b = 0;
         cin >> a >> b;
-        a--; b--;
+        a--;
+        b--;
         G.at(a).push_back(b);
         G.at(b).push_back(a);
     }
@@ -588,76 +609,82 @@ def add_patterns(groups, program, public, wide_decimal):
     queue<int> Q;
     parent.at(0) = 0; // 始点も訪問済みにする
     Q.push(0);
-    while(!Q.empty()){
+    while (!Q.empty()) {
         int v = Q.front();
         Q.pop();
-        for(int to : G.at(v)){
-            if(parent.at(to) != -1){
+        for (int i = 0; i < (int)G.at(v).size(); i++) {
+            int to = G.at(v).at(i);
+            if (parent.at(to) != -1) {
                 continue;
             }
             parent.at(to) = v;
             Q.push(to);
         }
     }
-    if(parent.at(N-1) == -1){
-        cout << -1 << endl;
+    if (parent.at(N - 1) == -1) {
+        cout << -1 << '\n';
         return 0;
     }
     vector<int> path;
-    for(int v = N-1;v != 0;v = parent.at(v)){
-        path.push_back(v+1);
+    for (int v = N - 1; v != 0; v = parent.at(v)) {
+        path.push_back(v + 1);
     }
     path.push_back(1);
     reverse(path.begin(), path.end());
-    for(int i = 0;i < (int)path.size();i++){
-        if(i > 0) cout << " ";
+    for (int i = 0; i < (int)path.size(); i++) {
+        if (i > 0) {
+            cout << " ";
+        }
         cout << path.at(i);
     }
-    cout << endl;
+    cout << '\n';
     """, note="⚠︎ 各辺は1回の移動。最短経路が複数あれば1つを出力し、届かなければ−1。")
 
     variant("grid-bfs", "grid-bfs-multi", "各マスから最寄りのSまでの距離を求める",
             "複数のSから上下左右に同時に広がるなら、全てのSを距離0でキューへ入れる。",
             "上段 S.#、下段 ..S → 距離は上段 0 1 −1、下段 1 1 0",
             "O(HW)", "O(HW)", "多始点BFS 複数始点BFS 最寄り 同時に広がる 盤面 マス",
-            "2 3\nS.#\n..S\n", "0 1 -1\n1 1 0\n", """
+            "2 3\nS.#\n..S\n", "0 1 -1\n1 1 0\n", r"""
     // H W、H行の盤面。Sは始点、.は空きマス、#は壁
-    int H, W;
+    int H = 0, W = 0;
     cin >> H >> W;
-    vector<string> S(H);
+    vector<string> S(H, "");
     vector<vector<int>> dist(H, vector<int>(W, -1));
-    queue<pair<int,int>> Q;
-    for(int h = 0;h < H;h++){
+    queue<pair<int, int>> Q;
+    for (int h = 0; h < H; h++) {
         cin >> S.at(h);
-        for(int w = 0;w < W;w++){
-            if(S.at(h).at(w) == 'S'){
+        for (int w = 0; w < W; w++) {
+            if (S.at(h).at(w) == 'S') {
                 dist.at(h).at(w) = 0;
                 Q.push({h, w});
             }
         }
     }
-    vector<int> dh = {1,0,-1,0}, dw = {0,1,0,-1};
-    while(!Q.empty()){
-        auto [h, w] = Q.front();
+    vector<int> dh = {1, 0, -1, 0}, dw = {0, 1, 0, -1};
+    while (!Q.empty()) {
+        int h = Q.front().first;
+        int w = Q.front().second;
         Q.pop();
-        for(int k = 0;k < 4;k++){
-            int nh = h+dh.at(k), nw = w+dw.at(k);
-            if(nh < 0 || nh >= H || nw < 0 || nw >= W){
+        for (int k = 0; k < 4; k++) {
+            int nh = h + dh.at(k), nw = w + dw.at(k);
+            if (nh < 0 || nh >= H || nw < 0 || nw >= W) {
                 continue;
             }
-            if(S.at(nh).at(nw) == '#' || dist.at(nh).at(nw) != -1){
+            if (S.at(nh).at(nw) == '#' || dist.at(nh).at(nw) != -1) {
                 continue;
             }
-            dist.at(nh).at(nw) = dist.at(h).at(w)+1;
+            dist.at(nh).at(nw) = dist.at(h).at(w) + 1;
             Q.push({nh, nw});
         }
     }
-    for(int h = 0;h < H;h++){
-        for(int w = 0;w < W;w++){
-            if(w > 0) cout << " ";
+    for (int h = 0; h < H; h++) {
+        for (int w = 0; w < W; w++) {
+            if (w > 0) {
+                cout << " ";
+            }
             cout << dist.at(h).at(w); // 壁と到達できないマスは-1
         }
-        cout << endl;
+        cout << '\n';
     }
     """)
 
@@ -665,16 +692,16 @@ def add_patterns(groups, program, public, wide_decimal):
             "一方通行の道で最も安い経路を答えるなら、コストが小さくなったときだけ直前の頂点を更新する。",
             "1→3 は7、1→2 は2、2→3 は1 → 経路は 1 → 2 → 3（合計3）",
             "O((N+M) log(N+M))", "O(N+M)", "経路復元 最短経路 道順 重み付き 有向グラフ 最小費用",
-            "3 3\n1 3 7\n1 2 2\n2 3 1\n", "1 2 3\n", """
+            "3 3\n1 3 7\n1 2 2\n2 3 1\n", "1 2 3\n", r"""
     // N M、M本の有向辺 a b cost。頂点は1始まり、N ≥ 1
-    int N, M;
+    int N = 0, M = 0;
     cin >> N >> M;
-    vector<vector<pair<int, long long>>> G(N);
-    for(int i = 0;i < M;i++){
-        int a, b;
-        long long cost;
+    vector<vector<pair<int, long long>>> G(N, vector<pair<int, long long>>());
+    for (int i = 0; i < M; i++) {
+        int a = 0, b = 0;
+        long long cost = 0;
         cin >> a >> b >> cost;
-        G.at(a-1).push_back({b-1, cost});
+        G.at(a - 1).push_back({b - 1, cost});
     }
     vector<__int128> dist(N, -1);
     vector<int> parent(N, -1);
@@ -682,78 +709,85 @@ def add_patterns(groups, program, public, wide_decimal):
     priority_queue<State, vector<State>, greater<State>> Q;
     dist.at(0) = 0;
     Q.push({0, 0});
-    while(!Q.empty()){
-        auto [d, v] = Q.top();
+    while (!Q.empty()) {
+        __int128 d = Q.top().first;
+        int v = Q.top().second; // pop の前に両方取り出す
         Q.pop();
-        if(d != dist.at(v)){
+        if (d != dist.at(v)) {
             continue;
         }
-        for(const auto& [to, cost] : G.at(v)){
-            auto candidate = d + cost;
-            if(dist.at(to) == -1 || candidate < dist.at(to)){
+        for (int i = 0; i < (int)G.at(v).size(); i++) {
+            int to = G.at(v).at(i).first;
+            long long cost = G.at(v).at(i).second;
+            __int128 candidate = d + cost;
+            if (dist.at(to) == -1 || candidate < dist.at(to)) {
                 dist.at(to) = candidate;
                 parent.at(to) = v;
                 Q.push({dist.at(to), to});
             }
         }
     }
-    if(dist.at(N-1) == -1){
-        cout << -1 << endl;
+    if (dist.at(N - 1) == -1) {
+        cout << -1 << '\n';
         return 0;
     }
     vector<int> path;
-    for(int v = N-1;v != -1;v = parent.at(v)){
-        path.push_back(v+1);
+    for (int v = N - 1; v != -1; v = parent.at(v)) {
+        path.push_back(v + 1);
     }
     reverse(path.begin(), path.end());
-    for(int i = 0;i < (int)path.size();i++){
-        if(i > 0) cout << " ";
+    for (int i = 0; i < (int)path.size(); i++) {
+        if (i > 0) {
+            cout << " ";
+        }
         cout << path.at(i);
     }
-    cout << endl;
+    cout << '\n';
     """, note="⚠︎ 各辺のコストは0以上。最小コストの経路が複数あれば1つを出力し、届かなければ−1。")
 
     variant("topological-sort", "topological-sort-lex", "辞書順で最小の順番を求める",
             "条件を守る順番のうち辞書順最小を求めるなら、入次数0の候補から毎回最小の頂点を選ぶ。",
             "頂点1〜4で 2 は 1 より先、3 は 4 より先 → 2, 1, 3, 4",
             "O(M+N log N)", "O(N+M)", "辞書順最小 優先度付きキュー priority_queue 依存関係 DAG",
-            "4 2\n2 1\n3 4\n", "2\n1\n3\n4\n", """
+            "4 2\n2 1\n3 4\n", "2\n1\n3\n4\n", r"""
     // N M、M本の有向辺 a b（aをbより先に処理）。頂点は1始まり
-    int N, M;
+    int N = 0, M = 0;
     cin >> N >> M;
-    vector<vector<int>> G(N);
+    vector<vector<int>> G(N, vector<int>());
     vector<int> indeg(N, 0);
-    for(int i = 0;i < M;i++){
-        int a, b;
+    for (int i = 0; i < M; i++) {
+        int a = 0, b = 0;
         cin >> a >> b;
-        a--; b--;
+        a--;
+        b--;
         G.at(a).push_back(b);
         indeg.at(b)++;
     }
     priority_queue<int, vector<int>, greater<int>> Q;
-    for(int v = 0;v < N;v++){
-        if(indeg.at(v) == 0){
+    for (int v = 0; v < N; v++) {
+        if (indeg.at(v) == 0) {
             Q.push(v);
         }
     }
     vector<int> order;
-    while(!Q.empty()){
+    while (!Q.empty()) {
         int v = Q.top();
         Q.pop();
         order.push_back(v);
-        for(int to : G.at(v)){
+        for (int i = 0; i < (int)G.at(v).size(); i++) {
+            int to = G.at(v).at(i);
             indeg.at(to)--;
-            if(indeg.at(to) == 0){
+            if (indeg.at(to) == 0) {
                 Q.push(to);
             }
         }
     }
-    if((int)order.size() != N){
-        cout << -1 << endl; // 閉路があって並べられない
-    }
-    else{
-        for(int v : order){
-            cout << v+1 << endl;
+    if ((int)order.size() != N) {
+        cout << -1 << '\n'; // 閉路があって並べられない
+    } else {
+        for (int i = 0; i < N; i++) {
+            int v = order.at(i);
+            cout << v + 1 << '\n';
         }
     }
     """)
@@ -762,48 +796,50 @@ def add_patterns(groups, program, public, wide_decimal):
             "同じ品物を繰り返し使えるなら、重さを小さい順に更新して、今の品物を使った結果も次に使う。",
             "上限6、品物は（重さ2・価値3）と（重さ5・価値7） → 重さ2を3個選んで最大価値9",
             "O(N(W+1))", "O(W+1)", "個数制限なし 無制限 重複可 ナップサック unbounded knapsack",
-            "2 6\n2 3\n5 7\n", "9\n", """
-    int N, W;
+            "2 6\n2 3\n5 7\n", "9\n", r"""
+    int N = 0, W = 0;
     cin >> N >> W;
-    vector<__int128> dp(W+1, 0);
-    for(int i = 0;i < N;i++){
-        int weight;
-        long long value;
+    vector<__int128> dp(W + 1, 0);
+    for (int i = 0; i < N; i++) {
+        int weight = 0;
+        long long value = 0;
         cin >> weight >> value;
-        for(int w = weight;w <= W;w++){
-            dp.at(w) = max(dp.at(w), dp.at(w-weight)+value);
+        for (int w = weight; w <= W; w++) {
+            dp.at(w) = max(dp.at(w), dp.at(w - weight) + value);
         }
     }
-    cout << decimal(dp.at(W)) << endl;
+    cout << decimal(dp.at(W)) << '\n';
     """, before=wide_decimal, note="⚠︎ 重さは正の整数限定。重さ0で価値が正の品物があると、価値に上限がない。")
 
     variant("knapsack", "knapsack-value", "価値ごとに最小の重さを求める",
             "上限Wが大きく、価値の総和Vが小さいなら、価値を添字にする。各品物は1個まで選べる。",
             "上限10⁹、重さが [4×10⁸, 6×10⁸, 7×10⁸]、価値が [3, 4, 6] → 最初の2個で最大価値7",
             "O(N(V+1))", "O(V+1)", "価値DP 価値を添字 ナップサック 大きいW 01 knapsack value",
-            "3 1000000000\n400000000 3\n600000000 4\n700000000 6\n", "7\n", """
-    int N;
-    long long W;
+            "3 1000000000\n400000000 3\n600000000 4\n700000000 6\n", "7\n", r"""
+    int N = 0;
+    long long W = 0;
     cin >> N >> W;
     vector<long long> dp(1, 0); // 価値vを達成する最小の重さ。上限内で作れないときは -1
     int V = 0;
-    for(int i = 0;i < N;i++){
-        long long weight;
-        int value;
+    for (int i = 0; i < N; i++) {
+        long long weight = 0;
+        int value = 0;
         cin >> weight >> value;
         V += value;
-        dp.resize(V+1, -1);
-        for(int v = V;v >= value;v--){
-            long long prev = dp.at(v-value);
-            if(prev == -1 || weight > W-prev) continue; // 足す前に上限を確認
-            if(dp.at(v) == -1 || prev+weight < dp.at(v)){
-                dp.at(v) = prev+weight;
+        dp.resize(V + 1, -1);
+        for (int v = V; v >= value; v--) {
+            long long prev = dp.at(v - value);
+            if (prev == -1 || weight > W - prev) {
+                continue; // 足す前に上限を確認
+            }
+            if (dp.at(v) == -1 || prev + weight < dp.at(v)) {
+                dp.at(v) = prev + weight;
             }
         }
     }
-    for(int v = V;v >= 0;v--){
-        if(dp.at(v) != -1){
-            cout << v << endl;
+    for (int v = V; v >= 0; v--) {
+        if (dp.at(v) != -1) {
+            cout << v << '\n';
             break;
         }
     }
@@ -813,24 +849,30 @@ def add_patterns(groups, program, public, wide_decimal):
             "踏めない段が指定されたら、その段から先へ進む方法を0通りとし、1段・2段ずつ上る方法を数える。",
             "5段のうち2段目が壊れている → 0→1→3→5 と 0→1→3→4→5 の2通り",
             "O(N+M)", "O(N)", "階段DP 踏めない 壊れた段 足場 通行禁止",
-            "5 1\n2\n", "2\n", """
+            "5 1\n2\n", "2\n", r"""
     using mint = atcoder::modint998244353;
-    int N, M;
+    int N = 0, M = 0;
     cin >> N >> M;
-    vector<bool> broken(N+1, false);
-    for(int i = 0;i < M;i++){
-        int a;
+    vector<bool> broken(N + 1, false);
+    for (int i = 0; i < M; i++) {
+        int a = 0;
         cin >> a;
         broken.at(a) = true;
     }
-    mint one = broken.at(N) ? 0 : 1; // ゴールに立てるときだけ1通り
+    mint one = 0;
+    if (!broken.at(N)) {
+        one = 1;
+    } // ゴールに立てるときだけ1通り
     mint two = 0;
-    for(int i = N-1;i >= 0;i--){
-        mint ways = broken.at(i) ? mint(0) : one + two;
+    for (int i = N - 1; i >= 0; i--) {
+        mint ways = 0;
+        if (!broken.at(i)) {
+            ways = one + two;
+        }
         two = one;
         one = ways;
     }
-    cout << one.val() << '\\n';
+    cout << one.val() << '\n';
     """, includes="#include <atcoder/modint>\n",
             note="⚠︎ 0段目から出発。壊れたM段は1〜N段目から指定する。余りは998244353で計算し、AtCoder Libraryを使う。")
 
@@ -838,65 +880,66 @@ def add_patterns(groups, program, public, wide_decimal):
             "前の値以上なら選べる最長非減少部分列では、upper_bound で今の値より大きい最初の位置を探す。",
             "[3, 1, 2, 2, 5] → [1, 2, 2, 5] で長さ4。同じ値を許さない場合は長さ3",
             "O(N log N)", "O(N)", "広義単調増加 非減少列 同じ値 重複可 LNDS LIS upper_bound",
-            "5\n3 1 2 2 5\n", "4\n", """
-    int N;
+            "5\n3 1 2 2 5\n", "4\n", r"""
+    int N = 0;
     cin >> N;
     vector<int> tail;
-    for(int i = 0;i < N;i++){
-        int x;
+    for (int i = 0; i < N; i++) {
+        int x = 0;
         cin >> x;
-        auto it = upper_bound(tail.begin(), tail.end(), x);
-        if(it == tail.end()){
+        int pos = upper_bound(tail.begin(), tail.end(), x) - tail.begin();
+        if (pos == (int)tail.size()) {
             tail.push_back(x);
-        }
-        else{
-            *it = x;
+        } else {
+            tail.at(pos) = x;
         }
     }
-    cout << tail.size() << endl;
+    cout << tail.size() << '\n';
     """, note="⚠︎ tailの中身は、実際に選べる並びとは限らない。")
 
     variant("answer-binary-search", "answer-binary-search-max", "条件を満たす最大の長さを求める",
             "短くしても条件を満たすなら、長さの上限を探す。N本の丸太から同じ長さの棒をK本以上作れる範囲で、長さを最大化する。",
             "丸太が [8, 5, 4] で4本必要 → 長さ4なら4本、長さ5では2本なので最大4",
             "O(N log(L+2))", "O(N)", "最大値 最長 判定問題 丸太 切り分け 何本 めぐる式",
-            "3 4\n8 5 4\n", "4\n", """
-    int N;
-    long long K;
+            "3 4\n8 5 4\n", "4\n", r"""
+    int N = 0;
+    long long K = 0;
     cin >> N >> K;
-    vector<long long> A(N);
-    for(int i = 0;i < N;i++){
+    vector<long long> A(N, 0);
+    for (int i = 0; i < N; i++) {
         cin >> A.at(i);
     }
     long long ok = 0; // 正の長さで作れないときの答え
     long long ng = *max_element(A.begin(), A.end()) + 1;
-    while(ng-ok > 1){
-        long long mid = ok + (ng-ok)/2;
+    while (ng - ok > 1) {
+        long long mid = ok + (ng - ok) / 2;
         long long remaining = K;
-        for(long long a : A){
-            remaining -= a/mid;
-            if(remaining <= 0) break; // 必要な本数に達した
+        for (int i = 0; i < N; i++) {
+            long long a = A.at(i);
+            remaining -= a / mid;
+            if (remaining <= 0) {
+                break; // 必要な本数に達した
+            }
         }
-        if(remaining <= 0){
+        if (remaining <= 0) {
             ok = mid;
-        }
-        else{
+        } else {
             ng = mid;
         }
     }
-    cout << ok << endl;
+    cout << ok << '\n';
     """, note="⚠︎ NとKは1以上。長さは正の整数で、丸太の最大長Lは10¹⁸以下。K本作れない場合は0を返す。")
 
     variant("factorial", "factorial-array", "階乗の配列を作る",
             "複数の階乗を何度も使う。A[i] が i! になるように用意して、1! から N! までを取り出す。",
             "N=5 → 1, 2, 6, 24, 120",
-            "O(N)", "O(N)", "階乗表 前計算 配列", "5\n", "1\n2\n6\n24\n120\n", """
-    int N;
+            "O(N)", "O(N)", "階乗表 前計算 配列", "5\n", "1\n2\n6\n24\n120\n", r"""
+    int N = 0;
     cin >> N;
-    vector<int> A(N+1);
-    A[0] = 1; // 0! = 1
-    for(int i = 1;i <= N;i++){
-        A[i] = A[i-1] * i;
-        cout << A[i] << '\\n';
+    vector<int> A(N + 1, 0);
+    A.at(0) = 1; // 0! = 1
+    for (int i = 1; i <= N; i++) {
+        A.at(i) = A.at(i - 1) * i;
+        cout << A.at(i) << '\n';
     }
     """, note="⚠︎ この実装はNが1以上12以下のとき限定")

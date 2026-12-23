@@ -99,7 +99,7 @@ def add_abc_patterns(groups, public, order):
         headers = re.findall(r"^#include <[^>]+>", code, re.M)
         body = re.sub(r"^#include <[^>]+>\s*", "", code, flags=re.M).strip()
         source = "\n".join(["// Reference: " + public, "#include <bits/stdc++.h>",
-                            *headers, "using namespace std;", "using ll = long long;", "", body, ""])
+                            *headers, "using namespace std;", "", body, ""])
         problems, terms = [], [topic["keywords"]]
         # 各実装が使う ACL の型・関数も検索可能にする。
         terms.extend(sorted(set(re.findall(r"atcoder::(\w+)", body))))

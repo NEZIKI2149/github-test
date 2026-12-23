@@ -73,12 +73,35 @@ assert {"abc-"+key for key in topics} == {i["id"] for i in items if i.get("probl
 assert all(not g.get("level") or g["level"] in "BCDEF" for g in algorithms)
 markdown = (ROOT / "docs/algorithms.md").read_text(encoding="utf-8")
 assert set(TYPE_BOUNDS) == {i["id"] for i in items if "wide" in i}
+
+# アルゴリズムの全体コードだけを検査する。文法・ライブラリの単独例は対象外。
+def check_algorithm_style(case_id, source):
+    # コメント、文字列、文字リテラルを除く。整数の桁区切りの ' は残す。
+    code = re.sub(r"""//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|(?<!\d)'(?:\\.|[^'\\])'""",
+                  " ", source, flags=re.S)
+    rules = {
+        "型・メンバーの明記": r"\b(?:auto|ll|tuple|make_tuple|emplace_back)\b",
+        "添字またはイテレータ付きの for": r"\bfor\s*\([^;]*?(?<!:):(?!:)",
+        "回数を減らさないループ": r"\bwhile\s*\(\s*\w+\s*--",
+        "名前付き関数": r"\[[^]\n]*\]\s*\(",
+        "if による分岐": r"\?",
+        "vector の型引数": r"\bvector\s+\w+\s*\(",
+        "vector の検索結果は添字に変換": r"\bvector<[^;\n]+>::(?:const_)?iterator\b",
+    }
+    for label, pattern in rules.items():
+        match = re.search(pattern, code)
+        assert match is None, (case_id, label, match.group())
+
+
 for g in algorithms:
     base = g["items"][0]
     assert base["cue"]
     cases = [base, *base.get("extras", [])]
     assert len({case["title"] for case in cases}) == len(cases)
     for case in cases:
+        check_algorithm_style(case["id"], case["full"])
+        if "wide" in case:
+            check_algorithm_style(case["id"] + "/wide", case["wide"])
         assert case["example"] and case["input"] and case["expected"] is not None
         assert case["example"] in markdown and case["full"].rstrip() in markdown
         if case.get("problems"):
