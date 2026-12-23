@@ -82,7 +82,7 @@ function createMockExam(mockExam,entrySelector){
   renderTree();
   loadAttempt(version);
   render();
-  if(typeof matchMedia==='function'&&matchMedia('(max-width:750px)').matches)setTocOpen(false);
+  if(typeof matchMedia==='function'&&matchMedia('(max-width:760px)').matches)setTocOpen(false);
   $('#content').scrollTop=0;
   $('#content').focus({preventScroll:true});
   $('#content').scrollIntoView({block:'start'});
@@ -609,7 +609,7 @@ function setupCompletionStudy(editions) {
   activeMockExamId = null;
   current = null;
   renderTree();
-  if (typeof matchMedia === 'function' && matchMedia('(max-width:750px)').matches) setTocOpen(false);
+  if (typeof matchMedia === 'function' && matchMedia('(max-width:760px)').matches) setTocOpen(false);
   reviewIndex = null;
   render();
  }

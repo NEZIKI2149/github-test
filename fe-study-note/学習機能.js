@@ -452,6 +452,15 @@ const questionCount = readyUnits.reduce((sum,u)=>sum+u.lesson.questions.length,0
 const byId = new Map(units.map(u=>[u.id,u]));
 const storageKey = 'neziki-fe-study-v1';
 let records = {}, current = null;
+let studySubject = '';
+let updateReadingTools = () => {};
+const subjectOf = unit => unit.label.charAt(0);
+const chapters = new Map();
+for(const subject of ['A','B']){
+ const groups=syllabus.filter(([group])=>group.startsWith('科目'+subject));
+ groups.forEach(([,category],index)=>chapters.set(subject+category,subject+'-'+(index+1)+'　'+category));
+}
+const chapterTitle = u => chapters.get(subjectOf(u)+u.category) || u.category;
 const transferBackupKey = '__checkTransferBackup';
 let checkTransferBackup=null, checkTransferStorageReady=true, lastSavedRecordsText=null;
 let expandedCategories = new Set(), treeFiltered = false;
@@ -554,6 +563,7 @@ function unitFilter(){
  const terms=query ? query.split(/\s+/) : [];
  const mode=$('#filter').value;
  return u=>{
+  if(studySubject && subjectOf(u)!==studySubject)return false;
   const r=records[u.id];
   if(mode==='todo' && r?.done || mode==='review' && !r?.review ||
      mode==='done' && !r?.done || mode==='ready' && !u.lesson)return false;
@@ -665,6 +675,11 @@ function collapsedSearchCategories(){
 }
 function renderTree(resetSearch=false){
  const tocScrollTop=$('#toc').scrollTop;
+ const selected=studySubject || (current && subjectOf(byId.get(current)));
+ $('#toc').setAttribute('data-subject',selected||'');
+ for(const subject of ['A','B']){
+  $('#select-subject-'+subject.toLowerCase()).setAttribute('aria-pressed',String(selected===subject));
+ }
  // 検索で一時的に開いた目次と、通常時に利用者が開いた目次を区別する。
  if(!treeFiltered)expandedCategories=new Set([...document.querySelectorAll('#tree details[open]')].map(d=>d.dataset.category));
  const activeQuery=!!$('#search').value.trim()||$('#filter').value!=='all';
@@ -679,7 +694,7 @@ function renderTree(resetSearch=false){
   if(lastGroup!==group){$('#tree').insertAdjacentHTML('beforeend',`<h2 class="group">${escapeHTML(group)}</h2>`);lastGroup=group;}
   const d=document.createElement('details');d.dataset.category=String(ci);d.open=activeQuery
    ? !collapsed.includes(d.dataset.category) : expandedCategories.has(d.dataset.category);
-  d.innerHTML=`<summary>${escapeHTML(category)}</summary><div class="units">${children.map(u=>`<button class="unit" data-id="${u.id}" ${current===u.id?'aria-current="page"':''}><span>${u.label}　${escapeHTML(u.title)}</span>${unitStatus(records[u.id])?`<span class="tag">${unitStatus(records[u.id])}</span>`:''}</button>`).join('')}</div>`;
+  d.innerHTML=`<summary>${escapeHTML(chapterTitle(children[0]))}</summary><div class="units">${children.map(u=>`<button class="unit" data-id="${u.id}" ${current===u.id?'aria-current="page"':''}><span>${u.label}　${escapeHTML(u.title)}</span>${unitStatus(records[u.id])?`<span class="tag">${unitStatus(records[u.id])}</span>`:''}</button>`).join('')}</div>`;
   $('#tree').append(d);
  });
  const p=progressSnapshot();
@@ -689,8 +704,20 @@ function renderTree(resetSearch=false){
  $('#toc').scrollTop=tocScrollTop;
  return list.length;
 }
-function showPlaceholder(){
+function showPlaceholder(overview=false){
  current=null;renderTree();
+ if(!overview){
+  $('#content').innerHTML=`<div id="intro" class="selection-guide study-home">
+   <h1>基本情報の学習ノート</h1>
+   <button type="button" class="exam-entry" data-entry="mock-a-open">科目A 模試　60問・90分</button>
+   <ul>
+    <li>「科目A」「科目B」を押し、目次から単元を選んでください。各単元に6問の確認問題があります。</li>
+    <li>科目Aの修了試験と科目Bの模試は、<button type="button" class="text-action" data-entry="exam-jump">演習一覧</button>から開けます。</li>
+    <li>学習メモは単元ごとに保存され、一覧でも読めます。<button type="button" class="text-action" data-entry="overview-open">学習の進み具合</button>から未学習の単元や復習に戻れます。</li>
+   </ul>
+  </div>`;
+  return;
+ }
  const rows=['科目A','科目B'].map(subject=>{
   const group=readyUnits.filter(u=>u.group.startsWith(subject));
   const remaining=group.filter(u=>!records[u.id]?.done);
@@ -711,12 +738,18 @@ function showPlaceholder(){
 }
 // 未採点の選択はこのタブで教材を行き来する間だけ保持する。
 const quizDrafts=new Map();
+function lessonPager(unit){
+ const group=readyUnits.filter(u=>subjectOf(u)===subjectOf(unit));
+ const i=group.indexOf(unit);
+ const link=(u,rel,label)=>u ? `<button type="button" data-start="${u.id}" data-direction="${rel}"><strong>${label}</strong>${u.label}　${escapeHTML(u.title)}</button>` : '';
+ return `<div class="lesson-pager" role="navigation" aria-label="前後の単元">${link(group[i-1],'prev','前の単元')}${link(group[i+1],'next','次の単元')}</div>`;
+}
 function openUnit(id){
  const u=byId.get(id);if(!u)return;
  current=id;renderTree();
  const main=$('#content');
  const seenReadingTerms=new Set();
- const title=`<div class="eyebrow">${escapeHTML(u.group)} / ${escapeHTML(u.category)}</div><h2>${u.label}　${escapeHTML(u.title)}</h2>`;
+ const title=`<button type="button" class="chapter-jump" aria-controls="toc">${escapeHTML(chapterTitle(u))} › 目次</button><h2>${u.label}　${escapeHTML(u.title)}</h2>`;
  if(!u.lesson){main.innerHTML=title+`<div class="callout"><strong>この単元の教材は準備中です。</strong><br>今は全体の学習範囲を把握するための目次として掲載しています。</div><p>「教材がある単元」で絞り込むと、今すぐ学べる${readyUnits.length}単元を探せます。</p>`;}
  else{
   const l=u.lesson,r=record(id);
@@ -724,7 +757,7 @@ function openUnit(id){
   main.innerHTML=title+`<p class="meta">この単元の目標：${escapeHTML(l.goal)}</p>${l.html}<div class="checks"><label><input type="checkbox" id="done" ${r.done?'checked':''}> 学習済み</label><label><input type="checkbox" id="review" ${r.review?'checked':''}> 復習したい</label></div><h3>確認問題 · 全6問</h3><p class="note">「採点する」で回答した問題の解説が出ます。採点済みの回答は保存されます。未採点の選択は、このタブを閉じるか再読み込みするまで保持します。</p><form id="quiz" autocomplete="off">${l.questions.map((q,i)=>{
    const submitted=Number.isInteger(r.answers[i]),a=submitted?r.answers[i]:draft[i];
    return `<div class="question" tabindex="-1"><fieldset ${submitted?'disabled':''}><legend>問${i+1}　${escapeHTML(q[0])}</legend>${q[1].map((o,j)=>`<label class="option"><input type="radio" name="q${i}" value="${j}" ${a===j?'checked':''}><span>${escapeHTML(o)}</span></label>`).join('')}</fieldset>${submitted?feedback(q,a):''}</div>`;
-  }).join('')}<button class="primary" type="submit">採点する</button> <button type="button" id="retry">この6問を解き直す</button></form><div id="quizresult" class="quizresult" role="status"></div><div class="sources">出題範囲の参照：<a href="https://www.ipa.go.jp/shiken/syllabus/gaiyou.html" target="_blank" rel="noopener">IPA 公式シラバス</a>。解説・問題はこのサイト用に作成したものです。</div>`;
+  }).join('')}<button class="primary" type="submit">採点する</button> <button type="button" id="retry">この6問を解き直す</button></form><div id="quizresult" class="quizresult" role="status"></div>${lessonPager(u)}<div class="sources">出題範囲の参照：<a href="https://www.ipa.go.jp/shiken/syllabus/gaiyou.html" target="_blank" rel="noopener">IPA 公式シラバス</a>。解説・問題はこのサイト用に作成したものです。</div>`;
   for(const k of ['done','review'])$('#'+k).addEventListener('change',e=>{record(id)[k]=e.target.checked;save();renderTree();});
   $('#quiz').addEventListener('change',e=>{
    if(e.target.type!=='radio')return;
@@ -751,7 +784,7 @@ function openUnit(id){
   });
   if(id===units.find(x=>x.title==='進数').id)renderBits();
  }
- if(typeof matchMedia==='function'&&matchMedia('(max-width:750px)').matches)setTocOpen(false);
+ if(typeof matchMedia==='function'&&matchMedia('(max-width:760px)').matches)setTocOpen(false);
  addReadingAids(main,seenReadingTerms);
  main.scrollTop=0;main.focus({preventScroll:true});
 }
@@ -843,10 +876,11 @@ const examPageRenderers = new Map();
 let displayedView;
 let nextEntry=Date.now();
 const scrollPositions=new Map();
-const mobileLayout = () => matchMedia('(max-width:750px)').matches;
+const mobileLayout = () => matchMedia('(max-width:760px)').matches;
 function markExamPage(page) {
  for(const button of document.querySelectorAll('.exam-links button')){
-  if(button.dataset.examPage===page)button.setAttribute('aria-current','page');
+  const source=button.dataset.entry ? document.getElementById(button.dataset.entry) : button;
+  if(source.dataset.examPage===page)button.setAttribute('aria-current','page');
   else button.removeAttribute('aria-current');
  }
 }
@@ -855,7 +889,7 @@ function studyView(page,entry=++nextEntry) {
  const tocOpen = !$('#app-layout').classList.contains('toc-collapsed');
  const categories = treeFiltered ? [...expandedCategories] :
   [...document.querySelectorAll('#tree details[open]')].map(item => item.dataset.category);
- return {page,entry,query: $('#search').value, filter: $('#filter').value, categories, tocOpen, mobile:mobileLayout(),
+ return {page,entry,subject:studySubject,query: $('#search').value, filter: $('#filter').value, categories, tocOpen, mobile:mobileLayout(),
   collapsed:collapsedSearchCategories(),
   tocTop: tocOpen ? $('#toc').scrollTop : savedTocScrollTop,
   contentTop: tocOpen && mobileLayout() ? savedContentTop : $('#content').scrollTop};
@@ -881,9 +915,11 @@ function visitStudyPage(page, render, toggleMobileToc = false) {
   history.pushState({feStudy: next}, '');
  }
  displayedView=next;
+ updateReadingTools();
 }
 
 function restoreStudyView(view,previous) {
+ studySubject=['A','B'].includes(view.subject) ? view.subject : '';
  $('#search').value = view.query;
  $('#filter').value = view.filter;
  expandedCategories = new Set(view.categories);
@@ -893,19 +929,21 @@ function restoreStudyView(view,previous) {
  else if (byId.has(view.page)) openUnit(view.page);
  else if (examPageRenderers.has(view.page)) examPageRenderers.get(view.page)();
  else if (view.page === 'search') changeSearch();
- else showPlaceholder();
+ else if(view.page==='subject-A' || view.page==='subject-B')showSubject();
+ else showPlaceholder(view.page==='overview');
  if(treeFiltered){
   // 検索中に手で閉じた分野は検索前の目次とは別に復元する。
   for(const d of document.querySelectorAll('#tree details'))d.open=!view.collapsed?.includes(d.dataset.category);
  }
  markExamPage(view.page);
  const mobile=mobileLayout();
- const tocOpen=mobile && view.mobile===false ? ['home','search'].includes(view.page) : view.tocOpen;
+ const tocOpen=mobile && view.mobile===false ? isIndexPage(view.page) : view.tocOpen;
  setTocOpen(tocOpen);
  savedTocScrollTop = view.tocTop;
  savedContentTop = view.contentTop;
  if (tocOpen) $('#toc').scrollTop = view.tocTop;
  $('#content').scrollTop = view.contentTop;
+ updateReadingTools();
  if (tocOpen && mobile)
   $(['search','home'].includes(view.page)?'#overview-open':'#toc-toggle').focus({preventScroll:true});
  else if (samePage) $('#content').focus({preventScroll:true});
@@ -952,6 +990,7 @@ function initStudyHistory() {
   restoreStudyView(displayedView);
   restoreDialog(history.state.feDialog);
  }else{
+  setTocOpen(!mobileLayout());
   displayedView=studyView('home');
   history.replaceState({feStudy:displayedView},'');
  }
@@ -968,8 +1007,9 @@ function initStudyHistory() {
   scrollPositions.set(previous.entry,previous);
   const view=scrollPositions.get(incoming.entry) || incoming;
   scrollPositions.delete(view.entry);
-  restoreStudyView(view,displayedView);
+  const outgoing=displayedView;
   displayedView=view;
+  restoreStudyView(view,outgoing);
   restoreDialog(event.state.feDialog);
  });
  window.addEventListener('pagehide',()=>{
@@ -977,13 +1017,13 @@ function initStudyHistory() {
   const view=studyView(displayedView.page,displayedView.entry);
   try{sessionStorage.setItem('neziki-fe-view',JSON.stringify(view));}catch{ /* 任意の位置保存 */ }
  });
- matchMedia('(max-width:750px)').addEventListener('change',event=>{
-  const isLesson=byId.has(displayedView.page)||examPageRenderers.has(displayedView.page);
-  setTocOpen(!event.matches || !isLesson,false);
+ matchMedia('(max-width:760px)').addEventListener('change',event=>{
+  setTocOpen(!event.matches || isIndexPage(displayedView.page),false);
+  updateReadingTools();
  });
  document.querySelector('.skip').addEventListener('click',event=>{
   event.preventDefault();
-  if(mobileLayout() && $('#content .selection-guide') && !$('#app-layout').classList.contains('toc-collapsed'))$('#search').focus();
+  if(mobileLayout() && isIndexPage(displayedView.page) && !$('#app-layout').classList.contains('toc-collapsed'))$('#search').focus();
   else {
    if(mobileLayout() && !$('#app-layout').classList.contains('toc-collapsed'))$('#toc-toggle').click();
    $('#content').focus({preventScroll:true});
@@ -996,10 +1036,13 @@ $('#tree').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if
 $('#content').addEventListener('click',e=>{
  const button=e.target.closest('button[data-related-study], button[data-start]');
  if(!button)return;
- const unit=byId.get(button.dataset.relatedStudy || button.dataset.start);
+ goToUnit(byId.get(button.dataset.relatedStudy || button.dataset.start));
+});
+function goToUnit(unit){
  if(!unit)return;
  visitStudyPage(unit.id, () => {
   if(!visible(unit)){
+   if(studySubject)studySubject=subjectOf(unit);
    $('#search').value='';$('#filter').value='all';
    renderTree();
   }
@@ -1007,7 +1050,7 @@ $('#content').addEventListener('click',e=>{
   if(category)category.open=true;
   openUnit(unit.id);
  });
-});
+}
 let savedTocScrollTop=0,savedContentTop=0;
 function setTocOpen(open,restorePosition=true){
  const wasOpen=!$('#app-layout').classList.contains('toc-collapsed');
@@ -1018,22 +1061,91 @@ function setTocOpen(open,restorePosition=true){
  if(open && !wasOpen)$('#toc').scrollTop=savedTocScrollTop;
  if(!open && wasOpen && mobile && restorePosition)$('#content').scrollTop=savedContentTop;
  $('#toc-toggle').setAttribute('aria-expanded',String(open));
- $('#toc-toggle').textContent=open?'目次を閉じる':'目次を開く';
+ const label=open?'目次を閉じる':'目次を開く';
+ $('#toc-toggle').setAttribute('aria-label',label);
+ $('#toc-toggle').textContent=mobile ? (open?'閉じる':'目次') : label;
 }
 $('#toc-toggle').addEventListener('click',()=>{
  const toggle=()=>setTocOpen($('#app-layout').classList.contains('toc-collapsed'));
- if(typeof history!=='undefined' && matchMedia('(max-width:750px)').matches)
+ if(typeof history!=='undefined' && matchMedia('(max-width:760px)').matches)
   visitStudyPage(history.state?.feStudy?.page || 'home',toggle,true);
  else toggle();
 });
-$('#overview-open').addEventListener('click',()=>visitStudyPage('home',()=>{
- $('#search').value='';$('#filter').value='all';
- showPlaceholder();
+function isIndexPage(page){return ['search','subject-A','subject-B'].includes(page);}
+function resetFilters(subject=''){
+ studySubject=subject;
+ $('#search').value='';
+ $('#filter').value='all';
+}
+function showSubject(){
+ current=null;
+ renderTree();
+ const id=studySubject==='A'?'mock-a-open':'mock-open';
+ $('#content').innerHTML=`<div class="selection-guide"><h2>科目${studySubject}</h2>
+  <p>目次から読みたい単元を選んでください。</p>
+  <button type="button" class="exam-entry" data-entry="${id}">${studySubject==='A'?'模試を解く　60問・90分':'第1回 模試を解く　20問・100分'}</button></div>`;
+}
+function showIndexTarget(target){
+ if($('#app-layout').classList.contains('toc-collapsed'))$('#toc-toggle').click();
+ target.focus({preventScroll:true});
+ target.scrollIntoView({block:'nearest'});
+}
+function showCurrentCategory(){
+ if(!current)return;
+ const unit=byId.get(current);
+ if(!visible(unit)){
+  resetFilters(subjectOf(unit));
+  renderTree();
+ }
+ const item=$(`#tree [data-id="${current}"]`);
+ item.closest('details').open=true;
+ showIndexTarget(item);
+}
+function initStudyNavigation(){
+ $('#site-home').addEventListener('click',event=>{
+  event.preventDefault();
+  visitStudyPage('home',()=>{
+   resetFilters();
+   showPlaceholder();
+   setTocOpen(!mobileLayout());
+   $('#toc').scrollTop=$('#content').scrollTop=0;
+   $('#content').focus({preventScroll:true});
+  });
+ });
+ for(const subject of ['A','B']){
+  $('#select-subject-'+subject.toLowerCase()).addEventListener('click',()=>{
+   if(current && subjectOf(byId.get(current))===subject){
+    showCurrentCategory();
+    return;
+   }
+   visitStudyPage('subject-'+subject,()=>{
+    resetFilters(subject);
+    showSubject();
+    setTocOpen(true);
+    $('#toc').scrollTop=$('#content').scrollTop=0;
+    $('#toc').focus({preventScroll:true});
+   });
+  });
+ }
+ $('#exam-jump').addEventListener('click',()=>showIndexTarget($('#exam-title')));
+ document.addEventListener('click',event=>{
+  const entry=event.target.closest('[data-entry]');
+  if(entry)document.getElementById(entry.dataset.entry).click();
+  if(event.target.closest('.chapter-jump'))showCurrentCategory();
+ });
+}
+$('#overview-open').addEventListener('click',()=>visitStudyPage('overview',()=>{
+ resetFilters();
+ showPlaceholder(true);
  if(mobileLayout())setTocOpen(false);
  $('#content').scrollTop=0;
  $('#content').focus({preventScroll:true});
 }));
-const visitSearch=()=>visitStudyPage('search',()=>changeSearch(true));
+const visitSearch=()=>visitStudyPage('search',()=>{
+ const label=normalize($('#search').value).match(/^([ab])\d+$/);
+ if(studySubject && label)studySubject=label[1].toUpperCase();
+ changeSearch(true);
+});
 $('#search').addEventListener('keydown',event=>{
  // 日本語入力の変換確定では移動しない。
  if(event.key!=='Enter' || event.isComposing || event.keyCode===229 || event.repeat)return;
@@ -1043,7 +1155,7 @@ $('#search').addEventListener('keydown',event=>{
  visitStudyPage(list[0].id,()=>openUnit(list[0].id));
 });
 $('#search').addEventListener('input',visitSearch);$('#filter').addEventListener('change',visitSearch);
-$('#clear').addEventListener('click',()=>{$('#search').value='';$('#filter').value='all';visitSearch();$('#search').focus();});
+$('#clear').addEventListener('click',()=>{visitStudyPage('search',()=>{resetFilters();changeSearch(true);});$('#search').focus();});
 $('#progress-export').addEventListener('click',exportProgressImages);
 $('#progress-dialog-close').addEventListener('click',()=>$('#progress-dialog').close());
 
@@ -1114,7 +1226,7 @@ function applyCheckTransfer(){
   records=next;checkTransferBackup=backup;lastSavedRecordsText=text;
  }catch(error){cancelCheckTransfer();$('#transfer-status').textContent=(error.message||'保存できませんでした。')+' 適用は行っていません。';$('#transfer-status').focus();return;}
  const restored=pending.mode==='restore';cancelCheckTransfer();
- if(displayedView?.page==='home')showPlaceholder();
+ if(displayedView?.page==='overview')showPlaceholder(true);
  else if(displayedView?.page==='search')changeSearch();
  else renderTree();
  clearCheckTransferOutput();
@@ -1155,7 +1267,362 @@ $('#transfer-apply').addEventListener('click',applyCheckTransfer);
 showPlaceholder();
 if (typeof window !== 'undefined') window.addEventListener('DOMContentLoaded',()=>{
  // index.html だけを開いた場合や、模試のファイルが足りない場合は案内を残す。
- const entries=document.querySelectorAll('.exam-links button:not(#manual-open)');
+ const entries=document.querySelectorAll('.exam-links button:not(#manual-open):not([data-entry])');
  if([...entries].every(button=>button.dataset.examPage))$('#startup').hidden=true;
+ initStudyNavigation();
+ initReadingTools();
  initStudyHistory();
+ updateReadingTools();
 });
+
+
+// 応用情報の学習ノートの電卓を配信ファイル内で共用する。
+// Shared, input-order calculator for lessons and timed practice.
+function attachCalculator(calculator, closeCalculator) {
+  const calcValue = calculator.querySelector("#calc-value");
+  const calcOperation = calculator.querySelector("#calc-operation");
+  const calcKeys = calculator.querySelector(".calc-keys");
+  let entry = "0";
+  let leftOperand = 0;
+  let operator = "";
+  let replaceEntry = true;
+  let repeatOperator = "";
+  let repeatOperand = 0;
+  let calcError = "";
+  function resetCalculation() {
+    entry = "0";
+    leftOperand = 0;
+    operator = repeatOperator = calcError = "";
+    replaceEntry = true;
+  }
+  // Align decimal places before addition/subtraction, so 1.2 − 1.1 displays 0.1.
+  function decimalParts(value) {
+    const [mantissa, exponent = "0"] = String(value).split("e");
+    const [whole, fraction = ""] = mantissa.split(".");
+    return { digits: BigInt(whole + fraction), power: Number(exponent) - fraction.length };
+  }
+  function evaluatePair(left, op, right) {
+    if (op === "÷" && right === 0) {
+      calcError = "0で割れません";
+      return;
+    }
+    let result;
+    switch (op) {
+      case "＋":
+      case "−": {
+        const a = decimalParts(left);
+        const b = decimalParts(right);
+        const power = Math.min(a.power, b.power);
+        const first = a.digits * 10n ** BigInt(a.power - power);
+        const second = b.digits * 10n ** BigInt(b.power - power);
+        result = Number(String(op === "＋" ? first + second : first - second) + "e" + power);
+        break;
+      }
+      case "×": result = left * right; break;
+      case "÷": result = left / right; break;
+    }
+    if (!Number.isFinite(result)) calcError = "計算範囲外";
+    else entry = String(Number(result.toPrecision(15)));
+  }
+  function pressCalcKey(key) {
+    const numeric = /^(?:[0-9]|00|\.)$/.test(key);
+    if (key === "AC" || (calcError && numeric)) resetCalculation();
+    if (numeric) {
+      if (replaceEntry) entry = "0";
+      replaceEntry = false;
+      repeatOperator = "";
+      if (key === ".") {
+        if (!entry.includes(".")) entry += ".";
+      } else {
+        const digits = (entry + key).replace(/^(-?)0+(?=\d)/, "$1");
+        if (digits.replace(/[-.]/g, "").length <= 15) entry = digits;
+      }
+    } else if (!calcError && key === "±") {
+      if (operator && replaceEntry) entry = "0";
+      entry = entry.startsWith("-") ? entry.slice(1) : "-" + entry;
+      replaceEntry = entry.includes("e");
+      repeatOperator = "";
+    } else if (!calcError && key === "BS") {
+      if ((replaceEntry && operator) || entry.includes("e")) entry = "0";
+      else entry = entry.slice(0, -1);
+      if (entry === "-" || !entry) entry = "0";
+      replaceEntry = false;
+      repeatOperator = "";
+    } else if (!calcError && ["＋", "−", "×", "÷"].includes(key)) {
+      if (operator && !replaceEntry) evaluatePair(leftOperand, operator, Number(entry));
+      leftOperand = Number(entry);
+      operator = key;
+      replaceEntry = true;
+      repeatOperator = "";
+    } else if (!calcError && key === "=") {
+      if (operator) {
+        repeatOperator = operator;
+        repeatOperand = Number(entry);
+        evaluatePair(leftOperand, operator, repeatOperand);
+      } else if (repeatOperator) {
+        evaluatePair(Number(entry), repeatOperator, repeatOperand);
+      }
+      operator = "";
+      replaceEntry = true;
+    }
+    calcValue.textContent = calcError || entry;
+    calcOperation.textContent = operator && !calcError ? leftOperand + " " + operator : "";
+  }
+  const keyLabels = { "±": "符号切替", AC: "全消去", BS: "1文字削除" };
+  for (const key of ["±","AC","BS","÷","7","8","9","×","4","5","6","−","1","2","3","＋","0","00",".","="]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = key;
+    if (keyLabels[key]) button.setAttribute("aria-label", key + " " + keyLabels[key]);
+    if (key === "=") button.className = "primary";
+    button.addEventListener("click", event => {
+      pressCalcKey(key);
+      if (event.detail) calculator.focus({ preventScroll: true });
+    });
+    calcKeys.append(button);
+  }
+  calculator.addEventListener("keydown", event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      closeCalculator(true);
+      return;
+    }
+    if (event.key === "Enter" && event.target.closest("button")) return;
+    const keys = { "+": "＋", "-": "−", "*": "×", "/": "÷", Enter: "=", Backspace: "BS", Delete: "AC" };
+    const key = keys[event.key] ?? event.key;
+    if (!/^[0-9.=＋−×÷]$/.test(key) && key !== "BS" && key !== "AC") return;
+    event.preventDefault();
+    pressCalcKey(key);
+  });
+  return resetCalculation;
+}
+
+function initReadingTools(){
+ const narrowScreen=matchMedia('(max-width:760px)');
+ const themeControls=$('.theme-controls');
+ const calcLaunch=$('#calc-launch');
+ const theme=$('#theme-toggle'), poison=$('#poison-toggle');
+ const themeKey='neziki-fe-theme';
+ const root=document.documentElement;
+ let standard=root.dataset.standardTheme || 'light', usePoison=root.dataset.theme==='poison';
+ function paint(){
+  const active=usePoison?'poison':standard;
+  root.dataset.standardTheme=standard;
+  root.dataset.theme=active;
+  theme.setAttribute('aria-pressed',String(active==='dark'));
+  poison.setAttribute('aria-pressed',String(usePoison));
+ }
+ paint();
+ themeControls.addEventListener('click',event=>{
+  if(event.target===theme){
+   standard=standard==='dark'?'light':'dark';
+   usePoison=false;
+  }else if(event.target===poison)usePoison=!usePoison;
+  else return;
+  paint();
+  try{localStorage.setItem(themeKey,JSON.stringify({standard,poison:usePoison}));}catch{}
+ });
+
+ const panel=$('#lesson-notes'), sheet=$('#note-sheet'), views=$('#note-views');
+ // ソフトウェアキーボードが開いてもメモ欄を表示領域に収める。
+ function fitSheet(){
+  const viewport=window.visualViewport;
+  if(!viewport || !sheet.open)return;
+  sheet.style.setProperty('--sheet-available',viewport.height+'px');
+  sheet.style.setProperty('--sheet-edge',(viewport.offsetTop+viewport.height)+'px');
+ }
+ window.visualViewport?.addEventListener('resize',fitSheet);
+ window.visualViewport?.addEventListener('scroll',fitSheet);
+ const input=$('#lesson-note-text'), list=$('#note-list'), error=$('#note-error');
+ const pageMode=$('#note-page-mode'), allMode=$('#note-all-mode');
+ const noteKey=id=>'neziki-fe-note-v1:'+id;
+ const drafts=new Map();
+ let editor=null, showAll=false;
+ function closeNoteSheet(){
+  if(sheet.open)sheet.close();
+ }
+ const calculator = $('#calculator');
+ const calcSizes = calculator.querySelector(".calc-sizes");
+ const calcFromNotes = $('#note-sheet-calculator');
+ let calcPosition = null;
+
+ function closeCalculator(restoreFocus = false) {
+   calculator.hidden = true;
+   calcLaunch.setAttribute("aria-expanded", "false");
+   if (restoreFocus) calcLaunch.focus({ preventScroll: true });
+ }
+ function openCalculator() {
+   closeNoteSheet();
+   calculator.hidden = false;
+   calcLaunch.setAttribute("aria-expanded", "true");
+   placeCalculator();
+   calculator.focus({ preventScroll: true });
+ }
+ function placeCalculator() {
+   if (narrowScreen.matches || !calcPosition) {
+     for (const prop of ["left", "top", "right", "bottom"]) calculator.style.removeProperty(prop);
+     return;
+   }
+   if (calculator.hidden) return;
+   const x = Math.max(0, Math.min(window.innerWidth - calculator.offsetWidth, calcPosition.x));
+   const y = Math.max(0, Math.min(window.innerHeight - calculator.offsetHeight, calcPosition.y));
+   Object.assign(calculator.style, { left: x + "px", top: y + "px", right: "auto", bottom: "auto" });
+ }
+ attachCalculator(calculator, closeCalculator);
+ calcLaunch.addEventListener("click", () => calculator.hidden ? openCalculator() : closeCalculator(true));
+ $('#calc-close').addEventListener("click", () => closeCalculator(true));
+ calcFromNotes.addEventListener("click", openCalculator);
+ $('#content').addEventListener("focusin", event => {
+   if (narrowScreen.matches && event.target.matches('textarea, input[type="text"], input[type="number"], input[type="password"]')) closeCalculator();
+ });
+ calcSizes.addEventListener("click", event => {
+   const selected = event.target.closest("button");
+   if (!selected) return;
+   calculator.dataset.size = selected.dataset.size;
+   for (const button of calcSizes.children) button.setAttribute("aria-pressed", String(button === selected));
+   placeCalculator();
+ });
+ const calcHandle = $('#calc-title');
+ let dragOffset = null;
+ calcHandle.addEventListener("pointerdown", event => {
+   if (narrowScreen.matches || !event.isPrimary || event.button !== 0) return;
+   const rect = calculator.getBoundingClientRect();
+   dragOffset = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+   calcHandle.setPointerCapture(event.pointerId);
+ });
+ calcHandle.addEventListener("pointermove", event => {
+   if (!dragOffset || !calcHandle.hasPointerCapture(event.pointerId)) return;
+   calcPosition = { x: event.clientX - dragOffset.x, y: event.clientY - dragOffset.y };
+   placeCalculator();
+ });
+ calcHandle.addEventListener("lostpointercapture", () => { dragOffset = null; });
+ window.addEventListener("resize", placeCalculator);
+
+ function placeTools(){
+  if(narrowScreen.matches){
+   $('#reading-tools').prepend(themeControls,calcLaunch);
+   sheet.append(views);
+  }else{
+   closeNoteSheet();
+   themeControls.prepend(calcLaunch);
+   $('#toc-toggle').before(themeControls);
+   panel.append(views);
+  }
+  placeCalculator();
+ }
+ placeTools();
+ narrowScreen.addEventListener('change',placeTools);
+ panel.open=matchMedia('(min-width:1152px)').matches;
+
+ function noteTitle(u){return u.label+'　'+u.title;}
+ function warn(message=''){
+  error.textContent=message;
+  error.hidden=!message;
+  $('#note-save-help').hidden=!!message;
+ }
+ function displayNotes(){
+  const unit=current && byId.get(current);
+  const editable=!!unit && (!narrowScreen.matches || $('#app-layout').classList.contains('toc-collapsed'));
+  const all=showAll || !editable;
+  pageMode.disabled=!editable;
+  pageMode.setAttribute('aria-pressed',String(!all));
+  allMode.setAttribute('aria-pressed',String(all));
+  $('#note-page').hidden=all;
+  $('#note-all').hidden=!all;
+  warn();
+  if(!all){
+   const id=unit.id;
+   $('#note-page-title').textContent=noteTitle(unit);
+   if(editor?.id===id && document.activeElement===input){
+    warn(editor.warning);
+    return;
+   }
+   editor=drafts.get(id);
+   if(!editor){
+    editor={id,text:'',base:null,warning:''};
+    try{
+     editor.base=localStorage.getItem(noteKey(id));
+     editor.text=editor.base??'';
+    }catch{
+     editor.base=undefined;
+     editor.warning='メモを読み込めません。この画面だけで保持します。';
+    }
+   }
+   input.value=editor.text;
+   warn(editor.warning);
+   return;
+  }
+  editor=null;
+  if(!panel.open && !sheet.open)return;
+  const fragment=document.createDocumentFragment();
+  for(const u of readyUnits){
+   const draft=drafts.get(u.id);
+   let saved='';
+   try{saved=localStorage.getItem(noteKey(u.id))??'';}catch{warn('このブラウザのメモを読み込めません。');}
+   if(!saved.trim() && !draft)continue;
+   const row=document.createElement('li');
+   const link=document.createElement('button');
+   link.type='button';
+   link.textContent=noteTitle(u);
+   link.addEventListener('click',()=>{
+    closeNoteSheet();
+    showAll=false;
+    goToUnit(u);
+   });
+   row.append(link);
+   for(const text of [draft && '未保存：'+draft.text,saved]){
+    if(!text)continue;
+    const p=document.createElement('p');
+    p.textContent=text;
+    row.append(p);
+   }
+   fragment.append(row);
+  }
+  list.replaceChildren(fragment);
+  $('#note-empty').hidden=!!list.children.length;
+ }
+ input.addEventListener('input',()=>{
+  if(!editor)return;
+  const key=noteKey(editor.id);
+  editor.text=input.value;
+  try{
+   if(localStorage.getItem(key)!==editor.base){
+    editor.warning='別のタブのメモを保護するため未保存です。文章をコピーして控えてください。';
+   }else{
+    if(editor.text)localStorage.setItem(key,editor.text);
+    else localStorage.removeItem(key);
+    editor.base=editor.text||null;
+    editor.warning='';
+   }
+  }catch{editor.warning='未保存です。この画面を閉じる前にメモをコピーしてください。';}
+  if(editor.warning)drafts.set(editor.id,editor);
+  else drafts.delete(editor.id);
+  warn(editor.warning);
+ });
+ pageMode.addEventListener('click',()=>{showAll=false;displayNotes();input.focus();});
+ allMode.addEventListener('click',()=>{showAll=true;displayNotes();});
+ panel.addEventListener('toggle',displayNotes);
+ $('#note-launch').addEventListener('click',()=>{
+  closeCalculator();
+  sheet.showModal();
+  fitSheet();
+  displayNotes();
+ });
+ $('#note-sheet-close').addEventListener('click',closeNoteSheet);
+ $('#note-sheet-resize').addEventListener('click',event=>{
+  const button=event.currentTarget;
+  const full=button.getAttribute('aria-pressed')!=='true';
+  button.setAttribute('aria-pressed',String(full));
+  button.setAttribute('aria-label',full?'メモ欄を元の高さに戻す':'メモ欄を全画面表示');
+ });
+ window.addEventListener('storage',event=>{
+  if(event.key===null || event.key.startsWith('neziki-fe-note-v1:'))displayNotes();
+ });
+ let lastPage;
+ updateReadingTools=()=>{
+  const page=displayedView?.page;
+  if(page!==lastPage){closeCalculator();lastPage=page;}
+  displayNotes();
+ };
+}
